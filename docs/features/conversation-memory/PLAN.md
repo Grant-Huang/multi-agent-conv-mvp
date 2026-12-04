@@ -43,3 +43,15 @@
 ## 测试基建卡（W2 本地数据集）
 
 - [x] RT-L2H-05 免 LLM 历史消息批量导入（#440，来源第 6 线 #425 W2）：`POST /api/desktop/v1/history/import`（test_fixtures 门控，生产 404；单次 ≤500 条；role/content/created_at 直写）；全程零模型请求；检索按原始时间命中；证据 `testing/evidence/convmem-440-history-import.md`。
+
+## 撤回清扫加固卡（夜间评审 R-20261127）
+
+- [x] RT-EXEC-10 多段正文记忆撤回整体摘除（#501 / R-20261127-H1，P1）：render 六处摘要过 fold_summary 折叠换行（条目=「来源：」+「摘要：」两行不变量）；strip_memory_from_context 条目边界改按行首「来源：<id>（个人记忆」精确匹配（兄弟条目摘要中的「来源：」字样不误扩）；单测多段整体摘除 + 兄弟条目不误扩；证据 `testing/evidence/convmem-501-strip-boundaries.md`。
+
+## 低优先级修复卡（夜间评审 R-20261127）
+
+- [x] RT-L2H-06 导入限流 + 清扫不阻断 + 示例对齐（#516 / R-20261127-L4+L6+L7，P3）：导入单条正文 ≤32KB（400）、创建会话 unwrap→500 兜底、清扫失败记 error 不阻断撤回、config.example 示例对齐实际读取路径；证据 `testing/evidence/convmem-516-l4l6l7.md`。
+
+## 缺陷修复卡（夜间评审 R-20261127）
+
+- [x] RT-UMEM-08/09 有效期校验与存量兼容（#499 / R-20261127-H3，P1）：写入端只允许「长期」或 YYYY-MM-DD（非法 400 库不变）；memory_expired 改 get(..10) 非 ASCII 不 panic；存量自由文本读取兼容为未过期；证据 `testing/evidence/convmem-499-expires-validation.md`。

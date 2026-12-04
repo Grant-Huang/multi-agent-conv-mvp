@@ -56,20 +56,31 @@ jobs:
             python3 tools/ci/ci_path_triage.py --event push --json-out triage/result.json --quiet
           elif git cat-file -e "origin/${BASE_REF:-master}" 2>/dev/null; then
             BASE_SHA="$(git merge-base "origin/${BASE_REF:-master}" HEAD)"
-            git diff --name-only "$BASE_SHA" | python3 tools/ci/ci_path_triage.py --event pull_request --json-out triage/result.json
+            # --no-renames（R-20261127-M4）：改名两边都按字面路径参与判定，
+            # 否则「crate 文件改名为 docs 形态」会只见新路径、全部代码作业被跳过。
+            git diff --no-renames --name-only "$BASE_SHA" | python3 tools/ci/ci_path_triage.py --event pull_request --json-out triage/result.json
           else
             # 基准分支取不到时宁可全量，不可漏跑。
             python3 tools/ci/ci_path_triage.py --event push --json-out triage/result.json --quiet
           fi
-      - name: 落输出
+      - name: 落输出（fail-safe：结果文件缺失/损坏时回退全量，R-20261127-L1）
+        id: switches
         run: |
           set -euo pipefail
+          if [ ! -s triage/result.json ] || ! jq -e '.rust != null and .web != null' triage/result.json >/dev/null 2>&1; then
+            echo "triage 结果缺失或损坏 → 回退全量（宁可多跑不可漏跑）"
+            echo "run_rust=true" >> "$GITHUB_OUTPUT"
+            echo "run_web=true" >> "$GITHUB_OUTPUT"
+            echo "run_python_websearch=true" >> "$GITHUB_OUTPUT"
+            echo "run_python_dlp_egress=true" >> "$GITHUB_OUTPUT"
+            echo "run_python_tools=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           echo "run_rust=$(jq -r .rust triage/result.json)" >> "$GITHUB_OUTPUT"
           echo "run_web=$(jq -r .web triage/result.json)" >> "$GITHUB_OUTPUT"
           echo "run_python_websearch=$(jq -r '.["python-websearch"]' triage/result.json)" >> "$GITHUB_OUTPUT"
           echo "run_python_dlp_egress=$(jq -r '.["python-dlp-egress"]' triage/result.json)" >> "$GITHUB_OUTPUT"
           echo "run_python_tools=$(jq -r '.["python-tools"]' triage/result.json)" >> "$GITHUB_OUTPUT"
-        id: switches
     outputs:
       run_rust: ${{ steps.switches.outputs.run_rust }}
       run_web: ${{ steps.switches.outputs.run_web }}
@@ -107,7 +118,7 @@ jobs:
       # 改用 nextest 把各二进制的串行时间重叠起来（并行、失败输出可读）；
       # doc-test 不在 nextest 覆盖范围内，单独保留。
       # taiki-e/install-action@v2
-      - uses: taiki-e/install-action@75a7c0f87bd666af3cdb75c5b9e9d03ab6044e6f
+      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c
         with:
           tool: cargo-nextest
       - name: cargo nextest（并行跑全部单元/集成测试）
@@ -218,6 +229,14 @@ jobs:
         run: python3 tools/ci/risk_classify.py --json-out risk.json
         env:
           GITHUB_BASE_REF: ${{ github.base_ref }}
+      # PR 写给人看的自动检查（#452，决策 2026-11-26-pr-readability）：
+      # 四类提醒（标题格式 / 缺「给审查人」/ 未登记缩写 / 风险等级不一致），**只警告不阻断**；
+      # 升级为阻断由用户另行决定。任何异常以退出码 0 结束，不影响门禁。
+      - name: PR 可读性检查（只警告）
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python3 tools/ci/pr_readability.py --glossary docs/GLOSSARY.md --risk-from risk.json --json-out readability.json
       - name: 变更规模
         env:
           GITHUB_BASE_REF: ${{ github.base_ref }}
@@ -245,6 +264,7 @@ jobs:
             risk.json
             injection.json
             doc-lint.json
+            readability.json
           if-no-files-found: ignore
 
   # ---------- 安全 ----------
@@ -257,7 +277,7 @@ jobs:
         with:
           fetch-depth: 0
       # taiki-e/install-action@v2
-      - uses: taiki-e/install-action@75a7c0f87bd666af3cdb75c5b9e9d03ab6044e6f
+      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c
         with:
           tool: cargo-audit
       - name: cargo audit

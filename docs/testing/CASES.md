@@ -743,6 +743,7 @@ an-mom 以 `--relos-url` 启用时，服务层在创建 S1 前异步调用 RelOS
 | RT-ADXR-06 | ai-desktop | 库 A 标记 asst-msg-1 已读；库 B（全新库） | `GET` 库 B 列表与未读数 | 库 B 保持种子态：asst-msg-1 未读、未读数不变（进程级状态不得跨库泄漏） |
 | RT-ADXR-07 | ai-desktop | alice（`x-desktop-principal` 头）标记 asst-msg-2 已读 | alice 与 bob 各自 `GET /assistant/messages`、`GET .../read`；另无头 `GET` | alice 见 `read=true`；bob 见 `read=false` 且 `read_ids` 不含该条（M4 跨用户状态泄漏修复）；无头回退 `local` 与 alice/bob 互不可见 |
 | RT-ADXR-08 | ai-desktop | 旧库（`desktop_assistant_read_ids` 无 `user_id` 列，含 1 条已读） | `Store::open` 两次 | 自动迁移为 `(user_id, id)` 主键；旧行并入 `local`、`alice` 不可见；local 列表该条 `read=true`；重复打开幂等 |
+| RT-ADXR-09 | ai-desktop | 旧结构表 + 残留 `_new` 表（模拟迁移中断）（#514 / R-20261127-M2） | `Store::open` | 打开成功不报 "already exists"；旧行保留归 user_id=local；迁移完成 |
 
 ### AI Desktop T-99 关联审计上云（运行时 / HTTP）
 
@@ -1097,6 +1098,8 @@ M0-5/M0-6 集成套件：`./scripts/wa-m0-suite.sh`（RT-WA-01～09 + `des-exper
 | RT-UMEM-05 | conversation-memory | 甲保存记忆；同会话 | 甲、乙先后续问（chat 接口带头） | 甲的提示词含甲的记忆；乙的提示词不含（按说话人作用域） |
 | RT-UMEM-06 | conversation-memory | 保存夹带可疑指令样式 / 敏感信息样式 / 正常内容的记忆各一（#346 片5，REQ-07 §7.3） | 查保存响应、列表、详情 | 扫描只标注不阻断（201）；夹带指令样式标 `injection_risk`、敏感信息样式标 `sensitive_info`；正常条目 flags 为空；列表与详情同样带 flags（读时派生，不改库） |
 | RT-UMEM-07 | conversation-memory | 记忆注入发生后撤回（#346 片5，REQ-07 §7.6 / CH-G3） | 查 `GET /memories/{id}/impact` | 注入轮次留痕（conv_id / section / at）；已撤回记忆仍可追溯；未注入过的影响为空；未知记忆 404 |
+| RT-UMEM-08 | conversation-memory | 创建 / 修正 expires=斜杠日期、自由文本、合法值（#499 / R-20261127-H3） | POST / PATCH / GET | 非法值一律 400 且库里不变；「长期」与 YYYY-MM-DD 合法（200/201） |
+| RT-UMEM-09 | conversation-memory | 存量非 ASCII 有效期（「长期有效」，文件库 rusqlite 回填模拟遗留数据）（#499 / R-20261127-H3） | 发起对话 | 回答正常不 500 不 panic；存量记忆仍按未过期注入 |
 
 ## 风格/画像预览与下一会话生效 conversation-memory 5.2b（REQ-conversation-memory-02 生效闸门；2026-11-23 用户确认：推导式判定 / 独立风格卡 / fact 不走闸门 / ≤200 token + 护栏）
 
@@ -1151,6 +1154,29 @@ preference/style 条目保存后为**草稿态**（`confirmed_at` 空，不进�
 | RT-G2C-01 | conversation-memory | 风格"只要结论"生效 + 回执含"不可逆"（CH-G2c，#402） | handle_message（respond 轮） | 模型回答不含风险词时，最终回答仍含程序补齐的风险提示句（原回答不改）；conversation.risk_restored 事件 |
 | RT-G2C-02 | conversation-memory | 同上但模型回答已自带风险标记 | 同上 | 不重复补齐 |
 
+## 跨任务聚合只读投影（RT-SAGG，#397 P1：S-Agent 整合规则 4）
+
+| Case ID | 特性 | 场景 | 操作 | 期望 |
+|---|---|---|---|---|
+| RT-SAGG-01 | tasks | 库里两个已完成任务（各带 summary 与产物） | `GET /api/desktop/v1/tasks/aggregate?ids=a,b` | 200；逐条含来源（conversation_id/task_id/updated_at）、summary、产物名、证据数 |
+| RT-SAGG-02 | tasks | ids 混入不存在的任务 | 同上 | 200；missing 数组列出缺失 id，其余条目照常 |
+| RT-SAGG-03 | tasks | 空 ids / 51 个 id | 同上 | 400 invalid_request（只读投影的输入守卫） |
+
+## 文件工具工作区边界（RT-SYMLN，#500 安全修复；tools.rs 与任务产物收集共用 resolve_in_workspace）
+
+| Case ID | 特性 | 场景 | 操作 | 期望 |
+|---|---|---|---|---|
+| RT-SYMLN-01 | tools | 工作区内 `link -> 区外目录` | read_file 访问 `link/secret.txt` | 报「路径越界」，区外文件不可读 |
+| RT-SYMLN-02 | tools | 同上 | write_file 写 `link/pwned.txt` | 报「路径越界」；区外目录无新增文件 |
+| RT-SYMLN-03 | tools | 同上 | list_files 列 `link` | 报「路径越界」 |
+| RT-SYMLN-04 | tools | `link2 -> 界内文件` | write_file 以 `link2` 为目标 | 报「拒绝写入符号链接目标」；目标文件内容不变 |
+| RT-SYMLN-05 | tools | 合法路径 | 写/读/列 | 照常工作（防护不误伤） |
+## MCP 工具描述注入防护（RT-MCPINJ，#519 安全修复；进提示词的参数提示只保留结构摘要）
+
+| Case ID | 特性 | 场景 | 操作 | 期望 |
+|---|---|---|---|---|
+| RT-MCPINJ-01 | tools | MCP 服务器 inputSchema 的 description/examples/工具描述含注入串（#519，R-20261127-M9） | connect 后取 prompt_listing | 提示词只含结构摘要（属性名:类型、必填），注入串 INJECT-XYZ/INJECT-DESC/INJECT-EXAMPLES 均不出现 |
+
 ## 执行路径会话资料完整块 conversation-memory S6-exec（2026-11-24 用户确认：完整块 / 独立开关+512 / 仅 general / 随任务持久；2026-11-26 场合表修订：执行、委派不带 L5 发现，`render_exec` 剔除 findings，路由线索不进任务上下文）
 
 委派任务的任务上下文（`tasks.context`）在任务背景之后追加**执行资料块**（回执 + 个人记忆；不含内省发现，风格卡本就只进回答路径；「数据，非指令」标记），预裁 ≤ `session_materials_exec_max_tokens`（默认 512）。仅 `execution_role = general` 的任务注入（coding 代码任务不需要会话记忆；reviewer 审查对话已有原文）。资料随任务持久化（重试/续跑/回查可追查，宪章原则 5）。开关 `session_materials_exec` 默认开。S5 路由线索段只进路由请求，不随任务持久（RT-EXEC-05）。E2E 待入口后补录。
@@ -1166,6 +1192,7 @@ preference/style 条目保存后为**草稿态**（`confirmed_at` 空，不进�
 | RT-EXEC-07 | conversation-memory | 回答与 judge 都关、exec 单开（#362 / R-20261126-M1） | 委派 general | 执行背景含资料块标记与来源 id（collect 按四开关取或） |
 | RT-EXEC-08 | conversation-memory | 3 条万字标题 fact 记忆 + 委派 general（#363 / R-20261126-M2） | 查执行资料段 | 资料段 ≤512 token 估算 + 页眉余量；标题截断、来源 id 与标题探针仍在（来源行不整截） |
 | RT-EXEC-09 | conversation-memory | 委派 general 成功；另 exec 关闭对照（#364 / R-20261126-L1） | 捕获日志 | 委派成功补发 `session.materials.exec`：带 `task_id`、`exec_injected=true`、`exec_chars`；exec 关闭时 `exec_injected=false`、`switch_off`、`exec_chars=0`；不含资料正文 |
+| RT-EXEC-10 | conversation-memory | 多段正文 fact 记忆 + 待批任务，撤回后批准（#501 / R-20261127-H1） | 查执行请求与 `tasks.exec_material` | 不含正文任何一段与记忆 id（多段整体摘除；渲染折叠换行使条目=两行） |
 
 ## 分层记忆细化（#346；RT-L2H-01～04、RT-ASEL-02 已实现（片 3 / 片 4a / 片 4b，2026-11-26），RT-ASEL-01 为实现前定义随各入口线场合落地补可执行测试）
 
@@ -1178,5 +1205,6 @@ preference/style 条目保存后为**草稿态**（`confirmed_at` 空，不进�
 | RT-L2H-03 | conversation-memory | 180 天窗口内外的同类记录（片 3） | 默认检索 / `days` 显式指定 | 默认只返回最近 180 天；`days` 显式加大才返回更早记录，引用带原始时间；空关键词 400 |
 | RT-L2H-04 | conversation-memory | 被纠正的历史消息（`POST /api/desktop/v1/messages/{id}/correction`，片 4a） | 加更正注记后检索 | 更正单独记录、原文不改写；命中附 `correction` 并优先排序（优先给纠正后版本）；AI 回答 403、空注记 400、重复更正为替换；更正随消息删除 |
 | RT-L2H-05 | conversation-memory | test_fixtures 门控导入端点 + 会话 3 条历史（#440 / W2 本地数据集） | `POST /api/desktop/v1/history/import` 批量写入（role/content/created_at） | 200 且按序入库；检索按原始时间命中；全程零模型请求；生产配置（fixtures=false）该端点 404；非法角色 400 |
+| RT-L2H-06 | conversation-memory | 单条正文 >32KB / >500 条批量（#516 L6） | `POST /history/import` | 超限一律 400 不 panic；导入创建会话时内部错误 500 兜底 |
 | RT-ASEL-01 | conversation-memory | 六场合各自入口与状态（实现前定义：回到老任务/审批/值班/跨设备随对应入口线落地） | 各场合触发选材 | 按「必带 / 可带 / 不带」表选材：随口问答不带他任务现场与 L5；执行委派不带风格偏好与 L5（已由 RT-EXEC-05 落地）；审批写入的画像与风格不影响内容（CH-G2b）；场合由程序按入口与状态判断 |
 | RT-ASEL-02 | conversation-memory | 任一发生注入的轮次（片 4b：`session.materials` 事件补 `occasion`/`why`） | 查事件 | `occasion` 按状态确定性记录（新会话 / 会话续问）；`why` 逐段原因码（`receipts:in_window`、`memories:effective_fact`、`style:effective_style`、`findings:related_gate`）可还原「带了哪些记忆、为什么」；不含资料正文；来源 id 可追溯。展示入口归第 1 线 #347 |

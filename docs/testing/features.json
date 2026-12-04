@@ -34,6 +34,11 @@
       "E2E-FILE",
       "E2E-TICKER",
       "E2E-FAILCARD"
+    ],
+    "runtime_cases": [
+      "RT-SAGG-01",
+      "RT-SAGG-02",
+      "RT-SAGG-03"
     ]
   },
   {
@@ -55,6 +60,11 @@
       "E2E-REV",
       "E2E-HOMEREV",
       "E2E-HOMEREJ"
+    ],
+    "runtime_cases": [
+      "RT-SAGG-01",
+      "RT-SAGG-02",
+      "RT-SAGG-03"
     ],
     "runtime_cases": [
       "RT-ASSIGN-05",
@@ -141,6 +151,14 @@
   {
     "id": "tools-evals",
     "document": "docs/feature-map/features/research-and-tools.md",
+    "runtime_cases": [
+      "RT-SYMLN-01",
+      "RT-SYMLN-02",
+      "RT-SYMLN-03",
+      "RT-SYMLN-04",
+      "RT-SYMLN-05",
+      "RT-MCPINJ-01"
+    ],
     "sources": [
       "tools/dlp-egress/tests/test_review_m5.py",
       "tools/dlp-egress/tests/test_review_m3.py",
@@ -152,7 +170,7 @@
     ],
     "coverage": "backend",
     "cases": [],
-    "note": "R-20261118-M3：PY-DLP-M3为Python evaluate端到端测试；证据见docs/testing/evidence/r-20261118-m3.md，不计入Rust或浏览器用例。 PY-DLP-M2为Python evaluate端到端；证据见docs/testing/evidence/r-20261118-m2.md。"
+    "note": "R-20261118-M3：PY-DLP-M3为Python evaluate端到端测试；证据见docs/testing/evidence/r-20261118-m3.md，不计入Rust或浏览器用例。 PY-DLP-M2为Python evaluate端到端；证据见docs/testing/evidence/r-20261118-m2.md。 RT-SYMLN-01～05为文件工具工作区边界（#500 符号链接借道修复，Rust 用例）。 RT-MCPINJ-01为MCP工具描述注入防护（#519，Rust 用例）。"
   },
   {
     "id": "egress",
@@ -953,6 +971,7 @@
       "RT-ADXR-06",
       "RT-ADXR-07",
       "RT-ADXR-08",
+      "RT-ADXR-09",
       "RT-ADLAUD-01",
       "RT-ADLAUD-02",
       "RT-ADLAUD-03",
@@ -1165,6 +1184,8 @@
       "RT-UMEM-04",
       "RT-UMEM-05",
       "RT-UMEM-07",
+      "RT-UMEM-09",
+      "RT-UMEM-08",
       "RT-UMEM-06",
       "RT-USTY-01",
       "RT-USTY-02",
@@ -1200,12 +1221,14 @@
       "RT-L2H-03",
       "RT-L2H-04",
       "RT-L2H-05",
+      "RT-L2H-06",
       "RT-ASEL-02",
       "RT-RMAT-06",
       "RT-JMAT-06",
       "RT-EXEC-07",
       "RT-EXEC-08",
-      "RT-EXEC-09"
+      "RT-EXEC-09",
+      "RT-EXEC-10"
     ],
     "requirements": [
       {
@@ -1240,7 +1263,10 @@
           "RT-USTY-07",
           "RT-EXEC-06",
           "RT-UMEM-06",
-          "RT-UMEM-07"
+          "RT-UMEM-07",
+          "RT-EXEC-10",
+          "RT-UMEM-08",
+          "RT-UMEM-09"
         ],
         "since": null
       },
@@ -1291,7 +1317,8 @@
           "RT-L2H-02",
           "RT-L2H-03",
           "RT-L2H-04",
-          "RT-L2H-05"
+          "RT-L2H-05",
+          "RT-L2H-06"
         ],
         "since": null
       },
