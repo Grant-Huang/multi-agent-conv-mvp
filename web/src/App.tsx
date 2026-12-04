@@ -645,17 +645,20 @@ export default function App() {
         >
           历史
         </button>
-        <p className="sidebar-label">运营</p>
-        <button
-          type="button"
-          className={`btn ${mainView === "mom-workbench" ? "active" : ""}`}
-          data-testid="ops-entry-workbench"
-          disabled={opsUnread === null}
-          title={opsUnread === null ? "运营模块未启用" : undefined}
-          onClick={() => setMainView("mom-workbench")}
-        >
-          运营工作台
-        </button>
+        {/* #596 U-20：运营模块没开时整个「运营」分组（标题 + 工作台入口）隐藏，不显示灰掉的按钮 */}
+        {opsUnread !== null && (
+          <>
+            <p className="sidebar-label">运营</p>
+            <button
+              type="button"
+              className={`btn ${mainView === "mom-workbench" ? "active" : ""}`}
+              data-testid="ops-entry-workbench"
+              onClick={() => setMainView("mom-workbench")}
+            >
+              运营工作台
+            </button>
+          </>
+        )}
         {opsUnread !== null && (
           <button
             type="button"
