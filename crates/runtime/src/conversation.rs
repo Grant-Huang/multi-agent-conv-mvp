@@ -783,7 +783,36 @@ impl ConversationRuntime {
                 let decision = TurnDecision::Respond {
                     reply: reply.clone(),
                 };
-                self.finish_with_id(log, started, Some(decision), None, &reply, Some(&reply_id))
+                let outcome = self.finish_with_id(
+                    log,
+                    started,
+                    Some(decision),
+                    None,
+                    &reply,
+                    Some(&reply_id),
+                );
+                // CH-G1/G5（#534）：回答级「本次参考了」留痕——只记元信息不记正文；
+                // 失败记日志不阻断回答（空轮不落）。
+                if let Ok(outcome) = &outcome {
+                    if let Some(m) = session_materials.as_ref() {
+                        let entries = crate::session_materials::answer_entries(m);
+                        if !entries.is_empty() {
+                            if let Err(e) = self.store.record_answer_materials(
+                                &outcome.reply.id,
+                                conversation_id,
+                                &entries,
+                            ) {
+                                tracing::warn!(
+                                    event = "answer.materials.record_failed",
+                                    conv_id = %conversation_id,
+                                    error = %e,
+                                    "回答资料留痕失败（本轮回答不受影响）"
+                                );
+                            }
+                        }
+                    }
+                }
+                outcome
             }
             TurnDecision::ManageAgents { op, agent_id, role } => {
                 // 后续全部由代码完成：生成卡片，不再调用模型

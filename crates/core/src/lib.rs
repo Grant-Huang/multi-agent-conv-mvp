@@ -554,6 +554,30 @@ pub struct MessageView {
     pub card: Option<ChatCard>,
 }
 
+/// 回答级「本次参考了」单条来源（#534 / CH-G1/G5：只记元信息，不记正文）。
+/// `layer`：L1 摘要 / L2 历史 / L3 记忆 / L4 组织 / L5 发现 / 风格。
+/// `status`：L3 记忆按现状标注 `active / revoked / expired / missing`（历史清单
+/// 保留条目并标注，可说明性）；其余层为空串（不适用）。
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct AnswerMaterialItem {
+    pub layer: String,
+    pub source_id: String,
+    pub title: String,
+    pub at: String,
+    pub unverified: bool,
+    pub status: String,
+}
+
+/// `GET /api/desktop/v1/messages/{id}/materials` 的响应
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct AnswerMaterialsView {
+    pub answer_message_id: String,
+    pub conversation_id: String,
+    pub materials: Vec<AnswerMaterialItem>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct ToolInfo {

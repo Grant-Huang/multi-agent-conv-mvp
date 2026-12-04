@@ -135,6 +135,12 @@ pub fn routes(test_fixtures: bool) -> Router<AppState> {
                 "/api/desktop/v1/messages/{id}/correction",
                 post(correct_message_api),
             )
+            // #534（CH-G1/G5）：回答级「本次参考了」——只读；元信息不含正文；
+            // 非本人会话 / 不存在 / 非 assistant 消息一律 404
+            .route(
+                "/api/desktop/v1/messages/{id}/materials",
+                get(answer_materials_api),
+            )
             // #346 片5 REQ-07：撤回影响追溯（含已撤回记忆——追溯正是为撤回服务）
             .route(
                 "/api/desktop/v1/memories/{id}/impact",
@@ -1114,6 +1120,48 @@ async fn delete_message_api(
         Err(e) => (
             StatusCode::FORBIDDEN,
             Json(json!({ "code": "forbidden", "message": format!("{e:#}"), "retryable": false })),
+        )
+            .into_response(),
+    }
+}
+
+/// #534（CH-G1/G5）：回答级「本次参考了」——当时注入了哪些层与来源（含时间与
+/// 待核实标注；L3 记忆按现状标 active / revoked / expired / missing，历史条目保留
+/// 可说明）。只读、只记元信息不含正文；非本人会话 / 不存在 / 非 assistant 一律 404。
+async fn answer_materials_api(
+    State(rt): State<AppState>,
+    Extension(principal): Extension<Principal>,
+    Path(id): Path<String>,
+) -> Response {
+    let user = principal.memory_scope();
+    let today = an_core::now();
+    match rt.store.answer_materials_of(&id, &today) {
+        Ok(Some(view)) => {
+            // #515 同口径：非本人会话按不存在处理（不泄露存在性）
+            let owner_ok = rt
+                .store
+                .conversation_owner(&view.conversation_id)
+                .unwrap_or(None)
+                .is_some_and(|o| o == user);
+            if !owner_ok {
+                return (
+                    StatusCode::NOT_FOUND,
+                    Json(
+                        json!({ "code": "not_found", "message": "消息不存在", "retryable": false }),
+                    ),
+                )
+                    .into_response();
+            }
+            Json(serde_json::to_value(&view).unwrap_or(serde_json::Value::Null)).into_response()
+        }
+        Ok(None) => (
+            StatusCode::NOT_FOUND,
+            Json(json!({ "code": "not_found", "message": "消息不存在", "retryable": false })),
+        )
+            .into_response(),
+        Err(e) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(json!({ "code": "internal", "message": format!("{e:#}"), "retryable": true })),
         )
             .into_response(),
     }

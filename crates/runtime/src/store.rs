@@ -13,8 +13,8 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use an_core::{
-    now, Assignment, Conversation, Message, PolicyVerdict, ReviewVerdict, RouteLog, TaskEvent,
-    TaskRecord, TaskResult, TaskStatus,
+    now, AnswerMaterialItem, AnswerMaterialsView, Assignment, Conversation, Message, PolicyVerdict,
+    ReviewVerdict, RouteLog, TaskEvent, TaskRecord, TaskResult, TaskStatus,
 };
 use anyhow::{anyhow, Context, Result};
 
@@ -436,6 +436,20 @@ CREATE TABLE IF NOT EXISTS materials_injections (
     at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_materials_inj_memory ON materials_injections(memory_id);
+-- #534（CH-G1/G5）：回答级「本次参考了」——按回答消息 id 记来源元信息（不记正文）。
+-- 历史条目保留：已撤回 / 过期记忆由查询时按 desktop_memories 现状标注 status，不删行。
+CREATE TABLE IF NOT EXISTS answer_materials (
+    id TEXT PRIMARY KEY,
+    answer_message_id TEXT NOT NULL,
+    conversation_id TEXT NOT NULL,
+    layer TEXT NOT NULL,
+    source_id TEXT NOT NULL,
+    title TEXT NOT NULL,
+    at TEXT NOT NULL,
+    unverified INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_answer_materials_msg ON answer_materials(answer_message_id);
 CREATE TABLE IF NOT EXISTS tasks (
     id TEXT PRIMARY KEY,
     conversation_id TEXT NOT NULL,
@@ -3613,6 +3627,112 @@ impl Store {
             message_id: message_id.to_string(),
             note: note.to_string(),
             created_at,
+        }))
+    }
+
+    /// #534（CH-G1/G5）：回答写出后落库「本次参考了」。失败由调用方记日志，
+    /// 不阻断回答本身。
+    pub fn record_answer_materials(
+        &self,
+        answer_message_id: &str,
+        conversation_id: &str,
+        entries: &[crate::session_materials::AnswerMaterialEntry],
+    ) -> Result<()> {
+        let conn = self.write();
+        for e in entries {
+            conn.execute(
+                "INSERT INTO answer_materials (id, answer_message_id, conversation_id, layer, source_id, title, at, unverified, created_at)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+                params![
+                    an_core::new_id("amat"),
+                    answer_message_id,
+                    conversation_id,
+                    e.layer,
+                    e.source_id,
+                    e.title,
+                    e.at,
+                    e.unverified as i64,
+                    now(),
+                ],
+            )?;
+        }
+        Ok(())
+    }
+
+    /// #534：按回答消息 id 查「本次参考了」。`None` = 消息不存在或不是
+    /// assistant 回答（API 层 404，不泄露存在性）。L3 记忆条目按
+    /// `desktop_memories` 现状标注 status（active / revoked / expired / missing，
+    /// 历史条目保留不删行）；其余层 status 为空串。
+    pub fn answer_materials_of(
+        &self,
+        answer_message_id: &str,
+        today: &str,
+    ) -> Result<Option<AnswerMaterialsView>> {
+        let conn = self.read();
+        let msg: Option<(String, String)> = conn
+            .query_row(
+                "SELECT conversation_id, role FROM messages WHERE id = ?1",
+                params![answer_message_id],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()?;
+        let Some((conversation_id, role)) = msg else {
+            return Ok(None);
+        };
+        if role != "assistant" {
+            return Ok(None);
+        }
+        let mut st = conn.prepare(
+            "SELECT layer, source_id, title, at, unverified FROM answer_materials
+             WHERE answer_message_id = ?1 ORDER BY rowid",
+        )?;
+        let rows = st.query_map(params![answer_message_id], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+                r.get::<_, String>(3)?,
+                r.get::<_, i64>(4)?,
+            ))
+        })?;
+        let mut materials = Vec::new();
+        for row in rows {
+            let (layer, source_id, title, at, unverified) = row?;
+            let status = if layer == "L3 记忆" {
+                let m: Option<(i64, String)> = conn
+                    .query_row(
+                        "SELECT revoked, expires FROM desktop_memories WHERE id = ?1",
+                        params![source_id],
+                        |r| Ok((r.get(0)?, r.get(1)?)),
+                    )
+                    .optional()?;
+                match m {
+                    Some((revoked, _)) if revoked != 0 => "revoked".to_string(),
+                    Some((_, expires)) => {
+                        if crate::session_materials::memory_expired(&expires, today) {
+                            "expired".to_string()
+                        } else {
+                            "active".to_string()
+                        }
+                    }
+                    None => "missing".to_string(),
+                }
+            } else {
+                String::new()
+            };
+            materials.push(AnswerMaterialItem {
+                layer,
+                source_id,
+                title,
+                at,
+                unverified: unverified != 0,
+                status,
+            });
+        }
+        Ok(Some(AnswerMaterialsView {
+            answer_message_id: answer_message_id.to_string(),
+            conversation_id,
+            materials,
         }))
     }
 
