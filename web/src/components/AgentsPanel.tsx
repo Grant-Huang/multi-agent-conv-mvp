@@ -354,7 +354,7 @@ function CustomAgentForm(props: { busy: boolean; onSubmit: (change: ChangeReques
   return (
     <form className="agent-card" aria-label="添加自定义助手" onSubmit={submit}>
       <h3>添加自定义助手</h3>
-      <p className="hint">适合已经支持 ACP 协议的助手。提交后会先显示确认卡，确认了才生效。</p>
+      <p className="hint">适合已经能按标准方式接入的助手（需要填写启动命令）。提交后会先显示确认卡，确认了才生效。</p>
       <label>
         标识（id）
         <input value={id} onChange={(e) => setId(e.target.value)} required />
