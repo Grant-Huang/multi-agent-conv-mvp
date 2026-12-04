@@ -929,6 +929,7 @@ Router 只做封闭选择题，不承担工序知识。输出保持扁平 JSON�
 | 会话资料（执行） | `session.materials.exec`、`task.exec_material_withheld` | 委派/执行路径的执行资料埋点（#364/#360/#511，R-20261127-M8 口径）。`session.materials.exec` 两处发射：执行处 `run_on_group` 按执行者类型发注入/扣留事实（`task_id`、`conv_id`、`agent_kind`、`exec_injected`、`reason`=`injected`/`external_withheld`、`exec_chars`）；委派处只对「永远不会有注入」发（`reason`=`switch_off`/`empty`/`role_skipped`、`exec_injected=false`）。`task.exec_material_withheld`：外部 A2A 扣留执行资料块（`task_id`、`agent_kind`，#360）。只记量与原因，不记资料正文 |
 | 会话资料（撤回清扫） | `materials.context.cleaned`、`materials.context.cleanup_failed`、`materials.impact.record_failed` | 个人记忆撤回的清扫与留痕（#436/#501）。`cleaned`：已从未终态任务 context 清扫（`memory_id`、`tasks`=清扫任务数）；`cleanup_failed`（WARN）：清扫失败不阻断撤回（`memory_id`、`error`）；`record_failed`（WARN）：撤回影响留痕失败，本轮不受影响（`error`） |
 | 历史 | `history.message_deleted` | 个人会话消息硬删除时一条（#515 / REQ-05 审计面，写入 events 表）：`message_id`、`conversation_id`、`principal`；只记 id 与归属，不记正文 |
+| 回答留痕 | `answer.materials.record_failed` | 回答级资料留痕写库失败时一条（WARN，`conv_id`、`error`；#534，本轮回答不受影响） |
 | 模型 | `llm.request_failed`、`llm.format_retry`、`llm.structured_failed`、`llm.structured_ok`（debug 级别） | 请求失败、格式不合格重试、最终失败 |
 | Agent 排查 | `agent.diagnose`、`agent.diagnose_unmatched`、`agent.diagnose_sent` | 一次排查（分类、命中的结论数）；没有命中任何规则时只记分类和错误输出的长度，不记内容；第 4 层发给帮手时记帮手、内容摘要和长度（`task_id` 为 DLP 映射的作用域），不记内容 |
 | Agent 配置 | `agent.config_proposed`、`agent.config_applied`、`agent.config_reverted`、`agent.config_rejected`、`agent.managed_invalid`、`agent.env_missing` | 托管配置的提议、确认、撤销、被拒（凭证错误 / 过期）；托管文件读取失败；托管 agent 引用的环境变量没有设置 |
@@ -1061,6 +1062,7 @@ curl -s http://127.0.0.1:8787/api/diagnostics | jq
 | `desktop_voice_sessions`、`desktop_handoff` | 语音会话；跨端续接草稿 | AI 桌面（D） |
 | `desktop_memories` | 个人记忆（保存、纠正、撤回；按说话人作用域） | AI 桌面（T-78）、分层记忆（5.2a） |
 | `materials_injections`、`message_corrections` | 会话资料注入留痕（层 / 来源 id / 会话 / section / 时间，REQ-05/06）；消息更正注记（原文不改写，随消息删除） | conversation-memory（5.1/#346 片4a） |
+| `answer_materials` | 回答级「本次参考了」：按回答消息 id 记来源层 / 来源 id / 标题 / 时间 / 待核实标注（只记元信息不含正文；历史条目保留，撤回 / 过期查询时标 status） | conversation-memory（5.1，#534 / CH-G1/G5） |
 | `desktop_assistant_messages`、`desktop_assistant_read_ids` | 助理消息与已读状态（T-73；read_ids 以 `(user_id, id)` 为主键） | AI 桌面（T-73） |
 | `desktop_task_link_audits` | 任务关联修正审计（T-99） | AI 桌面（T-99） |
 | `desktop_drafts` | 工作区草稿（服务端权威，乐观版本） | AI 桌面（T-86） |

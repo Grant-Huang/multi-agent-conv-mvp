@@ -209,6 +209,61 @@ pub struct Materials {
     pub skipped: Vec<(String, &'static str)>,
 }
 
+/// 回答级「本次参考了」的落库条目（#534 / CH-G1/G5）。只记元信息，不记正文；
+/// `unverified` 取注入时的呈现（L5 发现 `status == "待核实"`）。
+#[derive(Debug, Clone)]
+pub struct AnswerMaterialEntry {
+    pub layer: String,
+    pub source_id: String,
+    pub title: String,
+    pub at: String,
+    pub unverified: bool,
+}
+
+/// #534：把本轮收集到的资料映射为回答级留痕条目。
+/// 任务回执 → L2 历史；个人记忆 → L3 记忆；风格卡 → 风格；内省发现 → L5 发现
+/// （`unverified` = 注入时是否标「待核实」）。空轮返回空 vec。
+pub fn answer_entries(m: &Materials) -> Vec<AnswerMaterialEntry> {
+    let mut out = Vec::new();
+    for i in &m.items {
+        out.push(AnswerMaterialEntry {
+            layer: "L2 历史".into(),
+            source_id: i.task_id.clone(),
+            title: i.title.clone(),
+            at: i.time.clone(),
+            unverified: false,
+        });
+    }
+    for mem in &m.memories {
+        out.push(AnswerMaterialEntry {
+            layer: "L3 记忆".into(),
+            source_id: mem.task_id.clone(),
+            title: mem.title.clone(),
+            at: mem.time.clone(),
+            unverified: false,
+        });
+    }
+    for st in &m.style {
+        out.push(AnswerMaterialEntry {
+            layer: "风格".into(),
+            source_id: st.task_id.clone(),
+            title: st.title.clone(),
+            at: st.time.clone(),
+            unverified: false,
+        });
+    }
+    for f in &m.findings {
+        out.push(AnswerMaterialEntry {
+            layer: "L5 发现".into(),
+            source_id: f.task_id.clone(),
+            title: f.title.clone(),
+            at: f.time.clone(),
+            unverified: f.status == "待核实",
+        });
+    }
+    out
+}
+
 /// `expires` 是「长期」或 `YYYY-MM-DD`（#499 起写入端强制校验）。可解析为
 /// ISO 日期前缀且早于今天才视为过期；其余一律未过期。用 `get` 切片，
 /// 非 ASCII 输入（存量数据）不得 panic（R-20261127-H3）。
