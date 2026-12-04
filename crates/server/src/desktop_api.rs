@@ -278,7 +278,8 @@ pub fn routes(test_fixtures: bool) -> Router<AppState> {
 
 // 记忆/消息作用域与证据 ACL 的取身份收敛到 crate::identity（中间件统一解析），
 // 处理器从 extensions 取 Principal 后做端点兼容投影。
-use crate::identity::Principal;
+use crate::authz;
+use crate::identity::{self, Principal};
 
 async fn create_request(
     State(rt): State<AppState>,
@@ -2002,12 +2003,36 @@ async fn list_evidence(
     }
 }
 
+/// 证据访问被拒的统一 403 响应（A7：不泄漏存在性与内容）。
+fn evidence_forbidden() -> axum::response::Response {
+    (
+        StatusCode::FORBIDDEN,
+        Json(json!({
+            "code": "forbidden",
+            "message": "无权访问该证据",
+            "retryable": false
+        })),
+    )
+        .into_response()
+}
+
 async fn get_evidence(
     State(rt): State<AppState>,
     Path(id): Path<String>,
     Query(q): Query<EvidenceViewQuery>,
     Extension(principal): Extension<Principal>,
 ) -> Response {
+    // #397 P2/S2a：统一授权入口（范围闸门 read + 证据授权表）；夹具默认全量 scope，
+    // 判定结果与既有 `get_desktop_evidence_for` 的 Forbidden 一致（纵深防御）。
+    if authz::authorize(
+        &principal,
+        identity::Scope::Read,
+        &authz::Resource::Evidence(id.clone()),
+        rt.store.as_ref(),
+    ) == authz::Decision::Deny
+    {
+        return evidence_forbidden();
+    }
     let principal = principal.acl_principal();
     let view = q.view.as_deref().unwrap_or("summary");
     match rt.store.get_desktop_evidence_for(&id, &principal, view) {
@@ -2016,15 +2041,7 @@ async fn get_evidence(
             Json(json!({ "principal": principal, "evidence": ev })),
         )
             .into_response(),
-        Ok(DesktopEvidenceAccess::Forbidden) => (
-            StatusCode::FORBIDDEN,
-            Json(json!({
-                "code": "forbidden",
-                "message": "无权访问该证据",
-                "retryable": false
-            })),
-        )
-            .into_response(),
+        Ok(DesktopEvidenceAccess::Forbidden) => evidence_forbidden(),
         Ok(DesktopEvidenceAccess::SourceUnavailable(meta)) => (
             StatusCode::GONE,
             Json(json!({
@@ -2075,8 +2092,20 @@ async fn search_evidence(
 async fn revoke_evidence(
     State(rt): State<AppState>,
     Path(id): Path<String>,
+    Extension(principal): Extension<Principal>,
     Json(body): Json<RevokeEvidenceBody>,
 ) -> Response {
+    // #397 P2/S2a：撤权是 manage 动作，走统一授权入口（夹具默认全量 scope，行为兼容；
+    // scope 收紧后此处成为闸门）。
+    if authz::authorize(
+        &principal,
+        identity::Scope::Manage,
+        &authz::Resource::Evidence(id.clone()),
+        rt.store.as_ref(),
+    ) == authz::Decision::Deny
+    {
+        return evidence_forbidden();
+    }
     if body.principal_id.trim().is_empty() {
         return (
             StatusCode::BAD_REQUEST,

@@ -36,7 +36,7 @@
 | 期 | 内容 | 交付物 | 验收 |
 |---|---|---|---|
 | **S1 身份层地基** | `Principal { id, kind: fixture|real, display_name }` 服务端抽象；axum 中间件统一解析：真人经浏览器会话（HttpOnly cookie + Origin 校验，B1），夹具头 `x-desktop-principal` 仅在显式开启的测试模式生效（B4 测试身份标注保留）；现有 `principal_or_local` / desktop_acl 的取身份逻辑收敛到该层（行为兼容，测试不放松） | `server/src/identity.rs` + 中间件；RT-IDEN-01（夹具与真人解析）、RT-IDEN-02（生产模式不采信夹具头，落地口径见决定 [2026-12-03-identity-s1-fixture-header-untrusted](decisions/2026-12-03-identity-s1-fixture-header-untrusted.md)） | 既有 ACL/记忆作用域用例全绿（行为兼容） |
-| **S2 授权范围与 A7 过滤** | `scopes` 契约化（read/approve/manage + 预留 org_scope 字段）；A7 过滤以一个通用策略入口落地：桌面读模型（会话、记忆、证据、任务）按 principal 过滤——desktop_acl 推广为通用 `authorize(principal, resource) -> Decision`；查询/引用/检索逐面接入 | 过滤中间件/查询参数注入；RT-IDEN-10～（逐面：未授权查询返回空/403 而非泄漏内容） | 契约 A7 上半（过滤）逐面用例 |
+| **S2 授权范围与 A7 过滤** | `scopes` 契约化（read/approve/manage + 预留 org_scope 字段）；A7 过滤以一个通用策略入口落地：桌面读模型（会话、记忆、证据、任务）按 principal 过滤——desktop_acl 推广为通用 `authorize(principal, resource) -> Decision`；查询/引用/检索逐面接入。**实施口径（2026-12-03 用户批准）**：分两片——S2a 基建兼容片（`identity::Scope` + `authz::authorize` 入口，证据 get/revoke 接闸，零行为变化，RT-IDEN-03）→ S2b 过滤语义片（任务面归属随会话派生 JOIN `conversations.principal_id`、孤儿任务按 local、未授权读 404 不泄漏、approve 接 approve scope、events SSE 按会话归属过滤，RT-IDEN-10～） | 过滤中间件/查询参数注入；RT-IDEN-03（S2a 判定矩阵）；RT-IDEN-10～（逐面：未授权查询返回空/403/404 而非泄漏内容） | 契约 A7 上半（过滤）逐面用例 |
 | **S3 撤回与清理** | 权限撤回（ACL revoke 已有）→ 证据预览与缓存失效：撤回事件挂现有事件总线，读模型侧失效缓存 | RT-IDEN-20（撤回后预览不可访问、缓存条目失效） | 契约 A7 下半（清理） |
 | **S4 真实登录**（排期待契约「待决定 1」解除后单独立项） | 浏览器登录会话 → 真人 Principal（kind=real）；夹具身份迁移方案届时另定 | 登录端点 + 会话管理；A6 生产身份映射解锁 | 契约待决定 2 届时决策 |
 
@@ -61,3 +61,4 @@
 |---|---|---|
 | 2026-11-27 | 方案稿新建（#397 第 2 交付物，待批准） | #397、identity-and-approval 契约 |
 | 2026-12-03 | 用户批准；S1 落地（`identity.rs` + 中间件 + 取身份收敛，RT-IDEN-01/02）；「拒绝夹具头」落地口径定为**不采信**（UI 正常模式也发该头，403 会打断正常使用），见决定 [2026-12-03-identity-s1-fixture-header-untrusted](decisions/2026-12-03-identity-s1-fixture-header-untrusted.md)；依赖夹具头的既有测试显式开启 `test_fixtures`（断言不变） | #397、决定 2026-12-03-identity-s1-fixture-header-untrusted |
+| 2026-12-04 | S1 随 PR #564 合并；S2 方案细化经用户批准（两片：S2a 基建兼容 / S2b 过滤语义；任务归属随会话派生、孤儿按 local、未授权读 404 不泄漏、approve 接 approve scope）；会话/历史面已被 #573（REQ-05）按同一口径先行覆盖，S2b 聚焦任务面与事件面 | #397、#564、#573 |

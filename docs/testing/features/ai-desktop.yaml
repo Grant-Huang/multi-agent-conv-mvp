@@ -40,6 +40,7 @@
     "web/e2e/ops.spec.ts",
     "crates/server/src/desktop_api.rs",
     "crates/server/src/identity.rs",
+    "crates/server/src/authz.rs",
     "crates/server/tests/desktop_accept.rs",
     "crates/server/tests/desktop_replay.rs",
     "crates/server/tests/desktop_b3.rs",

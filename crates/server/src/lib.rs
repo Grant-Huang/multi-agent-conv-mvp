@@ -21,6 +21,7 @@
 //! | POST/GET | /api/desktop/v1/... | AI Desktop 扩展（B1 受理；B2 游标 SSE；B3 关联/配置，见 `desktop_api`） |
 
 pub mod admission_api;
+pub mod authz;
 pub mod desktop_api;
 pub mod host_guard;
 pub mod identity;
