@@ -1,0 +1,22 @@
+{
+  "id": "E2E-NOFAKE-WORDS",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "界面减法（#596，第一批：假数据与开发说明）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-NOFAKE-WORDS",
+    "ai-desktop",
+    "正式配置（test_fixtures=false，运营模块未启用，开发者模式关）",
+    "依次打开首页、会话页、任务/历史侧栏、设置与管理各分组、仿真实验",
+    "页面文字不含「模拟」「Mock」「O-Agent」「A2」「S2」「S3」「json_schema」「ACP」「AgentNexus」「TASK-2026-018」「产线联锁」（#596 验收条件 2）"
+  ],
+  "raw": "| E2E-NOFAKE-WORDS | ai-desktop | 正式配置（test_fixtures=false，运营模块未启用，开发者模式关） | 依次打开首页、会话页、任务/历史侧栏、设置与管理各分组、仿真实验 | 页面文字不含「模拟」「Mock」「O-Agent」「A2」「S2」「S3」「json_schema」「ACP」「AgentNexus」「TASK-2026-018」「产线联锁」（#596 验收条件 2） |"
+}

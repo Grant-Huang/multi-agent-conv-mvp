@@ -295,7 +295,7 @@ export function SettingsPanel({
                 />
               )}
               <AgentsPanel />
-              <ConnectionDetails health={health} />
+              <ConnectionDetails health={health} devMode={devMode} />
               {onToggleDevMode && (
                 <div className="settings-dev-mode">
                   <button

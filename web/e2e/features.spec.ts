@@ -320,6 +320,10 @@ test('E2E-CONNDETAIL-SET: 左栏只留一句状态，详情在设置里', async 
 
   await page.getByTestId('open-settings').click();
   await page.getByTestId('settings-cat-connect').click();
+  // 正式界面只给白话；模型地址、结构化模式等技术行只在开发者模式显示（#596 验收条件 2）
+  await expect(page.getByTestId('connection-details')).toBeVisible();
+  await expect(page.getByTestId('connection-details')).not.toContainText('结构化');
+  await page.getByTestId('dev-mode-toggle').click();
   await expect(page.getByTestId('connection-details')).toContainText('结构化');
 });
 
