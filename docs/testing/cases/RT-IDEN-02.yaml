@@ -1,0 +1,10 @@
+{
+  "id": "RT-IDEN-02",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "服务端身份层（RT-IDEN，#397 P2/S1：身份层地基；契约 A7 上半 + B4）",
+  "map": "runtime",
+  "given": "test_fixtures=false（生产），bob / alice 头请求同端点",
+  "when": "同 RT-IDEN-01 的端点",
+  "then": "夹具头不采信（决定 2026-12-03-identity-s1-fixture-header-untrusted）：带任何夹具头的响应（状态码+响应体）与无头完全一致，身份不受客户端控制；Red→Green（Red=落地前 bob 头 403 与无头 200 不一致）"
+}

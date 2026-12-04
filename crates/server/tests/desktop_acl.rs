@@ -16,9 +16,12 @@ async fn serve(app: axum::Router) -> String {
 }
 
 fn config() -> AppConfig {
+    // 身份层 S1（#397）：夹具头仅在 test_fixtures=true 时生效；本测试的 alice/bob
+    // 隔离口径依赖夹具头，显式开启测试模式（断言不变）。
     toml::from_str(
         "[llm]\nbase_url = \"http://127.0.0.1:9/v1\"\nmodel = \"m\"\nmax_retries = 0\n\
-         [agents.general]\nenabled = false\n[agents.coding]\nenabled = false\n",
+         [agents.general]\nenabled = false\n[agents.coding]\nenabled = false\n\
+         [desktop]\ntest_fixtures = true\n",
     )
     .unwrap()
 }

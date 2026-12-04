@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 |---|---|
 | 日期 | 2026-11-27 |
-| 状态 | **方案稿（待用户批准后开工）** |
+| 状态 | **有效**（2026-12-03 用户批准；S1 已按期开工，见第 6 节变更记录） |
 | 来源 | 派工 [Issue #397](https://github.com/Grant-Huang/multi-agent-conv-mvp/issues/397) 第 2 项；共享契约 [identity-and-approval](contracts/identity-and-approval.md)（A1～A7、B1～B4 已确认） |
 | 负责线 | 第 4 线（实现）；消费方：第 3 线 M4（业务写批准带真实操作者）、第 5 线 REQ-03 / 5.4（组织范围）、协作频道 |
 | 上位文档 | [multi-agent-roles.md](multi-agent-roles.md)（角色协作设计）；[ai-desktop/DESIGN.md](ai-desktop/DESIGN.md) 第 5、6 节（A7 来源） |
@@ -35,7 +35,7 @@
 
 | 期 | 内容 | 交付物 | 验收 |
 |---|---|---|---|
-| **S1 身份层地基** | `Principal { id, kind: fixture|real, display_name }` 服务端抽象；axum 中间件统一解析：真人经浏览器会话（HttpOnly cookie + Origin 校验，B1），夹具头 `x-desktop-principal` 仅在显式开启的测试模式生效（B4 测试身份标注保留）；现有 `principal_or_local` / desktop_acl 的取身份逻辑收敛到该层（行为兼容，测试不放松） | `server/src/identity.rs` + 中间件；RT-IDEN-01（夹具与真人解析）、RT-IDEN-02（生产模式拒绝夹具头） | 既有 ACL/记忆作用域用例全绿（行为兼容） |
+| **S1 身份层地基** | `Principal { id, kind: fixture|real, display_name }` 服务端抽象；axum 中间件统一解析：真人经浏览器会话（HttpOnly cookie + Origin 校验，B1），夹具头 `x-desktop-principal` 仅在显式开启的测试模式生效（B4 测试身份标注保留）；现有 `principal_or_local` / desktop_acl 的取身份逻辑收敛到该层（行为兼容，测试不放松） | `server/src/identity.rs` + 中间件；RT-IDEN-01（夹具与真人解析）、RT-IDEN-02（生产模式不采信夹具头，落地口径见决定 [2026-12-03-identity-s1-fixture-header-untrusted](decisions/2026-12-03-identity-s1-fixture-header-untrusted.md)） | 既有 ACL/记忆作用域用例全绿（行为兼容） |
 | **S2 授权范围与 A7 过滤** | `scopes` 契约化（read/approve/manage + 预留 org_scope 字段）；A7 过滤以一个通用策略入口落地：桌面读模型（会话、记忆、证据、任务）按 principal 过滤——desktop_acl 推广为通用 `authorize(principal, resource) -> Decision`；查询/引用/检索逐面接入 | 过滤中间件/查询参数注入；RT-IDEN-10～（逐面：未授权查询返回空/403 而非泄漏内容） | 契约 A7 上半（过滤）逐面用例 |
 | **S3 撤回与清理** | 权限撤回（ACL revoke 已有）→ 证据预览与缓存失效：撤回事件挂现有事件总线，读模型侧失效缓存 | RT-IDEN-20（撤回后预览不可访问、缓存条目失效） | 契约 A7 下半（清理） |
 | **S4 真实登录**（排期待契约「待决定 1」解除后单独立项） | 浏览器登录会话 → 真人 Principal（kind=real）；夹具身份迁移方案届时另定 | 登录端点 + 会话管理；A6 生产身份映射解锁 | 契约待决定 2 届时决策 |
@@ -60,3 +60,4 @@
 | 日期 | 变化 | 关联 |
 |---|---|---|
 | 2026-11-27 | 方案稿新建（#397 第 2 交付物，待批准） | #397、identity-and-approval 契约 |
+| 2026-12-03 | 用户批准；S1 落地（`identity.rs` + 中间件 + 取身份收敛，RT-IDEN-01/02）；「拒绝夹具头」落地口径定为**不采信**（UI 正常模式也发该头，403 会打断正常使用），见决定 [2026-12-03-identity-s1-fixture-header-untrusted](decisions/2026-12-03-identity-s1-fixture-header-untrusted.md)；依赖夹具头的既有测试显式开启 `test_fixtures`（断言不变） | #397、决定 2026-12-03-identity-s1-fixture-header-untrusted |
