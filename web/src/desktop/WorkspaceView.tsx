@@ -39,7 +39,8 @@ export function WorkspaceView({ taskId, onBack, onOpenEvidence, onOpenSettings, 
   const [showHandoff, setShowHandoff] = useState(false);
   const [showAccept, setShowAccept] = useState(false);
   // UXFIX-E（INTENT-014）：任务信息与执行摘要按 Task ID 读取真实任务；夹具任务保留模拟内容
-  const isFixture = FIXTURE_TASK_IDS.has(taskId);
+  // #596 U-03：夹具任务的模拟内容只在测试模式出现；正式模式一律读真实任务，读不到就明确报错（CH-P3）
+  const isFixture = testFixtures && FIXTURE_TASK_IDS.has(taskId);
   const [realTask, setRealTask] = useState<RealTaskState>("loading");
 
   useEffect(() => {
@@ -265,7 +266,8 @@ export function WorkspaceView({ taskId, onBack, onOpenEvidence, onOpenSettings, 
           {showAccept && <AcceptMockPanel taskId={taskId} />}
             </>
           )}
-          <p className="workspace-hint">草稿与作用域按 Task 隔离（A2）。</p>
+          {/* #596 U-03：开发说明只在测试模式出现 */}
+          {testFixtures && <p className="workspace-hint">草稿与作用域按 Task 隔离（A2）。</p>}
           </div>
           {/* UXFIX（#520 M10）：key=taskId 切任务强制重挂载，杜绝旧任务状态串入 */}
           <WorkspaceComposer key={taskId} taskId={taskId} />

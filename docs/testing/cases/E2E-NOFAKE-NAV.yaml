@@ -1,0 +1,22 @@
+{
+  "id": "E2E-NOFAKE-NAV",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "界面减法（#596，第一批：假数据与开发说明）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-NOFAKE-NAV",
+    "ai-desktop",
+    "正式配置启动（test_fixtures=false，无任何夹具任务）",
+    "打开首页，查看左栏「最近」",
+    "左栏不出现写死的 SMT-03 与 TASK-2026-018 入口（#596 U-02）"
+  ],
+  "raw": "| E2E-NOFAKE-NAV | ai-desktop | 正式配置启动（test_fixtures=false，无任何夹具任务） | 打开首页，查看左栏「最近」 | 左栏不出现写死的 SMT-03 与 TASK-2026-018 入口（#596 U-02） |"
+}

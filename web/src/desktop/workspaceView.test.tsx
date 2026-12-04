@@ -52,6 +52,29 @@ describe("WorkspaceView 测试控件门控", () => {
   });
 });
 
+describe("WorkspaceView 开发说明门控（#596 U-03）", () => {
+  // 加载真实任务失败时走错误态；这里只关心文字里不得出现开发说明
+  const stubFetchFail = () => vi.stubGlobal("fetch", vi.fn(async () => ({ ok: false, status: 404, json: async () => ({}) })));
+  const DEV_TEXT = ["Mock", "O-Agent", "（模拟）", "（A2）"];
+
+  it("正式模式（testFixtures=false）：夹具任务号与普通任务号都不出现开发说明", async () => {
+    stubFetchFail();
+    for (const id of ["TASK-2026-018", "TASK-REAL-1"]) {
+      const { container, unmount } = render(<WorkspaceView taskId={id} onBack={() => {}} />);
+      await waitFor(() => expect(container.querySelector('[data-testid="workspace-input"]')).not.toBeNull());
+      for (const t of DEV_TEXT) expect(container.textContent, `${id} 出现 ${t}`).not.toContain(t);
+      unmount();
+    }
+  });
+
+  it("测试模式开启：夹具任务保留模拟内容（现有 E2E 路径不变）", () => {
+    stubFetchFail();
+    const { container } = render(<WorkspaceView taskId="TASK-2026-018" onBack={() => {}} testFixtures={true} />);
+    expect(container.textContent).toContain("桌面首页 Mock");
+    expect(container.textContent).toContain("（A2）");
+  });
+});
+
 describe("EvidencePanel 测试控件门控", () => {
   const base = {
     taskId: "TASK-2026-018",

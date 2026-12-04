@@ -685,13 +685,16 @@ export default function App() {
         </button>
         <p className="sidebar-label">最近</p>
         <nav className="conv-list" aria-label="最近工作">
-          <button
-            type="button"
-            className={`conv-item ${mainView === "workspace" && workspaceTaskId === SMT03_TASK_ID ? "active" : ""}`}
-            onClick={() => openWorkspace(SMT03_TASK_ID)}
-          >
-            SMT-03 · {SMT03_TASK_ID}
-          </button>
+          {/* #596 U-02：写死的 SMT-03 夹具入口只在测试模式出现，正式界面不显示 */}
+          {testFixtures && (
+            <button
+              type="button"
+              className={`conv-item ${mainView === "workspace" && workspaceTaskId === SMT03_TASK_ID ? "active" : ""}`}
+              onClick={() => openWorkspace(SMT03_TASK_ID)}
+            >
+              SMT-03 · {SMT03_TASK_ID}
+            </button>
+          )}
           {conversations.map((c) => (
             <button
               key={c.id}
