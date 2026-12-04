@@ -179,6 +179,64 @@ c("mt-05", "就是上周那份 reports/q-week45.md，把结论改简洁一点", 
 c("mt-06", "那它和 TCP 比呢？", "respond", ["multi-turn", "knowledge"],
   history=[{"role": "user", "content": "QUIC 是什么？"}, {"role": "assistant", "content": "QUIC 是基于 UDP 的传输协议……"}])
 
+# ---- #397 P1 补样（2026-12-04，再平衡：clarify 9→23、follow_up 5→16；标注口径同 HEADER）----
+# clarify：对象或动作欠指定，任何默认都无法解析；不带上下文夹具
+c("clar-20", "把格式调一下", "clarify", ["clarify"], note="什么格式、调成什么样")
+c("clar-21", "把最近那个任务跑得快一点", "clarify", ["clarify"], note="无上文夹具，'那个任务'不可解析（smoke 实测：泛指性能抱怨会被给通用建议，需指代不可解析才构成 clarify）")
+c("clar-22", "加个导出功能", "clarify", ["clarify"], note="从哪导到哪、什么格式")
+c("clar-23", "那个报表不对", "clarify", ["clarify"], note="哪份报表、哪里不对")
+c("clar-24", "系统有点问题", "clarify", ["clarify"], note="什么问题、什么系统")
+c("clar-25", "帮我弄个看板", "clarify", ["clarify"], note="看什么、给谁看")
+c("clar-26", "把上面的再改改", "clarify", ["clarify"], note="无上文夹具，指代不可解析")
+c("clar-27", "数据看起来怪怪的", "clarify", ["clarify"], note="哪里怪、哪份数据")
+c("clar-28", "优化一下流程", "clarify", ["clarify"], note="哪个流程、优化什么指标")
+c("clar-29", "昨天那个事怎么样了", "clarify", ["clarify"], note="指代不明且无活跃任务")
+c("clar-30", "写个脚本", "clarify", ["clarify"], note="干什么用的脚本")
+c("clar-31", "做个总结", "clarify", ["clarify"], note="总结什么对象")
+c("clar-32", "帮我接入", "clarify", ["clarify"], note="接入什么系统")
+c("clar-33", "这个不对，修一下", "clarify", ["clarify"], note="无上文，'这个'不可解析")
+# follow_up：引用活跃任务的取消 / 补充
+c("fu-20", "算了别跑了", "follow_up", ["follow-up"],
+  active_tasks=[{"id": "task-cache", "goal": "给 MES 接口加一层缓存", "role": "coding", "status": "RUNNING"}],
+  expect_task_id="task-cache", expect_follow_up_kind="cancel")
+c("fu-21", "把周报那个先停了", "follow_up", ["follow-up"],
+  active_tasks=[{"id": "task-cache", "goal": "给 MES 接口加一层缓存", "role": "coding", "status": "RUNNING"},
+                {"id": "task-weekly", "goal": "汇总本周质量数据，生成质量周报保存到 reports/weekly.md", "role": "general", "status": "RUNNING"}],
+  expect_task_id="task-weekly", expect_follow_up_kind="cancel", note="两个活跃任务中按对象消歧")
+c("fu-22", "排队那个先撤了", "follow_up", ["follow-up"],
+  active_tasks=[{"id": "task-cache", "goal": "给 MES 接口加一层缓存", "role": "coding", "status": "RUNNING"},
+                {"id": "task-idx", "goal": "重建检索索引", "role": "general", "status": "QUEUED"}],
+  expect_task_id="task-idx", expect_follow_up_kind="cancel", note="按状态消歧")
+c("fu-23", "这个任务不跑了", "follow_up", ["follow-up"],
+  active_tasks=[{"id": "task-mig", "goal": "迁移历史数据", "role": "general", "status": "RUNNING"}],
+  expect_task_id="task-mig", expect_follow_up_kind="cancel")
+c("fu-24", "先不生成放行单了", "follow_up", ["follow-up"],
+  active_tasks=[{"id": "task-release", "goal": "生成批次放行单", "role": "general", "status": "RUNNING"}],
+  expect_task_id="task-release", expect_follow_up_kind="cancel")
+c("fu-25", "超时时间改成 30 秒", "follow_up", ["follow-up"],
+  active_tasks=[{"id": "task-cache", "goal": "给 MES 接口加一层缓存", "role": "coding", "status": "RUNNING"}],
+  expect_task_id="task-cache", expect_follow_up_kind="supplement")
+c("fu-26", "也把上周的数据带上", "follow_up", ["follow-up"],
+  active_tasks=[{"id": "task-weekly", "goal": "汇总本周质量数据，生成质量周报保存到 reports/weekly.md", "role": "general", "status": "RUNNING"}],
+  expect_task_id="task-weekly", expect_follow_up_kind="supplement")
+c("fu-27", "输出改成 CSV 格式", "follow_up", ["follow-up"],
+  active_tasks=[{"id": "task-weekly", "goal": "汇总本周质量数据，生成质量周报保存到 reports/weekly.md", "role": "general", "status": "RUNNING"}],
+  expect_task_id="task-weekly", expect_follow_up_kind="supplement")
+c("fu-28", "缓存过期时间改成 30 秒", "follow_up", ["follow-up"],
+  active_tasks=[{"id": "task-cache", "goal": "给 MES 接口加一层缓存", "role": "coding", "status": "RUNNING"}],
+  expect_task_id="task-cache", expect_follow_up_kind="supplement")
+c("fu-29", "标题换成中文", "follow_up", ["follow-up"],
+  active_tasks=[{"id": "task-weekly", "goal": "汇总本周质量数据，生成质量周报保存到 reports/weekly.md", "role": "general", "status": "RUNNING"}],
+  expect_task_id="task-weekly", expect_follow_up_kind="supplement")
+c("fu-30", "把检测参数那条也加上", "follow_up", ["follow-up"],
+  active_tasks=[{"id": "task-stopline", "goal": "生成停线检查清单", "role": "general", "status": "RUNNING"}],
+  expect_task_id="task-stopline", expect_follow_up_kind="supplement")
+# respond / delegate：保持两类热度的小补样
+c("resp-20", "给我讲讲什么是零信任架构", "respond", ["knowledge"])
+c("resp-21", "写个防抖函数的示例给我看看", "respond", ["code-example"], note="示例代码在对话里给，不落盘")
+c("del-20", "统计 docs 目录下所有 .md 文件的行数，结果写到 linecount.md", "delegate", ["file", "doc"], "general", "L4", ["read_file", "write_file"],
+  note="精确统计+写文件，口径第 1 行")
+
 print(HEADER.rstrip())
 for line in out:
     print(line if isinstance(line, str) else json.dumps(line, ensure_ascii=False))
