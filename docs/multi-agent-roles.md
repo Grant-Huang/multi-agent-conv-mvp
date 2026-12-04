@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 |---|---|
 | 日期 | 2026-11-27 |
-| 状态 | **设计中（方案稿，待用户批准）**——批准后本行改为「有效」并按分期开工 |
+| 状态 | **有效**（2026-12-03 用户批准，按分期实施中：P1 已落地 #539；P2 身份 S1 实施中） |
 | 来源 | 派工 [Issue #397](https://github.com/Grant-Huang/multi-agent-conv-mvp/issues/397)（用户 2026-11-26 确认的[职责补全决定](decisions/2026-11-26-workstream-realignment.md)） |
 | 上位文档 | [INTEGRATION_PLAN.md](INTEGRATION_PLAN.md) 五线表（各线职责唯一权威描述，本文不复述）；[DESIGN.md](DESIGN.md) 第 0、5～9 节（分层与权威设计）；[ai-desktop/DESIGN.md](ai-desktop/DESIGN.md) 第 6 节（异步执行、证据与受控动作） |
 | 负责线 | 第 4 线（调度使用、路由效果、结果整合）；Agent/连接器接入与资料注入见五线表（第 5 线） |
