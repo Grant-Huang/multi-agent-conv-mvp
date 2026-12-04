@@ -28,7 +28,17 @@
    git config core.hooksPath scripts/lines/hooks
    ```
 
-   检查只在环境变量 `LINE_N`（本线线号）有值时生效，你自己开终端推送不受影响。定时任务由 `line-tick.sh` 设置；**手动打开的 Claude Code 会话**靠下一步 `settings.local.json` 里的 `"env": {"LINE_N": "3"}` 设置（Claude Code 把 `env` 带给会话及其启动的子进程，见 [settings-reference 的 env 条目](https://code.claude.com/docs/en/settings-reference)）。在 Cursor 里跑的线（第 2、10 线）不读这个文件，靠 CI 警告与巡检兜底；第 7 线在 MOM-MCP 仓库，不适用（[决定 2026-12-04-branch-per-issue](../../docs/decisions/2026-12-04-branch-per-issue.md) D-70、D-71）。
+   检查只在环境变量 `LINE_N`（本线线号）有值时生效，你自己开终端推送不受影响。定时任务由 `line-tick.sh` 设置；**手动打开的 Claude Code 会话**靠下一步 `settings.local.json` 里的 `"env": {"LINE_N": "3"}` 设置（Claude Code 把 `env` 带给会话及其启动的子进程，见 [settings-reference 的 env 条目](https://code.claude.com/docs/en/settings-reference)）。**在 Cursor 里跑的线**（第 2、10 线）不读这个文件，改在该线目录执行下面两条，把线号记在只属于这个工作目录的 git 设置里（推送前检查没有 `LINE_N` 时读它）：
+
+   ```bash
+   git config extensions.worktreeConfig true
+   ```
+
+   ```bash
+   git config --worktree agentnexus.line 2
+   ```
+
+   第一条开启“按工作目录分开的 git 设置”。不开的话，几条线若是同一仓库的 worktree，会共用同一个线号，互相干扰。如果仓库原来有 `core.bare` 或 `core.worktree` 设置，开启前先看 [git-worktree 文档](https://git-scm.com/docs/git-worktree) 的 CONFIGURATION FILE 一节。第 7 线在 MOM-MCP 仓库，不适用（[决定 2026-12-04-branch-per-issue](../../docs/decisions/2026-12-04-branch-per-issue.md) D-70～D-72）。
 
 2. **在该目录里交互地跑一次 `claude`**，确认 GitHub 命令行 `gh` 已登录、能正常查单。之后定时任务会接着这次的会话。
 

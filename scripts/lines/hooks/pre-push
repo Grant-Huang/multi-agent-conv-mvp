@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # 研发线推送前检查（决定 2026-12-04-branch-per-issue，D-65·3）。
 #
-# 只在设置了 LINE_N 时生效：line-tick.sh 启动各线的无人值守会话前会 export LINE_N=<线号>。
-# 用户自己手动推送（没有 LINE_N）一律放行，不受影响。
+# 只在能确定本线线号时生效：环境变量 LINE_N（line-tick.sh 会 export；手动的 Claude Code 会话
+# 由 .claude/settings.local.json 的 env 设置），或本工作目录的 git 设置 agentnexus.line（D-72）。
+# 都没有时一律放行，用户在项目主目录手动推送不受影响。
 #
 # 安装（每条线的工作目录执行一次，见 scripts/lines/README.md 第 2 节）：
 #   git config core.hooksPath scripts/lines/hooks
@@ -17,6 +18,12 @@
 # 本检查只读 git 状态、不写任何东西，无子进程常驻，无需超时与清理。
 set -uo pipefail
 
+# 线号来源（D-72）：先看环境变量 LINE_N（line-tick.sh 与 Claude Code 的 settings.local.json 设置）；
+# 没有时读本工作目录的 git 设置 agentnexus.line（给 Cursor 等不读 Claude Code 设置的线用，
+# 用 `git config --worktree` 设置，只影响该工作目录）。两者都没有：不检查。
+if [ -z "${LINE_N:-}" ]; then
+  LINE_N="$(git config --get agentnexus.line 2>/dev/null || true)"
+fi
 [ -n "${LINE_N:-}" ] || exit 0
 [[ "$LINE_N" =~ ^[0-9]+$ ]] || exit 0
 
