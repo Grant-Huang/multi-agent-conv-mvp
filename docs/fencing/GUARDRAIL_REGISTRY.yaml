@@ -18,9 +18,9 @@ schema_version: 1
 repo: Grant-Huang/multi-agent-conv-mvp
 default_branch: master
 last_audit:
-  baseline_sha: "33b2d05"
-  checked_at: "2026-11-24"
-  by: "Claude Code 会话（更新 GR-2-DOC-LINT、GR-4-NIGHTLY-E2E；初次登记 2026-11-21 于 152ea0d）"
+  baseline_sha: "9f6eeca4"
+  checked_at: "2026-12-04"
+  by: "第 2 线（按 docs/review/2026-12-04.md 复核到期项；初次登记 2026-11-21 于 152ea0d）"
   unknowns:
     - "分支保护 / Rulesets 的实际设置（必需检查、审批数、是否允许绕过）"
     - "开发 agent 是否已有独立身份（BOT_IDENTITY 阶段 2）"
@@ -43,7 +43,7 @@ guardrails:
     positive_test: "登记的用例都存在时通过"
     negative_test: "check-map.test.mjs：unknown cases are rejected"
     exception: null
-    review_due: "2026-11-28"
+    review_due: "2026-12-11"
 
   - id: GR-1-PR-TEMPLATE
     layer: 1
@@ -59,7 +59,7 @@ guardrails:
     positive_test: null
     negative_test: null
     exception: null
-    review_due: "2026-11-28"
+    review_due: "2026-12-11"
 
   # ---------- 第二层：产品知识与架构契约 ----------
   - id: GR-2-DOC-LINT
@@ -103,7 +103,7 @@ guardrails:
     positive_test: null
     negative_test: null
     exception: null
-    review_due: "2026-11-28"
+    review_due: "2026-12-11"
 
   # ---------- 第三层：开发执行与隔离 ----------
   - id: GR-3-CHANGE-SIZE
@@ -121,7 +121,7 @@ guardrails:
     positive_test: "小改动 pass"
     negative_test: "超阈值 warn"
     exception: null
-    review_due: "2026-11-28"
+    review_due: "2026-12-11"
 
   - id: GR-3-HIGH-RISK-STOP
     layer: 3
@@ -137,7 +137,7 @@ guardrails:
     positive_test: null
     negative_test: null
     exception: null
-    review_due: "2026-11-28"
+    review_due: "2026-12-11"
 
   - id: GR-3-SECRETS-DEPS
     layer: 3
@@ -154,7 +154,7 @@ guardrails:
     positive_test: "无凭据、无高危漏洞时通过"
     negative_test: "NOT_VERIFIED（未见用含假凭据的提交验证 gitleaks 会拦）"
     exception: null
-    review_due: "2026-11-28"
+    review_due: "2026-12-11"
 
   - id: GR-3-WIP-LIMIT
     layer: 3
@@ -188,7 +188,7 @@ guardrails:
     positive_test: "正常提交通过"
     negative_test: "NOT_VERIFIED（必需检查能否阻止合并取决于分支保护）"
     exception: null
-    review_due: "2026-11-28"
+    review_due: "2026-12-11"
 
   - id: GR-4-WEB
     layer: 4
@@ -205,7 +205,7 @@ guardrails:
     positive_test: "正常提交通过"
     negative_test: "NOT_VERIFIED"
     exception: null
-    review_due: "2026-11-28"
+    review_due: "2026-12-11"
 
   - id: GR-4-PYTHON
     layer: 4
@@ -221,7 +221,7 @@ guardrails:
     positive_test: "正常提交通过"
     negative_test: "NOT_VERIFIED"
     exception: null
-    review_due: "2026-11-28"
+    review_due: "2026-12-11"
 
   - id: GR-4-INJECTION-SCAN
     layer: 4
@@ -237,12 +237,12 @@ guardrails:
     positive_test: "test_cli_clean_change_passes"
     negative_test: "test_cli_blocks_hidden_unicode_and_reports_location"
     exception: null
-    review_due: "2026-11-28"
+    review_due: "2026-12-11"
 
   - id: GR-4-NIGHTLY-E2E
     layer: 4
     objective: "每晚在 master 上跑浏览器端到端（npm run verify）"
-    enforcement: ".github/workflows/nightly-e2e.yml 定时（UTC 10:30）；不阻断"
+    enforcement: ".github/workflows/nightly-e2e.yml（外部 08:23 UTC 触发，兜底 cron 09:17 UTC）；不阻断 PR"
     schedule: [daily]
     owner: "用户"
     status: pilot-warning
@@ -251,16 +251,12 @@ guardrails:
       - "定时运行 2026-11-20～11-23 连续 4 次失败：run 44795474606、44931610796、…、45277117267"
       - "根因一（编译层，已修）：#249 在 web/e2e/ 留下未用变量，tsc -p e2e/tsconfig.json 报 TS6133（Q-T87-01）；PR CI 未跑 e2e 类型检查（Q-T87-02）。PR #259 修复并把 e2e 类型检查纳入 npm run typecheck"
       - "根因二（运行期，未修）：本地 npm run verify 90 passed / 2 failed（E2E-MOBILE = Q-T65-01；E2E-ADREAD 新发现），origin/master 上同样失败（PR #259 验证证据）"
-    last_verified: "2026-11-24"
+      - "2026-12-04 夜间 run 47394410752 通过（提交 3ef28bdf，npm run verify 131 passed）。#605 合入后，E2E-UX01-I6、E2E-MOBILE、E2E-ADLAYOUT-CHU7 不再失败。只过了一晚，状态仍是 pilot-warning。"
+    last_verified: "2026-12-04"
     positive_test: null
     negative_test: null
-    exception:
-      kind: "持续失败未处理"
-      owner: "用户"
-      reason: "见 GAP_ANALYSIS.md G15；编译层已修，运行期 2 例待桌面线修复"
-      mitigation: "PR 级的 web 作业（含 e2e 类型检查）与本地 verify 仍在"
-      expires_at: "2026-11-28"
-    review_due: "2026-11-28"
+    exception: null
+    review_due: "2026-12-11"
 
   - id: GR-4-CI-TIERS
     layer: 4
@@ -310,7 +306,7 @@ guardrails:
     positive_test: null
     negative_test: null
     exception: null
-    review_due: "2026-11-28"
+    review_due: "2026-12-11"
 
   - id: GR-5-SHADOW-REVIEW
     layer: 5
@@ -332,7 +328,7 @@ guardrails:
       reason: "积累误报数据后再决定是否升级（SHADOW_REVIEW.md）"
       mitigation: "每晚评审事后补审"
       expires_at: null
-    review_due: "2026-11-28"
+    review_due: "2026-12-11"
 
   # ---------- 第六层：风险分级与授权审批 ----------
   - id: GR-6-RISK-CLASSIFY
@@ -349,7 +345,7 @@ guardrails:
     positive_test: "docs 改动判 L0"
     negative_test: "治理文件改动判 L3"
     exception: null
-    review_due: "2026-11-28"
+    review_due: "2026-12-11"
 
   - id: GR-6-CODEOWNERS-APPROVAL
     layer: 6
@@ -371,7 +367,7 @@ guardrails:
       reason: "BOT_IDENTITY 阶段 2 未完成"
       mitigation: "用户在对话中明确批准 L3 改动后再合并"
       expires_at: null
-    review_due: "2026-11-28"
+    review_due: "2026-12-11"
 
   - id: GR-6-BRANCH-PROTECTION
     layer: 6
@@ -388,7 +384,7 @@ guardrails:
     positive_test: null
     negative_test: "待做：用一个故意失败的 PR 确认无法合并"
     exception: null
-    review_due: "2026-11-28"
+    review_due: "2026-12-11"
 
   - id: GR-6-MERGE-QUEUE
     layer: 6
