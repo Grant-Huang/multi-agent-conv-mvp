@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADSNAP-03",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop T-82 首页快照（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADSNAP-03",
+    "ai-desktop",
+    "harness",
+    "`POST .../snapshot/fixture/reset` 连续两次，各自再 `GET /snapshot`",
+    "每次均含 `card-smt-03`（种子可复现、reset 幂等）"
+  ],
+  "raw": "| RT-ADSNAP-03 | ai-desktop | harness | `POST .../snapshot/fixture/reset` 连续两次，各自再 `GET /snapshot` | 每次均含 `card-smt-03`（种子可复现、reset 幂等） |",
+  "line": 762,
+  "map_ord": {
+    "ai-desktop": 15
+  }
+}

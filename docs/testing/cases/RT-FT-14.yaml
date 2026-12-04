@@ -1,0 +1,24 @@
+{
+  "id": "RT-FT-14",
+  "feature": "front-thinking",
+  "kind": "integration",
+  "group": "FT.5 类别拆成两个是/否问题（实现前定义，2026-11-18）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-FT-14",
+    "front-thinking",
+    "route_class_questions = true；模型依次回答 (否,否)、(是,否)、(否,是)、(是,是)",
+    "路由结果的类别依次为 L1、L2、L3、L4"
+  ],
+  "raw": "| RT-FT-14 | front-thinking | route_class_questions = true；模型依次回答 (否,否)、(是,否)、(否,是)、(是,是) | 路由结果的类别依次为 L1、L2、L3、L4 |",
+  "line": 310,
+  "map_ord": {
+    "front-thinking": 13
+  }
+}

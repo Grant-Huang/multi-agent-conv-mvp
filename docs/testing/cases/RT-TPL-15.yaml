@@ -1,0 +1,26 @@
+{
+  "id": "RT-TPL-15",
+  "feature": "templates",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-TPL-15",
+    "templates",
+    "已拆分且分支仍在跑",
+    "取消 parent",
+    "子 ACTIVE→CANCELLED；不新建 join；parent CANCELLED"
+  ],
+  "raw": "| RT-TPL-15 | templates | 已拆分且分支仍在跑 | 取消 parent | 子 ACTIVE→CANCELLED；不新建 join；parent CANCELLED |",
+  "line": 89,
+  "map_ord": {
+    "templates": 14
+  }
+}

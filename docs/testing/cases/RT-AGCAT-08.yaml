@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGCAT-08",
+  "feature": "agent-catalog",
+  "kind": "integration",
+  "group": "Agent 目录与握手检测（AG.1，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGCAT-08",
+    "agent-catalog",
+    "未知 id、非 ACP agent（general）；请求体附带 command 字段",
+    "未知和非 ACP 返回 404；带 command 的请求被拒绝，命令未被执行"
+  ],
+  "raw": "| RT-AGCAT-08 | agent-catalog | 未知 id、非 ACP agent（general）；请求体附带 command 字段 | 未知和非 ACP 返回 404；带 command 的请求被拒绝，命令未被执行 |",
+  "line": 278,
+  "map_ord": {
+    "agent-catalog": 7
+  }
+}

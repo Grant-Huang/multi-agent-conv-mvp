@@ -1,0 +1,26 @@
+{
+  "id": "RT-RMAT-01",
+  "feature": "conversation-memory",
+  "kind": "integration",
+  "group": "路由路径会话资料线索 conversation-memory S5-route（2026-11-24 用户确认沿用 S4 拍板：极简清单 / 默认开 / 独立开关 / 先合入后跑 E0 对比）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-RMAT-01",
+    "conversation-memory",
+    "回执出窗 + 相关委派续问",
+    "handle_message",
+    "route_decision 请求的 user 内容含「会话资料线索」段与任务 id"
+  ],
+  "raw": "| RT-RMAT-01 | conversation-memory | 回执出窗 + 相关委派续问 | handle_message | route_decision 请求的 user 内容含「会话资料线索」段与任务 id |",
+  "line": 1149,
+  "map_ord": {
+    "conversation-memory": 34
+  }
+}

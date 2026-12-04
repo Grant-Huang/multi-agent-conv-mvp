@@ -1,0 +1,24 @@
+{
+  "id": "RT-FIXC-01",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop T-95 夹具门控与事件去重（运行时 / HTTP，FIX-C/H4）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-FIXC-01",
+    "ai-desktop",
+    "连续两次 `POST /resume/fixture/seed`",
+    "两次各产生独立会话；`after_cursor`/事件编号每次生成不重复；各自会话 2 条事件全部落库可回放（H4 主断言）；第二会话用自己的 after_cursor 订阅 **200**"
+  ],
+  "raw": "| RT-FIXC-01 | ai-desktop | 连续两次 `POST /resume/fixture/seed` | 两次各产生独立会话；`after_cursor`/事件编号每次生成不重复；各自会话 2 条事件全部落库可回放（H4 主断言）；第二会话用自己的 after_cursor 订阅 **200** |",
+  "line": 778,
+  "map_ord": {
+    "ai-desktop": 39
+  }
+}

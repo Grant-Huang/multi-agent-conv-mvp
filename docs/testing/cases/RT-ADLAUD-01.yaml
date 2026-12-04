@@ -1,0 +1,25 @@
+{
+  "id": "RT-ADLAUD-01",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop T-99 关联审计上云（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADLAUD-01",
+    "ai-desktop",
+    "任务 X",
+    "`POST /tasks/{id}/link-audits` 带 `{source:\"workspace\", action:\"link\"}`；再 POST `{action:\"revoke\"}`；`GET` 列表",
+    "两次均 **200** 且返回服务端生成的 `audit.id`；GET 按 created_at 升序返回 2 条，字段（task_id/source/action）一致"
+  ],
+  "raw": "| RT-ADLAUD-01 | ai-desktop | 任务 X | `POST /tasks/{id}/link-audits` 带 `{source:\"workspace\", action:\"link\"}`；再 POST `{action:\"revoke\"}`；`GET` 列表 | 两次均 **200** 且返回服务端生成的 `audit.id`；GET 按 created_at 升序返回 2 条，字段（task_id/source/action）一致 |",
+  "line": 752,
+  "map_ord": {
+    "ai-desktop": 50
+  }
+}

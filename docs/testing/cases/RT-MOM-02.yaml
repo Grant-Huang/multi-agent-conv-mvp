@@ -1,0 +1,26 @@
+{
+  "id": "RT-MOM-02",
+  "feature": "mom",
+  "kind": "integration",
+  "group": "每日审查修复验收（实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-MOM-02",
+    "mom",
+    "CLOSED 或 CANCELLED 案例",
+    "再次取消或关闭",
+    "终态不变，不新增终态事件"
+  ],
+  "raw": "| RT-MOM-02 | mom | CLOSED 或 CANCELLED 案例 | 再次取消或关闭 | 终态不变，不新增终态事件 |",
+  "line": 105,
+  "map_ord": {
+    "mom": 1
+  }
+}

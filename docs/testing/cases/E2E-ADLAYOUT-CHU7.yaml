@@ -1,0 +1,26 @@
+{
+  "id": "E2E-ADLAYOUT-CHU7",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-ADLAYOUT-CHU7",
+    "ai-desktop",
+    "首页快照夹具；本地模拟模型",
+    "CH-U7（#321，INTENT-2026-020）：360/768/1024/1440 四宽度下测页面滚动；首页与工作区把内容区滚到底再滚到顶（展开执行构造溢出）；1024 宽会话页发消息后滚消息区",
+    "页面 scrollHeight ≤ 视口（无页面级滚动）；首页 S1 输入框与工作区输入框滚动前后位置不变且在视口内；会话页输入框位置不随消息区滚动变化"
+  ],
+  "raw": "| E2E-ADLAYOUT-CHU7 | ai-desktop | 首页快照夹具；本地模拟模型 | CH-U7（#321，INTENT-2026-020）：360/768/1024/1440 四宽度下测页面滚动；首页与工作区把内容区滚到底再滚到顶（展开执行构造溢出）；1024 宽会话页发消息后滚消息区 | 页面 scrollHeight ≤ 视口（无页面级滚动）；首页 S1 输入框与工作区输入框滚动前后位置不变且在视口内；会话页输入框位置不随消息区滚动变化 |",
+  "line": 652,
+  "map_ord": {
+    "ai-desktop": 2
+  }
+}

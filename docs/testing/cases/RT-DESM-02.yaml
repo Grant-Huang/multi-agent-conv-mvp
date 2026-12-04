@@ -1,0 +1,26 @@
+{
+  "id": "RT-DESM-02",
+  "feature": "des-factory",
+  "kind": "integration",
+  "group": "模拟工厂与 MCP 挂载（阶段⑤a-1）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DESM-02",
+    "des-factory",
+    "一个 MCP 服务与一个进程内服务",
+    "依次执行同一组调用：创建、推进、拉取事件、四个观测工具、下维修单、同键重试、调拨、推进、再拉取、读取标准答案",
+    "每一步 MCP 的 `structuredContent` 与进程内结果逐字节相同"
+  ],
+  "raw": "| RT-DESM-02 | des-factory | 一个 MCP 服务与一个进程内服务 | 依次执行同一组调用：创建、推进、拉取事件、四个观测工具、下维修单、同键重试、调拨、推进、再拉取、读取标准答案 | 每一步 MCP 的 `structuredContent` 与进程内结果逐字节相同 |",
+  "line": 588,
+  "map_ord": {
+    "des-factory": 11
+  }
+}

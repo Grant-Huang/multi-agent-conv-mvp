@@ -4,7 +4,7 @@
 |---|---|
 | 日期 | 2026-11-27 |
 | 来源 | 用户确认：<br>- 用户指出“合并 queue 好像不能控制交叉冲突”，并要求“你不要自己合并，由各线合并，但是你要找一下解决方案”；<br>- 对助手提出的三项（一用例一文件、过渡期 union 合并、巡检提醒冲突 PR）答复“3 个都可以”。<br>具体格式为助手建议、用户采纳 |
-| 状态 | 有效（设计已确认，待第 2 线实施） |
+| 状态 | 有效（2026-12-03 起按一用例一文件实施，见 #456） |
 | 影响范围 | `docs/testing/features.json`、`docs/testing/CASES.md`、`web/verification/check-map.mjs`、`check-experience.mjs`；根目录 `.gitattributes`；派工巡检；各线登记用例的方式 |
 | 相关设计 | [testing/CASE_REGISTRY.md](../testing/CASE_REGISTRY.md)（权威设计）；[fencing/INTEGRATION_PIPELINE.md](../fencing/INTEGRATION_PIPELINE.md) |
 
@@ -62,3 +62,4 @@
 | 日期 | 变化 | 关联 |
 |---|---|---|
 | 2026-11-27 | 新建 | 用户确认 |
+| 2026-12-03 | 第 2 线按本决定实施：用例与特性拆成目录，汇总改为生成物 | #456 |

@@ -1,0 +1,24 @@
+{
+  "id": "RT-ACPD-02",
+  "feature": "acp-discovery",
+  "kind": "integration",
+  "group": "ACP 自动发现预设（AG.0，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ACPD-02",
+    "acp-discovery",
+    "PATH 里只有一个无关的 `agent` 可执行文件，没有 cursor-agent",
+    "不出现 cursor 卡片"
+  ],
+  "raw": "| RT-ACPD-02 | acp-discovery | PATH 里只有一个无关的 `agent` 可执行文件，没有 cursor-agent | 不出现 cursor 卡片 |",
+  "line": 260,
+  "map_ord": {
+    "acp-discovery": 1
+  }
+}

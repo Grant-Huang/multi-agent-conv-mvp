@@ -1,0 +1,26 @@
+{
+  "id": "RT-INT-15",
+  "feature": "introspection",
+  "kind": "integration",
+  "group": "业务内省 INT（S7：模型解释 + DES 评测）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-INT-15",
+    "introspection",
+    "模型解释已开启；后台槽位不可用",
+    "内省需要解释",
+    "不排队；记 `introspection.job_skipped`（无槽位）；仍产出确定性结论且无解释文字"
+  ],
+  "raw": "| RT-INT-15 | introspection | 模型解释已开启；后台槽位不可用 | 内省需要解释 | 不排队；记 `introspection.job_skipped`（无槽位）；仍产出确定性结论且无解释文字 |",
+  "line": 921,
+  "map_ord": {
+    "introspection": 22
+  }
+}

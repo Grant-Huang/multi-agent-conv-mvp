@@ -1,0 +1,26 @@
+{
+  "id": "E2E-FEEDBACK",
+  "feature": "feedback",
+  "kind": "browser-e2e",
+  "group": "浏览器验收用例（实现前定义）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-FEEDBACK",
+    "feedback",
+    "已有可展开的完成任务（与用户消息关联）",
+    "任务卡展开 →「派错了」→ 选动作 → 保存",
+    "显示「已记下」；`POST /api/feedback` 成功"
+  ],
+  "raw": "| E2E-FEEDBACK | feedback | 已有可展开的完成任务（与用户消息关联） | 任务卡展开 →「派错了」→ 选动作 → 保存 | 显示「已记下」；`POST /api/feedback` 成功 |",
+  "line": 19,
+  "map_ord": {
+    "feedback": 0
+  }
+}

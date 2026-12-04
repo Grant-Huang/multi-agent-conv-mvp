@@ -1,0 +1,26 @@
+{
+  "id": "RT-UFND-03",
+  "feature": "conversation-memory",
+  "kind": "integration",
+  "group": "内省发现按需进入会话 conversation-memory 5.3（REQ-conversation-memory-04；2026-11-23 用户确认：确定性 bigram 匹配 / 待核实标注注入 / 过闸门即可候选 / 2 条独立计）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-UFND-03",
+    "conversation-memory",
+    "verdict=rejected 的匹配发现",
+    "相关续问",
+    "不注入（人工否决优先于算法）"
+  ],
+  "raw": "| RT-UFND-03 | conversation-memory | verdict=rejected 的匹配发现 | 相关续问 | 不注入（人工否决优先于算法） |",
+  "line": 1125,
+  "map_ord": {
+    "conversation-memory": 25
+  }
+}

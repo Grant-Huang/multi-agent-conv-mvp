@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADACCEPT-03",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADACCEPT-03",
+    "ai-desktop",
+    "已成功受理一次",
+    "同 `client_operation_id`、改正文再 POST",
+    "**409** `operation_conflict`；原消息与 `dispatch_count` 不变"
+  ],
+  "raw": "| RT-ADACCEPT-03 | ai-desktop | 已成功受理一次 | 同 `client_operation_id`、改正文再 POST | **409** `operation_conflict`；原消息与 `dispatch_count` 不变 |",
+  "line": 709,
+  "map_ord": {
+    "ai-desktop": 2
+  }
+}

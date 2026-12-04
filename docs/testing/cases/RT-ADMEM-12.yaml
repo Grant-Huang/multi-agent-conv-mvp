@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADMEM-12",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADMEM-12",
+    "ai-desktop",
+    "reset 后撤回 mem-1（#428）",
+    "`GET /memories?include_revoked=1`，再 `POST /memories/mem-1/restore`",
+    "默认列表不含 mem-1；include_revoked 中该条 `revoked=true`；restore 后默认列表重新含 mem-1"
+  ],
+  "raw": "| RT-ADMEM-12 | ai-desktop | reset 后撤回 mem-1（#428） | `GET /memories?include_revoked=1`，再 `POST /memories/mem-1/restore` | 默认列表不含 mem-1；include_revoked 中该条 `revoked=true`；restore 后默认列表重新含 mem-1 |",
+  "line": 739,
+  "map_ord": {
+    "ai-desktop": 34
+  }
+}

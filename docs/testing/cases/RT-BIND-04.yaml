@@ -1,0 +1,26 @@
+{
+  "id": "RT-BIND-04",
+  "feature": "mom",
+  "kind": "integration",
+  "group": "专家工作流节点绑定与模板晋升（E1-C 方案 B，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-BIND-04",
+    "mom",
+    "判断节点：有明确阈值/关键词，或没有",
+    "绑定",
+    "有明确规则时为 system（确定性规则）；否则为 agent_then_human（R4/R5）"
+  ],
+  "raw": "| RT-BIND-04 | mom | 判断节点：有明确阈值/关键词，或没有 | 绑定 | 有明确规则时为 system（确定性规则）；否则为 agent_then_human（R4/R5） |",
+  "line": 155,
+  "map_ord": {
+    "mom": 13
+  }
+}

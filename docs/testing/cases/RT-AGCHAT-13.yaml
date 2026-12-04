@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGCHAT-13",
+  "feature": "agent-chat",
+  "kind": "integration",
+  "group": "对话里管理助手（AG.4，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGCHAT-13",
+    "agent-chat",
+    "同上类输入，但开关关闭；模型若仍返回 delegate",
+    "不派发任务；回复明确引导去右侧「助手」页签（或打开 `agent_management`），并说明如何指定执行者（页签「设为默认」、`[agents.assign]`、确认卡）；不要求 @worker 私聊"
+  ],
+  "raw": "| RT-AGCHAT-13 | agent-chat | 同上类输入，但开关关闭；模型若仍返回 delegate | 不派发任务；回复明确引导去右侧「助手」页签（或打开 `agent_management`），并说明如何指定执行者（页签「设为默认」、`[agents.assign]`、确认卡）；不要求 @worker 私聊 |",
+  "line": 378,
+  "map_ord": {
+    "agent-chat": 12
+  }
+}

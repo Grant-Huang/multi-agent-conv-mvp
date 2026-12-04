@@ -1,0 +1,25 @@
+{
+  "id": "RT-ADAPPR-03",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop T-95 夹具门控与事件去重（运行时 / HTTP，FIX-C/H4）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADAPPR-03",
+    "ai-desktop",
+    "reset 后 reject",
+    "execute",
+    "拒绝（4xx）；execute_count=0"
+  ],
+  "raw": "| RT-ADAPPR-03 | ai-desktop | reset 后 reject | execute | 拒绝（4xx）；execute_count=0 |",
+  "line": 788,
+  "map_ord": {
+    "ai-desktop": 61
+  }
+}

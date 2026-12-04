@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGCFG-12",
+  "feature": "agent-config",
+  "kind": "integration",
+  "group": "托管配置、热注册与撤销（AG.2，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGCFG-12",
+    "agent-config",
+    "两个不同的修改同时确认",
+    "两个都生效；托管文件是完整的合法 TOML，包含两处修改"
+  ],
+  "raw": "| RT-AGCFG-12 | agent-config | 两个不同的修改同时确认 | 两个都生效；托管文件是完整的合法 TOML，包含两处修改 |",
+  "line": 342,
+  "map_ord": {
+    "agent-config": 11
+  }
+}

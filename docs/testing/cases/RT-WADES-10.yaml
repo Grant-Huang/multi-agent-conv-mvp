@@ -1,0 +1,26 @@
+{
+  "id": "RT-WADES-10",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M2 远程 DES 动作（断言已冻结；M2-1 Red）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WADES-10",
+    "world-adapter",
+    "已有 proposal；同 `(world_id, idempotency_key)`",
+    "并发 Execute；另测键同载荷异",
+    "只登记一次业务执行；键同载荷异 → `IDEMPOTENCY_CONFLICT`，可找回原 `execution_id`"
+  ],
+  "raw": "| RT-WADES-10 | world-adapter | 已有 proposal；同 `(world_id, idempotency_key)` | 并发 Execute；另测键同载荷异 | 只登记一次业务执行；键同载荷异 → `IDEMPOTENCY_CONFLICT`，可找回原 `execution_id` |",
+  "line": 1035,
+  "map_ord": {
+    "world-adapter": 18
+  }
+}

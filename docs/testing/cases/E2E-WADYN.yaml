@@ -1,0 +1,26 @@
+{
+  "id": "E2E-WADYN",
+  "feature": "world-adapter",
+  "kind": "browser-e2e",
+  "group": "M2 远程 DES 动作（断言已冻结；M2-1 Red）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-WADYN",
+    "world-adapter",
+    "远程动态 DES；已发生若干事件",
+    "批准维修等干预 → 再推进 → 观测",
+    "已发生事件前缀保持；未来事件改变；界面不含审核标准答案；与 RT-DES-08～11 / RT-DESC 相关覆盖对齐"
+  ],
+  "raw": "| E2E-WADYN | world-adapter | 远程动态 DES；已发生若干事件 | 批准维修等干预 → 再推进 → 观测 | 已发生事件前缀保持；未来事件改变；界面不含审核标准答案；与 RT-DES-08～11 / RT-DESC 相关覆盖对齐 |",
+  "line": 1029,
+  "map_ord": {
+    "world-adapter": 13
+  }
+}

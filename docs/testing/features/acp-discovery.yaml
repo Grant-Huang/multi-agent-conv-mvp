@@ -1,0 +1,10 @@
+{
+  "id": "acp-discovery",
+  "document": "docs/feature-map/features/agents.md",
+  "sources": [
+    "crates/agents/src/acp.rs",
+    "crates/runtime/src/lib.rs",
+    "crates/agents/src/util.rs"
+  ],
+  "coverage": "backend"
+}

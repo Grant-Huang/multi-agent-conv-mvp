@@ -1,0 +1,26 @@
+{
+  "id": "RT-INT-02",
+  "feature": "introspection",
+  "kind": "integration",
+  "group": "业务内省 INT（S8：同设备/同批次描述性共现）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-INT-02",
+    "introspection",
+    "多条 Case 共享同一非空 asset（或 batch）；另有不同键与单例；无根因/无 regressed",
+    "跑同设备/同批次共现内省",
+    "计数与回算一致；证据引用可解析；结论含「描述性共现，非根因」；样本不足只写「样本不足」；单例不产出；同批案例合并为一条；默认仅内省页不主动推送"
+  ],
+  "raw": "| RT-INT-02 | introspection | 多条 Case 共享同一非空 asset（或 batch）；另有不同键与单例；无根因/无 regressed | 跑同设备/同批次共现内省 | 计数与回算一致；证据引用可解析；结论含「描述性共现，非根因」；样本不足只写「样本不足」；单例不产出；同批案例合并为一条；默认仅内省页不主动推送 |",
+  "line": 928,
+  "map_ord": {
+    "introspection": 23
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADM-04",
+  "feature": "admission",
+  "kind": "integration",
+  "group": "Agent 准入与持续信任（E3 第 1 步：协议核心与持久化，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADM-04",
+    "admission",
+    "已激活 agent 完成大量任务",
+    "判定是否抽检",
+    "同一 seed、agent、任务结果确定；1 万个任务的抽中率在 0.17–0.23（默认 20%）；换 seed 抽中集合不同"
+  ],
+  "raw": "| RT-ADM-04 | admission | 已激活 agent 完成大量任务 | 判定是否抽检 | 同一 seed、agent、任务结果确定；1 万个任务的抽中率在 0.17–0.23（默认 20%）；换 seed 抽中集合不同 |",
+  "line": 174,
+  "map_ord": {
+    "admission": 3
+  }
+}

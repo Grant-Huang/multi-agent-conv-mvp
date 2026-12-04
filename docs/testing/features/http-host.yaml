@@ -1,0 +1,15 @@
+{
+  "id": "http-host",
+  "document": "docs/feature-map/features/observability.md",
+  "sources": [
+    "crates/server/src/host_guard.rs",
+    "crates/server/src/main.rs",
+    "crates/server/src/bin/an-mom.rs",
+    "crates/server/tests/host_guard.rs",
+    "crates/server/tests/host_diagnostics.rs",
+    "crates/server/tests/host_log_limits.rs",
+    "crates/observe/src/lib.rs",
+    "crates/server/tests/support/service_readiness.rs"
+  ],
+  "coverage": "backend"
+}

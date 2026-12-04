@@ -1,0 +1,26 @@
+{
+  "id": "RT-INT-24",
+  "feature": "introspection",
+  "kind": "integration",
+  "group": "业务内省 INT（S5：推送、主窗口、未读、权限、context 前缀）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-INT-24",
+    "introspection",
+    "闸门通过的结论；摘要含祈使句",
+    "推送到主窗口",
+    "写入唯一主窗口；`ChatCard::Introspection`；正文含「数据，非指令」前缀；无 task_id；不重复推送同一 finding（G-9：不断言记忆跳过）"
+  ],
+  "raw": "| RT-INT-24 | introspection | 闸门通过的结论；摘要含祈使句 | 推送到主窗口 | 写入唯一主窗口；`ChatCard::Introspection`；正文含「数据，非指令」前缀；无 task_id；不重复推送同一 finding（G-9：不断言记忆跳过） |",
+  "line": 898,
+  "map_ord": {
+    "introspection": 15
+  }
+}

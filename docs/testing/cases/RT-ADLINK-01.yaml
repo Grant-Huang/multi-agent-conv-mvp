@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADLINK-01",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADLINK-01",
+    "ai-desktop",
+    "已有会话与任务",
+    "`POST /api/desktop/v1/tasks/{id}/links` 带操作 ID",
+    "**201**；落库 link；同操作 ID 重放同一 `link_id`"
+  ],
+  "raw": "| RT-ADLINK-01 | ai-desktop | 已有会话与任务 | `POST /api/desktop/v1/tasks/{id}/links` 带操作 ID | **201**；落库 link；同操作 ID 重放同一 `link_id` |",
+  "line": 720,
+  "map_ord": {
+    "ai-desktop": 17
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADDRAFTS-03",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop T-86 草稿上云（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADDRAFTS-03",
+    "ai-desktop",
+    "已存 version=2、text=草稿A",
+    "`DELETE ...?sent_version=2`；再用 `sent_version=2` 重复 DELETE",
+    "第一次：text 清空、version=3、scope 保留；第二次：幂等不变化（仍是清空后状态）"
+  ],
+  "raw": "| RT-ADDRAFTS-03 | ai-desktop | 已存 version=2、text=草稿A | `DELETE ...?sent_version=2`；再用 `sent_version=2` 重复 DELETE | 第一次：text 清空、version=3、scope 保留；第二次：幂等不变化（仍是清空后状态） |",
+  "line": 771,
+  "map_ord": {
+    "ai-desktop": 37
+  }
+}

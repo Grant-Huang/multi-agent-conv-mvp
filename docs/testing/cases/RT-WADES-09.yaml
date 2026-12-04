@@ -1,0 +1,26 @@
+{
+  "id": "RT-WADES-09",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M2 远程 DES 动作（断言已冻结；M2-1 Red）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WADES-09",
+    "world-adapter",
+    "`with_des`；远程 case 与 `plan_revision`",
+    "Propose；再在修订/前置变化后用旧批准 Execute",
+    "Propose 绑定 case/`plan_revision`；过期或变化 → `APPROVAL_INVALID` / `PRECONDITION_FAILED`"
+  ],
+  "raw": "| RT-WADES-09 | world-adapter | `with_des`；远程 case 与 `plan_revision` | Propose；再在修订/前置变化后用旧批准 Execute | Propose 绑定 case/`plan_revision`；过期或变化 → `APPROVAL_INVALID` / `PRECONDITION_FAILED` |",
+  "line": 1034,
+  "map_ord": {
+    "world-adapter": 17
+  }
+}

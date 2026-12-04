@@ -1,0 +1,25 @@
+{
+  "id": "RT-ADVOICE-04",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop T-95 夹具门控与事件去重（运行时 / HTTP，FIX-C/H4）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADVOICE-04",
+    "ai-desktop",
+    "finalize 后 offline",
+    "as-text 同文",
+    "phase=offline；final_text 保留"
+  ],
+  "raw": "| RT-ADVOICE-04 | ai-desktop | finalize 后 offline | as-text 同文 | phase=offline；final_text 保留 |",
+  "line": 796,
+  "map_ord": {
+    "ai-desktop": 69
+  }
+}

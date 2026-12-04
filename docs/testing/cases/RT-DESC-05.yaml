@@ -1,0 +1,26 @@
+{
+  "id": "RT-DESC-05",
+  "feature": "des-factory",
+  "kind": "simulation",
+  "group": "模拟工厂连接器（阶段⑤a-2）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DESC-05",
+    "des-factory",
+    "同一配置分别在进程内与 MCP 模式创建",
+    "读取审核用标准答案；两边对同一案例记录同一根因假设并取审核报告",
+    "MCP 模式的标准答案与进程内相同（来自模拟工厂管理入口）；根因规则结果相同且为 pass"
+  ],
+  "raw": "| RT-DESC-05 | des-factory | 同一配置分别在进程内与 MCP 模式创建 | 读取审核用标准答案；两边对同一案例记录同一根因假设并取审核报告 | MCP 模式的标准答案与进程内相同（来自模拟工厂管理入口）；根因规则结果相同且为 pass |",
+  "line": 609,
+  "map_ord": {
+    "des-factory": 19
+  }
+}

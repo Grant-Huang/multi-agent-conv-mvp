@@ -1,0 +1,26 @@
+{
+  "id": "RT-DES-35",
+  "feature": "mom-des",
+  "kind": "simulation",
+  "group": "审查修复 2026-11-19：R-20261119-M2、M13、M14",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DES-35",
+    "mom-des",
+    "an-mom 服务配置了脚本审核替身，P0 DES 案例运行了两次 AI 审核（版本 a、b）（M14）",
+    "POST 人工结论：不带 `ai_version`；带 a；带 b",
+    "不带时返回 4xx；带 a 返回 409；带 b 返回 200，报告中 `human.ai_version` 为 b"
+  ],
+  "raw": "| RT-DES-35 | mom-des | an-mom 服务配置了脚本审核替身，P0 DES 案例运行了两次 AI 审核（版本 a、b）（M14） | POST 人工结论：不带 `ai_version`；带 a；带 b | 不带时返回 4xx；带 a 返回 409；带 b 返回 200，报告中 `human.ai_version` 为 b |",
+  "line": 561,
+  "map_ord": {
+    "mom-des": 31
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "RT-TPL-06",
+  "feature": "templates",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-TPL-06",
+    "templates",
+    "quote 的 damage 分支声明 verdict 与 hours",
+    "校验信封",
+    "字段齐全通过；缺字段或多字段均失败；branch_id 不一致失败"
+  ],
+  "raw": "| RT-TPL-06 | templates | quote 的 damage 分支声明 verdict 与 hours | 校验信封 | 字段齐全通过；缺字段或多字段均失败；branch_id 不一致失败 |",
+  "line": 55,
+  "map_ord": {
+    "templates": 5
+  }
+}

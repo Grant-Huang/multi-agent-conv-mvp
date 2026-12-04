@@ -1,0 +1,26 @@
+{
+  "id": "E2E-INTROLABEL",
+  "feature": "introspection",
+  "kind": "browser-e2e",
+  "group": "业务内省 INT（S6：HTTP + 前端）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-INTROLABEL",
+    "introspection",
+    "一条被压下的结论",
+    "查看未推送原因并标「该推」",
+    "显示原因；标注保存；未立即推送"
+  ],
+  "raw": "| E2E-INTROLABEL | introspection | 一条被压下的结论 | 查看未推送原因并标「该推」 | 显示原因；标注保存；未立即推送 |",
+  "line": 912,
+  "map_ord": {
+    "introspection": 1
+  }
+}

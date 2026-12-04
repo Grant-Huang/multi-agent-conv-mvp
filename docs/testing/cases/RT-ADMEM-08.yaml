@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADMEM-08",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADMEM-08",
+    "ai-desktop",
+    "两个全新库各起一个服务；库一纠错 mem-1",
+    "读库二的 `mem-1`",
+    "库二保持种子态：mem-1 为种子正文（进程状态不跨库泄漏）"
+  ],
+  "raw": "| RT-ADMEM-08 | ai-desktop | 两个全新库各起一个服务；库一纠错 mem-1 | 读库二的 `mem-1` | 库二保持种子态：mem-1 为种子正文（进程状态不跨库泄漏） |",
+  "line": 734,
+  "map_ord": {
+    "ai-desktop": 31
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "RT-INT-21",
+  "feature": "introspection",
+  "kind": "integration",
+  "group": "业务内省 INT（S5：推送、主窗口、未读、权限、context 前缀）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-INT-21",
+    "introspection",
+    "非运营负责人 / 运营负责人",
+    "校验 `is_operator` / `ensure_operator_with`",
+    "非运营拒绝（测试注入）；运营通过；生产路径恒为运营"
+  ],
+  "raw": "| RT-INT-21 | introspection | 非运营负责人 / 运营负责人 | 校验 `is_operator` / `ensure_operator_with` | 非运营拒绝（测试注入）；运营通过；生产路径恒为运营 |",
+  "line": 897,
+  "map_ord": {
+    "introspection": 14
+  }
+}

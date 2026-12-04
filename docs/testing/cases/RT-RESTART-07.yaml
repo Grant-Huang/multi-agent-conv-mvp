@@ -1,0 +1,26 @@
+{
+  "id": "RT-RESTART-07",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "重启语义（WP7 / G08 / GS6 重启分支；用例冻结；实现只改业务代码）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-RESTART-07",
+    "restart",
+    "单任务（非模板家族）QUEUED 跨重启；开关默认开",
+    "同库重启",
+    "任务重新排队并执行至终态；事件含「重新排队」（WP7 方案 C）"
+  ],
+  "raw": "| RT-RESTART-07 | restart | 单任务（非模板家族）QUEUED 跨重启；开关默认开 | 同库重启 | 任务重新排队并执行至终态；事件含「重新排队」（WP7 方案 C） |",
+  "line": 953,
+  "map_ord": {
+    "ai-desktop": 76
+  }
+}

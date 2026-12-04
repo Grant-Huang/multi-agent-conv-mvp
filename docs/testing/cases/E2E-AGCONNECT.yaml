@@ -1,0 +1,24 @@
+{
+  "id": "E2E-AGCONNECT",
+  "feature": "agent-ui",
+  "kind": "browser-e2e",
+  "group": "助手页签与卡片（AG.3，实现前定义）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-AGCONNECT",
+    "agent-ui",
+    "Claude Code 一行点\"接入\"，在确认卡上确认",
+    "确认卡说明将会发生什么并显示将执行的命令；结果卡显示已接入和检测结果\"已连通\"；该行变为已接入"
+  ],
+  "raw": "| E2E-AGCONNECT | agent-ui | Claude Code 一行点\"接入\"，在确认卡上确认 | 确认卡说明将会发生什么并显示将执行的命令；结果卡显示已接入和检测结果\"已连通\"；该行变为已接入 |",
+  "line": 356,
+  "map_ord": {
+    "agent-ui": 4
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "E2E-RESTART",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "重启语义（WP7 / G08 / GS6 重启分支；用例冻结；实现只改业务代码）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-RESTART",
+    "ai-desktop",
+    "干净浏览器 · 桌面首页；harness 同库重启",
+    "S1 委派任务 A；A 在执行中重启服务；重连回原会话；再委派 B 走到待验收，重启后「判定通过」",
+    "A FAILED 且会话见含重启原因的失败交付；B 重启后判定通过仍 COMPLETED；重连后仍在原会话（GS6 重启分支）"
+  ],
+  "raw": "| E2E-RESTART | ai-desktop | 干净浏览器 · 桌面首页；harness 同库重启 | S1 委派任务 A；A 在执行中重启服务；重连回原会话；再委派 B 走到待验收，重启后「判定通过」 | A FAILED 且会话见含重启原因的失败交付；B 重启后判定通过仍 COMPLETED；重连后仍在原会话（GS6 重启分支） |",
+  "line": 958,
+  "map_ord": {
+    "ai-desktop": 34
+  }
+}

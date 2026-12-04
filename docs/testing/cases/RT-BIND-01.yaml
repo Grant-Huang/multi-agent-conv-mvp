@@ -1,0 +1,26 @@
+{
+  "id": "RT-BIND-01",
+  "feature": "mom",
+  "kind": "integration",
+  "group": "专家工作流节点绑定与模板晋升（E1-C 方案 B，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-BIND-01",
+    "mom",
+    "审批节点（带角色、SLA 时限、超时边）",
+    "绑定",
+    "执行者为 human；闸门类型 approval，审批人=角色、时限取自 SLA、升级对象取自超时边；永不为 agent/system（R1）"
+  ],
+  "raw": "| RT-BIND-01 | mom | 审批节点（带角色、SLA 时限、超时边） | 绑定 | 执行者为 human；闸门类型 approval，审批人=角色、时限取自 SLA、升级对象取自超时边；永不为 agent/system（R1） |",
+  "line": 152,
+  "map_ord": {
+    "mom": 10
+  }
+}

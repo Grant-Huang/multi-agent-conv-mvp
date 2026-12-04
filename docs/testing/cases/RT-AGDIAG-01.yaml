@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGDIAG-01",
+  "feature": "agent-diagnose",
+  "kind": "integration",
+  "group": "助手排查：规则库与本机体检（AG.5 第 1、2 层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGDIAG-01",
+    "agent-diagnose",
+    "已安装的 claude-agent-acp 启动时向错误输出写\"env: node: No such file or directory\"并退出",
+    "检测分类为缺依赖；命中\"找不到 Node.js\"规则，给出大白话解释和安装步骤"
+  ],
+  "raw": "| RT-AGDIAG-01 | agent-diagnose | 已安装的 claude-agent-acp 启动时向错误输出写\"env: node: No such file or directory\"并退出 | 检测分类为缺依赖；命中\"找不到 Node.js\"规则，给出大白话解释和安装步骤 |",
+  "line": 390,
+  "map_ord": {
+    "agent-diagnose": 0
+  }
+}

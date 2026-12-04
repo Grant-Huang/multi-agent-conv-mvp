@@ -1,0 +1,26 @@
+{
+  "id": "E2E-ADASR-02",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-ADASR-02",
+    "ai-desktop",
+    "media=real；asr=remote；无 URL/密钥",
+    "开麦",
+    "回退 webspeech/harness；可见「真钥另验」提示；仍可 ASR 注入并关联"
+  ],
+  "raw": "| E2E-ADASR-02 | ai-desktop | media=real；asr=remote；无 URL/密钥 | 开麦 | 回退 webspeech/harness；可见「真钥另验」提示；仍可 ASR 注入并关联 |",
+  "line": 696,
+  "map_ord": {
+    "ai-desktop": 25
+  }
+}

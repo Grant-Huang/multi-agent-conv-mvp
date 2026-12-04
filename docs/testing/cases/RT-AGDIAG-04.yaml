@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGDIAG-04",
+  "feature": "agent-diagnose",
+  "kind": "integration",
+  "group": "助手排查：规则库与本机体检（AG.5 第 1、2 层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGDIAG-04",
+    "agent-diagnose",
+    "ZCode 的凭证文件存在但不可读；另一次凭证文件不存在",
+    "不可读时检查结果仍为\"存在\"（只看是否存在，不读内容）；不存在时命中\"缺少 ZCode 登录凭证\"规则"
+  ],
+  "raw": "| RT-AGDIAG-04 | agent-diagnose | ZCode 的凭证文件存在但不可读；另一次凭证文件不存在 | 不可读时检查结果仍为\"存在\"（只看是否存在，不读内容）；不存在时命中\"缺少 ZCode 登录凭证\"规则 |",
+  "line": 393,
+  "map_ord": {
+    "agent-diagnose": 3
+  }
+}

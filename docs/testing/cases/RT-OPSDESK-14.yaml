@@ -1,0 +1,26 @@
+{
+  "id": "RT-OPSDESK-14",
+  "feature": "ops-desk",
+  "kind": "integration",
+  "group": "运营桌面与运营频道 D0/D1（用例草案，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-OPSDESK-14",
+    "ops-desk",
+    "同一引擎两个待批准案例；发布器未 tick 前其中一个已被批准并执行（stage 已到 VERIFYING）（#384）",
+    "发布器一次 tick；查 skip_log",
+    "两个案例都出卡；被执行案例没有 `p1_no_card` 跳过记录；`DecisionRequested` 事件按种类固定 P0，与消费时刻的阶段无关"
+  ],
+  "raw": "| RT-OPSDESK-14 | ops-desk | 同一引擎两个待批准案例；发布器未 tick 前其中一个已被批准并执行（stage 已到 VERIFYING）（#384） | 发布器一次 tick；查 skip_log | 两个案例都出卡；被执行案例没有 `p1_no_card` 跳过记录；`DecisionRequested` 事件按种类固定 P0，与消费时刻的阶段无关 |",
+  "line": 841,
+  "map_ord": {
+    "ops-desk": 13
+  }
+}

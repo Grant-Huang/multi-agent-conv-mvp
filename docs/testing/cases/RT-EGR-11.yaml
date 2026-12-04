@@ -1,0 +1,26 @@
+{
+  "id": "RT-EGR-11",
+  "feature": "egress",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-EGR-11",
+    "egress",
+    "Runtime 启动，enforce，只绑定 web_search，web_fetch 已注册",
+    "with_mcp_diagnostics 启动",
+    "启动失败，错误含 web_fetch"
+  ],
+  "raw": "| RT-EGR-11 | egress | Runtime 启动，enforce，只绑定 web_search，web_fetch 已注册 | with_mcp_diagnostics 启动 | 启动失败，错误含 web_fetch |",
+  "line": 78,
+  "map_ord": {
+    "egress": 10
+  }
+}

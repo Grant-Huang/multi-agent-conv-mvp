@@ -1,0 +1,26 @@
+{
+  "id": "E2E-WAPISO",
+  "feature": "world-adapter",
+  "kind": "browser-e2e",
+  "group": "M3 生产只读（断言已冻结；合同 + 浏览器 Green）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-WAPISO",
+    "world-adapter",
+    "两站点/两身份；至少一无权限",
+    "无权限或跨站点读列表与详情",
+    "服务端拒绝；列表/详情不泄露其他站点事项"
+  ],
+  "raw": "| E2E-WAPISO | world-adapter | 两站点/两身份；至少一无权限 | 无权限或跨站点读列表与详情 | 服务端拒绝；列表/详情不泄露其他站点事项 |",
+  "line": 1053,
+  "map_ord": {
+    "world-adapter": 16
+  }
+}

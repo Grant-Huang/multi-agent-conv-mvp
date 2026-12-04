@@ -1,0 +1,26 @@
+{
+  "id": "RT-DES-20",
+  "feature": "mom-des",
+  "kind": "simulation",
+  "group": "MOM 车间 DES 阶段②：工具读取、what-if 与仿真接口（实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DES-20",
+    "mom-des",
+    "P0 固定剧本 DES 仿真",
+    "推进到起点后 30 分钟",
+    "DES 案例的维护、质量、资源、排产四个节点成功；证据来源为 DES、provenance=simulation、含台账 M27；维护输出振动 ≥ 2.8 mm/s 且在 C 区，质量输出 Cpk < 1.33，资源输出显示 CNC-XZ 缺刀；排产输出与案例提案含 3 个方案和推荐项；agent 与人类视图不含标准答案字段"
+  ],
+  "raw": "| RT-DES-20 | mom-des | P0 固定剧本 DES 仿真 | 推进到起点后 30 分钟 | DES 案例的维护、质量、资源、排产四个节点成功；证据来源为 DES、provenance=simulation、含台账 M27；维护输出振动 ≥ 2.8 mm/s 且在 C 区，质量输出 Cpk < 1.33，资源输出显示 CNC-XZ 缺刀；排产输出与案例提案含 3 个方案和推荐项；agent 与人类视图不含标准答案字段 |",
+  "line": 475,
+  "map_ord": {
+    "mom-des": 19
+  }
+}

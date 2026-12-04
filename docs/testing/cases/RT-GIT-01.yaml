@@ -1,0 +1,24 @@
+{
+  "id": "RT-GIT-01",
+  "feature": "git-evidence",
+  "kind": "integration",
+  "group": "Git 证据采集的索引隔离（实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-GIT-01",
+    "git-evidence",
+    "staged/unstaged/untracked/ignored/intent-to-add，触发兜底采集",
+    "真实索引字节、cached diff、标记和文件不变，未跟踪文件进入证据，忽略文件不进入"
+  ],
+  "raw": "| RT-GIT-01 | git-evidence | staged/unstaged/untracked/ignored/intent-to-add，触发兜底采集 | 真实索引字节、cached diff、标记和文件不变，未跟踪文件进入证据，忽略文件不进入 |",
+  "line": 240,
+  "map_ord": {
+    "git-evidence": 0
+  }
+}

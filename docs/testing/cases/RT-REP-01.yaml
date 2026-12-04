@@ -1,0 +1,26 @@
+{
+  "id": "RT-REP-01",
+  "feature": "reports",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-REP-01",
+    "reports",
+    "General 只注册 write_file，受控模型一次 write_file 写完全文并带 answer",
+    "执行任务",
+    "Succeeded，summary 等于 answer，只调用模型 1 次，文件内容即这次写入"
+  ],
+  "raw": "| RT-REP-01 | reports | General 只注册 write_file，受控模型一次 write_file 写完全文并带 answer | 执行任务 | Succeeded，summary 等于 answer，只调用模型 1 次，文件内容即这次写入 |",
+  "line": 59,
+  "map_ord": {
+    "reports": 0
+  }
+}

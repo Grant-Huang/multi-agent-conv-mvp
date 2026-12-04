@@ -1,0 +1,26 @@
+{
+  "id": "RT-MOM-04",
+  "feature": "mom",
+  "kind": "integration",
+  "group": "每日审查修复验收（实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-MOM-04",
+    "mom",
+    "下发失败进入 PARTIAL",
+    "重放 execute",
+    "返回失败且不重复下发"
+  ],
+  "raw": "| RT-MOM-04 | mom | 下发失败进入 PARTIAL | 重放 execute | 返回失败且不重复下发 |",
+  "line": 107,
+  "map_ord": {
+    "mom": 3
+  }
+}

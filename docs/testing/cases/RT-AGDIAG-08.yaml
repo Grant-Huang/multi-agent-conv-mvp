@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGDIAG-08",
+  "feature": "agent-diagnose",
+  "kind": "integration",
+  "group": "助手排查：诊断包与请其他助手帮忙（AG.5 第 3、4 层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGDIAG-08",
+    "agent-diagnose",
+    "发送后帮手请求写文件权限",
+    "权限被拒绝（帮手报告\"没有获得写文件权限\"），帮手的工作目录是临时空目录，结束后已删除"
+  ],
+  "raw": "| RT-AGDIAG-08 | agent-diagnose | 发送后帮手请求写文件权限 | 权限被拒绝（帮手报告\"没有获得写文件权限\"），帮手的工作目录是临时空目录，结束后已删除 |",
+  "line": 405,
+  "map_ord": {
+    "agent-diagnose": 7
+  }
+}

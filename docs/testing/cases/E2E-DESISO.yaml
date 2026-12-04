@@ -1,0 +1,26 @@
+{
+  "id": "E2E-DESISO",
+  "feature": "world-adapter",
+  "kind": "browser-e2e",
+  "group": "World Adapter / DES 实验与运营（M0；DES-UI 已冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-DESISO",
+    "world-adapter",
+    "运行 A 与运行 B 并存；运营员身份",
+    "运营员尝试进入实验控制；用运行 A 的审批提交到 B",
+    "服务端拒绝；列表/详情无跨运行泄露；启动或业务动作计数不变"
+  ],
+  "raw": "| E2E-DESISO | world-adapter | 运行 A 与运行 B 并存；运营员身份 | 运营员尝试进入实验控制；用运行 A 的审批提交到 B | 服务端拒绝；列表/详情无跨运行泄露；启动或业务动作计数不变 |",
+  "line": 972,
+  "map_ord": {
+    "world-adapter": 4
+  }
+}

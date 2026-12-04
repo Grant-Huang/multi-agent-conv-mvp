@@ -1,0 +1,24 @@
+{
+  "id": "RT-ACPD-01",
+  "feature": "acp-discovery",
+  "kind": "integration",
+  "group": "ACP 自动发现预设（AG.0，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ACPD-01",
+    "acp-discovery",
+    "PATH 只含临时目录，里面有 claude-agent-acp、codex-acp、cursor-agent、zcode-acp-server；auto_detect = true，构造 Runtime",
+    "注册表出现 claude、codex-acp、cursor、zcode 四张卡片：kind=acp、role=coding、agent_type 等于 id、enabled=true"
+  ],
+  "raw": "| RT-ACPD-01 | acp-discovery | PATH 只含临时目录，里面有 claude-agent-acp、codex-acp、cursor-agent、zcode-acp-server；auto_detect = true，构造 Runtime | 注册表出现 claude、codex-acp、cursor、zcode 四张卡片：kind=acp、role=coding、agent_type 等于 id、enabled=true |",
+  "line": 259,
+  "map_ord": {
+    "acp-discovery": 0
+  }
+}

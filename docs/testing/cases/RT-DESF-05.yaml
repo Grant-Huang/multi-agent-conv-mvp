@@ -1,0 +1,26 @@
+{
+  "id": "RT-DESF-05",
+  "feature": "des-factory",
+  "kind": "integration",
+  "group": "模拟工厂与 MCP 挂载（阶段⑤a-1）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DESF-05",
+    "des-factory",
+    "P0 推进到报警后",
+    "先调拨刀具，再注入\"备用刀具丢失\"，再调拨一次",
+    "第一次回执 accepted，完成时刻等于当前时刻加调拨时间（取自 `inventory_tooling`）。注入后的调拨回执为 failed，原因来自仿真（提到 spares）"
+  ],
+  "raw": "| RT-DESF-05 | des-factory | P0 推进到报警后 | 先调拨刀具，再注入\"备用刀具丢失\"，再调拨一次 | 第一次回执 accepted，完成时刻等于当前时刻加调拨时间（取自 `inventory_tooling`）。注入后的调拨回执为 failed，原因来自仿真（提到 spares） |",
+  "line": 583,
+  "map_ord": {
+    "des-factory": 4
+  }
+}

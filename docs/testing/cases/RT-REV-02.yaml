@@ -1,0 +1,26 @@
+{
+  "id": "RT-REV-02",
+  "feature": "approval",
+  "kind": "integration",
+  "group": "围栏：审查进待人工的人工判定（WP2 / T-69）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-REV-02",
+    "approval",
+    "同上，仍有返工轮次",
+    "reject",
+    "回到执行或 VERIFYING，带问题清单"
+  ],
+  "raw": "| RT-REV-02 | approval | 同上，仍有返工轮次 | reject | 回到执行或 VERIFYING，带问题清单 |",
+  "line": 938,
+  "map_ord": {
+    "approval": 2
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "RT-OPSDESK-08",
+  "feature": "ops-desk",
+  "kind": "integration",
+  "group": "运营桌面与运营频道 D0/D1（用例草案，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-OPSDESK-08",
+    "ops-desk",
+    "主库",
+    "用固定 id 创建会话两次，中间写入消息",
+    "id 为固定值；第二次不改标题和创建时间，不清空消息，会话只有一条"
+  ],
+  "raw": "| RT-OPSDESK-08 | ops-desk | 主库 | 用固定 id 创建会话两次，中间写入消息 | id 为固定值；第二次不改标题和创建时间，不清空消息，会话只有一条 |",
+  "line": 833,
+  "map_ord": {
+    "ops-desk": 7
+  }
+}

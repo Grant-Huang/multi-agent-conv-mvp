@@ -1,0 +1,26 @@
+{
+  "id": "RT-INT-22",
+  "feature": "introspection",
+  "kind": "integration",
+  "group": "业务内省 INT（S3：发送闸门）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-INT-22",
+    "introspection",
+    "运营负责人标注该推/不该推",
+    "保存标注",
+    "与结论关联；闸门配置对象不变"
+  ],
+  "raw": "| RT-INT-22 | introspection | 运营负责人标注该推/不该推 | 保存标注 | 与结论关联；闸门配置对象不变 |",
+  "line": 877,
+  "map_ord": {
+    "introspection": 9
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "RT-FIXC-02",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop T-95 夹具门控与事件去重（运行时 / HTTP，FIX-C/H4）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-FIXC-02",
+    "ai-desktop",
+    "`desktop.test_fixtures=false`（生产缺省）",
+    "`/resume/fixture/seed`、`/replay-a`、`/continue-b` 全部 **404**（夹具接口不可达）"
+  ],
+  "raw": "| RT-FIXC-02 | ai-desktop | `desktop.test_fixtures=false`（生产缺省） | `/resume/fixture/seed`、`/replay-a`、`/continue-b` 全部 **404**（夹具接口不可达） |",
+  "line": 779,
+  "map_ord": {
+    "ai-desktop": 40
+  }
+}

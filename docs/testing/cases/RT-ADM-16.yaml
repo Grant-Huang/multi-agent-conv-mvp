@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADM-16",
+  "feature": "admission",
+  "kind": "integration",
+  "group": "Agent 准入接入编排器（E3 第 2a 步，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADM-16",
+    "admission",
+    "配置文件",
+    "加载与组装",
+    "不写 `[admission]` 时默认关闭、规则取默认值；开启后 Runtime 带准入账本；非法参数（如抽检比例 2.0）启动失败"
+  ],
+  "raw": "| RT-ADM-16 | admission | 配置文件 | 加载与组装 | 不写 `[admission]` 时默认关闭、规则取默认值；开启后 Runtime 带准入账本；非法参数（如抽检比例 2.0）启动失败 |",
+  "line": 193,
+  "map_ord": {
+    "admission": 13
+  }
+}

@@ -152,9 +152,18 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      # 功能地图与 features.json 一致性（AGENTS.md 要求同步）
+      # 功能地图：读 docs/testing/cases 与 features，并生成不入库的汇总
       - run: npm run test:map
       - run: npm run build
+      - name: 上传用例汇总
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: case-registry
+          path: |
+            web/test-results/features.json
+            web/test-results/CASES.md
+          if-no-files-found: error
 
   # ---------- Python：websearch 工具 ----------
   python-websearch:

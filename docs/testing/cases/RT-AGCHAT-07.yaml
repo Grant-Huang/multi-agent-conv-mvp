@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGCHAT-07",
+  "feature": "agent-chat",
+  "kind": "integration",
+  "group": "对话里管理助手（AG.4，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGCHAT-07",
+    "agent-chat",
+    "提议过期后再确认",
+    "410；原确认卡状态变为 expired"
+  ],
+  "raw": "| RT-AGCHAT-07 | agent-chat | 提议过期后再确认 | 410；原确认卡状态变为 expired |",
+  "line": 372,
+  "map_ord": {
+    "agent-chat": 6
+  }
+}

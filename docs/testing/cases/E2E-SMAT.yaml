@@ -1,0 +1,26 @@
+{
+  "id": "E2E-SMAT",
+  "feature": "conversation-memory",
+  "kind": "browser-e2e",
+  "group": "会话资料注入 conversation-memory 5.1（REQ-conversation-memory-01；2026-11-23 用户确认冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-SMAT",
+    "conversation-memory",
+    "浏览器真实会话：委派任务完成、回执被 ≥12 条消息挤出窗口",
+    "桌面入口续问（含探针词）",
+    "助手回答文本包含窗口外回执的摘要要点（资料已进入模型并用于回答）"
+  ],
+  "raw": "| E2E-SMAT | conversation-memory | 浏览器真实会话：委派任务完成、回执被 ≥12 条消息挤出窗口 | 桌面入口续问（含探针词） | 助手回答文本包含窗口外回执的摘要要点（资料已进入模型并用于回答） |",
+  "line": 1086,
+  "map_ord": {
+    "conversation-memory": 0
+  }
+}

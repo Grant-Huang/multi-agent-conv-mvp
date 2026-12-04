@@ -1,0 +1,26 @@
+{
+  "id": "E2E-ADD01-02",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-ADD01-02",
+    "ai-desktop",
+    "接 ADD01-01；端 A 已关联",
+    "端 A 授权 handoff 转写共享；端 B 刷新；端 B 续写桌面草稿",
+    "端 B 可见最终转写与关联 Task；可续写且不重置语音会话；第二物理机另验"
+  ],
+  "raw": "| E2E-ADD01-02 | ai-desktop | 接 ADD01-01；端 A 已关联 | 端 A 授权 handoff 转写共享；端 B 刷新；端 B 续写桌面草稿 | 端 B 可见最终转写与关联 Task；可续写且不重置语音会话；第二物理机另验 |",
+  "line": 699,
+  "map_ord": {
+    "ai-desktop": 28
+  }
+}

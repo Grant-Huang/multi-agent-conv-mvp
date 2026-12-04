@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADMEM-04",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADMEM-04",
+    "ai-desktop",
+    "reset 后",
+    "`PATCH /memories/mem-1` 改 `body`",
+    "**200**；GET/列表正文已更新"
+  ],
+  "raw": "| RT-ADMEM-04 | ai-desktop | reset 后 | `PATCH /memories/mem-1` 改 `body` | **200**；GET/列表正文已更新 |",
+  "line": 730,
+  "map_ord": {
+    "ai-desktop": 27
+  }
+}

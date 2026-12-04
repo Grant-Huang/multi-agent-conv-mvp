@@ -1,0 +1,26 @@
+{
+  "id": "RT-DESF-07",
+  "feature": "des-factory",
+  "kind": "integration",
+  "group": "模拟工厂与 MCP 挂载（阶段⑤a-1）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DESF-07",
+    "des-factory",
+    "P0 推进 30 分钟",
+    "调用未知工具、未知仿真、带未知字段、时钟倒退或超上限、limit 为 0 或超过 1000、未知设备、维修开始时刻早于当前、未知单号、未知故障、时长为 0 的仿真",
+    "每个请求都在 2 秒内报错，世界不变"
+  ],
+  "raw": "| RT-DESF-07 | des-factory | P0 推进 30 分钟 | 调用未知工具、未知仿真、带未知字段、时钟倒退或超上限、limit 为 0 或超过 1000、未知设备、维修开始时刻早于当前、未知单号、未知故障、时长为 0 的仿真 | 每个请求都在 2 秒内报错，世界不变 |",
+  "line": 585,
+  "map_ord": {
+    "des-factory": 6
+  }
+}

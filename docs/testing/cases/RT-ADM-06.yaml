@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADM-06",
+  "feature": "admission",
+  "kind": "integration",
+  "group": "Agent 准入与持续信任（E3 第 1 步：协议核心与持久化，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADM-06",
+    "admission",
+    "已激活或预准入的 agent",
+    "撤权",
+    "阶段变为 Revoked，epoch 加 1；旧凭证失效；不再允许任何风险等级；之后回写抽检被拒"
+  ],
+  "raw": "| RT-ADM-06 | admission | 已激活或预准入的 agent | 撤权 | 阶段变为 Revoked，epoch 加 1；旧凭证失效；不再允许任何风险等级；之后回写抽检被拒 |",
+  "line": 176,
+  "map_ord": {
+    "admission": 5
+  }
+}

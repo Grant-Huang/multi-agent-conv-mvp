@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADSNAP-04",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop T-82 首页快照（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADSNAP-04",
+    "ai-desktop",
+    "全新库未播种",
+    "`GET /api/desktop/v1/snapshot`",
+    "**200**；`cards` 为数组（可为空）、`counts` 结构有效、`cursor` 非空（空库不报错、不静默回退静态卡）"
+  ],
+  "raw": "| RT-ADSNAP-04 | ai-desktop | 全新库未播种 | `GET /api/desktop/v1/snapshot` | **200**；`cards` 为数组（可为空）、`counts` 结构有效、`cursor` 非空（空库不报错、不静默回退静态卡） |",
+  "line": 763,
+  "map_ord": {
+    "ai-desktop": 16
+  }
+}

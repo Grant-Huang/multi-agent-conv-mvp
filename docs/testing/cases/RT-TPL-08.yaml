@@ -1,0 +1,26 @@
+{
+  "id": "RT-TPL-08",
+  "feature": "templates",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-TPL-08",
+    "templates",
+    "parts 分支缺席；history 分支 payload 字段不全",
+    "汇合",
+    "两路都记为 missing，缺失原因非空，payload 为空，不用其他路数据填补；complete 为 false"
+  ],
+  "raw": "| RT-TPL-08 | templates | parts 分支缺席；history 分支 payload 字段不全 | 汇合 | 两路都记为 missing，缺失原因非空，payload 为空，不用其他路数据填补；complete 为 false |",
+  "line": 57,
+  "map_ord": {
+    "templates": 7
+  }
+}

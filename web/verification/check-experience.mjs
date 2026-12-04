@@ -4,6 +4,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { loadRegistry } from './registry.mjs';
 
 const JOURNEY_ID = /^UX-\d{2}$/;
 
@@ -47,13 +48,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const read = p => readFileSync(path.join(root, p), 'utf8');
   const journeys = JSON.parse(read('docs/experience-map/journeys.json'));
   const charterIds = [...new Set([...read('docs/PRODUCT.md').matchAll(/^\| (CH-[A-Z]\d+) \|/gm)].map(m => m[1]))];
-  const featureIds = JSON.parse(read('docs/testing/features.json')).map(f => f.id);
-  const cases = read('docs/testing/CASES.md');
+  const registry = loadRegistry(root);
+  const featureIds = registry.features.map(f => f.id);
   const tests = readdirSync(path.join(root, 'web/e2e')).filter(f => f.endsWith('.spec.ts'))
     .map(f => read(path.join('web/e2e', f))).join('\n');
   const testIds = [...tests.matchAll(/test\('(E2E-[A-Z][A-Z0-9-]*):/g)].map(m => m[1]);
-  // 只认“CASES.md 已登记且有浏览器测试”的用例
-  const caseIds = [...cases.matchAll(/^\| (E2E-[A-Z][A-Z0-9-]*) \|/gm)].map(m => m[1]).filter(id => testIds.includes(id));
+  // 只认“已登记且有浏览器测试”的用例
+  const caseIds = registry.cases.map(c => c.id).filter(id => /^E2E-[A-Z][A-Z0-9-]*$/.test(id) && testIds.includes(id));
   const exists = p => !path.isAbsolute(p) && !p.split('/').includes('..') && existsSync(path.join(root, p));
   const errors = validateJourneys(journeys, { exists, charterIds, featureIds, caseIds });
   if (errors.length) { console.error(errors.join('\n')); process.exitCode = 1; }

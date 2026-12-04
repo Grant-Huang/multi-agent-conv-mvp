@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADM-18",
+  "feature": "admission",
+  "kind": "integration",
+  "group": "R-20261110-H1 已激活接入地址不可变（实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADM-18",
+    "admission",
+    "Trusted 已签约且已审批",
+    "Contracted 登记/重登记 binding，然后激活再改 binding",
+    "Contracted 操作成功；Active 修改被拒绝，完整记录（含 epoch/binding）及审计事件不变"
+  ],
+  "raw": "| RT-ADM-18 | admission | Trusted 已签约且已审批 | Contracted 登记/重登记 binding，然后激活再改 binding | Contracted 操作成功；Active 修改被拒绝，完整记录（含 epoch/binding）及审计事件不变 |",
+  "line": 220,
+  "map_ord": {
+    "admission": 23
+  }
+}

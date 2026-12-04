@@ -1,0 +1,26 @@
+{
+  "id": "E2E-REV",
+  "feature": "approval",
+  "kind": "browser-e2e",
+  "group": "围栏：审查进待人工的人工判定（WP2 / T-69）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-REV",
+    "approval",
+    "浏览器任务卡为有 result 的待人工",
+    "点「判定通过」",
+    "状态与交付文案为已完成"
+  ],
+  "raw": "| E2E-REV | approval | 浏览器任务卡为有 result 的待人工 | 点「判定通过」 | 状态与交付文案为已完成 |",
+  "line": 941,
+  "map_ord": {
+    "approval": 2
+  }
+}

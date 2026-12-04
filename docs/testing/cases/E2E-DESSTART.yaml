@@ -1,0 +1,26 @@
+{
+  "id": "E2E-DESSTART",
+  "feature": "world-adapter",
+  "kind": "browser-e2e",
+  "group": "World Adapter / DES 实验与运营（M0；DES-UI 已冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-DESSTART",
+    "world-adapter",
+    "已有合法配置版本与目标运营频道",
+    "核对后「启动正式运行」并重试同键请求；运营员打开频道",
+    "仍只有一个正式运行；试跑与正式 ID 不同；同一事项只发一张正确标注的卡"
+  ],
+  "raw": "| E2E-DESSTART | world-adapter | 已有合法配置版本与目标运营频道 | 核对后「启动正式运行」并重试同键请求；运营员打开频道 | 仍只有一个正式运行；试跑与正式 ID 不同；同一事项只发一张正确标注的卡 |",
+  "line": 969,
+  "map_ord": {
+    "world-adapter": 1
+  }
+}

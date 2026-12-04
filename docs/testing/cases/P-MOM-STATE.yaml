@@ -1,0 +1,19 @@
+{
+  "id": "P-MOM-STATE",
+  "feature": "mom-workbench-prototype",
+  "kind": "browser-e2e",
+  "group": "MOM 三入口独立原型（非生产集成）",
+  "map": "none",
+  "header": [
+    "Case",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "P-MOM-STATE",
+    "从看板批准A、从任务模拟调拨受理、从资源再次进入A",
+    "同一事项ID、批准和受理状态一致；受理不等于刀具到位，不解锁生产"
+  ],
+  "raw": "| P-MOM-STATE | 从看板批准A、从任务模拟调拨受理、从资源再次进入A | 同一事项ID、批准和受理状态一致；受理不等于刀具到位，不解锁生产 |",
+  "line": 231
+}

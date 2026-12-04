@@ -1,0 +1,26 @@
+{
+  "id": "E2E-INTROPUSH",
+  "feature": "introspection",
+  "kind": "browser-e2e",
+  "group": "业务内省 INT（S6：HTTP + 前端）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-INTROPUSH",
+    "introspection",
+    "一条通过闸门的结论",
+    "推送后进主窗口",
+    "主窗口有内省消息与卡；无任务；其他会话无此消息"
+  ],
+  "raw": "| E2E-INTROPUSH | introspection | 一条通过闸门的结论 | 推送后进主窗口 | 主窗口有内省消息与卡；无任务；其他会话无此消息 |",
+  "line": 913,
+  "map_ord": {
+    "introspection": 2
+  }
+}

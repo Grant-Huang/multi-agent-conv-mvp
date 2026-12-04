@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADMEM-03",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADMEM-03",
+    "ai-desktop",
+    "harness",
+    "`GET /api/desktop/v1/memories/no-such`",
+    "**404** `not_found`"
+  ],
+  "raw": "| RT-ADMEM-03 | ai-desktop | harness | `GET /api/desktop/v1/memories/no-such` | **404** `not_found` |",
+  "line": 729,
+  "map_ord": {
+    "ai-desktop": 26
+  }
+}

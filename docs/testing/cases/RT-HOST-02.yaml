@@ -1,0 +1,24 @@
+{
+  "id": "RT-HOST-02",
+  "feature": "http-host",
+  "kind": "integration",
+  "group": "HTTP Host 防护（实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-HOST-02",
+    "http-host",
+    "本机 IPv4/localhost/IPv6 authority、错误端口、伪装域名、非法/缺失/重复 Host",
+    "合法且端口匹配才允许；其余400或403"
+  ],
+  "raw": "| RT-HOST-02 | http-host | 本机 IPv4/localhost/IPv6 authority、错误端口、伪装域名、非法/缺失/重复 Host | 合法且端口匹配才允许；其余400或403 |",
+  "line": 251,
+  "map_ord": {
+    "http-host": 1
+  }
+}

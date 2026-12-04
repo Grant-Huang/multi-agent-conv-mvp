@@ -1,0 +1,26 @@
+{
+  "id": "RT-DES-07",
+  "feature": "mom-des",
+  "kind": "simulation",
+  "group": "MOM 车间 DES 阶段②：工具读取、what-if 与仿真接口（实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DES-07",
+    "mom-des",
+    "同上；分别把备用刀具设为 0、把 CNC-XZ 设为未认证",
+    "what-if",
+    "默认资源下至少一个方案可行，用到 CNC-XZ 的方案带刀具调拨前置条件；无备刀时 B、C 带 `tool_unavailable:CNC-XZ`，未认证时带 `uncertified:CNC-XZ`，且不再使用 CNC-XZ；因此误期的方案带 `deadline_miss` 且不可行"
+  ],
+  "raw": "| RT-DES-07 | mom-des | 同上；分别把备用刀具设为 0、把 CNC-XZ 设为未认证 | what-if | 默认资源下至少一个方案可行，用到 CNC-XZ 的方案带刀具调拨前置条件；无备刀时 B、C 带 `tool_unavailable:CNC-XZ`，未认证时带 `uncertified:CNC-XZ`，且不再使用 CNC-XZ；因此误期的方案带 `deadline_miss` 且不可行 |",
+  "line": 474,
+  "map_ord": {
+    "mom-des": 6
+  }
+}

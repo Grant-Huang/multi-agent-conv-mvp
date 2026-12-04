@@ -1,0 +1,26 @@
+{
+  "id": "RT-BIND-09",
+  "feature": "mom",
+  "kind": "integration",
+  "group": "专家工作流节点绑定与模板晋升（E1-C 方案 B，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-BIND-09",
+    "mom",
+    "人为构造的错误模板（段间有环、写工具无闸门、工具不在清单、审批绑成 agent、节点遗漏）",
+    "校验",
+    "每种错误都被拒绝并给出原因"
+  ],
+  "raw": "| RT-BIND-09 | mom | 人为构造的错误模板（段间有环、写工具无闸门、工具不在清单、审批绑成 agent、节点遗漏） | 校验 | 每种错误都被拒绝并给出原因 |",
+  "line": 160,
+  "map_ord": {
+    "mom": 18
+  }
+}

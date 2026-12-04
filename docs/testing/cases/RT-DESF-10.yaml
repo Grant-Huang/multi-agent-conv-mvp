@@ -1,0 +1,26 @@
+{
+  "id": "RT-DESF-10",
+  "feature": "des-factory",
+  "kind": "integration",
+  "group": "审查修复 2026-11-19：R-20261119-M2、M13、M14",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DESF-10",
+    "des-factory",
+    "默认工厂（1 个维修班组，维修 240 分钟）的 P0 仿真（M13）",
+    "在当前时刻依次给 CNC-XX、CNC-XY 下维修单；再给 CNC-XX 下一张；再给 CNC-XZ 下一张；重发 CNC-XY 的单",
+    "第一张 [497, 737)；第二张排到 737 开始、977 完成；CNC-XX 维修未结束时的第二张被拒绝；CNC-XZ 排到 977 开始；重发返回原回执"
+  ],
+  "raw": "| RT-DESF-10 | des-factory | 默认工厂（1 个维修班组，维修 240 分钟）的 P0 仿真（M13） | 在当前时刻依次给 CNC-XX、CNC-XY 下维修单；再给 CNC-XX 下一张；再给 CNC-XZ 下一张；重发 CNC-XY 的单 | 第一张 [497, 737)；第二张排到 737 开始、977 完成；CNC-XX 维修未结束时的第二张被拒绝；CNC-XZ 排到 977 开始；重发返回原回执 |",
+  "line": 559,
+  "map_ord": {
+    "des-factory": 9
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "HTTP-ADM-BIND-01",
+  "feature": "admission",
+  "kind": "integration",
+  "group": "R-20261110-H1 已激活接入地址不可变（实现前定义）",
+  "map": "none",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "HTTP-ADM-BIND-01",
+    "admission",
+    "Trusted 已激活且 binding=good",
+    "再 POST /activate 提交不同 endpoint/role/type/concurrency",
+    "返回 409，完整记录、事件及注册卡片不变，无新增 admission.bound"
+  ],
+  "raw": "| HTTP-ADM-BIND-01 | admission | Trusted 已激活且 binding=good | 再 POST /activate 提交不同 endpoint/role/type/concurrency | 返回 409，完整记录、事件及注册卡片不变，无新增 admission.bound |",
+  "line": 221
+}

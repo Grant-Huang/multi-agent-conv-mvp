@@ -1,0 +1,26 @@
+{
+  "id": "RT-RESTART-08",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "重启语义（WP7 / G08 / GS6 重启分支；用例冻结；实现只改业务代码）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-RESTART-08",
+    "restart",
+    "单任务 CREATED 跨重启",
+    "同库重启",
+    "同 RT-RESTART-07"
+  ],
+  "raw": "| RT-RESTART-08 | restart | 单任务 CREATED 跨重启 | 同库重启 | 同 RT-RESTART-07 |",
+  "line": 954,
+  "map_ord": {
+    "ai-desktop": 77
+  }
+}

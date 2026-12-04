@@ -1,0 +1,26 @@
+{
+  "id": "RT-WADES-02",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M1 远程 DES 读取（断言已冻结；M1-1 Red）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WADES-02",
+    "world-adapter",
+    "已绑定远程世界",
+    "tick 完成 MOM 投递前后分别 Observe",
+    "投递前无新业务事件；投递后可见；中断后仍服务最近完整边界"
+  ],
+  "raw": "| RT-WADES-02 | world-adapter | 已绑定远程世界 | tick 完成 MOM 投递前后分别 Observe | 投递前无新业务事件；投递后可见；中断后仍服务最近完整边界 |",
+  "line": 1013,
+  "map_ord": {
+    "world-adapter": 10
+  }
+}

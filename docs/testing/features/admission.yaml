@@ -1,0 +1,14 @@
+{
+  "id": "admission",
+  "document": "docs/feature-map/features/routing-and-admission.md",
+  "sources": [
+    "crates/runtime/src/admission.rs",
+    "crates/runtime/src/store.rs",
+    "crates/runtime/src/registry.rs",
+    "crates/runtime/src/orchestrator.rs",
+    "crates/runtime/src/config.rs",
+    "crates/server/src/admission_api.rs",
+    "crates/agents/src/a2a.rs"
+  ],
+  "coverage": "backend"
+}

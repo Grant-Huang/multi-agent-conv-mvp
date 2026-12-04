@@ -1,0 +1,26 @@
+{
+  "id": "RT-INT-25",
+  "feature": "introspection",
+  "kind": "integration",
+  "group": "业务内省 INT（S5：推送、主窗口、未读、权限、context 前缀）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-INT-25",
+    "introspection",
+    "`operator_role` 已配置",
+    "启动 / 调日志辅助",
+    "不报错；角色字段暂不生效（决策第 53 条）"
+  ],
+  "raw": "| RT-INT-25 | introspection | `operator_role` 已配置 | 启动 / 调日志辅助 | 不报错；角色字段暂不生效（决策第 53 条） |",
+  "line": 899,
+  "map_ord": {
+    "introspection": 16
+  }
+}

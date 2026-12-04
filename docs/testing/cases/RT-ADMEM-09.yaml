@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADMEM-09",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADMEM-09",
+    "ai-desktop",
+    "种子（mem-1）撤回后关闭 Runtime",
+    "同库重开服务，`GET /memories` 与 `GET /memories/mem-1`",
+    "列表为空、mem-1 仍 **410** `revoked`（软删行使 ensure 播种不触发，撤回不得被重播种覆盖）"
+  ],
+  "raw": "| RT-ADMEM-09 | ai-desktop | 种子（mem-1）撤回后关闭 Runtime | 同库重开服务，`GET /memories` 与 `GET /memories/mem-1` | 列表为空、mem-1 仍 **410** `revoked`（软删行使 ensure 播种不触发，撤回不得被重播种覆盖） |",
+  "line": 735,
+  "map_ord": {
+    "ai-desktop": 32
+  }
+}

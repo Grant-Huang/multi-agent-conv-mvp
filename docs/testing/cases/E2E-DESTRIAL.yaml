@@ -1,0 +1,26 @@
+{
+  "id": "E2E-DESTRIAL",
+  "feature": "world-adapter",
+  "kind": "browser-e2e",
+  "group": "World Adapter / DES 实验与运营（M0；DES-UI 已冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-DESTRIAL",
+    "world-adapter",
+    "实验员可进「DES 仿真实验」；有一份可保存配置",
+    "保存配置（含一次非法参数）并点「试跑」",
+    "非法参数有明确提示；预览有试跑 ID；运营频道新增卡为零"
+  ],
+  "raw": "| E2E-DESTRIAL | world-adapter | 实验员可进「DES 仿真实验」；有一份可保存配置 | 保存配置（含一次非法参数）并点「试跑」 | 非法参数有明确提示；预览有试跑 ID；运营频道新增卡为零 |",
+  "line": 968,
+  "map_ord": {
+    "world-adapter": 0
+  }
+}

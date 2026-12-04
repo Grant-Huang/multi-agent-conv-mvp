@@ -1,0 +1,26 @@
+{
+  "id": "RT-INT-13",
+  "feature": "introspection",
+  "kind": "integration",
+  "group": "业务内省 INT（S4：调度、租约、超时、取消）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-INT-13",
+    "introspection",
+    "任务已写入 1 条 Finding，尚有主题未处理",
+    "发出取消",
+    "状态 cancelled；不再写新 Finding；已写入保留；租约释放"
+  ],
+  "raw": "| RT-INT-13 | introspection | 任务已写入 1 条 Finding，尚有主题未处理 | 发出取消 | 状态 cancelled；不再写新 Finding；已写入保留；租约释放 |",
+  "line": 886,
+  "map_ord": {
+    "introspection": 11
+  }
+}

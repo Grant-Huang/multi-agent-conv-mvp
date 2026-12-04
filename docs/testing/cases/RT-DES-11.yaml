@@ -1,0 +1,26 @@
+{
+  "id": "RT-DES-11",
+  "feature": "mom-des",
+  "kind": "simulation",
+  "group": "MOM 车间 DES 阶段③：方案选择、执行回写与核验（实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DES-11",
+    "mom-des",
+    "同上，选定方案 C 并批准后，仓库备件被注入故障清空",
+    "执行，再推进 60 分钟",
+    "刀具调拨动作失败，案例进入 PARTIAL 并产生 `CompensationRequired`；CNC-XZ 仍然无刀"
+  ],
+  "raw": "| RT-DES-11 | mom-des | 同上，选定方案 C 并批准后，仓库备件被注入故障清空 | 执行，再推进 60 分钟 | 刀具调拨动作失败，案例进入 PARTIAL 并产生 `CompensationRequired`；CNC-XZ 仍然无刀 |",
+  "line": 489,
+  "map_ord": {
+    "mom-des": 10
+  }
+}

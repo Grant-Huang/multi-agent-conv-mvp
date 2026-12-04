@@ -1,0 +1,26 @@
+{
+  "id": "E2E-DIAG",
+  "feature": "observability",
+  "kind": "browser-e2e",
+  "group": "浏览器验收用例（实现前定义）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-DIAG",
+    "observability",
+    "已发送一轮消息，开发者模式默认关闭",
+    "开启开发者模式，查看诊断，再看路由日志原文",
+    "默认不显示诊断页签；开启后有真实后端，日志含该次用户消息和原文"
+  ],
+  "raw": "| E2E-DIAG | observability | 已发送一轮消息，开发者模式默认关闭 | 开启开发者模式，查看诊断，再看路由日志原文 | 默认不显示诊断页签；开启后有真实后端，日志含该次用户消息和原文 |",
+  "line": 11,
+  "map_ord": {
+    "observability": 0
+  }
+}

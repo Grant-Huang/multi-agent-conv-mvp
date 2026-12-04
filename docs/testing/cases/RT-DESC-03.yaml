@@ -1,0 +1,26 @@
+{
+  "id": "RT-DESC-03",
+  "feature": "des-factory",
+  "kind": "simulation",
+  "group": "模拟工厂连接器（阶段⑤a-2）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DESC-03",
+    "des-factory",
+    "MCP 模式 P0",
+    "读取开放给 agent 的工具；以 agent 身份调用观测工具，再调用执行、控制、管理工具",
+    "开放的工具恰好是 6 个观测类工具。观测调用成功；其余三类被拒绝（错误含 not allowed），且没有发给模拟工厂（被拒绝的推进没有改变时钟）"
+  ],
+  "raw": "| RT-DESC-03 | des-factory | MCP 模式 P0 | 读取开放给 agent 的工具；以 agent 身份调用观测工具，再调用执行、控制、管理工具 | 开放的工具恰好是 6 个观测类工具。观测调用成功；其余三类被拒绝（错误含 not allowed），且没有发给模拟工厂（被拒绝的推进没有改变时钟） |",
+  "line": 607,
+  "map_ord": {
+    "des-factory": 17
+  }
+}

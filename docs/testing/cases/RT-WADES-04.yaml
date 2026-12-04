@@ -1,0 +1,26 @@
+{
+  "id": "RT-WADES-04",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M1 远程 DES 读取（断言已冻结；M1-1 Red）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WADES-04",
+    "world-adapter",
+    "远程实验控制可用",
+    "试跑一次；正式启动一次",
+    "试跑 `delivery_count=0`；正式 `delivery_count≥1` 且有 `case_id`；试跑 ID ≠ 正式 ID"
+  ],
+  "raw": "| RT-WADES-04 | world-adapter | 远程实验控制可用 | 试跑一次；正式启动一次 | 试跑 `delivery_count=0`；正式 `delivery_count≥1` 且有 `case_id`；试跑 ID ≠ 正式 ID |",
+  "line": 1015,
+  "map_ord": {
+    "world-adapter": 12
+  }
+}

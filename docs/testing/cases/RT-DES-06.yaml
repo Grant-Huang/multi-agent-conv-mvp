@@ -1,0 +1,26 @@
+{
+  "id": "RT-DES-06",
+  "feature": "mom-des",
+  "kind": "simulation",
+  "group": "MOM 车间 DES 阶段②：工具读取、what-if 与仿真接口（实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DES-06",
+    "mom-des",
+    "P0 固定剧本 DES 仿真推进到起点后 20 分钟",
+    "对 CNC-XX、500 件、16:00 交期做两次 what-if",
+    "两次结果相同；引擎事件序号、仿真列表和全部案例完全不变；返回 A/B/C 三个方案，各含可行性、完成时间、是否按期、风险件数、违反项和所用设备；A 因 CNC-XX 处于报警状态带 `quality_risk:CNC-XX` 且不可行；B 的风险件数少于 A，C 为 0；推荐方案可行；结果标注 provenance=simulation、basis=observable_state，不含标准答案字段"
+  ],
+  "raw": "| RT-DES-06 | mom-des | P0 固定剧本 DES 仿真推进到起点后 20 分钟 | 对 CNC-XX、500 件、16:00 交期做两次 what-if | 两次结果相同；引擎事件序号、仿真列表和全部案例完全不变；返回 A/B/C 三个方案，各含可行性、完成时间、是否按期、风险件数、违反项和所用设备；A 因 CNC-XX 处于报警状态带 `quality_risk:CNC-XX` 且不可行；B 的风险件数少于 A，C 为 0；推荐方案可行；结果标注 provenance=simulation、basis=observable_state，不含标准答案字段 |",
+  "line": 473,
+  "map_ord": {
+    "mom-des": 5
+  }
+}

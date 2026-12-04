@@ -1,0 +1,26 @@
+{
+  "id": "RT-TPL-01",
+  "feature": "templates",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-TPL-01",
+    "templates",
+    "设计 9.6 中的 quote 模板原文",
+    "解析并校验（分支数上限 4）",
+    "解析成功，校验通过"
+  ],
+  "raw": "| RT-TPL-01 | templates | 设计 9.6 中的 quote 模板原文 | 解析并校验（分支数上限 4） | 解析成功，校验通过 |",
+  "line": 50,
+  "map_ord": {
+    "templates": 0
+  }
+}

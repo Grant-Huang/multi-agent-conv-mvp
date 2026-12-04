@@ -1,0 +1,26 @@
+{
+  "id": "RT-WADES-12",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M2 远程 DES 动作（断言已冻结；M2-1 Red）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WADES-12",
+    "world-adapter",
+    "已 Execute；测试控件丢回执 / 部分失败",
+    "Confirm",
+    "先 `unknown` 或按原关联键回原工单；部分失败 → `failed` 且含部分成功子动作证据"
+  ],
+  "raw": "| RT-WADES-12 | world-adapter | 已 Execute；测试控件丢回执 / 部分失败 | Confirm | 先 `unknown` 或按原关联键回原工单；部分失败 → `failed` 且含部分成功子动作证据 |",
+  "line": 1037,
+  "map_ord": {
+    "world-adapter": 20
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "RT-DES-31",
+  "feature": "mom-des",
+  "kind": "simulation",
+  "group": "R-20261118-H2 协同事项关闭与安全联锁",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DES-31",
+    "资源竞争事项已执行推荐方案，一成员收到同源safety_trip并BLOCKED",
+    "维修完成后关闭事项",
+    "安全成员保持BLOCKED和联锁事实及预留；发出含原因的CaseCloseSkipped；其他成员正常关闭"
+  ],
+  "raw": "| RT-DES-31 | 资源竞争事项已执行推荐方案，一成员收到同源safety_trip并BLOCKED | 维修完成后关闭事项 | 安全成员保持BLOCKED和联锁事实及预留；发出含原因的CaseCloseSkipped；其他成员正常关闭 |",
+  "line": 521,
+  "map_ord": {
+    "mom-des": 27
+  }
+}

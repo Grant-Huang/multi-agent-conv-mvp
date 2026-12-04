@@ -1,0 +1,26 @@
+{
+  "id": "RT-INT-03",
+  "feature": "introspection",
+  "kind": "integration",
+  "group": "业务内省 INT（S2：采纳模式统计与校验）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-INT-03",
+    "introspection",
+    "某模板下 13 个带审批 Case：9 个成功并验证、2 个动作失败、2 个审批过期未执行",
+    "运行采纳模式内省",
+    "统计与回算一致（审批 13、成功并验证 9、失败 2、过期未用 2）；耗时为 complete_at−accepted_at；样本不足的分组只写「样本不足」；结论不含源数据没有的字段"
+  ],
+  "raw": "| RT-INT-03 | introspection | 某模板下 13 个带审批 Case：9 个成功并验证、2 个动作失败、2 个审批过期未执行 | 运行采纳模式内省 | 统计与回算一致（审批 13、成功并验证 9、失败 2、过期未用 2）；耗时为 complete_at−accepted_at；样本不足的分组只写「样本不足」；结论不含源数据没有的字段 |",
+  "line": 862,
+  "map_ord": {
+    "introspection": 0
+  }
+}

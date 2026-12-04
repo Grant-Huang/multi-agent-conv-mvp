@@ -1,0 +1,25 @@
+{
+  "id": "RT-ADAPPR-04",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop T-95 夹具门控与事件去重（运行时 / HTTP，FIX-C/H4）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADAPPR-04",
+    "ai-desktop",
+    "已批准",
+    "execute 两次（同 revision）",
+    "两次均成功语义；execute_count=1；last_receipt=applied"
+  ],
+  "raw": "| RT-ADAPPR-04 | ai-desktop | 已批准 | execute 两次（同 revision） | 两次均成功语义；execute_count=1；last_receipt=applied |",
+  "line": 789,
+  "map_ord": {
+    "ai-desktop": 62
+  }
+}

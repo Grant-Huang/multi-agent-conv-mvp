@@ -1,0 +1,26 @@
+{
+  "id": "E2E-UX06-I5",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-UX06-I5",
+    "ai-desktop",
+    "首页快照夹具",
+    "UXFIX-O（INTENT-2026-024）：工作区写草稿 → 「调整助理」捷径进设置 → 一次 Escape → 再从「设置与管理」进分类 → 一次 Escape",
+    "捷径路径：设置关闭、回到工作区、草稿不变；设置首页路径：分类列表仍在（可再进入）；E2E-UX06 与 desktop.spec 的 ADMEM/ADMEMW 两次返回随之收紧为一次（断言收紧）"
+  ],
+  "raw": "| E2E-UX06-I5 | ai-desktop | 首页快照夹具 | UXFIX-O（INTENT-2026-024）：工作区写草稿 → 「调整助理」捷径进设置 → 一次 Escape → 再从「设置与管理」进分类 → 一次 Escape | 捷径路径：设置关闭、回到工作区、草稿不变；设置首页路径：分类列表仍在（可再进入）；E2E-UX06 与 desktop.spec 的 ADMEM/ADMEMW 两次返回随之收紧为一次（断言收紧） |",
+  "line": 672,
+  "map_ord": {
+    "ai-desktop": 52
+  }
+}

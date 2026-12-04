@@ -1,0 +1,26 @@
+{
+  "id": "E2E-ADSCOPE",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-ADSCOPE",
+    "ai-desktop",
+    "已打开 SMT-03 工作区",
+    "选「独立话题」；再选「继续当前任务」；点「纠正关联」；再「转为任务」",
+    "独立话题文案可见；继续时显示固定 Task ID；纠正后有撤回记录；转为任务后有建立关联记录且可继续固定任务"
+  ],
+  "raw": "| E2E-ADSCOPE | ai-desktop | 已打开 SMT-03 工作区 | 选「独立话题」；再选「继续当前任务」；点「纠正关联」；再「转为任务」 | 独立话题文案可见；继续时显示固定 Task ID；纠正后有撤回记录；转为任务后有建立关联记录且可继续固定任务 |",
+  "line": 674,
+  "map_ord": {
+    "ai-desktop": 4
+  }
+}

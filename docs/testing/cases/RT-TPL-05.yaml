@@ -1,0 +1,26 @@
+{
+  "id": "RT-TPL-05",
+  "feature": "templates",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-TPL-05",
+    "templates",
+    "注册 quote；Router 输出的三字段各不相同",
+    "调用 decide_split",
+    "只有 yes 且模板与交付物都匹配时拆分；no、maybe、空值、未注册模板、交付物不一致均整单执行"
+  ],
+  "raw": "| RT-TPL-05 | templates | 注册 quote；Router 输出的三字段各不相同 | 调用 decide_split | 只有 yes 且模板与交付物都匹配时拆分；no、maybe、空值、未注册模板、交付物不一致均整单执行 |",
+  "line": 54,
+  "map_ord": {
+    "templates": 4
+  }
+}

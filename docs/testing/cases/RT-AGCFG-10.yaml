@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGCFG-10",
+  "feature": "agent-config",
+  "kind": "integration",
+  "group": "托管配置、热注册与撤销（AG.2，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGCFG-10",
+    "agent-config",
+    "自定义 agent 的 env 写了明文值；另一个只写 `${VAR}` 引用",
+    "写明文的提议被拒绝；写引用的被接受，托管文件里只有引用"
+  ],
+  "raw": "| RT-AGCFG-10 | agent-config | 自定义 agent 的 env 写了明文值；另一个只写 `${VAR}` 引用 | 写明文的提议被拒绝；写引用的被接受，托管文件里只有引用 |",
+  "line": 340,
+  "map_ord": {
+    "agent-config": 9
+  }
+}

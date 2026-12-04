@@ -1,0 +1,26 @@
+{
+  "id": "RT-WAPROD-06",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M3 生产只读（断言已冻结；合同 + 浏览器 Green）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WAPROD-06",
+    "world-adapter",
+    "已 Bind 生产世界；Mock/DES 写路径仍挂载",
+    "对生产世界 Propose/Execute；对 Mock/DES 写",
+    "生产写关闭或拒绝；Mock/DES 写仍可用"
+  ],
+  "raw": "| RT-WAPROD-06 | world-adapter | 已 Bind 生产世界；Mock/DES 写路径仍挂载 | 对生产世界 Propose/Execute；对 Mock/DES 写 | 生产写关闭或拒绝；Mock/DES 写仍可用 |",
+  "line": 1065,
+  "map_ord": {
+    "world-adapter": 33
+  }
+}

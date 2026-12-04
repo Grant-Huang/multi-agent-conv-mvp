@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADPREF-02",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADPREF-02",
+    "ai-desktop",
+    "默认配置",
+    "`PATCH` 带 `expected_version=1`",
+    "**200**；`version=2`；持久化"
+  ],
+  "raw": "| RT-ADPREF-02 | ai-desktop | 默认配置 | `PATCH` 带 `expected_version=1` | **200**；`version=2`；持久化 |",
+  "line": 725,
+  "map_ord": {
+    "ai-desktop": 22
+  }
+}

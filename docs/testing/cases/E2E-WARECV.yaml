@@ -1,0 +1,26 @@
+{
+  "id": "E2E-WARECV",
+  "feature": "world-adapter",
+  "kind": "browser-e2e",
+  "group": "M2 远程 DES 动作（断言已冻结；M2-1 Red）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-WARECV",
+    "world-adapter",
+    "同存活远程工厂；已 Execute",
+    "模拟丢响应后按原幂等键/关联键 Confirm；部分回执补齐；工厂进程重启后再提交旧运行",
+    "找回原工单；部分回执可补齐；旧运行失败可见且不误投新实例"
+  ],
+  "raw": "| E2E-WARECV | world-adapter | 同存活远程工厂；已 Execute | 模拟丢响应后按原幂等键/关联键 Confirm；部分回执补齐；工厂进程重启后再提交旧运行 | 找回原工单；部分回执可补齐；旧运行失败可见且不误投新实例 |",
+  "line": 1028,
+  "map_ord": {
+    "world-adapter": 12
+  }
+}

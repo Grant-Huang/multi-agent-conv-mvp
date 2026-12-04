@@ -1,0 +1,26 @@
+{
+  "id": "E2E-MOM",
+  "feature": "mom",
+  "kind": "browser-e2e",
+  "group": "MOM 独立服务验收",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-MOM",
+    "mom",
+    "独立 Mock 服务与新数据库",
+    "创建S1、切双视图、批准、下发、推进并核验",
+    "硬约束可见；批准后才下发；实际模拟回执核验后关闭"
+  ],
+  "raw": "| E2E-MOM | mom | 独立 Mock 服务与新数据库 | 创建S1、切双视图、批准、下发、推进并核验 | 硬约束可见；批准后才下发；实际模拟回执核验后关闭 |",
+  "line": 41,
+  "map_ord": {
+    "mom": 0
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "RT-DES-19",
+  "feature": "mom-des",
+  "kind": "simulation",
+  "group": "MOM 车间 DES 阶段④：审核层与批量实验（实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DES-19",
+    "mom-des",
+    "三份配置：配置了不同于 `[llm].model` 的 `mom_reviewer`；未配置；配置为与 `[llm].model` 相同",
+    "解析配置并选择审核模型",
+    "第一份使用 `mom_reviewer`、为独立审核；后两份为非独立审核并带标注；配置项被识别，不出现未知字段警告"
+  ],
+  "raw": "| RT-DES-19 | mom-des | 三份配置：配置了不同于 `[llm].model` 的 `mom_reviewer`；未配置；配置为与 `[llm].model` 相同 | 解析配置并选择审核模型 | 第一份使用 `mom_reviewer`、为独立审核；后两份为非独立审核并带标注；配置项被识别，不出现未知字段警告 |",
+  "line": 503,
+  "map_ord": {
+    "mom-des": 18
+  }
+}

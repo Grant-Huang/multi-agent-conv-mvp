@@ -1,0 +1,26 @@
+{
+  "id": "RT-L2H-06",
+  "feature": "conversation-memory",
+  "kind": "integration",
+  "group": "分层记忆细化（#346；RT-L2H-01～04、RT-ASEL-02 已实现（片 3 / 片 4a / 片 4b，2026-11-26），RT-ASEL-01 为实现前定义随各入口线场合落地补可执行测试）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-L2H-06",
+    "conversation-memory",
+    "单条正文 >32KB / >500 条批量（#516 L6）",
+    "`POST /history/import`",
+    "超限一律 400 不 panic；导入创建会话时内部错误 500 兜底"
+  ],
+  "raw": "| RT-L2H-06 | conversation-memory | 单条正文 >32KB / >500 条批量（#516 L6） | `POST /history/import` | 超限一律 400 不 panic；导入创建会话时内部错误 500 兜底 |",
+  "line": 1208,
+  "map_ord": {
+    "conversation-memory": 51
+  }
+}

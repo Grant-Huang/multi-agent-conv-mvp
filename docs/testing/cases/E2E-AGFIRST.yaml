@@ -1,0 +1,24 @@
+{
+  "id": "E2E-AGFIRST",
+  "feature": "agent-ui",
+  "kind": "browser-e2e",
+  "group": "助手页签与卡片（AG.3，实现前定义）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-AGFIRST",
+    "agent-ui",
+    "新浏览器打开 设置与管理 → 连接与能力（T-88：发现卡自首页迁入）",
+    "出现发现卡，列出可接入的助手；点\"知道了\"后刷新不再出现"
+  ],
+  "raw": "| E2E-AGFIRST | agent-ui | 新浏览器打开 设置与管理 → 连接与能力（T-88：发现卡自首页迁入） | 出现发现卡，列出可接入的助手；点\"知道了\"后刷新不再出现 |",
+  "line": 352,
+  "map_ord": {
+    "agent-ui": 0
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "RT-WADES-18",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M2 远程 DES 动作（断言已冻结；M2-1 Red）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WADES-18",
+    "world-adapter",
+    "已 Execute 维修干预",
+    "审核员读 ground_truth；运营员 Confirm",
+    "`sync_status=synced`；`intervention_id`/`execution_id`/`answer` 与干预一致；Confirm 无标准答案字段"
+  ],
+  "raw": "| RT-WADES-18 | world-adapter | 已 Execute 维修干预 | 审核员读 ground_truth；运营员 Confirm | `sync_status=synced`；`intervention_id`/`execution_id`/`answer` 与干预一致；Confirm 无标准答案字段 |",
+  "line": 1043,
+  "map_ord": {
+    "world-adapter": 26
+  }
+}

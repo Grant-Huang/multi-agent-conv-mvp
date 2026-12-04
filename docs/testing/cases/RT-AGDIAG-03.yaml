@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGDIAG-03",
+  "feature": "agent-diagnose",
+  "kind": "integration",
+  "group": "助手排查：规则库与本机体检（AG.5 第 1、2 层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGDIAG-03",
+    "agent-diagnose",
+    "ZCode 要求 Node ≥ 22，本机 node 是 v18；Cursor 没有 Node 要求；node 命令卡住不返回",
+    "ZCode 命中\"Node 版本太低\"；排查 Cursor 时不运行 node；node 卡住时 5 秒内结束并记为检查失败，不拖住整个排查"
+  ],
+  "raw": "| RT-AGDIAG-03 | agent-diagnose | ZCode 要求 Node ≥ 22，本机 node 是 v18；Cursor 没有 Node 要求；node 命令卡住不返回 | ZCode 命中\"Node 版本太低\"；排查 Cursor 时不运行 node；node 卡住时 5 秒内结束并记为检查失败，不拖住整个排查 |",
+  "line": 392,
+  "map_ord": {
+    "agent-diagnose": 2
+  }
+}

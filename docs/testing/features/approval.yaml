@@ -1,0 +1,14 @@
+{
+  "id": "approval",
+  "document": "docs/feature-map/features/approval.md",
+  "sources": [
+    "crates/runtime/src/policy.rs",
+    "crates/runtime/src/orchestrator.rs",
+    "crates/runtime/src/store.rs",
+    "web/src/components/ChatView.tsx",
+    "web/src/components/TaskPanel.tsx",
+    "web/src/components/ApprovalInfo.tsx",
+    "web/src/labels.ts"
+  ],
+  "coverage": "browser"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADACCEPT-01",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADACCEPT-01",
+    "ai-desktop",
+    "已有会话；测试库",
+    "`POST /api/desktop/v1/conversations/{id}/requests` 带 `client_operation_id` 与正文",
+    "**202**；含 `request_id`/`message_id`；用户消息落库；`dispatch_count=1`"
+  ],
+  "raw": "| RT-ADACCEPT-01 | ai-desktop | 已有会话；测试库 | `POST /api/desktop/v1/conversations/{id}/requests` 带 `client_operation_id` 与正文 | **202**；含 `request_id`/`message_id`；用户消息落库；`dispatch_count=1` |",
+  "line": 707,
+  "map_ord": {
+    "ai-desktop": 0
+  }
+}

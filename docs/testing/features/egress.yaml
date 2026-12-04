@@ -1,0 +1,12 @@
+{
+  "id": "egress",
+  "document": "docs/feature-map/features/egress-dlp.md",
+  "sources": [
+    "crates/agents/src/egress.rs",
+    "crates/llm/src/egress.rs",
+    "crates/agents/src/tools.rs",
+    "crates/runtime/src/lib.rs",
+    "docs/mcp/DLP_EGRESS_ENFORCEMENT_PLAN.md"
+  ],
+  "coverage": "backend"
+}

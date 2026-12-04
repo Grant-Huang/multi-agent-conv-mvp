@@ -1,0 +1,26 @@
+{
+  "id": "RT-EGR-13",
+  "feature": "egress",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-EGR-13",
+    "egress",
+    "LLM 地址为云端地址",
+    "分别以 enforce 未绑定、audit 未绑定、enforce 已绑定启动",
+    "enforce 未绑定启动失败（错误含后端名 default）；另两种启动成功"
+  ],
+  "raw": "| RT-EGR-13 | egress | LLM 地址为云端地址 | 分别以 enforce 未绑定、audit 未绑定、enforce 已绑定启动 | enforce 未绑定启动失败（错误含后端名 default）；另两种启动成功 |",
+  "line": 80,
+  "map_ord": {
+    "egress": 12
+  }
+}

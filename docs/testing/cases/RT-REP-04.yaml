@@ -1,0 +1,26 @@
+{
+  "id": "RT-REP-04",
+  "feature": "reports",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-REP-04",
+    "reports",
+    "受控模型写三步长文：overwrite、append、final（不要求 web_search）",
+    "执行任务",
+    "写长文请求的 max_tokens 不小于 8192；第二次请求的历史只有 content_chars，没有“正文已省略”占位，也不回放正文；工具结果提示 mode=append"
+  ],
+  "raw": "| RT-REP-04 | reports | 受控模型写三步长文：overwrite、append、final（不要求 web_search） | 执行任务 | 写长文请求的 max_tokens 不小于 8192；第二次请求的历史只有 content_chars，没有“正文已省略”占位，也不回放正文；工具结果提示 mode=append |",
+  "line": 62,
+  "map_ord": {
+    "reports": 3
+  }
+}

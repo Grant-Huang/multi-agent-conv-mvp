@@ -1,0 +1,26 @@
+{
+  "id": "RT-SAGG-03",
+  "feature": "tasks",
+  "kind": "integration",
+  "group": "跨任务聚合只读投影（RT-SAGG，#397 P1：S-Agent 整合规则 4）",
+  "map": "runtime",
+  "header": [
+    "Case ID",
+    "特性",
+    "场景",
+    "操作",
+    "期望"
+  ],
+  "cells": [
+    "RT-SAGG-03",
+    "tasks",
+    "空 ids / 51 个 id",
+    "同上",
+    "400 invalid_request（只读投影的输入守卫）"
+  ],
+  "raw": "| RT-SAGG-03 | tasks | 空 ids / 51 个 id | 同上 | 400 invalid_request（只读投影的输入守卫） |",
+  "line": 1163,
+  "map_ord": {
+    "tasks": 2
+  }
+}

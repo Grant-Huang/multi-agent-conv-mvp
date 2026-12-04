@@ -1,0 +1,26 @@
+{
+  "id": "RT-SYMLN-02",
+  "feature": "tools-evals",
+  "kind": "integration",
+  "group": "文件工具工作区边界（RT-SYMLN，#500 安全修复；tools.rs 与任务产物收集共用 resolve_in_workspace）",
+  "map": "runtime",
+  "header": [
+    "Case ID",
+    "特性",
+    "场景",
+    "操作",
+    "期望"
+  ],
+  "cells": [
+    "RT-SYMLN-02",
+    "tools",
+    "同上",
+    "write_file 写 `link/pwned.txt`",
+    "报「路径越界」；区外目录无新增文件"
+  ],
+  "raw": "| RT-SYMLN-02 | tools | 同上 | write_file 写 `link/pwned.txt` | 报「路径越界」；区外目录无新增文件 |",
+  "line": 1170,
+  "map_ord": {
+    "tools-evals": 1
+  }
+}

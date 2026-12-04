@@ -1,0 +1,26 @@
+{
+  "id": "RT-EGR-14",
+  "feature": "egress",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-EGR-14",
+    "egress",
+    "未写 `[egress]`；另一配置 mode = audit",
+    "解析配置；用同步构造创建 Runtime",
+    "默认 mode = off；同步构造拒绝启用外发检查"
+  ],
+  "raw": "| RT-EGR-14 | egress | 未写 `[egress]`；另一配置 mode = audit | 解析配置；用同步构造创建 Runtime | 默认 mode = off；同步构造拒绝启用外发检查 |",
+  "line": 81,
+  "map_ord": {
+    "egress": 13
+  }
+}

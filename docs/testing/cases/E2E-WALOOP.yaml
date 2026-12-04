@@ -1,0 +1,26 @@
+{
+  "id": "E2E-WALOOP",
+  "feature": "world-adapter",
+  "kind": "browser-e2e",
+  "group": "M2 远程 DES 动作（断言已冻结；M2-1 Red）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-WALOOP",
+    "world-adapter",
+    "远程 DES fixture；实验员 + 运营员",
+    "实验员启动正式运行 → 运营员方案/批准/查看执行 → 实验员推进 → 运营员核验证据",
+    "两端关联同一 `execution_id`；运营频道/工作台同一执行证据；请求走 `/api/world/des` 而非 Mock"
+  ],
+  "raw": "| E2E-WALOOP | world-adapter | 远程 DES fixture；实验员 + 运营员 | 实验员启动正式运行 → 运营员方案/批准/查看执行 → 实验员推进 → 运营员核验证据 | 两端关联同一 `execution_id`；运营频道/工作台同一执行证据；请求走 `/api/world/des` 而非 Mock |",
+  "line": 1030,
+  "map_ord": {
+    "world-adapter": 14
+  }
+}

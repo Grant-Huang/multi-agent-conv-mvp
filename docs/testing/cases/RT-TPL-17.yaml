@@ -1,0 +1,26 @@
+{
+  "id": "RT-TPL-17",
+  "feature": "templates",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-TPL-17",
+    "templates",
+    "三支分支并发收尾（假 agent 立即返回）",
+    "循环 400 个父任务",
+    "每个父任务恰好 1 个 join、1 条交付（H3 汇合只建一次；R-20261124）"
+  ],
+  "raw": "| RT-TPL-17 | templates | 三支分支并发收尾（假 agent 立即返回） | 循环 400 个父任务 | 每个父任务恰好 1 个 join、1 条交付（H3 汇合只建一次；R-20261124） |",
+  "line": 91,
+  "map_ord": {
+    "templates": 16
+  }
+}

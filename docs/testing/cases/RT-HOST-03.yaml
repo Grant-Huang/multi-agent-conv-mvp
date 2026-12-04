@@ -1,0 +1,24 @@
+{
+  "id": "RT-HOST-03",
+  "feature": "http-host",
+  "kind": "integration",
+  "group": "Host 拒绝事件可观测性（实现前定义，R-20261113-L1）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-HOST-03",
+    "http-host",
+    "正式主服务收到恶意长Host的POST（带敏感请求体/认证头/查询串）",
+    "403且无业务副作用；诊断与JSON各有一条WARN http.host_rejected / E_HTTP_HOST；method/path正确，Host最多100字符，不记录其他敏感输入；合法请求不新增拒绝事件"
+  ],
+  "raw": "| RT-HOST-03 | http-host | 正式主服务收到恶意长Host的POST（带敏感请求体/认证头/查询串） | 403且无业务副作用；诊断与JSON各有一条WARN http.host_rejected / E_HTTP_HOST；method/path正确，Host最多100字符，不记录其他敏感输入；合法请求不新增拒绝事件 |",
+  "line": 421,
+  "map_ord": {
+    "http-host": 2
+  }
+}

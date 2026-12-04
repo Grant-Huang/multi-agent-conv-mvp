@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADREPLAY-04",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADREPLAY-04",
+    "ai-desktop",
+    "写入事件后关闭 Runtime",
+    "同库新进程订阅 `after`",
+    "仍能补齐落库事件，与 store 会话游标一致"
+  ],
+  "raw": "| RT-ADREPLAY-04 | ai-desktop | 写入事件后关闭 Runtime | 同库新进程订阅 `after` | 仍能补齐落库事件，与 store 会话游标一致 |",
+  "line": 718,
+  "map_ord": {
+    "ai-desktop": 11
+  }
+}

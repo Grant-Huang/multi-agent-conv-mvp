@@ -1,0 +1,26 @@
+{
+  "id": "RT-TPL-07",
+  "feature": "templates",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-TPL-07",
+    "templates",
+    "信封 payload 中的值分别为数字、布尔、数组、对象、null 与字符串",
+    "反序列化信封",
+    "非字符串值全部解析失败；字符串值解析成功"
+  ],
+  "raw": "| RT-TPL-07 | templates | 信封 payload 中的值分别为数字、布尔、数组、对象、null 与字符串 | 反序列化信封 | 非字符串值全部解析失败；字符串值解析成功 |",
+  "line": 56,
+  "map_ord": {
+    "templates": 6
+  }
+}

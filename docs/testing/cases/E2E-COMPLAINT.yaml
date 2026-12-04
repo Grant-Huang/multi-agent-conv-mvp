@@ -1,0 +1,26 @@
+{
+  "id": "E2E-COMPLAINT",
+  "feature": "mom",
+  "kind": "browser-e2e",
+  "group": "MOM 独立服务验收",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-COMPLAINT",
+    "mom",
+    "同一服务中的S2客诉",
+    "查看未知根因和8D、批准初复、尝试关闭",
+    "初复不等根因调查；消息仅进模拟发件箱；缺D4/D6不允许关闭"
+  ],
+  "raw": "| E2E-COMPLAINT | mom | 同一服务中的S2客诉 | 查看未知根因和8D、批准初复、尝试关闭 | 初复不等根因调查；消息仅进模拟发件箱；缺D4/D6不允许关闭 |",
+  "line": 42,
+  "map_ord": {
+    "mom": 1
+  }
+}

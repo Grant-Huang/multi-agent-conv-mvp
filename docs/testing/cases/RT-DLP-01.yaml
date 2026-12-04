@@ -1,0 +1,24 @@
+{
+  "id": "RT-DLP-01",
+  "feature": "dlp-egress",
+  "kind": "integration",
+  "group": "助手排查：诊断包与请其他助手帮忙（AG.5 第 3、4 层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DLP-01",
+    "dlp-egress",
+    "开启了 `[egress]`（2026-11-18 合并 master 后由 `[dlp]` 改为 `[egress]`）",
+    "DLP 的三个工具不出现在能力目录（`GET /api/capabilities`）里，也不在 General 的工具清单里"
+  ],
+  "raw": "| RT-DLP-01 | dlp-egress | 开启了 `[egress]`（2026-11-18 合并 master 后由 `[dlp]` 改为 `[egress]`） | DLP 的三个工具不出现在能力目录（`GET /api/capabilities`）里，也不在 General 的工具清单里 |",
+  "line": 409,
+  "map_ord": {
+    "dlp-egress": 0
+  }
+}

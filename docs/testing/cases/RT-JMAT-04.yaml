@@ -1,0 +1,26 @@
+{
+  "id": "RT-JMAT-04",
+  "feature": "conversation-memory",
+  "kind": "integration",
+  "group": "判断路径会话资料清单 conversation-memory 5.4a（S4；2026-11-24 用户确认：极简清单 / 默认开 / 仅判断路径 / 先合入后跑 E0 对比）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-JMAT-04",
+    "conversation-memory",
+    "资料源超时（慢源）",
+    "续问",
+    "判断照常（无清单、不失败）"
+  ],
+  "raw": "| RT-JMAT-04 | conversation-memory | 资料源超时（慢源） | 续问 | 判断照常（无清单、不失败） |",
+  "line": 1139,
+  "map_ord": {
+    "conversation-memory": 32
+  }
+}

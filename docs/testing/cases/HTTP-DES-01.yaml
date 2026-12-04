@@ -1,0 +1,23 @@
+{
+  "id": "HTTP-DES-01",
+  "feature": "mom-des",
+  "kind": "integration",
+  "group": "MOM 车间 DES 阶段②：工具读取、what-if 与仿真接口（实现前定义）",
+  "map": "none",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "HTTP-DES-01",
+    "mom-des",
+    "an-mom 服务，已用 S1 场景取得案例并创建 P0 DES 仿真",
+    "推进 30 分钟后读取工厂状态、趋势预测与 what-if",
+    "创建返回仿真编号；工厂状态列出各设备振动、Cpk、刀具与资源，截至时间等于当前虚拟时间；预测按观测线性趋势给出到达阈值的估计分钟数并注明方法；what-if 返回 3 个方案；所有返回 provenance=simulation，且不含标准答案字段与主轴磨损量"
+  ],
+  "raw": "| HTTP-DES-01 | mom-des | an-mom 服务，已用 S1 场景取得案例并创建 P0 DES 仿真 | 推进 30 分钟后读取工厂状态、趋势预测与 what-if | 创建返回仿真编号；工厂状态列出各设备振动、Cpk、刀具与资源，截至时间等于当前虚拟时间；预测按观测线性趋势给出到达阈值的估计分钟数并注明方法；what-if 返回 3 个方案；所有返回 provenance=simulation，且不含标准答案字段与主轴磨损量 |",
+  "line": 477
+}

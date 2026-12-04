@@ -1,0 +1,26 @@
+{
+  "id": "E2E-ASSIGN",
+  "feature": "assignment",
+  "kind": "browser-e2e",
+  "group": "浏览器验收用例（实现前定义）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-ASSIGN",
+    "assignment",
+    "受控模型让 General 写文件",
+    "等任务完成，看右侧任务卡标题，再展开",
+    "标题行含执行者 General Agent；详情“执行者”节显示 General Agent、主力、本机"
+  ],
+  "raw": "| E2E-ASSIGN | assignment | 受控模型让 General 写文件 | 等任务完成，看右侧任务卡标题，再展开 | 标题行含执行者 General Agent；详情“执行者”节显示 General Agent、主力、本机 |",
+  "line": 16,
+  "map_ord": {
+    "assignment": 0
+  }
+}

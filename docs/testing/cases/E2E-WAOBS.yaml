@@ -1,0 +1,26 @@
+{
+  "id": "E2E-WAOBS",
+  "feature": "world-adapter",
+  "kind": "browser-e2e",
+  "group": "M1 远程 DES 读取（断言已冻结；M1-1 Red）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-WAOBS",
+    "world-adapter",
+    "远程正式运行已推进",
+    "打开观测或事项进展",
+    "可见正式投递的设备/质量观测；界面不含审核标准答案字段"
+  ],
+  "raw": "| E2E-WAOBS | world-adapter | 远程正式运行已推进 | 打开观测或事项进展 | 可见正式投递的设备/质量观测；界面不含审核标准答案字段 |",
+  "line": 1008,
+  "map_ord": {
+    "world-adapter": 10
+  }
+}

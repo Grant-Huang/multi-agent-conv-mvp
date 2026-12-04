@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADREPLAY-05",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADREPLAY-05",
+    "ai-desktop",
+    "两会话各有事件",
+    "只订会话 A",
+    "不得出现会话 B 的 `event_id`"
+  ],
+  "raw": "| RT-ADREPLAY-05 | ai-desktop | 两会话各有事件 | 只订会话 A | 不得出现会话 B 的 `event_id` |",
+  "line": 719,
+  "map_ord": {
+    "ai-desktop": 12
+  }
+}

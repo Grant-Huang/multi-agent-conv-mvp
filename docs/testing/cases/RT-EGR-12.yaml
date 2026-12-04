@@ -1,0 +1,26 @@
+{
+  "id": "RT-EGR-12",
+  "feature": "egress",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-EGR-12",
+    "egress",
+    "Runtime 启动，enforce，web_search / web_fetch 均已绑定",
+    "启动后读取能力清单",
+    "启动成功；能力清单中没有任何 egress_* 工具"
+  ],
+  "raw": "| RT-EGR-12 | egress | Runtime 启动，enforce，web_search / web_fetch 均已绑定 | 启动后读取能力清单 | 启动成功；能力清单中没有任何 egress_* 工具 |",
+  "line": 79,
+  "map_ord": {
+    "egress": 11
+  }
+}

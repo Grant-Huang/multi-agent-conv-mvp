@@ -1,0 +1,26 @@
+{
+  "id": "RT-REV-01",
+  "feature": "approval",
+  "kind": "integration",
+  "group": "围栏：审查进待人工的人工判定（WP2 / T-69）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-REV-01",
+    "approval",
+    "审查进入 NEEDS_HUMAN 且有 result",
+    "`POST .../review-verdict` accept",
+    "COMPLETED；事件含人工 note"
+  ],
+  "raw": "| RT-REV-01 | approval | 审查进入 NEEDS_HUMAN 且有 result | `POST .../review-verdict` accept | COMPLETED；事件含人工 note |",
+  "line": 937,
+  "map_ord": {
+    "approval": 1
+  }
+}

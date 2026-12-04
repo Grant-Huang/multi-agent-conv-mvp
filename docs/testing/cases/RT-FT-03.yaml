@@ -1,0 +1,24 @@
+{
+  "id": "RT-FT-03",
+  "feature": "front-thinking",
+  "kind": "integration",
+  "group": "前台提速：先写理由 / 规则判风险 / 可疑时再思考（FT.1，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-FT-03",
+    "front-thinking",
+    "只开 front_reason_first、不关思考",
+    "schema 与基线相同（A 只在不思考时生效）"
+  ],
+  "raw": "| RT-FT-03 | front-thinking | 只开 front_reason_first、不关思考 | schema 与基线相同（A 只在不思考时生效） |",
+  "line": 292,
+  "map_ord": {
+    "front-thinking": 2
+  }
+}
