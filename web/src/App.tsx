@@ -932,6 +932,8 @@ export default function App() {
             search={desktopSide.search}
             closeToSource={settingsViaShortcutRef.current}
             testFixtures={testFixtures}
+            devMode={devMode}
+            onToggleDevMode={toggleDevMode}
             onNavigate={(next) =>
               setDesktopSide({
                 kind: "settings",
@@ -990,11 +992,6 @@ export default function App() {
             {activeTab === "nodes" && <NodesPanel />}
             {activeTab === "diag" && <DiagnosticsPanel refreshTick={panelTick} />}
             {activeTab === "logs" && <RouteLogPanel refreshTick={panelTick} />}
-            <div className="side-footer">
-              <button type="button" className="dev-toggle" aria-pressed={devMode} onClick={toggleDevMode}>
-                开发者模式：{devMode ? "开" : "关"}
-              </button>
-            </div>
           </>
         )}
       </aside>

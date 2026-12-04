@@ -39,6 +39,9 @@ type Props = {
   closeToSource?: boolean;
   /** UXFIX-B（INTENT-003）：服务端告知的测试模式；仅在 true 时渲染“注入冲突（测试）” */
   testFixtures?: boolean;
+  /** #596 U-05：开发者模式开关放在设置里，会话页不再常驻入口 */
+  devMode?: boolean;
+  onToggleDevMode?: () => void;
 };
 
 export function SettingsPanel({
@@ -51,6 +54,8 @@ export function SettingsPanel({
   onProfileSaved,
   closeToSource = false,
   testFixtures = false,
+  devMode = false,
+  onToggleDevMode,
 }: Props) {
   const [profile, setProfile] = useState<AssistantProfile | null>(null);
   const [draft, setDraft] = useState<AssistantProfile | null>(null);
@@ -285,6 +290,20 @@ export function SettingsPanel({
                 />
               )}
               <AgentsPanel />
+              {onToggleDevMode && (
+                <div className="settings-dev-mode">
+                  <button
+                    type="button"
+                    className="dev-toggle"
+                    data-testid="dev-mode-toggle"
+                    aria-pressed={devMode}
+                    onClick={onToggleDevMode}
+                  >
+                    开发者模式：{devMode ? "开" : "关"}
+                  </button>
+                  <p className="muted">打开后右栏出现内省、节点、诊断、路由日志页签，仅供排查问题使用。</p>
+                </div>
+              )}
             </div>
           )}
         </div>
