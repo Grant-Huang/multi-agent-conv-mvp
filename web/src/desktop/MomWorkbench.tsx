@@ -6,6 +6,7 @@ import {
   MOM_WORLDS,
   casesForWorld,
   findCase,
+  gapLabel,
   type MomCase,
   type MomWorld,
 } from "./momWorkbenchData";
@@ -50,7 +51,7 @@ function readStoredEntry(): MomEntry {
 }
 
 function provenanceLabel(w: MomWorld): string {
-  if (w.provenance === "des") return "DES";
+  if (w.provenance === "des") return "仿真";
   if (w.provenance === "production") return "正式";
   return "模拟";
 }
@@ -83,7 +84,7 @@ function CaseCard({
         <div className="mom-case-gaps" aria-label="资源缺口">
           {c.resource_gaps.map((g) => (
             <span key={g} className="mom-gap">
-              {g}
+              {gapLabel(g)}
             </span>
           ))}
         </div>
@@ -351,17 +352,17 @@ export function MomWorkbench({
         <button type="button" className="ghost" onClick={onBack}>
           <IconArrowLeft size={14} /> 返回桌面
         </button>
-        <h1>MOM 工作台</h1>
-        <span className="mom-provenance" aria-label="数据来源">
+        <h1>运营工作台</h1>
+        <span className="mom-provenance" aria-label="来源类型">
           {provenanceLabel(world)}
         </span>
       </header>
 
       <div className="mom-wb-toolbar">
         <label>
-          选择世界
+          工厂 / 数据来源
           <select
-            aria-label="选择世界"
+            aria-label="工厂 / 数据来源"
             value={world.world_id}
             onChange={(e) => selectWorld(e.target.value)}
           >
@@ -386,14 +387,11 @@ export function MomWorkbench({
             </button>
           ))}
         </nav>
-        <span className="mom-wb-ids" aria-label="当前世界标识">
-          world_id={world.world_id}
-        </span>
         {liveReadReady && (
           <div
             className="mom-des-readout"
             aria-label={
-              world.provenance === "production" ? "生产读观测" : "DES 读水位"
+              world.provenance === "production" ? "生产读观测" : "仿真读水位"
             }
           >
             <span data-testid="event-watermark">水位 {eventWatermark}</span>
@@ -508,9 +506,7 @@ export function MomWorkbench({
               <header>
                 <h2>{selected.title}</h2>
                 <p className="mom-case-ids">
-                  case_id=<code>{selected.case_id}</code>
-                  {" · "}
-                  world_id=<code>{selected.world_id}</code>
+                  案例 <code>{selected.case_id}</code>
                 </p>
               </header>
               <dl className="mom-case-dl">
@@ -539,13 +535,12 @@ export function MomWorkbench({
               )}
               {world.provenance === "production" && (
                 <p>
-                  生产只读观测；Propose / Execute 已关闭，写演示请切 Mock/DES
-                  世界。
+                  生产只读观测；提案 / 执行已关闭，写演示请切到模拟或仿真世界。
                 </p>
               )}
               {selected.resource_gaps.length > 0 && (
                 <p>
-                  资源缺口：{selected.resource_gaps.join("、")}
+                  资源缺口：{selected.resource_gaps.map(gapLabel).join("、")}
                 </p>
               )}
               <div className="mom-case-actions">
@@ -573,10 +568,10 @@ export function MomWorkbench({
                   <button
                     type="button"
                     className="ghost"
-                    aria-label="打开 DES 实验台"
+                    aria-label="打开仿真实验"
                     onClick={onOpenDesExperiment}
                   >
-                    打开 DES 实验台
+                    打开仿真实验
                   </button>
                 )}
               </div>
