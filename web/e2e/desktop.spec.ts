@@ -755,7 +755,7 @@ test('E2E-ADHOME: 首页整治后无测试控制与重复面板（T-88/UI16）',
   await expect(page.getByTestId('asst-read-reset')).toHaveCount(0);
   // 无配置类链接行与未启用横幅
   await expect(page.getByTestId('ops-module-off')).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'DES 仿真实验' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: '仿真实验' })).toHaveCount(0);
   // A1 欠账：无旧顶栏页签
   await expect(page.locator('.main-tabs')).toHaveCount(0);
   // 侧栏分区齐全（任务/运营入口权限门控）

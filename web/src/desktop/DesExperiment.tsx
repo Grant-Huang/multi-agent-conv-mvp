@@ -228,7 +228,7 @@ export function DesExperiment({ onOpenOpsChannel, onBack }: Props) {
           <button type="button" className="btn small" onClick={onBack}>
             <IconArrowLeft size={14} /> 返回桌面
           </button>
-          <h1>DES 仿真实验</h1>
+          <h1>仿真实验</h1>
           <a
             className="btn small"
             href="#ops-channel"
@@ -286,15 +286,24 @@ export function DesExperiment({ onOpenOpsChannel, onBack }: Props) {
         <section className="des-panel" aria-label="配置">
           <label className="des-field">
             工厂
-            <input value={factory} onChange={(e) => setFactory(e.target.value)} />
+            {/* #597 U-14：固定演示取值改为下拉，显示中文名；值仍是后端约定的标识 */}
+            <select
+              aria-label="工厂"
+              value={factory}
+              onChange={(e) => setFactory(e.target.value)}
+            >
+              <option value="demo-factory">演示工厂</option>
+            </select>
           </label>
           <label className="des-field">
             场景
-            <input value={scenario} onChange={(e) => setScenario(e.target.value)} />
-          </label>
-          <label className="des-field">
-            种子
-            <input value={seed} onChange={(e) => setSeed(e.target.value)} inputMode="numeric" />
+            <select
+              aria-label="场景"
+              value={scenario}
+              onChange={(e) => setScenario(e.target.value)}
+            >
+              <option value="tool-wear">刀具磨损</option>
+            </select>
           </label>
           <label className="des-field">
             场景时长
@@ -305,6 +314,19 @@ export function DesExperiment({ onOpenOpsChannel, onBack }: Props) {
               inputMode="numeric"
             />
           </label>
+          {/* #597 U-14：种子进「高级」折叠区，默认收起 */}
+          <details className="des-advanced">
+            <summary>高级</summary>
+            <label className="des-field">
+              种子
+              <input
+                aria-label="种子"
+                value={seed}
+                onChange={(e) => setSeed(e.target.value)}
+                inputMode="numeric"
+              />
+            </label>
+          </details>
           <div className="des-actions">
             <button type="button" className="btn primary" disabled={busy} onClick={saveConfig}>
               保存配置
