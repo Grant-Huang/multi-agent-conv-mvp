@@ -28,7 +28,8 @@ describe("首页「为你关注」栏的空状态与助理消息", () => {
     render(<DesktopHome onOpenTask={() => {}} onOpenEvidence={() => {}} />);
     const zone = await screen.findByRole("region", { name: "为你关注" });
     await waitFor(() => expect(screen.getByTestId("watch-unread-badge").textContent).toBe("1"));
-    expect(zone.querySelector('[data-testid="zone-empty"]')).toBeNull();
+    // 角标与“有额外内容”状态分两次回调更新，二者都稳定后再断言（避免 CI 上的时序抖动）
+    await waitFor(() => expect(zone.querySelector('[data-testid="zone-empty"]')).toBeNull());
   });
 
   it("没有卡片也没有助理消息时，该栏显示空状态引导", async () => {
