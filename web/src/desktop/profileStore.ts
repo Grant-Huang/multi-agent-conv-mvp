@@ -159,6 +159,21 @@ export async function withdrawMemory(id: string): Promise<void> {
   await api.desktopMemoryDelete(id);
 }
 
+/** UXFIX-T（#428）：活动记忆与已撤回记录（设置分组用） */
+export async function fetchMemoriesWithRevoked(): Promise<(MemoryEntry & { revoked: boolean })[]> {
+  const r = await api.desktopMemoriesListWithRevoked();
+  return r.items.map((m) => ({
+    id: m.id,
+    title: m.title,
+    source: m.source,
+    body: m.body,
+    expires: m.expires,
+    kind: m.kind,
+    confirmed: m.confirmed,
+    revoked: m.revoked === true,
+  }));
+}
+
 /** UXFIX-T（#428）：撤销恢复（revoked=0） */
 export async function restoreMemory(id: string): Promise<MemoryEntry> {
   const m = await api.desktopMemoryRestore(id);
