@@ -824,3 +824,11 @@ html[data-reduced-motion="1"] .btn {
 .attn-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
 .attn-snooze-select { font: inherit; font-size: 12px; padding: 2px 4px; border: 1px solid var(--border, #ddd); border-radius: 4px; background: var(--panel, #fff); color: inherit; }
 .attn-dismiss-hint { display: block; font-size: 11px; color: var(--muted, #888); margin-top: 2px; }
+
+/* #347：回答下方「本次参考了」 */
+.msg-materials-wrap { margin-top: 6px; }
+.msg-materials-toggle { background: none; border: 0; padding: 0; font-size: 12px; color: #666; cursor: pointer; text-decoration: underline; }
+.msg-materials { margin-top: 4px; font-size: 12px; color: #444; }
+.msg-materials ul { margin: 0; padding-left: 16px; }
+.material-layer { color: #666; }
+.material-badge { margin-left: 6px; padding: 0 6px; border: 1px solid #c9b78a; border-radius: 8px; font-size: 11px; color: #8a6d1d; }

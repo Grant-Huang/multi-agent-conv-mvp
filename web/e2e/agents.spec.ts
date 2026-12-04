@@ -116,7 +116,8 @@ test('E2E-AGDISABLE: 停用最后一个写代码的助手后，对话用大白�
   await page.getByRole('button', { name: '发送', exact: true }).click();
   const reply = page.locator('.msg.assistant').last();
   await expect(reply).toContainText('现在没有能写代码的助手');
-  const text = (await reply.innerText()).trim();
+  // 只读气泡正文：回答下方的「本次参考了」入口（#347）不属于回复正文
+  const text = (await reply.locator('.bubble').innerText()).trim();
   expect(text.startsWith('[')).toBeFalsy();
   expect(text).toMatch(/（技术信息：E_ROUTE_NO_AGENT）$/);
 });
