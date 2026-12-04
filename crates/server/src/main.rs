@@ -169,6 +169,13 @@ async fn main() -> Result<()> {
             ));
             // 连接器描述符与健康探测（契约 K4/K6，docs/contracts/connector.md；#488）
             app = app.merge(an_server::mom_world_descriptors::router());
+            // S1-a（#684）：MOM-MCP Mock MES 模拟世界（des_dynamic）；配置 `[mom] mcpmes_mcp` 才挂
+            let mcpmes_cmd = config.mom.mcpmes_mcp.trim().to_string();
+            if !mcpmes_cmd.is_empty() {
+                app = app.merge(an_server::mom_world_mcpmes::router(
+                    an_server::mom_world_mcpmes::WorldMcpMesState::with_command(mcpmes_cmd),
+                ));
+            }
         }
         app = app
             .route(

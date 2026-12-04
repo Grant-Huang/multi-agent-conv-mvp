@@ -79,6 +79,9 @@ pub struct MomSection {
     pub world_mock: bool,
     /// 模拟工厂命令（`an-des-mcp`）。空 = 不挂 `DesConnector`；非空则主应用 MOM `with_des`（亦可读环境变量 `AN_MOM_DES_MCP`）。
     pub des_mcp: String,
+    /// MOM-MCP Mock MES 接入（S1-a，#684）：`mom-mcp` stdio 命令路径。空 = 不挂 mcpmes 世界；
+    /// 非空则主应用挂 `/api/world/mcpmes`（模式 `des_dynamic`，MOM_MCP_ALIGNMENT §4.1）。
+    pub mcpmes_mcp: String,
 }
 impl Default for MomSection {
     fn default() -> Self {
@@ -88,6 +91,7 @@ impl Default for MomSection {
             ops_hourly_cap: 10,
             world_mock: false,
             des_mcp: String::new(),
+            mcpmes_mcp: String::new(),
         }
     }
 }
