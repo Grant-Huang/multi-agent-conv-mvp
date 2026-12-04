@@ -5,8 +5,10 @@
 # 由 .claude/settings.local.json 的 env 设置），或本工作目录的 git 设置 agentnexus.line（D-72）。
 # 都没有时一律放行，用户在项目主目录手动推送不受影响。
 #
-# 安装（每条线的工作目录执行一次，见 scripts/lines/README.md 第 2 节）：
-#   git config core.hooksPath scripts/lines/hooks
+# 安装（只在本线的工作目录执行一次，见 scripts/lines/README.md 第 2 节；不要改仓库级设置）：
+#   git config extensions.worktreeConfig true
+#   git config --worktree core.hooksPath scripts/lines/hooks
+#   git config --worktree agentnexus.line <线号>
 #
 # 规则：
 #   1. 不推 master / main；
