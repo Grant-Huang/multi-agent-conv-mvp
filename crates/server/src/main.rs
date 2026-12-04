@@ -38,10 +38,10 @@ async fn main() -> Result<()> {
             event = "store.newer_schema",
             lib_version = v,
             binary_version = an_runtime::store::SCHEMA_VERSION,
-            "数据库由更新版本的 AgentOne 写入：个人记忆等新表数据在本程序不可读写"
+            "数据库由更新版本的 AgentDeck 写入：个人记忆等新表数据在本程序不可读写"
         );
         println!(
-            "⚠️ 数据库由更新版本的 AgentOne 写入（库 schema v{v} > 本程序 v{}）：个人记忆等新数据在本程序不可读写；请使用写入该库的版本，或恢复升级前的备份。",
+            "⚠️ 数据库由更新版本的 AgentDeck 写入（库 schema v{v} > 本程序 v{}）：个人记忆等新数据在本程序不可读写；请使用写入该库的版本，或恢复升级前的备份。",
             an_runtime::store::SCHEMA_VERSION
         );
     }
@@ -169,6 +169,13 @@ async fn main() -> Result<()> {
             ));
             // 连接器描述符与健康探测（契约 K4/K6，docs/contracts/connector.md；#488）
             app = app.merge(an_server::mom_world_descriptors::router());
+            // S1-a（#684）：MOM-MCP Mock MES 模拟世界（des_dynamic）；配置 `[mom] mcpmes_mcp` 才挂
+            let mcpmes_cmd = config.mom.mcpmes_mcp.trim().to_string();
+            if !mcpmes_cmd.is_empty() {
+                app = app.merge(an_server::mom_world_mcpmes::router(
+                    an_server::mom_world_mcpmes::WorldMcpMesState::with_command(mcpmes_cmd),
+                ));
+            }
         }
         app = app
             .route(
@@ -209,7 +216,7 @@ async fn main() -> Result<()> {
             tracing::info!(event = "pool.resolved", role = role.as_str(), members = ?ids, "执行组");
         }
     }
-    tracing::info!(event = "server.started", bind = %config.server.bind, "AgentOne 已启动：http://{}", config.server.bind);
+    tracing::info!(event = "server.started", bind = %config.server.bind, "AgentDeck 已启动：http://{}", config.server.bind);
     let app = an_server::host_guard::protect(
         app.layer(TraceLayer::new_for_http()),
         listener.local_addr()?.port(),

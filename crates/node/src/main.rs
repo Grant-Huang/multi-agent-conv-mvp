@@ -81,7 +81,7 @@ async fn main() -> Result<()> {
         match node.advertise(port) {
             Ok(d) => Some(d),
             Err(e) => {
-                tracing::warn!(event = "node.advertise_failed", code = an_core::codes::DISCOVERY, error = %format!("{e:#}"), "局域网广播失败，AgentOne 需要按地址手动添加本节点");
+                tracing::warn!(event = "node.advertise_failed", code = an_core::codes::DISCOVERY, error = %format!("{e:#}"), "局域网广播失败，AgentDeck 需要按地址手动添加本节点");
                 None
             }
         }
@@ -91,7 +91,7 @@ async fn main() -> Result<()> {
 
     // ───── 启动信息：用户需要看到的都在这里 ─────
     let line = "═".repeat(44);
-    println!("\n{line}\n AgentOne 节点已启动");
+    println!("\n{line}\n AgentDeck 节点已启动");
     println!(" 名称：{}（{}）", node.info.name, node.info.node_id);
     if cfg.bind == "127.0.0.1" {
         println!(" 地址：http://127.0.0.1:{port}（只允许本机访问）");
@@ -106,7 +106,7 @@ async fn main() -> Result<()> {
         if _mdns.is_some() {
             "已开启"
         } else {
-            "未开启（需在 AgentOne 中按地址添加）"
+            "未开启（需在 AgentDeck 中按地址添加）"
         }
     );
     let cards = node.agents();
@@ -130,7 +130,7 @@ async fn main() -> Result<()> {
         }
     }
     println!(
-        " 配对码：{}（10 分钟内有效，在 AgentOne 的「节点」页输入）",
+        " 配对码：{}（10 分钟内有效，在 AgentDeck 的「节点」页输入）",
         pretty_code(&node.pairing_code())
     );
     if let Some(d) = &log_dir {

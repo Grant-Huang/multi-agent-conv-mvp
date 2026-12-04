@@ -1,0 +1,22 @@
+{
+  "id": "RT-WAMCPMES-02",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "S1-a MOM-MCP Mock MES 接入（#684；骨架 P1）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WAMCPMES-02",
+    "world-adapter",
+    "mcpmes 世界路由已挂载",
+    "GET health",
+    "`ok=true`、`mode=des_dynamic`、`backend=mcpmes`；响应不回显命令路径（服务端配置不外泄）"
+  ],
+  "raw": "| RT-WAMCPMES-02 | world-adapter | mcpmes 世界路由已挂载 | GET health | `ok=true`、`mode=des_dynamic`、`backend=mcpmes`；响应不回显命令路径（服务端配置不外泄） |"
+}

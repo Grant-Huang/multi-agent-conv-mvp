@@ -757,7 +757,7 @@ impl AgentConfigManager {
                 }
                 if let Some((k, _)) = agent.env.iter().find(|(_, v)| !is_env_reference(v)) {
                     return Err(ConfigError::Invalid(format!(
-                        "环境变量 {k} 只能写成 ${{变量名}} 的引用（例如 ${{MY_API_KEY}}），不要把密钥写进来；请先在启动 AgentOne 的终端里 export 这个变量"
+                        "环境变量 {k} 只能写成 ${{变量名}} 的引用（例如 ${{MY_API_KEY}}），不要把密钥写进来；请先在启动 AgentDeck 的终端里 export 这个变量"
                     )));
                 }
                 if agent.install_hint.is_some() {
