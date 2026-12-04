@@ -294,6 +294,34 @@ test('E2E-UX03-I5: 任务完成后助理消息告知并可查看结果，受理�
   await expect(page.getByTestId('workspace-task-id')).not.toHaveText(SMT03_TASK_ID);
 });
 
+// #596 U-04：非夹具任务的工作区输入必须真发送（进该任务所在会话），不得回「已受理（模拟）」装作受理。
+test('E2E-WSREAL: 真实任务的工作区输入真发送到任务会话，回执不带「模拟」', async ({ page }) => {
+  test.setTimeout(150_000);
+  const goal = `汇总本周 Line-A 质量异常并起草 8D 初稿 ${Date.now()}`;
+  await page.goto('/');
+  await page.getByRole('textbox', { name: 'S1 输入' }).fill(goal);
+  await page.getByRole('button', { name: '委派任务' }).click();
+  await expect(page.getByRole('status').filter({ hasText: '已受理' })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('s1-bg-status')).not.toContainText('后台处理中', { timeout: 90_000 });
+  const notice = page.getByTestId('task-notice').filter({ hasText: goal });
+  await expect(notice).toBeVisible({ timeout: 30_000 });
+  await notice.getByTestId('task-notice-open').click();
+  await expect(page.getByTestId('workspace-task-id')).toBeVisible();
+  const taskId = (await page.getByTestId('workspace-task-id').innerText()).trim();
+
+  const text = `补充一点：重点看 Line-A 的夜班数据 ${Date.now()}`;
+  await page.getByRole('textbox', { name: '工作区输入' }).fill(text);
+  await page.getByTestId('workspace-send').click();
+  // 回执是真实结果：不出现「模拟」，草稿已清空
+  await expect(page.getByTestId('workspace-reply')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('workspace-reply')).not.toContainText('模拟');
+  await expect(page.getByRole('textbox', { name: '工作区输入' })).toHaveValue('');
+  // 这条话确实进了该任务所在的会话
+  const detail = (await (await page.request.get(`/api/tasks/${taskId}`)).json()) as { task: { conversation_id: string } };
+  const msgs = (await (await page.request.get(`/api/conversations/${detail.task.conversation_id}/messages`)).json()) as Array<{ content: string }>;
+  expect(msgs.some((m) => m.content.includes(text))).toBeTruthy();
+});
+
 // 体验地图 UX-04（docs/experience-map/journeys/UX-04.md）：在对话里处理任务，查看任务详情时不丢对话现场。
 // 只断言当前成立的约束 UX-04-I1；从对话进入工作区 / 专注模式（I2）、离开再返回草稿仍在（I3）、
 // 对话页不暴露内部页签与原始工具参数（I4）为欠账，见 2026-11-25 UX-04 基线审查。
