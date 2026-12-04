@@ -603,6 +603,19 @@ export default function App() {
     if (!next) setSideTab("tasks");
   };
   const currentTitle = conversations.find((c) => c.id === current)?.title ?? "新会话";
+  // #596 U-22：手机端顶栏标题跟所在页面走；只有会话页才显示会话标题
+  const mobileTitle =
+    mainView === "chat"
+      ? currentTitle
+      : mainView === "home"
+        ? "我的桌面"
+        : mainView === "workspace"
+          ? "工作区"
+          : mainView === "desk"
+            ? "运营桌面"
+            : mainView === "des-experiment"
+              ? "仿真实验"
+              : "运营工作台";
 
   return (
     <div className={`layout ${navOpen ? "nav-open" : ""}`}>
@@ -720,7 +733,7 @@ export default function App() {
           <button type="button" className="btn small" aria-expanded={navOpen} onClick={() => setNavOpen((v) => !v)}>
             <IconMenu size={14} /> 会话
           </button>
-          <span className="mobile-title">{currentTitle}</span>
+          <span className="mobile-title">{mobileTitle}</span>
         </header>
         {error && (
           <div className="error-bar" role="alert" onClick={() => setError(null)}>

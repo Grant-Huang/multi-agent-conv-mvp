@@ -348,3 +348,14 @@ test('E2E-DEVMODE-SET: 开发者模式开关在设置里，会话页没有', asy
   await page.keyboard.press('Escape');
   for (const name of ['内省', '节点', '诊断', '路由日志']) await expect(page.getByRole('tab', { name })).toHaveCount(0);
 });
+
+// #596 U-22：手机端顶栏标题跟所在页面走——首页写「我的桌面」，会话页才是会话标题（此前首页也写「新会话」）。
+test('E2E-MOBILE-TITLE: 窄屏首页顶栏写「我的桌面」，会话页写会话标题', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  // beforeEach 已进入一个空会话
+  await expect(page.locator('.mobile-title')).toHaveText('新会话');
+  await page.getByRole('button', { name: '会话', exact: true }).click();
+  await page.getByRole('button', { name: /AgentOne/ }).click();
+  await expect(page.getByTestId('desktop-home')).toBeVisible();
+  await expect(page.locator('.mobile-title')).toHaveText('我的桌面');
+});

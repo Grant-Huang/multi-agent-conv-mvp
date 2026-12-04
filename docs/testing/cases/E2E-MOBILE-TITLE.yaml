@@ -1,0 +1,22 @@
+{
+  "id": "E2E-MOBILE-TITLE",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "界面减法（#596，第二批：入口去重）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-MOBILE-TITLE",
+    "ai-desktop",
+    "窄屏（390 宽），已在一个空会话里",
+    "从会话页切到首页",
+    "会话页顶栏写会话标题，首页顶栏写「我的桌面」（#596 U-22）"
+  ],
+  "raw": "| E2E-MOBILE-TITLE | ai-desktop | 窄屏（390 宽），已在一个空会话里 | 从会话页切到首页 | 会话页顶栏写会话标题，首页顶栏写「我的桌面」（#596 U-22） |"
+}
