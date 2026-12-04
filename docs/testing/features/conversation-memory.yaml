@@ -7,7 +7,8 @@
     "crates/runtime/src/conversation.rs",
     "crates/runtime/src/session_materials.rs",
     "crates/llm/src/budget.rs",
-    "web/e2e/session-materials.spec.ts"
+    "web/e2e/session-materials.spec.ts",
+    "crates/runtime/tests/memory_expiry_boundary.rs"
   ],
   "coverage": "browser",
   "requirements": [
@@ -46,7 +47,9 @@
         "RT-UMEM-07",
         "RT-EXEC-10",
         "RT-UMEM-08",
-        "RT-UMEM-09"
+        "RT-UMEM-09",
+        "RT-EXPIRY-01",
+        "RT-EXPIRY-02"
       ],
       "since": null
     },

@@ -15,11 +15,14 @@ import {
   type DraftVariant,
   type TaskLinkAudit,
 } from "./draftStore";
+import { api } from "../api";
 import { ScopeControls } from "./ScopeControls";
 
 type Props = {
   taskId: string;
   delayMs?: number;
+  /** 真实任务所在会话；null = 尚未读到/读取失败；undefined = 夹具任务（走模拟受理，仅测试模式） */
+  conversationId?: string | null;
 };
 
 const LATE_PREFIX = "an.desktop.late.v1:";
@@ -71,7 +74,7 @@ function pushLate(taskId: string, text: string) {
 /** 工作区输入：草稿按 Task 隔离；模拟延迟发送，迟到结果不覆盖当前输入。
  *  UXFIX-D：作用域（继续任务 / 独立话题）分存草稿；跨会话冲突保留本机并提示；
  *  发送记录离开再返回后仍在。 */
-export function WorkspaceComposer({ taskId, delayMs = 800 }: Props) {
+export function WorkspaceComposer({ taskId, delayMs = 800, conversationId }: Props) {
   const taskRef = useRef(taskId);
   taskRef.current = taskId;
   const aliveRef = useRef(true);
@@ -193,15 +196,37 @@ export function WorkspaceComposer({ taskId, delayMs = 800 }: Props) {
         ? `继续当前任务：${continueTaskId ?? taskId}`
         : "自动关联：按当前工作区任务";
 
-  const mockSend = async () => {
-    if (!text.trim() || sending) return;
+  // #596 U-04：真实任务（conversationId 为字符串/null）一律真发送；只有夹具任务（undefined）才走模拟受理
+  const isReal = conversationId !== undefined;
+  const realBlocked = isReal && !conversationId;
+
+  const doSend = async () => {
+    if (!text.trim() || sending || realBlocked) return;
     const sentVersion = version;
     const sentText = text;
     const boundTask = taskId;
     setSending(true);
-    setLocalReply("发送中（模拟延迟）…");
-    await new Promise((r) => setTimeout(r, delayMs));
-    const note = `已受理（模拟）：${sentText.slice(0, 40)}`;
+    setLocalReply(isReal ? "发送中…" : "发送中（模拟延迟）…");
+    let note: string;
+    if (isReal && conversationId) {
+      try {
+        // 独立话题：不并入当前任务的会话，另开一个会话（普通问答不创建新 Task 的约定由服务端判定）
+        const cid = scope === "independent" ? (await api.createConversation()).id : conversationId;
+        const outcome = await api.send(cid, sentText);
+        const reply = outcome.reply?.content?.trim();
+        note = reply ? `已发送。助理回复：${reply.slice(0, 80)}` : "已发送。";
+      } catch (e) {
+        // 失败就如实报错并保留草稿，不装作已受理
+        if (aliveRef.current && taskRef.current === boundTask) {
+          setLocalReply(`发送失败：${e instanceof Error ? e.message : String(e)}（草稿已保留，可重试）`);
+          setSending(false);
+        }
+        return;
+      }
+    } else {
+      await new Promise((r) => setTimeout(r, delayMs));
+      note = `已受理（模拟）：${sentText.slice(0, 40)}`;
+    }
     const stillHere = aliveRef.current && taskRef.current === boundTask;
     if (stillHere) {
       const d = clearDraftAfterSend(keyRef.current, sentVersion);
@@ -287,7 +312,7 @@ export function WorkspaceComposer({ taskId, delayMs = 800 }: Props) {
             if (e.key !== "Enter" || e.shiftKey) return;
             if (composingRef.current || e.nativeEvent.isComposing || e.keyCode === 229) return;
             e.preventDefault();
-            void mockSend();
+            void doSend();
           }}
           placeholder="在此任务下写草稿；切换任务后仍保留"
         />
@@ -295,8 +320,8 @@ export function WorkspaceComposer({ taskId, delayMs = 800 }: Props) {
           type="button"
           className="btn primary"
           data-testid="workspace-send"
-          disabled={sending || !text.trim()}
-          onClick={() => void mockSend()}
+          disabled={sending || !text.trim() || realBlocked}
+          onClick={() => void doSend()}
         >
           {sending ? "发送中" : "发送"}
         </button>

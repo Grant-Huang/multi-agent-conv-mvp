@@ -1,0 +1,22 @@
+{
+  "id": "RT-ASSTSEED-03",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "界面减法（#596，第一批：假数据与开发说明）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ASSTSEED-03",
+    "ai-desktop",
+    "已部署旧库：含 3 条种子、种子已读记录与一条非种子消息",
+    "以 `test_fixtures=false` 重启",
+    "只剩非种子消息；种子的已读记录一并清除（D1）"
+  ],
+  "raw": "| RT-ASSTSEED-03 | ai-desktop | 已部署旧库：含 3 条种子、种子已读记录与一条非种子消息 | 以 `test_fixtures=false` 重启 | 只剩非种子消息；种子的已读记录一并清除（D1） |"
+}

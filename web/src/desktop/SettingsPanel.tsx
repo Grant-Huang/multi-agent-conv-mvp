@@ -184,7 +184,8 @@ export function SettingsPanel({
     return () => window.removeEventListener("keydown", onKey);
   }, [layer, memoryId, onClose, onNavigate]);
 
-  const filtered = SETTINGS_CATEGORIES.filter(
+  // #596 U-19：未实现的分组（placeholder）整个隐藏，做好一个把它的 placeholder 去掉就放出一个
+  const filtered = SETTINGS_CATEGORIES.filter((c) => !("placeholder" in c && c.placeholder === true)).filter(
     (c) => !search.trim() || c.title.includes(search.trim()) || c.id.includes(search.trim().toLowerCase()),
   );
 
@@ -261,8 +262,6 @@ export function SettingsPanel({
                     type="button"
                     className="settings-cat"
                     data-testid={`settings-cat-${c.id}`}
-                    disabled={"placeholder" in c && c.placeholder === true}
-                    aria-disabled={"placeholder" in c && c.placeholder === true || undefined}
                     onClick={() =>
                       onNavigate({
                         layer: c.id === "assistant" ? "assistant" : "categories",
@@ -272,8 +271,6 @@ export function SettingsPanel({
                     }
                   >
                     {c.title}
-                    {/* UXFIX-F（INTENT-010）：未实现分组显示“即将提供”且不可进入，不出现“（占位）” */}
-                    {"placeholder" in c && c.placeholder === true && <span className="muted">即将提供</span>}
                   </button>
                 </li>
               ))}
@@ -295,7 +292,7 @@ export function SettingsPanel({
                 />
               )}
               <AgentsPanel />
-              <ConnectionDetails health={health} />
+              <ConnectionDetails health={health} devMode={devMode} />
               {onToggleDevMode && (
                 <div className="settings-dev-mode">
                   <button

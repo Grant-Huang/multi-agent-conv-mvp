@@ -40,6 +40,11 @@ jobs:
     name: verify
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    # 全绿打基线 tag 需要推送 tag。作业级权限覆盖工作流的 contents: read。
+    permissions:
+      contents: write
+      issues: write
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       # 重复运行守卫：20h 内已有成功/进行中（含排队）的 nightly-e2e 则跳过本次。
@@ -108,3 +113,17 @@ jobs:
             gh issue create --title "$title" --label "nightly-e2e" --label "dispatch" --label "line:2" --body "$body" || \
               gh issue create --title "$title" --body "$body"
           fi
+      # 只有这次真的跑完并且通过才打 tag。守卫跳过或验证失败都不打，已有的 tag 不移动。
+      - name: 全绿打基线 tag
+        if: success() && steps.guard.outputs.skip != 'true'
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          tag="baseline-$(date -u +%Y%m%d)"
+          if git ls-remote --tags origin "refs/tags/${tag}" | grep -q .; then
+            echo "已有 ${tag}，不移动"
+            exit 0
+          fi
+          git tag "${tag}" "${GITHUB_SHA}"
+          git push origin "refs/tags/${tag}"
+          echo "已打 ${tag} → ${GITHUB_SHA}"

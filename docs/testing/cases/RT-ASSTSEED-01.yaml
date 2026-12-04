@@ -1,0 +1,22 @@
+{
+  "id": "RT-ASSTSEED-01",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "界面减法（#596，第一批：假数据与开发说明）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ASSTSEED-01",
+    "ai-desktop",
+    "`test_fixtures=false` 的新库",
+    "`GET /api/desktop/v1/assistant/messages`",
+    "`items` 为空、`unread_count`=0（#596 U-01）"
+  ],
+  "raw": "| RT-ASSTSEED-01 | ai-desktop | `test_fixtures=false` 的新库 | `GET /api/desktop/v1/assistant/messages` | `items` 为空、`unread_count`=0（#596 U-01） |"
+}

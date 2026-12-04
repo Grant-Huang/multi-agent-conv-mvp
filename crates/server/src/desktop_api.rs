@@ -6,8 +6,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use an_core::{
-    now, EventPublisher, PolicyVerdict, Risk, Role, RouteDecision, TaskClass, TaskRecord,
-    TaskStatus,
+    now, EventPublisher, PolicyVerdict, Risk, Role, RouteDecision, TaskClass, TaskEvent,
+    TaskRecord, TaskStatus,
 };
 use an_runtime::store::{
     DesktopAcceptOutcome, DesktopApprovalDecideOutcome, DesktopApprovalExecuteOutcome,
@@ -1900,6 +1900,9 @@ async fn list_assistant_messages(
                         "kind": m.kind,
                         "title": m.title,
                         "body": m.body,
+                        "source": m.source,
+                        "created_at": m.created_at,
+                        "task_id": m.task_id,
                         "read": m.read,
                     })
                 })
@@ -2137,15 +2140,58 @@ async fn revoke_evidence(
         .store
         .revoke_desktop_evidence_grant(&id, body.principal_id.trim())
     {
-        Ok(true) => (
-            StatusCode::OK,
-            Json(json!({
-                "revoked": true,
-                "evidence_id": id,
-                "principal_id": body.principal_id.trim()
-            })),
-        )
-            .into_response(),
+        Ok(true) => {
+            // #397 P2/S3（契约 A7 下半）：撤回信号上现有事件总线——订阅的读模型/界面
+            // 据此失效缓存与预览；事件归属该证据任务的会话（任务缺失时归 local 可见）。
+            let task_id = rt
+                .store
+                .desktop_evidence_task(&id)
+                .ok()
+                .flatten()
+                .unwrap_or_default();
+            let conversation_id = rt
+                .store
+                .get_task(&task_id)
+                .ok()
+                .flatten()
+                .map(|t| t.conversation_id)
+                .unwrap_or_default();
+            tracing::info!(
+                event = "identity.evidence_revoked",
+                evidence = %id,
+                conv_id = %conversation_id,
+                task_id = %task_id,
+                principal = %body.principal_id.trim(),
+                operator = %principal.memory_scope(),
+                "证据授权已撤回（只记 id 与归属，不记正文）"
+            );
+            rt.bus.publish(TaskEvent {
+                id: an_core::new_id("evt"),
+                conversation_id,
+                task_id: if task_id.is_empty() {
+                    None
+                } else {
+                    Some(task_id)
+                },
+                kind: an_core::EventKind::StatusChanged,
+                status: None,
+                message: format!(
+                    "证据授权已撤回：{id}（操作者 {}）",
+                    principal.memory_scope()
+                ),
+                stream_id: None,
+                created_at: now(),
+            });
+            (
+                StatusCode::OK,
+                Json(json!({
+                    "revoked": true,
+                    "evidence_id": id,
+                    "principal_id": body.principal_id.trim()
+                })),
+            )
+                .into_response()
+        }
         Ok(false) => (
             StatusCode::NOT_FOUND,
             Json(json!({

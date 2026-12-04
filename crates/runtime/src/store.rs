@@ -275,6 +275,12 @@ pub struct DesktopAssistantMessageRow {
     pub kind: String,
     pub title: String,
     pub body: String,
+    /// 消息来源（如 `agent:xxx`）；旧行为空串
+    pub source: String,
+    /// 服务端生成的创建时间（RFC3339）；旧行为空串
+    pub created_at: String,
+    /// 关联任务；旧行与无关联为 None
+    pub task_id: Option<String>,
     pub read: bool,
 }
 
@@ -920,6 +926,23 @@ impl Store {
         )?;
         if has_assignment == 0 {
             conn.execute_batch("ALTER TABLE tasks ADD COLUMN assignment_json TEXT")?;
+        }
+        // #577：助理消息补 source / created_at / task_id 三列（旧行取默认值，可重复打开）
+        for (col, ddl) in [
+            ("source", "TEXT NOT NULL DEFAULT ''"),
+            ("created_at", "TEXT NOT NULL DEFAULT ''"),
+            ("task_id", "TEXT"),
+        ] {
+            let n: i64 = conn.query_row(
+                "SELECT COUNT(*) FROM pragma_table_info('desktop_assistant_messages') WHERE name = ?1",
+                [col],
+                |r| r.get(0),
+            )?;
+            if n == 0 {
+                conn.execute_batch(&format!(
+                    "ALTER TABLE desktop_assistant_messages ADD COLUMN {col} {ddl}"
+                ))?;
+            }
         }
         // WP4：父子拆分列（可空；旧行为 NULL = 单任务）
         for col in ["parent_id", "fanout_kind", "branch_id", "template_id"] {
@@ -1830,6 +1853,19 @@ impl Store {
     /// 该 principal 对该证据是否有未撤回的授权（#397 P2/S2a：authz 资源闸门的数据源）。
     /// 与既有 `*_for` 读路径同口径：先确保证据夹具已播种（授权表随夹具写入）；
     /// 读模型过滤仍在 SQL 侧保持纵深防御。
+    /// 证据行所属任务（原始查找，不走授权判断——供撤回后发撤回事件用；#397 P2/S3）。
+    pub fn desktop_evidence_task(&self, evidence_id: &str) -> Result<Option<String>> {
+        let conn = self.read();
+        let row: Option<String> = conn
+            .query_row(
+                "SELECT task_id FROM desktop_evidence WHERE id = ?1",
+                params![evidence_id],
+                |r| r.get(0),
+            )
+            .optional()?;
+        Ok(row)
+    }
+
     pub fn has_active_evidence_grant(&self, evidence_id: &str, principal: &str) -> Result<bool> {
         self.ensure_desktop_evidence_fixtures()?;
         let conn = self.read();
@@ -3194,7 +3230,7 @@ impl Store {
         })
     }
 
-    /// AI Desktop T-96：助理消息种子（内容静态）。空表时播种；已读状态存 read_ids 表。
+    /// AI Desktop T-96：助理消息演示种子（内容静态，仅 test_fixtures 模式写入）；已读状态存 read_ids 表。
     fn desktop_assistant_seed_rows() -> [(&'static str, &'static str, &'static str, &'static str); 3]
     {
         [
@@ -3219,7 +3255,10 @@ impl Store {
         ]
     }
 
-    fn ensure_desktop_assistant_seed_conn(conn: &Connection) -> Result<()> {
+    /// 写入演示种子（仅 `test_fixtures=true` 时由服务启动调用）。
+    /// 幂等：空表才播种；生产模式不调用，故不会出现编造消息（#596 U-01）。
+    pub fn seed_desktop_assistant_fixture(&self) -> Result<()> {
+        let conn = self.write();
         let count: i64 =
             conn.query_row("SELECT COUNT(*) FROM desktop_assistant_messages", [], |r| {
                 r.get(0)
@@ -3236,35 +3275,74 @@ impl Store {
         Ok(())
     }
 
+    /// 清理已部署旧库里的演示种子：只删固定的 3 个 id 及其已读记录，
+    /// 其他消息一律保留（#596 D1）。返回删除的消息条数。
+    pub fn purge_desktop_assistant_seed(&self) -> Result<usize> {
+        let conn = self.write();
+        let mut removed = 0;
+        for (id, ..) in Self::desktop_assistant_seed_rows() {
+            conn.execute(
+                "DELETE FROM desktop_assistant_read_ids WHERE id = ?1",
+                params![id],
+            )?;
+            removed += conn.execute(
+                "DELETE FROM desktop_assistant_messages WHERE id = ?1",
+                params![id],
+            )?;
+        }
+        Ok(removed)
+    }
+
     fn map_desktop_assistant_message(r: &Row<'_>) -> rusqlite::Result<DesktopAssistantMessageRow> {
-        let read: i64 = r.get(4)?;
+        let read: i64 = r.get(7)?;
         Ok(DesktopAssistantMessageRow {
             id: r.get(0)?,
             kind: r.get(1)?,
             title: r.get(2)?,
             body: r.get(3)?,
+            source: r.get(4)?,
+            created_at: r.get(5)?,
+            task_id: r.get(6)?,
             read: read != 0,
         })
     }
 
-    /// 列表（含 read 投影，按 `user_id` 隔离）；空表时播种种子（每库一次）。
+    /// 列表（含 read 投影，按 `user_id` 隔离）。不再自动播种。
     pub fn list_desktop_assistant_messages(
         &self,
         user_id: &str,
     ) -> Result<Vec<DesktopAssistantMessageRow>> {
-        {
-            let conn = self.write();
-            Self::ensure_desktop_assistant_seed_conn(&conn)?;
-        }
         let conn = self.read();
         let mut st = conn.prepare(
-            "SELECT m.id, m.kind, m.title, m.body, (r.id IS NOT NULL)
+            "SELECT m.id, m.kind, m.title, m.body, m.source, m.created_at, m.task_id,
+                    (r.id IS NOT NULL)
              FROM desktop_assistant_messages m
              LEFT JOIN desktop_assistant_read_ids r ON r.id = m.id AND r.user_id = ?1
-             ORDER BY m.id",
+             ORDER BY m.created_at DESC, m.id",
         )?;
         let rows = st.query_map(params![user_id], Self::map_desktop_assistant_message)?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// 幂等写入一条助理消息（#577）：同一 id 已存在则不覆盖、返回 false；
+    /// `created_at` 由服务端生成。本方法暂无生产调用方（生产方归第 4 线 #590/#604）。
+    pub fn insert_desktop_assistant_message(
+        &self,
+        id: &str,
+        kind: &str,
+        title: &str,
+        body: &str,
+        source: &str,
+        task_id: Option<&str>,
+    ) -> Result<bool> {
+        let conn = self.write();
+        let n = conn.execute(
+            "INSERT OR IGNORE INTO desktop_assistant_messages
+                 (id, kind, title, body, source, created_at, task_id)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+            params![id, kind, title, body, source, now(), task_id],
+        )?;
+        Ok(n > 0)
     }
 
     /// 已读集合（排序后返回，按 `user_id` 隔离）。

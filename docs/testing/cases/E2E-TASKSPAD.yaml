@@ -1,0 +1,22 @@
+{
+  "id": "E2E-TASKSPAD",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "界面减法（#596，第一批：假数据与开发说明）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-TASKSPAD",
+    "ai-desktop",
+    "打开应用进入会话页",
+    "点击左栏「任务」打开侧栏",
+    "「任务」标题与「关闭」按钮距侧栏边框至少 8px，不贴边（#596 U-23）"
+  ],
+  "raw": "| E2E-TASKSPAD | ai-desktop | 打开应用进入会话页 | 点击左栏「任务」打开侧栏 | 「任务」标题与「关闭」按钮距侧栏边框至少 8px，不贴边（#596 U-23） |"
+}

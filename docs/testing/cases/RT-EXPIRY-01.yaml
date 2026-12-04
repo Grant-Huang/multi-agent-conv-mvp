@@ -1,0 +1,23 @@
+{
+  "id": "RT-EXPIRY-01",
+  "feature": "conversation-memory",
+  "kind": "integration",
+  "group": "记忆有效期日期边界（R-20261201-M4）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-EXPIRY-01",
+    "conversation-memory",
+    "有效期为 2026-12-01",
+    "传入当日/前一日/次日完整 UTC 时间戳或 date-only",
+    "前一日和当日不过期，次日过期"
+  ],
+  "raw": "| RT-EXPIRY-01 | conversation-memory | 有效期为 2026-12-01 | 传入当日/前一日/次日完整 UTC 时间戳或 date-only | 前一日和当日不过期，次日过期 |",
+  "line": 0
+}

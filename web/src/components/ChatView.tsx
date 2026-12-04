@@ -15,6 +15,7 @@ import { ArtifactList } from "./ArtifactList";
 import { ConfirmButton } from "./ConfirmButton";
 import { TaskTicker } from "./TaskTicker";
 import { MessageTools } from "./MessageTools";
+import { AnswerMaterials } from "./AnswerMaterials";
 import { ChatCardView } from "./ChatCards";
 import { loadReadAnchor, saveReadAnchor } from "../desktop/readAnchorStore";
 
@@ -135,6 +136,8 @@ const MessageRow = memo(function MessageRow(props: {
           </div>
         )}
       </div>
+      {/* #347 / #534：助手的普通回答（非任务、非卡片）下方可展开「本次参考了」；在气泡之外，不属于回复正文 */}
+      {m.role === "assistant" && !m.task_id && !m.card && <AnswerMaterials messageId={m.id} />}
     </div>
   );
 }, (a, b) => a.m.id === b.m.id && a.m.content === b.m.content && a.m.role === b.m.role

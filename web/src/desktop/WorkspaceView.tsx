@@ -270,7 +270,13 @@ export function WorkspaceView({ taskId, onBack, onOpenEvidence, onOpenSettings, 
           {testFixtures && <p className="workspace-hint">草稿与作用域按 Task 隔离（A2）。</p>}
           </div>
           {/* UXFIX（#520 M10）：key=taskId 切任务强制重挂载，杜绝旧任务状态串入 */}
-          <WorkspaceComposer key={taskId} taskId={taskId} />
+          <WorkspaceComposer
+            key={taskId}
+            taskId={taskId}
+            conversationId={
+              isFixture ? undefined : realTask !== "loading" && realTask !== "error" ? realTask.task.conversation_id : null
+            }
+          />
         </section>
       </div>
     </div>

@@ -1,10 +1,11 @@
 import { test, expect } from '@playwright/test';
+import { resetDesktopState } from './helpers/desktopState';
 import { SMT03_TASK_ID } from '../src/desktop/mockData';
 
 // T-82：首页卡片来自真实快照；每个用例先播种 fixture（SMT-03/产品改进/关注卡），
 // 断言本身与 A 阶段一致（不放松）。
 test.beforeEach(async ({ page }) => {
-  await page.request.post('/api/desktop/v1/snapshot/fixture/reset');
+  await resetDesktopState(page.request);
 });
 
 test.afterEach(async ({ page }, info) => {
@@ -16,9 +17,10 @@ test('E2E-ADNAV: 桌面首页多入口打开同一 SMT-03 并返回', async ({ p
   await expect(page.getByTestId('desktop-home')).toBeVisible();
   await expect(page.getByRole('heading', { name: '我的 AI 桌面' })).toBeVisible();
   await expect(page.getByRole('region', { name: '我的工作' })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Agent 工作' })).toBeVisible();
+  await expect(page.getByRole('region', { name: '交给助理的工作' })).toBeVisible();
   await expect(page.getByRole('region', { name: '为你关注' })).toBeVisible();
-  await expect(page.getByTestId('ops-entry-workbench')).toBeDisabled();
+  await expect(page.getByTestId('ops-entry-workbench')).toHaveCount(0); // #596 U-20：运营模块没开，入口隐藏而不是灰掉
+  await expect(page.getByText('运营', { exact: true })).toHaveCount(0);
   await expect(page.getByRole('tab', { name: /运营桌面/ })).toHaveCount(0);
 
   await page.getByTestId('card-smt-03').click();
@@ -760,7 +762,8 @@ test('E2E-ADHOME: 首页整治后无测试控制与重复面板（T-88/UI16）',
   await expect(page.locator('.main-tabs')).toHaveCount(0);
   // 侧栏分区齐全（任务/运营入口权限门控）
   await expect(page.getByTestId('open-tasks')).toBeVisible();
-  await expect(page.getByTestId('ops-entry-workbench')).toBeDisabled();
+  await expect(page.getByTestId('ops-entry-workbench')).toHaveCount(0); // #596 U-20：运营模块没开，入口隐藏而不是灰掉
+  await expect(page.getByText('运营', { exact: true })).toHaveCount(0);
   await expect(page.getByTestId('asst-read-root')).toBeVisible();
 });
 
@@ -1174,4 +1177,71 @@ test('E2E-ADACCEPT: 丢回执回读与同操作 ID 幂等冲突', async ({ page 
   await expect(page.getByTestId('accept-error')).toContainText('409');
   await expect(page.getByTestId('accept-dispatch-count')).toHaveText('1');
   await expect(page.getByTestId('accept-task')).toHaveText(SMT03_TASK_ID);
+});
+
+// #596 U-09：助理消息和「为你关注」本是同一类东西，并成一栏；未读以角标显示在栏标题上，
+// 右栏不再常驻「助理消息」（右栏空闲时让给主区）。已读/未读逻辑不变（E2E-ADXR 继续守）。
+test('E2E-ASSTMERGE: 助理消息并入首页「为你关注」，标题带未读角标，右栏不常驻', async ({ page, request }) => {
+  const reset = await request.post('/api/desktop/v1/assistant/messages/fixture/reset', { data: {} });
+  expect(reset.ok()).toBeTruthy();
+  await page.goto('/');
+  const watch = page.getByRole('region', { name: '为你关注' });
+  await expect(watch.getByTestId('asst-read-root')).toBeVisible();
+  // 未读角标在栏标题上，数字与未读数一致
+  const badge = watch.getByTestId('watch-unread-badge');
+  await expect(badge).toHaveText(/^[1-9]\d*$/);
+  await page.getByTestId('asst-read-mark-asst-msg-1').click();
+  await expect(page.getByTestId('asst-read-item-asst-msg-1')).toHaveAttribute('data-read', '1');
+  await expect(badge).toHaveText('2');
+  // 右栏不再常驻助理消息：首页没有「任务与状态」右栏
+  await expect(page.getByRole('complementary', { name: '任务与状态' })).toHaveCount(0);
+  // 离开首页（进工作区）后也没有常驻的助理消息面板
+  await page.getByTestId('card-smt-03').click();
+  await expect(page.getByTestId('workspace-task-id')).toBeVisible();
+  await expect(page.getByTestId('asst-read-root')).toHaveCount(0);
+});
+
+// #596 U-09 / D2（用户 2026-12-04 批准）：助理名按钮显示未读角标，点击直达首页「为你关注」栏。
+test('E2E-ASSTCHIP: 助理名带未读角标，点击回首页并定位到「为你关注」', async ({ page, request }) => {
+  const reset = await request.post('/api/desktop/v1/assistant/messages/fixture/reset', { data: {} });
+  expect(reset.ok()).toBeTruthy();
+  await page.goto('/');
+  await page.getByTestId('card-smt-03').click();
+  await expect(page.getByTestId('workspace-task-id')).toBeVisible();
+  // 在工作区里也能看到未读角标
+  const chipBadge = page.getByTestId('assistant-chip-badge');
+  await expect(chipBadge).toHaveText(/^[1-9]\d*$/);
+  // 点击：回首页，「为你关注」栏在可视区内
+  await page.getByTestId('assistant-chip').click();
+  await expect(page.getByTestId('desktop-home')).toBeVisible();
+  await expect(page.getByRole('region', { name: '为你关注' })).toBeInViewport();
+  // 标记全部已读后角标消失
+  for (const id of ['asst-msg-1', 'asst-msg-2', 'asst-msg-3']) {
+    const mark = page.getByTestId(`asst-read-mark-${id}`);
+    if (await mark.count()) await mark.click();
+  }
+  await expect(chipBadge).toHaveCount(0, { timeout: 10_000 });
+});
+
+// #366：恢复 #349/#350 重构时从 E2E-ADREAD 删掉的断言——工作区收起执行后离开再打开，执行区保持收起。
+// 放在能播种 SMT-03 卡的 desktop 套件。断言口径与原断言一致，不为迎合现状放宽。
+test('E2E-ADEXEC-KEEP: 收起执行区后离开再打开仍保持收起', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('card-smt-03').click();
+  const toggle = page.getByTestId('workspace-exec-toggle');
+  // 默认展开，先收起
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByTestId('workspace-exec')).toHaveCount(0);
+
+  // 离开再打开同一任务
+  await page.getByRole('button', { name: '返回桌面', exact: true }).click();
+  await expect(page.getByTestId('desktop-home')).toBeVisible();
+  await page.getByTestId('card-smt-03').click();
+  await expect(page.getByTestId('workspace-task-id')).toHaveText(SMT03_TASK_ID);
+
+  // 仍然收起
+  await expect(page.getByTestId('workspace-exec')).toHaveCount(0);
+  await expect(page.getByTestId('workspace-exec-toggle')).toHaveAttribute('aria-expanded', 'false');
 });

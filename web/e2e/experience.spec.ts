@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { resetDesktopState } from './helpers/desktopState';
 import { toggleDevMode } from './helpers/devMode';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +11,7 @@ import { SMT03_TASK_ID } from '../src/desktop/mockData';
 // 体验探针：统计本旅程的操作步数与整页跳转次数，作为附件输出，只记录趋势，不设门槛。
 
 test.beforeEach(async ({ page }) => {
-  await page.request.post('/api/desktop/v1/snapshot/fixture/reset');
+  await resetDesktopState(page.request);
 });
 
 function probe(page: Page) {
@@ -188,10 +189,10 @@ test('E2E-UX02: 任务中切到独立话题临时提问再切回，不离开工�
   expect(p.snapshot().full_page_navigations).toBe(0);
 });
 
-// UX-02-I4（CH-U1、CH-U5，INTENT-2026-012）：左栏“我的助理”打开可直接对话的助理面板
-// （顶部对话输入 + 最近消息），“调整助理”进设置；面板不出现内部术语 Soul / Taste；
-// 关闭恢复下层界面，工作区任务与草稿不变。
-test('E2E-UX02-I4: 我的助理打开可对话面板，关闭后草稿与任务不变且无内部术语', async ({ page }) => {
+// UX-02-I4（CH-U1、CH-U5，INTENT-2026-012；#596 U-09 改）：左栏助理名回首页并定位到「为你关注」，
+// 助理自身设置在「设置与管理」；界面不出现内部术语 Soul / Taste；
+// 回到该任务后，工作区任务与草稿不变。
+test('E2E-UX02-I4: 我的助理直达「为你关注」，回到任务后草稿与任务不变且无内部术语', async ({ page }) => {
   const p = probe(page);
   const draft = '调查草稿：对比首件检验记录';
   await page.goto('/');
@@ -199,23 +200,25 @@ test('E2E-UX02-I4: 我的助理打开可对话面板，关闭后草稿与任务�
   const input = page.getByRole('textbox', { name: '工作区输入' });
   await input.fill(draft); p.step();
 
-  // 打开助理面板：有可编辑的对话输入与最近消息区
+  // #596 U-09（D2）：助理名按钮回首页并定位到「为你关注」（助理消息并入该栏），不再弹对话面板
   await page.getByTestId('assistant-chip').click(); p.step();
-  const panelInput = page.getByTestId('assistant-panel-input');
-  await expect(panelInput).toBeVisible();
-  await panelInput.fill('帮我把这份调查草稿整理成三个要点'); p.step();
-  await expect(panelInput).toBeEditable();
+  await expect(page.getByTestId('assistant-panel')).toHaveCount(0);
+  await expect(page.getByTestId('desktop-home')).toBeVisible();
+  await expect(page.getByRole('region', { name: '为你关注' })).toBeInViewport();
   // 不暴露内部术语
-  await expect(page.getByTestId('assistant-panel')).not.toContainText('Soul');
-  await expect(page.getByTestId('assistant-panel')).not.toContainText('Taste');
+  await expect(page.getByTestId('desktop-home')).not.toContainText('Soul');
+  await expect(page.getByTestId('desktop-home')).not.toContainText('Taste');
 
-  // “调整助理”进设置中心对应分类（Soul/Taste 的表单在设置里也用用户语言）
-  await page.getByTestId('assistant-panel-settings').click(); p.step();
+  // 助理自身设置在「设置与管理」里（Soul/Taste 的表单也用用户语言）
+  await page.getByTestId('open-settings').click(); p.step();
   await expect(page.getByTestId('settings-panel')).toBeVisible();
+  // 不暴露内部术语（Soul/Taste 的表单在设置里也用用户语言）
   await expect(page.getByTestId('settings-panel')).not.toContainText('Soul');
   await expect(page.getByTestId('settings-panel')).not.toContainText('Taste');
   await page.keyboard.press('Escape'); p.step();
 
+  // 回到该任务：任务与草稿不变
+  await page.getByTestId('card-smt-03').click(); p.step();
   // 关闭面板恢复下层：任务与草稿不变
   await expect(page.getByTestId('workspace-task-id')).toHaveText(SMT03_TASK_ID);
   await expect(input).toHaveValue(draft);
@@ -298,6 +301,34 @@ test('E2E-UX03-I5: 任务完成后助理消息告知并可查看结果，受理�
   await notice.getByTestId('task-notice-open').click();
   await expect(page.getByTestId('workspace-task-id')).toBeVisible();
   await expect(page.getByTestId('workspace-task-id')).not.toHaveText(SMT03_TASK_ID);
+});
+
+// #596 U-04：非夹具任务的工作区输入必须真发送（进该任务所在会话），不得回「已受理（模拟）」装作受理。
+test('E2E-WSREAL: 真实任务的工作区输入真发送到任务会话，回执不带「模拟」', async ({ page }) => {
+  test.setTimeout(150_000);
+  const goal = `汇总本周 Line-A 质量异常并起草 8D 初稿 ${Date.now()}`;
+  await page.goto('/');
+  await page.getByRole('textbox', { name: 'S1 输入' }).fill(goal);
+  await page.getByRole('button', { name: '委派任务' }).click();
+  await expect(page.getByRole('status').filter({ hasText: '已受理' })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('s1-bg-status')).not.toContainText('后台处理中', { timeout: 90_000 });
+  const notice = page.getByTestId('task-notice').filter({ hasText: goal });
+  await expect(notice).toBeVisible({ timeout: 30_000 });
+  await notice.getByTestId('task-notice-open').click();
+  await expect(page.getByTestId('workspace-task-id')).toBeVisible();
+  const taskId = (await page.getByTestId('workspace-task-id').innerText()).trim();
+
+  const text = `补充一点：重点看 Line-A 的夜班数据 ${Date.now()}`;
+  await page.getByRole('textbox', { name: '工作区输入' }).fill(text);
+  await page.getByTestId('workspace-send').click();
+  // 回执是真实结果：不出现「模拟」，草稿已清空
+  await expect(page.getByTestId('workspace-reply')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('workspace-reply')).not.toContainText('模拟');
+  await expect(page.getByRole('textbox', { name: '工作区输入' })).toHaveValue('');
+  // 这条话确实进了该任务所在的会话
+  const detail = (await (await page.request.get(`/api/tasks/${taskId}`)).json()) as { task: { conversation_id: string } };
+  const msgs = (await (await page.request.get(`/api/conversations/${detail.task.conversation_id}/messages`)).json()) as Array<{ content: string }>;
+  expect(msgs.some((m) => m.content.includes(text))).toBeTruthy();
 });
 
 // 体验地图 UX-04（docs/experience-map/journeys/UX-04.md）：在对话里处理任务，查看任务详情时不丢对话现场。
@@ -449,16 +480,16 @@ test('E2E-UX03-I7: 输入为空时委派不可用且不产生默认任务', asyn
 });
 
 // UXFIX-F（#309，INTENT-2026-010，CH-U4）：设置中心不出现“（占位）”；
-// 未实现的分组显示“即将提供”且不可进入（已在 MOCK_REGISTRY 登记）。
-test('E2E-ADSETGROUPS: 设置中心无占位字样，未实现分组显示即将提供且不可进入', async ({ page }) => {
+// #596 U-19：未实现的分组整个隐藏（不再显示灰掉的“即将提供”），做好一个再放出一个。
+test('E2E-ADSETGROUPS: 设置中心无占位字样，未实现分组不显示', async ({ page }) => {
   await page.goto('/');
   await page.getByTestId('open-settings').click();
   const panel = page.getByTestId('settings-panel');
   await expect(panel).toBeVisible();
   await expect(panel).not.toContainText('（占位）');
-  await expect(panel).toContainText('即将提供');
+  await expect(panel).not.toContainText('即将提供');
   for (const id of ['desktop', 'notify', 'device', 'privacy']) {
-    await expect(page.getByTestId(`settings-cat-${id}`)).toBeDisabled();
+    await expect(page.getByTestId(`settings-cat-${id}`)).toHaveCount(0);
   }
   // 可用分组（我的 AI 助理 / 连接与能力）不受影响
   await expect(page.getByTestId('settings-cat-assistant')).toBeEnabled();

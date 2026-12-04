@@ -11,7 +11,6 @@ import { RouteLogPanel } from "./components/RouteLogPanel";
 import { TaskPanel, taskMessageIds } from "./components/TaskPanel";
 import { NodesPanel } from "./components/NodesPanel";
 import { DiagnosticsPanel } from "./components/DiagnosticsPanel";
-import { AgentsPanel } from "./components/AgentsPanel";
 import { OpsDesk } from "./components/OpsDesk";
 import { IntrospectionPanel } from "./components/IntrospectionPanel";
 import { DesktopHome } from "./desktop/DesktopHome";
@@ -24,13 +23,11 @@ import { IconAssistant, IconMenu } from "./components/icons";
 const LEGACY_AVATAR_MARK = String.fromCodePoint(0x25c7);
 
 import { userTaskLine } from "./desktop/taskLineText";
-import { AssistantChatPanel } from "./desktop/AssistantChatPanel";
 import { EvidencePanel, type EvidenceLayer } from "./desktop/EvidencePanel";
 import { HistoryPanel } from "./desktop/HistoryPanel";
 import { SettingsPanel, type SettingsLayer } from "./desktop/SettingsPanel";
 import { fetchProfile, loadProfile, type AssistantProfile, type SettingsCategoryId } from "./desktop/profileStore";
 import { AttentionToast, type AttentionItem } from "./desktop/AttentionToast";
-import { AssistantReadPanel } from "./desktop/AssistantReadPanel";
 import type { S1BgJob } from "./desktop/S1AskBar";
 import { durableHomeAccept, waitForConversationTask } from "./desktop/homeDelegate";
 import {
@@ -60,7 +57,7 @@ const MAX_PROGRESS_LINES = 30;
 /** 开发者模式的本地开关键（只是界面偏好，不影响数据） */
 const DEV_MODE_KEY = "agentnexus.devMode";
 
-type SideTab = "tasks" | "agents" | "nodes" | "diag" | "logs" | "intro";
+type SideTab = "tasks" | "nodes" | "diag" | "logs" | "intro";
 
 /** 追加一条进度：与上一条相同则忽略，超出上限丢弃最早的 */
 function appendLine(list: string[], msg: string): string[] {
@@ -361,13 +358,25 @@ export default function App() {
   const [taskNotices, setTaskNotices] = useState<Array<{ taskId: string; title: string; status: string }>>([]);
   const [s1Reply, setS1Reply] = useState<string | null>(null);
   // UXFIX-G（INTENT-012）：「我的助理」打开可对话的个人助理面板（不再是设置表单）
-  const [assistantPanelOpen, setAssistantPanelOpen] = useState(false);
   /** UXFIX-A（INTENT-001）：首页问答走真实会话；同一次驻留内沿用同一会话（DESIGN §2「下一轮沿用会话」） */
   const s1AskConvRef = useRef<string | null>(null);
   const [composingInput, setComposingInput] = useState(false);
   const [attnItems, setAttnItems] = useState<AttentionItem[]>([]);
   // UXFIX-N（INTENT-023）：注意力列表每次同步递增，驱动首页“为你关注”实时刷新
   const [attnRevision, setAttnRevision] = useState(0);
+  // #596 U-09 / D2：助理名按钮的未读角标（服务端 unread_count 权威，轻量轮询）与「直达为你关注」序号
+  const [assistantUnread, setAssistantUnread] = useState(0);
+  const [focusWatchTick, setFocusWatchTick] = useState(0);
+  useEffect(() => {
+    const load = () =>
+      api
+        .desktopAssistantMessagesList()
+        .then((r) => setAssistantUnread(r.unread_count))
+        .catch(() => {});
+    load();
+    const t = setInterval(load, 5_000);
+    return () => clearInterval(t);
+  }, []);
   const [attnMuted, setAttnMuted] = useState(false);
   // UXFIX-B（INTENT-003）：测试模式由服务端告知（snapshot.test_fixtures）；正常界面不渲染测试控件
   const [testFixtures, setTestFixtures] = useState(false);
@@ -603,31 +612,50 @@ export default function App() {
     if (!next) setSideTab("tasks");
   };
   const currentTitle = conversations.find((c) => c.id === current)?.title ?? "新会话";
+  // #596 U-22：手机端顶栏标题跟所在页面走；只有会话页才显示会话标题
+  const mobileTitle =
+    mainView === "chat"
+      ? currentTitle
+      : mainView === "home"
+        ? "我的桌面"
+        : mainView === "workspace"
+          ? "工作区"
+          : mainView === "desk"
+            ? "运营桌面"
+            : mainView === "des-experiment"
+              ? "仿真实验"
+              : "运营工作台";
+
+  // #596 U-09：非会话页且没打开证据/历史/设置/任务列表时，右栏无内容可放，让给主区
+  const sideIdle = mainView !== "chat" && !desktopSide;
 
   return (
-    <div className={`layout ${navOpen ? "nav-open" : ""}`}>
+    <div className={`layout ${navOpen ? "nav-open" : ""} ${sideIdle ? "side-idle" : ""}`}>
       {navOpen && <div className="nav-backdrop" onClick={() => setNavOpen(false)} aria-hidden="true" />}
 
       <aside className="sidebar" aria-label="会话列表">
-        <button type="button" className="brand brand-btn" onClick={() => setMainView("home")}>
+        <button type="button" className="brand brand-btn" data-testid="brand-home" onClick={() => setMainView("home")}>
           AgentOne <span>Desktop</span>
         </button>
         <button
           type="button"
           className="btn assistant-chip"
           data-testid="assistant-chip"
-          onClick={() => setAssistantPanelOpen(true)}
+          onClick={() => {
+            // D2：回首页并定位到「为你关注」栏（助理消息已并入该栏）
+            setDesktopSide(null);
+            setMainView("home");
+            setFocusWatchTick((v) => v + 1);
+          }}
         >
           {assistantProfile.avatar && assistantProfile.avatar !== LEGACY_AVATAR_MARK ? assistantProfile.avatar : <IconAssistant size={14} />} {assistantProfile.name}
+          {assistantUnread > 0 && (
+            <span className="count" data-testid="assistant-chip-badge" aria-label={`${assistantUnread} 条未读`}>
+              {assistantUnread}
+            </span>
+          )}
         </button>
         <button className="btn primary" onClick={newConversation}>＋ 新会话</button>
-        <button
-          type="button"
-          className={`btn ${mainView === "home" ? "active" : ""}`}
-          onClick={() => setMainView("home")}
-        >
-          我的桌面
-        </button>
         <button
           type="button"
           className={`btn ${desktopSide?.kind === "tasks" ? "active" : ""}`}
@@ -644,17 +672,20 @@ export default function App() {
         >
           历史
         </button>
-        <p className="sidebar-label">运营</p>
-        <button
-          type="button"
-          className={`btn ${mainView === "mom-workbench" ? "active" : ""}`}
-          data-testid="ops-entry-workbench"
-          disabled={opsUnread === null}
-          title={opsUnread === null ? "运营模块未启用" : undefined}
-          onClick={() => setMainView("mom-workbench")}
-        >
-          运营工作台
-        </button>
+        {/* #596 U-20：运营模块没开时整个「运营」分组（标题 + 工作台入口）隐藏，不显示灰掉的按钮 */}
+        {opsUnread !== null && (
+          <>
+            <p className="sidebar-label">运营</p>
+            <button
+              type="button"
+              className={`btn ${mainView === "mom-workbench" ? "active" : ""}`}
+              data-testid="ops-entry-workbench"
+              onClick={() => setMainView("mom-workbench")}
+            >
+              运营工作台
+            </button>
+          </>
+        )}
         {opsUnread !== null && (
           <button
             type="button"
@@ -720,7 +751,7 @@ export default function App() {
           <button type="button" className="btn small" aria-expanded={navOpen} onClick={() => setNavOpen((v) => !v)}>
             <IconMenu size={14} /> 会话
           </button>
-          <span className="mobile-title">{currentTitle}</span>
+          <span className="mobile-title">{mobileTitle}</span>
         </header>
         {error && (
           <div className="error-bar" role="alert" onClick={() => setError(null)}>
@@ -735,6 +766,10 @@ export default function App() {
             attentionRevision={attnRevision}
             s1BgJob={s1BgJob}
             s1Reply={s1Reply}
+            taskNotices={taskNotices}
+            onOpenNotice={(taskId) => openWorkspace(taskId)}
+            focusWatchTick={focusWatchTick}
+            onWatchFocused={() => setFocusWatchTick(0)}
             onS1Ask={(text) => {
               void (async () => {
                 setS1Reply("正在思考…");
@@ -820,22 +855,6 @@ export default function App() {
             }}
           />
         )}
-        {assistantPanelOpen && (
-          <AssistantChatPanel
-            name={assistantProfile.name}
-            avatar={assistantProfile.avatar}
-            reply={s1Reply}
-            onAsk={(text) => {
-              // 与首页 S1 问答同一条链路（#304 接真后此处同步为真实回答）
-              setS1Reply(`问答（模拟，留在桌面）：${text.slice(0, 80)}`);
-            }}
-            onOpenSettings={() => {
-              setAssistantPanelOpen(false);
-              openSettings("assistant", "assistant");
-            }}
-            onClose={() => setAssistantPanelOpen(false)}
-          />
-        )}
         {mainView === "mom-workbench" && (
           <MomWorkbench
             onBack={() => setMainView("home")}
@@ -893,6 +912,7 @@ export default function App() {
         )}
       </main>
 
+      {!sideIdle && (
       <aside className="side" aria-label="任务与状态">
         {desktopSide?.kind === "evidence" ? (
           <EvidencePanel
@@ -954,18 +974,14 @@ export default function App() {
             }}
             onClose={() => setDesktopSide(null)}
           />
-        ) : mainView !== "chat" ? (
-          <AssistantReadPanel
-            taskNotices={taskNotices}
-            onOpenNotice={(taskId) => {
-              openWorkspace(taskId);
-              setDesktopSide(null);
-            }}
-          />
         ) : (
+          // 走到这里只会是会话页（非会话页无右栏内容时 sideIdle 为真，整列不渲染）
           <>
+            {/* #596 U-08：「任务」总览只留左栏；会话页右栏默认直接显示本会话任务进度。
+                页签行只在开发者模式出现（要在进度与内省/节点/诊断/路由日志间切换时才需要） */}
+            {devMode && (
             <div className="tabs" role="tablist">
-              <TabButton id="tasks" label="任务" active={activeTab} onSelect={setSideTab}>
+              <TabButton id="tasks" label="进度" active={activeTab} onSelect={setSideTab}>
                 {tasks.length > 0 && <span className="count">{tasks.length}</span>}
               </TabButton>
               {/* UXFIX-L（INTENT-018）：内省 / 节点退到开发者模式；
@@ -973,11 +989,11 @@ export default function App() {
               {devMode && <TabButton id="intro" label="内省" active={activeTab} onSelect={setSideTab}>
                 {introUnread !== null && introUnread > 0 && <span className="count" data-testid="intro-tab-unread">{introUnread}</span>}
               </TabButton>}
-              <TabButton id="agents" label="助手" active={activeTab} onSelect={setSideTab} />
               {devMode && <TabButton id="nodes" label="节点" active={activeTab} onSelect={setSideTab} />}
               {devMode && <TabButton id="diag" label="诊断" active={activeTab} onSelect={setSideTab} />}
               {devMode && <TabButton id="logs" label="路由日志" active={activeTab} onSelect={setSideTab} />}
             </div>
+            )}
             {activeTab === "tasks" && (
               <TaskPanel
                 tasks={tasks}
@@ -988,13 +1004,13 @@ export default function App() {
               />
             )}
             {activeTab === "intro" && <IntrospectionPanel />}
-            {activeTab === "agents" && <AgentsPanel />}
             {activeTab === "nodes" && <NodesPanel />}
             {activeTab === "diag" && <DiagnosticsPanel refreshTick={panelTick} />}
             {activeTab === "logs" && <RouteLogPanel refreshTick={panelTick} />}
           </>
         )}
       </aside>
+      )}
     </div>
   );
 }
@@ -1017,13 +1033,14 @@ function TasksSidePanel(props: { onOpenTask: (id: string) => void; onClose: () =
   const done = (tasks ?? []).length - active.length;
 
   return (
-    <div data-testid="tasks-side">
-      <p className="settings-crumb">
-        任务
+    <div className="desktop-panel" data-testid="tasks-side">
+      {/* #596 U-23：复用历史/证据面板的版式（8px 内边距 + 标题行），「任务 关闭」不再贴边 */}
+      <div className="desktop-panel-head">
+        <h2>任务</h2>
         <button type="button" className="btn small" aria-label="关闭任务面板" onClick={props.onClose}>
           关闭
         </button>
-      </p>
+      </div>
       {err && <p className="bad-text" role="alert">{err}</p>}
       {tasks === null && <p className="muted">加载中…</p>}
       {tasks !== null && (
