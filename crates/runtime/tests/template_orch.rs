@@ -130,7 +130,7 @@ fn env(hold: Duration, bad_branch: Option<&'static str>) -> Env {
 
 fn quote_route(slots_ok: &str, template_id: &str) -> RouteDecision {
     RouteDecision {
-            preferred_agent: None,
+        preferred_agent: None,
         task_class: TaskClass::L1,
         execution_role: Role::General,
         required_tools: vec![],

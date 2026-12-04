@@ -26,6 +26,7 @@ pub mod conversation;
 pub mod dream;
 pub mod introspect;
 pub mod link;
+pub mod mention;
 pub mod mom;
 pub mod nodes;
 pub mod orchestrator;

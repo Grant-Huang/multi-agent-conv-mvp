@@ -273,6 +273,8 @@ struct DelegateInput<'a> {
     route_ctx: &'a str,
     exec_block: Option<&'a str>,
     replaces_task: Option<&'a str>,
+    /// #590 M1：@ 指名回合的预构造路由（已过风险规则与 Policy 闸，跳过模型封闭选择）
+    pre_route: Option<Result<crate::router::RouteOutcome, crate::router::RouteFailure>>,
 }
 
 impl ConversationRuntime {
@@ -527,6 +529,30 @@ impl ConversationRuntime {
             .get_conversation(conversation_id)?
             .context("会话不存在")?;
 
+        // 1.5 前置 @ 指名解析（#590 M1）：不花模型调用；失败 → 类型化错误
+        //（lib.rs 转 400+candidates，CH-P3 不静默回退）。解析在写消息之前：
+        // 指名失败的回合不落消息。
+        let mention = match crate::mention::parse(text, &self.router.cards()) {
+            crate::mention::MentionParse::None => None,
+            crate::mention::MentionParse::Mention(m) => {
+                tracing::info!(
+                    event = "conversation.mention",
+                    conv_id = %conversation_id,
+                    agent_id = %m.agent_id,
+                    "用户 @ 指名专业 Agent"
+                );
+                Some(m)
+            }
+            crate::mention::MentionParse::Failed(e) => {
+                tracing::info!(
+                    event = "conversation.mention_failed",
+                    conv_id = %conversation_id,
+                    "指名解析失败，回合拒绝"
+                );
+                return Err(anyhow::Error::new(e));
+            }
+        };
+
         // 1. 写入用户消息；第一条消息作为会话标题（可靠受理路径跳过）
         if insert_user {
             let is_first = self
@@ -561,6 +587,36 @@ impl ConversationRuntime {
             error: None,
             created_at: an_core::now(),
         };
+        if let Some(m) = mention {
+            // 指名回合：跳过判断模型，以指名卡片构造路由（风险规则与 Policy 闸照走）
+            let goal = m.remaining_text.clone();
+            let decision = TurnDecision::Delegate {
+                task_goal: goal.clone(),
+            };
+            log.turn_decision = Some(decision.clone());
+            let card = self
+                .router
+                .cards()
+                .into_iter()
+                .find(|c| c.id == m.agent_id)
+                .context("指名卡片不存在")?;
+            let pre_route = Some(self.router.route_mentioned(&goal, &card));
+            return self
+                .delegate(
+                    log,
+                    started,
+                    decision,
+                    DelegateInput {
+                        goal: &goal,
+                        ctx: "",
+                        route_ctx: "",
+                        exec_block: None,
+                        replaces_task: None,
+                        pre_route,
+                    },
+                )
+                .await;
+        }
 
         // 3. 管理助手意图：HowTo 与开关关闭时的引导不调用前台模型（RT-AGCHAT-13/14）
         // 开关打开时仍先让模型判断（保留 agent_id 等细节）；若误判为 delegate，见下方覆盖。
@@ -840,6 +896,7 @@ impl ConversationRuntime {
                         route_ctx: route_ctx.as_str(),
                         exec_block: exec_block.as_deref(),
                         replaces_task: None,
+                        pre_route: None,
                     },
                 )
                 .await
@@ -874,6 +931,7 @@ impl ConversationRuntime {
                                 route_ctx: route_ctx.as_str(),
                                 exec_block: exec_block.as_deref(),
                                 replaces_task: Some(task_id),
+                                pre_route: None,
                             },
                         )
                         .await
@@ -935,10 +993,15 @@ impl ConversationRuntime {
             route_ctx,
             exec_block,
             replaces_task,
+            pre_route,
         } = input;
         let conversation_id = log.conversation_id.clone();
         let examples = self.store.similar_feedback(goal, 5).unwrap_or_default();
-        match self.router.route(goal, route_ctx, &examples).await {
+        let routed = match pre_route.clone() {
+            Some(pre) => pre,
+            None => self.router.route(goal, route_ctx, &examples).await,
+        };
+        match routed {
             Ok(route) => {
                 log.raw_outputs.extend(route.raw_outputs);
                 log.attempts += route.attempts;

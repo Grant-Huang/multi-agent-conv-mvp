@@ -144,7 +144,7 @@ fn admit(l: &AdmissionLedger, id: &str, level: TrustLevel) -> u64 {
 
 fn route(risk: Risk) -> RouteDecision {
     RouteDecision {
-            preferred_agent: None,
+        preferred_agent: None,
         task_class: TaskClass::L1,
         execution_role: Role::General,
         required_tools: vec![],
@@ -207,10 +207,9 @@ async fn rt_adm_09_registry_allocates_by_admission() {
     // 未准入的外部 agent：不分配，角色不可用
     let err = e
         .registry
-        .acquire_for(Role::General, Risk::Low, |_| {})
+        .acquire_for(Role::General, Risk::Low, None, |_| {})
         .await
-        .err()
-        .expect("未准入的外部 agent 不应被分配");
+        .unwrap_err();
     assert_eq!(err.code, an_core::codes::ROUTE_NO_AGENT);
     assert!(err.message.contains("准入"), "{}", err.message);
     assert!(!e.registry.is_enabled(Role::General));
@@ -251,7 +250,7 @@ async fn rt_adm_09_registry_allocates_by_admission() {
     l.activate("ext").unwrap();
     let lease = e
         .registry
-        .acquire_for(Role::General, Risk::Low, |_| {})
+        .acquire_for(Role::General, Risk::Low, None, |_| {})
         .await
         .unwrap();
     assert_eq!(lease.agent.card().id, "ext");
@@ -259,7 +258,7 @@ async fn rt_adm_09_registry_allocates_by_admission() {
     drop(lease);
     assert!(e
         .registry
-        .acquire_for(Role::General, Risk::Medium, |_| {})
+        .acquire_for(Role::General, Risk::Medium, None, |_| {})
         .await
         .is_err());
 
@@ -271,7 +270,7 @@ async fn rt_adm_09_registry_allocates_by_admission() {
     );
     let lease = e2
         .registry
-        .acquire_for(Role::General, Risk::High, |_| {})
+        .acquire_for(Role::General, Risk::High, None, |_| {})
         .await
         .unwrap();
     assert_eq!(lease.epoch, Some(1));
@@ -281,7 +280,7 @@ async fn rt_adm_09_registry_allocates_by_admission() {
     let plain = AgentRegistry::new(BTreeMap::new());
     plain.register(agent("ext", "a2a", "ext", 0));
     let lease = plain
-        .acquire_for(Role::General, Risk::High, |_| {})
+        .acquire_for(Role::General, Risk::High, None, |_| {})
         .await
         .unwrap();
     assert_eq!(lease.epoch, None);

@@ -14,8 +14,7 @@ use std::time::Duration;
 use an_runtime::config::AppConfig;
 use an_runtime::store::Store;
 use an_runtime::Runtime;
-use axum::response::IntoResponse;
-use axum::routing::{get, post};
+use axum::routing::post;
 use axum::{Json, Router};
 use serde_json::{json, Value};
 
@@ -84,7 +83,22 @@ impl Api {
             .send()
             .await
             .unwrap();
-        (resp.status().as_u16(), resp.json().await.unwrap_or(Value::Null))
+        (
+            resp.status().as_u16(),
+            resp.json().await.unwrap_or(Value::Null),
+        )
+    }
+    async fn get(&self, path: &str) -> (u16, Value) {
+        let resp = self
+            .http
+            .get(format!("{}{path}", self.base))
+            .send()
+            .await
+            .unwrap();
+        (
+            resp.status().as_u16(),
+            resp.json().await.unwrap_or(Value::Null),
+        )
     }
     async fn create_conv(&self) -> String {
         let resp = self
@@ -104,13 +118,11 @@ async fn boot() -> (Api, Arc<Runtime>) {
     let dir = std::env::temp_dir().join(an_core::new_id("an-mention"));
     std::fs::create_dir_all(&dir).unwrap();
     let config: AppConfig = toml::from_str(&format!(
-        "[llm]\nbase_url = \"{llm}/v1\"\nmodel = \"mock\"\nmax_retries = 1\n\n[agents.general]\nworkspace_dir = \"{}\"\n",
+        "[llm]\nbase_url = \"{llm}/v1\"\nmodel = \"mock\"\nmax_retries = 1\n\n[conversation]\nrisk_rules = true\n\n[agents.general]\nworkspace_dir = \"{}\"\n",
         dir.join("ws").display()
     ))
     .unwrap();
-    let rt = Arc::new(
-        Runtime::new(config, Store::open(&dir.join("an.db")).unwrap()).unwrap(),
-    );
+    let rt = Arc::new(Runtime::new(config, Store::open(&dir.join("an.db")).unwrap()).unwrap());
     let api = Api {
         base: serve(an_server::api(rt.clone())).await,
         http: reqwest::Client::builder()
@@ -148,4 +160,73 @@ async fn rt_mention_02_unknown_name_fails_with_candidates() {
     // 注册表卡片（供核对）
     let cards = rt.registry.cards();
     assert!(!cards.is_empty());
+}
+
+/// RT-MENTION-01（方案 2.2/2.3）：@ 指名内置 general → 该 agent 直接回答并署名
+/// （Assignment 落 agent_id/display_name；剩余文本作为任务目标，@ 记号剥离）。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn rt_mention_01_named_agent_answers_and_signs() {
+    let (api, _rt) = boot().await;
+    let conv = api.create_conv().await;
+    let (s, v) = api
+        .post_message(&conv, "@general 给我讲讲什么是零信任架构")
+        .await;
+    assert_eq!(s, 200, "{v}");
+    let task_id = v["task"]["id"]
+        .as_str()
+        .or(v["task_id"].as_str())
+        .expect("指名委派应产出任务：{v}")
+        .to_string();
+
+    // 轮询任务到终态（mock 执行者直接回答）
+    let mut assignment: Option<Value> = None;
+    for _ in 0..30 {
+        let (st, tv) = api.get(&format!("/api/tasks/{task_id}")).await;
+        assert_eq!(st, 200, "{tv}");
+        if tv["task"]["assignment"]["agent_id"].is_string() {
+            assignment = Some(tv["task"]["assignment"].clone());
+            if tv["task"]["status"].as_str() != Some("RUNNING") {
+                break;
+            }
+        }
+        tokio::time::sleep(Duration::from_millis(300)).await;
+    }
+    let a = assignment.expect("任务应有执行者署名");
+    assert_eq!(a["agent_id"], "general", "署名应命中被指名的卡片：{a}");
+    // 回答来自执行者（mock 文案），而非判断模型
+    let (_, msgs) = api
+        .get(&format!("/api/conversations/{conv}/messages"))
+        .await;
+    let joined = msgs.to_string();
+    assert!(
+        joined.contains("零信任") || joined.contains("已按指名回答"),
+        "回复应来自被指名 agent 的回答：{joined}"
+    );
+}
+
+/// RT-MENTION-03（方案 2.2 第 3 点）：指名回合的风险 / 审批闸照走——
+/// @general + 高风险目标（删除文件）→ 任务进入 NEEDS_HUMAN 等审批，不自动执行。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn rt_mention_03_named_turn_still_goes_through_approval_gate() {
+    let (api, _rt) = boot().await;
+    let conv = api.create_conv().await;
+    let (s, v) = api
+        .post_message(&conv, "@general 删除工作目录下所有日志文件")
+        .await;
+    assert_eq!(s, 200, "{v}");
+    let task_id = v["task"]["id"]
+        .as_str()
+        .or(v["task_id"].as_str())
+        .expect("指名委派应产出任务：{v}")
+        .to_string();
+    let (_, tv) = api.get(&format!("/api/tasks/{task_id}")).await;
+    assert_eq!(
+        tv["task"]["status"], "NEEDS_HUMAN",
+        "指名回合的高风险任务必须等审批，不得自动执行：{tv}"
+    );
+    // 且执行者未开始工作（审批前不租约执行）
+    assert!(
+        tv["task"]["assignment"].is_null() || tv["task"]["assignment"] == Value::Null,
+        "审批前不应有执行者署名：{tv}"
+    );
 }

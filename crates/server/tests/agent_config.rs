@@ -269,8 +269,7 @@ async fn rt_agcfg_04_disable_last_fails_queued() {
         .await
         .expect("排队的分配应很快结束")
         .unwrap()
-        .err()
-        .expect("应报错");
+        .expect_err("应报错");
     assert_eq!(err.code, an_core::codes::ROUTE_NO_AGENT);
     assert!(
         err.message.contains("停用") || err.message.contains("没有安装"),
@@ -596,7 +595,7 @@ async fn rt_agcfg_14_failed_delivery_plain_language() {
     let (_base, rt) = sb.serve(&llm, "[acp]\nauto_detect = false").await;
     let conv = rt.store.create_conversation("测试").unwrap();
     let route = RouteDecision {
-            preferred_agent: None,
+        preferred_agent: None,
         task_class: TaskClass::L2,
         execution_role: Role::Coding,
         required_tools: vec![],

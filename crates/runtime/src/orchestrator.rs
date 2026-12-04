@@ -1222,7 +1222,12 @@ impl Orchestrator {
     ) -> Step {
         let lease = match self
             .registry
-            .acquire_for(task.role, task.route.risk_level, |msg| sink.progress(msg))
+            .acquire_for(
+                task.role,
+                task.route.risk_level,
+                task.route.preferred_agent.as_deref(),
+                |msg| sink.progress(msg),
+            )
             .await
         {
             Ok(l) => l,

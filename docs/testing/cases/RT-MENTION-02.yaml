@@ -1,0 +1,10 @@
+{
+  "id": "RT-MENTION-02",
+  "feature": "conversation",
+  "kind": "integration",
+  "group": "会话内 @ 指名专业 Agent（RT-MENTION，#590 M1；方案 agent-mention-routing.md）",
+  "map": "runtime",
+  "given": "@ 不存在的名字（解析在回合入口、不花模型调用；解析在写消息之前，失败回合不落消息）",
+  "when": "`POST /api/conversations/{id}/messages`（text 以 @不存在的名字 开头）",
+  "then": "HTTP 400 + 明确错误说明 + candidates 候选列表（含可指名 agent id）；绝不静默回退（CH-P3）。Red→Green：Red=现状 @ 文本进判断模型得 200"
+}

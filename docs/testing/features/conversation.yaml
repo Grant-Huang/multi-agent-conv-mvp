@@ -4,7 +4,9 @@
   "sources": [
     "web/src/App.tsx",
     "web/src/components/ChatView.tsx",
-    "crates/runtime/src/conversation.rs"
+    "crates/runtime/src/conversation.rs",
+    "crates/runtime/src/mention.rs",
+    "crates/server/tests/mention.rs"
   ],
   "coverage": "browser"
 }

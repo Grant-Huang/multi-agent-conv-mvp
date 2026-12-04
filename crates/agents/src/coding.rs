@@ -518,7 +518,7 @@ mod tests {
             goal: "g".into(),
             context: String::new(),
             route: RouteDecision {
-            preferred_agent: None,
+                preferred_agent: None,
                 task_class: TaskClass::L3,
                 execution_role: Role::Coding,
                 required_tools: vec![],
