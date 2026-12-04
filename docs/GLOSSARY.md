@@ -17,7 +17,7 @@
 
 | 前缀 / 写法 | 是什么 | 权威位置 |
 |---|---|---|
-| 第 N 线、`line:N` | 研发线编号（当前 6 条） | [INTEGRATION_PLAN.md](INTEGRATION_PLAN.md)「研发线与近期汇合」 |
+| 第 N 线、`line:N` | 研发线编号（当前 7 条：第 1～6 线与第 10 线） | [INTEGRATION_PLAN.md](INTEGRATION_PLAN.md)「研发线与近期汇合」 |
 | 风险 L0～L3 | 改动风险等级：L0 文档、L1 普通业务代码、L2 核心状态与公共接口、L3 治理与 CI | `config/risk-policy.toml`；[DEV_STANDARD.md](../DEV_STANDARD.md) 第 6 节 |
 | `severity:high/medium/low` | 派工 Issue 的紧急程度 | [决定 2026-11-25-dispatch-to-workstreams](decisions/2026-11-25-dispatch-to-workstreams.md) |
 | CH-N / CH-P / CH-U / CH-G + 数字 | 产品宪章条款：N 方向、P 原则、U 体验、G 成长与边界（如 CH-G2c = G2 第 c 款） | [PRODUCT.md](PRODUCT.md) |
@@ -43,6 +43,7 @@
 
 | 术语 | 白话解释 | 权威位置 |
 |---|---|---|
+| AgentOne / AgentNexus | 产品名 AgentOne，AgentNexus 是旧名；代码标识、目录、环境变量和配置字段仍沿用旧名（如 `agentnexus_dlp`、`~/.agentnexus-node`），不是遗漏 | [决定 2026-12-04-agentone-single-user](decisions/2026-12-04-agentone-single-user.md) |
 | AI 桌面 | 产品唯一主入口：提问、委派、取证、审批都在这里 | [ai-desktop/DESIGN.md](ai-desktop/DESIGN.md) |
 | C-Agent / O-Agent / S-Agent | 会话前台（接话的那个）/ 编排执行（派活的）/ 结果整合（汇总的） | [ai-desktop/DESIGN.md](ai-desktop/DESIGN.md) 第 6 节 |
 | Decision Harness | 判断用户意图、关联任务、选路由的规则层 | [DESIGN.md](DESIGN.md) 第 5、9 节 |
