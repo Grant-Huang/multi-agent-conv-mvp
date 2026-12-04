@@ -55,16 +55,11 @@ impl Api {
     }
 }
 
-async fn boot(test_fixtures: bool) -> (Api, Arc<Runtime>) {
+async fn boot(test_fixtures: bool) -> (Api, Arc<Runtime>, std::path::PathBuf) {
     let dir = std::env::temp_dir().join(an_core::new_id("an-iden"));
     std::fs::create_dir_all(&dir).unwrap();
-    let rt = Arc::new(
-        Runtime::new(
-            config(test_fixtures),
-            Store::open(&dir.join("an.db")).unwrap(),
-        )
-        .unwrap(),
-    );
+    let db_path = dir.join("an.db");
+    let rt = Arc::new(Runtime::new(config(test_fixtures), Store::open(&db_path).unwrap()).unwrap());
     let api = Api {
         base: serve(an_server::api(rt.clone())).await,
         http: reqwest::Client::builder()
@@ -72,14 +67,14 @@ async fn boot(test_fixtures: bool) -> (Api, Arc<Runtime>) {
             .build()
             .unwrap(),
     };
-    (api, rt)
+    (api, rt, db_path)
 }
 
 /// RT-IDEN-01（基线补录 + 夹具/真人解析）：测试模式（test_fixtures=true）下，
 /// 夹具头逐头解析（alice/bob 各自生效），无头按本机默认身份回退——与历史行为一致。
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn rt_iden_01_fixture_header_parsed_only_in_test_mode() {
-    let (api, _) = boot(true).await;
+    let (api, _, _) = boot(true).await;
 
     // 夹具头生效：alice 有授权（夹具授权播给 alice/carol/local）→ 200；bob 无授权 → 403
     let (s_alice, v_alice) = api
@@ -133,7 +128,7 @@ async fn rt_iden_01_fixture_header_parsed_only_in_test_mode() {
 /// Red 基线：夹具头被无条件采信，bob 头会得到与无头不同的（403/空列表）响应。
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn rt_iden_02_production_mode_ignores_fixture_header() {
-    let (api, _) = boot(false).await;
+    let (api, _, _) = boot(false).await;
 
     // 详情端点：bob 头 vs 无头——生产模式必须逐字节同判（local 身份 → 200）
     let (s_headless, v_headless) = api
@@ -176,5 +171,49 @@ async fn rt_iden_02_production_mode_ignores_fixture_header() {
     assert_ne!(
         v_list_bob["principal"], "bob",
         "生产模式不得把客户端夹具头当作身份回显"
+    );
+}
+
+/// RT-IDEN-03（#658，新行为 Red→Green）：正式配置（fixtures=false）、无身份头时，
+/// 证据列表/详情按本机默认身份（local）做授权——能看到授权给 local 的证据。
+/// 场景模拟 #656 清掉 alice 种子授权后的真实环境：alice 对该证据无授权。
+/// Red 基线：ACL 端点的 legacy 兼容投影把无头请求按 alice 判断 → local 的证据不可见。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn rt_iden_03_formal_mode_headerless_sees_local_granted_evidence() {
+    let (api, _rt, db_path) = boot(false).await;
+    // 生产形态证据：任务管线创建、授权仅 local（#596 起正式模式无种子证据，直接落库模拟）
+    {
+        let conn = rusqlite::Connection::open(&db_path).unwrap();
+        conn.execute(
+            "INSERT INTO desktop_evidence (id, task_id, title, object_label, collected_at, source_type, version, status, summary, source_body, error_message)
+             VALUES ('ev-real-1', 'TASK-REAL', '真实批次检验', '质量批次 REAL-01', '2026-12-04T10:00:00+08:00', '质检系统', 'v1', 'ok', '真实证据摘要', '真实原文', '')",
+            [],
+        ).unwrap();
+        conn.execute(
+            "INSERT INTO desktop_evidence_grants (evidence_id, principal_id, revoked_at) VALUES ('ev-real-1', 'local', NULL)",
+            [],
+        ).unwrap();
+    }
+
+    // 无头（正式环境 local 身份）应看到 local 授权的证据
+    let (s_detail, v_detail) = api
+        .get("/api/desktop/v1/evidence/ev-real-1?view=summary", None)
+        .await;
+    assert_eq!(
+        s_detail, 200,
+        "无头按 local 判断应看到 local 授权的证据：{v_detail}"
+    );
+    let (_, v_list) = api
+        .get("/api/desktop/v1/tasks/TASK-REAL/evidence", None)
+        .await;
+    let ids: Vec<&str> = v_list["evidence"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|e| e["id"].as_str())
+        .collect();
+    assert!(
+        ids.contains(&"ev-real-1"),
+        "正式环境无头列表应含 local 授权的证据：{ids:?}"
     );
 }
