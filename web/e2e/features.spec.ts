@@ -93,6 +93,17 @@ test('E2E-MOBILE: 窄屏会话抽屉', async ({ page }) => {
   await expect(page.locator('.msg.assistant').last()).toContainText('你好，验证成功');
 });
 
+// #596 U-22：手机端顶栏标题跟所在页面走——首页写「我的桌面」，会话页才是会话标题（此前首页也写「新会话」）。
+test('E2E-MOBILE-TITLE: 窄屏首页顶栏写「我的桌面」，会话页写会话标题', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  // beforeEach 已进入一个空会话
+  await expect(page.locator('.mobile-title')).toHaveText('新会话');
+  await page.getByRole('button', { name: '会话', exact: true }).click();
+  await page.getByRole('button', { name: /AgentOne/ }).click();
+  await expect(page.getByTestId('desktop-home')).toBeVisible();
+  await expect(page.locator('.mobile-title')).toHaveText('我的桌面');
+});
+
 test('E2E-TICKER: 简短回复后接走马灯，历史从旧到新且不带步骤编号，正文在最后，运行中有指示', async ({ page }) => {
   // #315：普通模式进度行改用户语言；本用例断言「界面 = 事件原文」，须在开发者模式下运行（断言不变）
   await toggleDevMode(page);
@@ -347,15 +358,4 @@ test('E2E-DEVMODE-SET: 开发者模式开关在设置里，会话页没有', asy
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
   for (const name of ['内省', '节点', '诊断', '路由日志']) await expect(page.getByRole('tab', { name })).toHaveCount(0);
-});
-
-// #596 U-22：手机端顶栏标题跟所在页面走——首页写「我的桌面」，会话页才是会话标题（此前首页也写「新会话」）。
-test('E2E-MOBILE-TITLE: 窄屏首页顶栏写「我的桌面」，会话页写会话标题', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  // beforeEach 已进入一个空会话
-  await expect(page.locator('.mobile-title')).toHaveText('新会话');
-  await page.getByRole('button', { name: '会话', exact: true }).click();
-  await page.getByRole('button', { name: /AgentOne/ }).click();
-  await expect(page.getByTestId('desktop-home')).toBeVisible();
-  await expect(page.locator('.mobile-title')).toHaveText('我的桌面');
 });
