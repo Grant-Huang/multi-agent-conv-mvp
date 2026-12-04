@@ -18,7 +18,7 @@ import { DesktopHome } from "./desktop/DesktopHome";
 import { DesExperiment } from "./desktop/DesExperiment";
 import { MomWorkbench } from "./desktop/MomWorkbench";
 import { WorkspaceView } from "./desktop/WorkspaceView";
-import { IconAssistant, IconCaretDown, IconCaretUp, IconMenu } from "./components/icons";
+import { IconAssistant, IconMenu } from "./components/icons";
 
 /** UXFIX-R：旧版默认头像字符（U+25C7），以码点表示，避免出现在源码中 */
 const LEGACY_AVATAR_MARK = String.fromCodePoint(0x25c7);
@@ -39,7 +39,6 @@ import {
   writeDesktopView,
   type DesktopMainView,
 } from "./desktop/mockData";
-import { roleLabel } from "./labels";
 
 type MainView = DesktopMainView;
 
@@ -932,6 +931,7 @@ export default function App() {
             search={desktopSide.search}
             closeToSource={settingsViaShortcutRef.current}
             testFixtures={testFixtures}
+            health={health}
             onNavigate={(next) =>
               setDesktopSide({
                 kind: "settings",
@@ -1003,7 +1003,6 @@ export default function App() {
 }
 
 /** 接入方式的显示名 */
-const KIND_LABEL: Record<string, string> = { builtin: "内置", cli: "CLI", acp: "ACP", node: "节点" };
 
 /** 侧栏「任务」：全部活跃任务的轻量列表（点击进工作区）。T-88 首页整治。 */
 function TasksSidePanel(props: { onOpenTask: (id: string) => void; onClose: () => void }) {
@@ -1055,9 +1054,8 @@ function TasksSidePanel(props: { onOpenTask: (id: string) => void; onClose: () =
   );
 }
 
-/** 左下角：连接状态摘要（一行）；助手与后端详情默认折叠到「连接详情」（T-88，设计原则 §13 诊断层折叠） */
+/** 左下角：连接状态只留一句白话（#596 U-12）；模型地址、结构化模式、agent 明细移到「设置 → 连接与能力」 */
 export function HealthBox({ health }: { health: Health | null }) {
-  const [open, setOpen] = useState(false);
   if (!health) return <div className="health"><span className="dot bad" /> 后端未连接</div>;
   const availableAgents = health.agents.filter((a) => (a.link?.status ?? (a.enabled ? "connected" : "unavailable")) === "connected").length;
   return (
@@ -1066,42 +1064,6 @@ export function HealthBox({ health }: { health: Health | null }) {
         <span className={`dot ${health.llm.ok ? "ok" : "bad"}`} />
         连接正常 · {availableAgents}/{health.agents.length} 个助手可用
       </div>
-      {open && (
-        <>
-          {(health.backends ?? []).map((b) => (
-            <div key={b.name}>
-              <span className={`dot ${b.ok ? "ok" : "bad"}`} />
-              {b.name} {b.ok ? "已连接" : "未连接"}
-              {b.slots.some((s) => s.server_busy) ? ` · ${b.slots.filter((s) => s.server_busy).length} 个槽位生成中` : ""}
-            </div>
-          ))}
-          {/* 每个 agent 一行：名称 + 角色 + 接入方式。绿=已连通可调用，灰=已配置未连通，红=不可用；灰红的原因在悬停提示里 */}
-          {health.agents.map((a) => {
-            const status = a.link?.status ?? (a.enabled ? "connected" : "unavailable");
-            const dot = status === "connected" ? "ok" : status === "configured" ? "idle" : "bad";
-            return (
-              <div key={a.id} className="agent-row" title={a.link?.reason}>
-                <span className={`dot ${dot}`} />
-                {a.name}
-                <span className="agent-meta">{roleLabel(a.role)} · {KIND_LABEL[a.kind] ?? a.kind}</span>
-                {!a.enabled && a.disabled_reason && <div className="bad-text agent-reason">{a.disabled_reason}</div>}
-              </div>
-            );
-          })}
-          <div className="health-detail">
-            {(health.backends ?? []).map((b) => (
-              <div key={b.name}>
-                {b.base_url} · {b.server_models.join(", ") || b.model}
-                {b.error && <div className="bad-text">{b.error}</div>}
-              </div>
-            ))}
-            <div>结构化：{health.llm.structured_mode}</div>
-          </div>
-        </>
-      )}
-      <button type="button" className="health-toggle" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        {open ? <>收起详情 <IconCaretUp size={12} /></> : <>连接详情 <IconCaretDown size={12} /></>}
-      </button>
     </div>
   );
 }
