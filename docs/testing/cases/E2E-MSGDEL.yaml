@@ -1,0 +1,22 @@
+{
+  "id": "E2E-MSGDEL",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "UXFIX-S（#347）：历史消息删除与更正",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-MSGDEL",
+    "ai-desktop",
+    "新会话；已发送一条本人消息（可被历史检索命中）",
+    "悬停该消息点「删除」并二次确认",
+    "消息从对话中消失，刷新后仍不在；历史检索不再命中；助手回复与他人消息不出现删除入口"
+  ],
+  "raw": "| E2E-MSGDEL | ai-desktop | 新会话；已发送一条本人消息（可被历史检索命中） | 悬停该消息点「删除」并二次确认 | 消息从对话中消失，刷新后仍不在；历史检索不再命中；助手回复与他人消息不出现删除入口 |"
+}

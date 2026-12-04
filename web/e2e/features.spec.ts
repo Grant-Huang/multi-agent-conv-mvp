@@ -249,3 +249,48 @@ test('E2E-TPL: 报价单模板拆分可见并汇合完成', async ({ page }) => 
   expect(task.result?.summary ?? '').toMatch(/damage|parts|history/);
   await expect(page.locator('main .msg.assistant').last()).toBeVisible();
 });
+
+// UXFIX-S（#347）：本人历史消息的「删除」与「更正」入口（后端 #346 片3/片4a 已有接口）。
+// 删除=真删除（刷新后仍无，检索不再命中）；更正=单独注记，原文不改写；助手消息无入口。
+async function historyHits(page: Page, q: string) {
+  const r = await page.request.get('/api/desktop/v1/history/search?q=' + encodeURIComponent(q));
+  expect(r.ok()).toBeTruthy();
+  return (await r.json()).results as Array<{ msg_id: string; correction: string | null }>;
+}
+
+test('E2E-MSGDEL: 本人消息可删除，刷新后仍无，检索不再命中', async ({ page }) => {
+  const marker = '删除验证' + Date.now();
+  await send(page, '你好' + marker);
+  const bubble = page.locator('main .msg.user', { hasText: marker });
+  await expect(bubble).toHaveCount(1);
+  await expect(page.locator('main .msg.assistant').last()).toBeVisible();
+  expect((await historyHits(page, marker)).length).toBeGreaterThan(0);
+  // 助手消息没有删除 / 更正入口
+  await expect(page.locator('main .msg.assistant [data-testid="msg-delete"]')).toHaveCount(0);
+  await expect(page.locator('main .msg.assistant [data-testid="msg-correct"]')).toHaveCount(0);
+
+  await bubble.hover();
+  const del = bubble.getByTestId('msg-delete');
+  await del.click(); // 第一次点击只进入确认
+  await expect(bubble).toHaveCount(1);
+  await del.click();
+  await expect(page.locator('main .msg.user', { hasText: marker })).toHaveCount(0);
+  expect(await historyHits(page, marker)).toHaveLength(0);
+  await page.reload();
+  await expect(page.locator('main .msg.user', { hasText: marker })).toHaveCount(0);
+});
+
+test('E2E-MSGCORR: 更正只加注记，原文不改写，检索带出更正', async ({ page }) => {
+  const marker = '更正验证' + Date.now();
+  await send(page, '你好' + marker);
+  const bubble = page.locator('main .msg.user', { hasText: marker });
+  await expect(bubble).toHaveCount(1);
+  await bubble.hover();
+  await bubble.getByTestId('msg-correct').click();
+  await bubble.getByTestId('msg-correct-input').fill('我其实想问的是另一件事');
+  await bubble.getByTestId('msg-correct-save').click();
+  await expect(bubble.getByTestId('msg-correction')).toContainText('我其实想问的是另一件事');
+  await expect(bubble).toContainText(marker); // 原文不改写
+  const hit = (await historyHits(page, marker))[0];
+  expect(hit.correction).toBe('我其实想问的是另一件事');
+});
