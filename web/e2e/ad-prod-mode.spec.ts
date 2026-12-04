@@ -71,3 +71,13 @@ test('E2E-ADTESTCTRL: 测试模式关闭时快照告知 false 且设置面板无
   await expect(page.getByTestId('profile-inject-conflict')).toHaveCount(0);
   await expect(page.getByTestId('settings-panel')).not.toContainText('注入冲突（测试）');
 });
+
+// #596 U-02（界面减法）：正式配置下没有夹具任务，左栏「最近」不得写死 SMT-03 入口。
+test('E2E-NOFAKE-NAV: 正式配置下左栏不出现写死的 SMT-03 / TASK-2026-018', async ({ page }) => {
+  await page.goto(on + '/');
+  await expect(page.getByRole('complementary', { name: '会话列表' })).toBeVisible();
+  const nav = page.getByRole('navigation', { name: '最近工作' });
+  await expect(nav).not.toContainText('SMT-03');
+  await expect(nav).not.toContainText('TASK-2026-018');
+  await expect(page.locator('body')).not.toContainText('TASK-2026-018');
+});

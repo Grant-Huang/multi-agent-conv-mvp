@@ -1,0 +1,22 @@
+{
+  "id": "UT-NOFAKE-WS",
+  "feature": "ai-desktop",
+  "kind": "unit",
+  "group": "界面减法（#596，第一批：假数据与开发说明）",
+  "map": "none",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "UT-NOFAKE-WS",
+    "ai-desktop",
+    "WorkspaceView 以 testFixtures=false 渲染（含 SMT-03 夹具任务号与普通任务号）",
+    "读取工作区文本",
+    "不出现「Mock」「O-Agent」「（模拟）」「（A2）」等开发说明（#596 U-03）；testFixtures=true 时现有 E2E 路径不变"
+  ],
+  "raw": "| UT-NOFAKE-WS | ai-desktop | WorkspaceView 以 testFixtures=false 渲染（含 SMT-03 夹具任务号与普通任务号） | 读取工作区文本 | 不出现「Mock」「O-Agent」「（模拟）」「（A2）」等开发说明（#596 U-03）；testFixtures=true 时现有 E2E 路径不变 |"
+}
