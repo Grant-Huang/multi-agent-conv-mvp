@@ -355,7 +355,8 @@ test('E2E-NAVASSIST: 我的助理只放设置，右栏无「助手」页签', as
 // #596 U-05：「开发者模式」开关从会话页右栏移进「设置与管理 → 连接与能力」，正式界面默认看不到入口。
 test('E2E-DEVMODE-SET: 开发者模式开关在设置里，会话页没有', async ({ page }) => {
   // beforeEach 已进入一个空会话：右栏页签可见，但没有开关按钮，也没有开发者页签
-  await expect(page.getByRole('tab', { name: '任务', exact: true })).toBeVisible();
+  // 正常模式右栏没有页签行（只剩任务进度一个面板，#596 U-08）；页签只在开发者模式出现
+  await expect(page.locator('aside.side [role="tablist"]')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /开发者模式/ })).toHaveCount(0);
   for (const name of ['内省', '节点', '诊断', '路由日志']) await expect(page.getByRole('tab', { name })).toHaveCount(0);
 
@@ -376,6 +377,25 @@ test('E2E-DEVMODE-SET: 开发者模式开关在设置里，会话页没有', asy
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
   for (const name of ['内省', '节点', '诊断', '路由日志']) await expect(page.getByRole('tab', { name })).toHaveCount(0);
+});
+
+// #596 U-10 + U-08：入口去重。「我的桌面」按钮删除（品牌名即回首页）；
+// 「任务」只留左栏，会话页右栏不再有名为「任务」的页签，默认直接显示本会话任务进度。
+test('E2E-NAVDEDUP: 左栏无「我的桌面」，会话页右栏无「任务」页签', async ({ page }) => {
+  // beforeEach 已进入一个空会话
+  await expect(page.getByRole('tab', { name: '任务', exact: true })).toHaveCount(0);
+  // 正常模式右栏只有任务进度一个面板，不出现页签行
+  await expect(page.locator('aside.side [role="tablist"]')).toHaveCount(0);
+  // 默认直接显示本会话任务进度（空会话：占位说明）
+  await expect(page.locator('aside.side')).toContainText('还没有任务');
+
+  const sidebar = page.getByRole('complementary', { name: '会话列表' });
+  await expect(sidebar.getByRole('button', { name: '我的桌面', exact: true })).toHaveCount(0);
+  // 左栏「任务」仍是全局入口
+  await expect(sidebar.getByTestId('open-tasks')).toBeVisible();
+  // 品牌名是回首页的唯一入口
+  await page.getByTestId('brand-home').click();
+  await expect(page.getByTestId('desktop-home')).toBeVisible();
 });
 
 // #347 / #534（CH-G1 可说明性）：回答下方「本次参考了」展开本次回答用到的记忆与资料；
