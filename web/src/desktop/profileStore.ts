@@ -137,6 +137,20 @@ export async function fetchMemory(id: string): Promise<MemoryEntry> {
   };
 }
 
+/** #347：确认记忆候选（服务端记 confirmed_at，幂等） */
+export async function confirmMemory(id: string): Promise<MemoryEntry> {
+  const m = await api.desktopMemoryConfirm(id);
+  return {
+    id: m.id,
+    title: m.title,
+    source: m.source,
+    body: m.body,
+    expires: m.expires,
+    kind: m.kind,
+    confirmed: m.confirmed,
+  };
+}
+
 /** T-72：纠错正文/标题/有效期 */
 export async function correctMemory(
   id: string,

@@ -850,6 +850,12 @@ export const api = {
       method: "PATCH",
       body: JSON.stringify(body),
     }),
+  /** 确认记忆候选（5.2b 预览闸门；幂等；#347）。确认后该记忆才算“已确认” */
+  desktopMemoryConfirm: (id: string) =>
+    request<DesktopMemoryDto>(`/api/desktop/v1/memories/${encodeURIComponent(id)}/confirm`, {
+      method: "POST",
+      body: JSON.stringify({}),
+    }),
   /** 本人删除自己的历史消息（真删除：之后检索与引用都不再出现） */
   deleteMessage: (id: string) =>
     request<{ deleted: boolean }>(`/api/desktop/v1/messages/${encodeURIComponent(id)}`, { method: "DELETE" }),

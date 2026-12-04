@@ -9,6 +9,7 @@ import { readAgentsIntroSeen, writeAgentsIntroSeen } from "./agentIntro";
 import {
   SETTINGS_CATEGORIES,
   bumpProfileVersionForConflict,
+  confirmMemory,
   correctMemory,
   fetchMemoriesWithRevoked,
   fetchMemory,
@@ -504,6 +505,12 @@ function MemoryList({
               >
                 {m.title}
                 <span className="muted">有效期 {m.expires}</span>
+                {/* #347：待确认的候选在列表里就能看出来 */}
+                {!m.confirmed && (
+                  <span className="muted" data-testid={`memory-pending-${m.id}`}>
+                    待确认
+                  </span>
+                )}
               </button>
               <button
                 type="button"
@@ -647,6 +654,30 @@ function MemoryDetail({
         <dt>有效期</dt>
         <dd data-testid="memory-expires">{entry.expires}</dd>
       </dl>
+      {/* #347：待确认的候选可确认（接受）；编辑=下面的纠错，拒绝=撤回，暂缓=先不动 */}
+      {!entry.confirmed && (
+        <div className="settings-actions">
+          <button
+            type="button"
+            className="btn primary"
+            data-testid="memory-confirm-btn"
+            disabled={busy}
+            onClick={() => {
+              setBusy(true);
+              setErr(null);
+              void confirmMemory(entry.id)
+                .then((m) => {
+                  onSaved(m);
+                  setMsg("已确认");
+                })
+                .catch((e: Error) => setErr(e.message))
+                .finally(() => setBusy(false));
+            }}
+          >
+            确认记住
+          </button>
+        </div>
+      )}
       {/* UXFIX-T：有效期可编辑（PATCH expires） */}
       <div className="settings-actions">
         <input

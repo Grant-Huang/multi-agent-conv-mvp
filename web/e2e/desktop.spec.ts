@@ -330,6 +330,34 @@ test('E2E-ADMEMR: 已撤回记忆可在分组中恢复', async ({ page, request 
   await expect(page.getByTestId('memory-revoked-item-mem-1')).toHaveCount(0);
 });
 
+// #347：「待确认」的记忆候选可在设置里确认（接 POST /memories/{id}/confirm）。
+// 夹具口径：种子 mem-1 confirmed_at=None → 待确认；确认后详情与列表的待确认标记消失，且刷新后仍是已确认。
+test('E2E-MEMCONFIRM: 待确认的记忆可以确认，确认后列表与详情都不再标待确认', async ({ page, request }) => {
+  const reset = await request.post('/api/desktop/v1/memories/fixture/reset', { data: {} });
+  expect(reset.ok()).toBeTruthy();
+
+  await page.goto('/');
+  await page.getByTestId('card-smt-03').click();
+  await page.getByTestId('workspace-open-settings').click();
+  await page.getByTestId('profile-open-memory').click();
+
+  // 列表里待确认条目有标记
+  await expect(page.getByTestId('memory-pending-mem-1')).toBeVisible();
+  await page.getByTestId('memory-item-mem-1').click();
+  await expect(page.getByTestId('memory-confirm')).toContainText('待确认');
+
+  // 点「确认记住」：状态变已确认，按钮消失
+  await page.getByTestId('memory-confirm-btn').click();
+  await expect(page.getByTestId('memory-confirm')).toContainText('已确认');
+  await expect(page.getByTestId('memory-confirm-btn')).toHaveCount(0);
+
+  // 回列表：待确认标记消失；刷新后仍是已确认（服务端记账，不是前端假状态）
+  await page.getByTestId('memory-detail-back').click();
+  await expect(page.getByTestId('memory-pending-mem-1')).toHaveCount(0);
+  const mem = (await (await request.get('/api/desktop/v1/memories/mem-1')).json()) as { confirmed: boolean };
+  expect(mem.confirmed).toBe(true);
+});
+
 // UX-08-I6（CH-G2，INTENT-2026-031 客户端部分）：撤回需确认；详情显示类型与确认状态（中文）；
 // 有效期可编辑（详情与列表显示新值）。撤销恢复与已撤回记录需服务端支持，另出方案（见 #353 评论）。
 test('E2E-UX08-I6: 撤回需确认；详情显示类型与确认状态；有效期可编辑', async ({ page, request }) => {
