@@ -44,7 +44,7 @@
 
 | 术语 | 白话解释 | 权威位置 |
 |---|---|---|
-| AgentOne / AgentNexus | 产品名 AgentOne，AgentNexus 是旧名；代码标识、目录、环境变量和配置字段仍沿用旧名（如 `agentnexus_dlp`、`~/.agentnexus-node`），不是遗漏 | [决定 2026-12-04-agentone-single-user](decisions/2026-12-04-agentone-single-user.md) |
+| AgentDeck / AgentNexus 系列 | 产品名 AgentDeck，属于 AgentNexus 系列；旧名 AgentOne、AgentNexus。代码标识、目录、环境变量和配置字段仍用 `agentnexus`（如 `agentnexus_dlp`、`~/.agentnexus-node`），不是遗漏。MOM-MCP 等配套仓库统称宿主为“AgentNexus 系列（含 AgentDeck）” | [决定 2026-12-04-agentdeck-name-and-desk-modes](decisions/2026-12-04-agentdeck-name-and-desk-modes.md) D-63 |
 | AI 桌面 | 产品唯一主入口：提问、委派、取证、审批都在这里 | [ai-desktop/DESIGN.md](ai-desktop/DESIGN.md) |
 | C-Agent / O-Agent / S-Agent | 会话前台（接话的那个）/ 编排执行（派活的）/ 结果整合（汇总的） | [ai-desktop/DESIGN.md](ai-desktop/DESIGN.md) 第 6 节 |
 | Decision Harness | 判断用户意图、关联任务、选路由的规则层 | [DESIGN.md](DESIGN.md) 第 5、9 节 |
