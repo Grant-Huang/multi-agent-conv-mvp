@@ -4,6 +4,7 @@ import type { CatalogItem } from "./CatalogItem";
 import type { ChoiceOption } from "./ChoiceOption";
 import type { ProbeOutcome } from "./ProbeOutcome";
 import type { Role } from "./Role";
+import type { ViewCard } from "./ViewCard";
 
 /**
  * 对话里的卡片：由代码按结构化数据生成，前端组件渲染（不渲染模型生成的 HTML）。
@@ -41,4 +42,4 @@ plan_revision: bigint | null,
 /**
  * 目前只有 simulation
  */
-provenance: string, updated_at: bigint, } | { "type": "ops_summary", count: number, case_ids: Array<string>, } | { "type": "introspection", finding_id: string, topic: string, summary: string, gate_reason: string, verification: string, };
+provenance: string, updated_at: bigint, } | { "type": "ops_summary", count: number, case_ids: Array<string>, } | { "type": "introspection", finding_id: string, topic: string, summary: string, gate_reason: string, verification: string, } | { "type": "view", view: ViewCard, };

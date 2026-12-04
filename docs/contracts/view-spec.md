@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 |---|---|
 | 层级 | D1（见 [DEV_STANDARD.md](../../DEV_STANDARD.md) 第 2、3 节） |
-| 状态 | **用户已按推荐批准（2026-12-04，见[决定 2026-12-04-generative-ui-g0-choices](../decisions/2026-12-04-generative-ui-g0-choices.md)），待第 4 线会签后生效**；会签前不约束第 4 线的改动。本文件是 [#603](https://github.com/Grant-Huang/multi-agent-conv-mvp/issues/603) G0 的交付物之一 |
+| 状态 | **用户已按推荐批准（2026-12-04，见[决定 2026-12-04-generative-ui-g0-choices](../decisions/2026-12-04-generative-ui-g0-choices.md)），第 4 线已于 2026-12-04 会签通过（[#604](https://github.com/Grant-Huang/multi-agent-conv-mvp/issues/604)：结构化输出可行、字段够用；V10 与 RelOS 的叫法对应待第 5 线会签后钉死）**；`ChatCard::View` 类型随 G1 PR ① 入库。本文件是 [#603](https://github.com/Grant-Huang/multi-agent-conv-mvp/issues/603) G0 的交付物之一 |
 | 服务宪章 | CH-U6（AI 决定展示什么，固定组件决定怎么展示）、CH-P8（真实/仿真/模拟可辨）、CH-G3（选择可复盘） |
 | 负责线 | 第 1 线（契约与前端渲染）；展示决策与结构化输出由第 4 线配合（[#604](https://github.com/Grant-Huang/multi-agent-conv-mvp/issues/604)） |
 | 来源 | [特性设计 generative-ui](../features/generative-ui/README.md)；[决定 2026-12-04-generative-ui](../decisions/2026-12-04-generative-ui.md)（D-17～D-24，用户 2026-12-04 回复“全部按建议”） |
