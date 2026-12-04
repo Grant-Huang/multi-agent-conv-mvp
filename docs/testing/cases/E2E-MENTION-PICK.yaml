@@ -1,0 +1,22 @@
+{
+  "id": "E2E-MENTION-PICK",
+  "feature": "conversation",
+  "kind": "browser-e2e",
+  "group": "输入框里 @ 选择助手，发送后回复带署名（#577 M3）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-MENTION-PICK",
+    "conversation",
+    "新会话页，测试服务有内置 general 助手；输入框为空",
+    "在输入框输入 @，再输入 general，点选候选 general，补一句问题并发送",
+    "输入 @ 出现“可指名的助手”列表，含 general；输入 general 后只剩 1 项；点选后输入框为 `@general `（插入 agent_id）且列表收起；发送后回复消息旁出现署名“由 … 回答”，署名对应 agent_id=general（CH-P2）。Red→Green：Red=现状没有 @ 候选列表也没有署名"
+  ],
+  "raw": "| E2E-MENTION-PICK | conversation | 新会话页，测试服务有内置 general 助手；输入框为空 | 在输入框输入 @，再输入 general，点选候选 general，补一句问题并发送 | 输入 @ 出现“可指名的助手”列表，含 general；输入 general 后只剩 1 项；点选后输入框为 `@general `（插入 agent_id）且列表收起；发送后回复消息旁出现署名“由 … 回答”，署名对应 agent_id=general（CH-P2）。Red→Green：Red=现状没有 @ 候选列表也没有署名 |"
+}

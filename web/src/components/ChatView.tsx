@@ -2,11 +2,36 @@
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import type { AgentSignature } from "../bindings/AgentSignature";
+import type { AgentCard } from "../bindings/AgentCard";
 import type { Message } from "../bindings/Message";
+import { api } from "../api";
 import type { ChatCard } from "../bindings/ChatCard";
 
 /** 对话区的消息：原有消息，可选带一张卡片（AG.4；旧数据和旧调用方没有 card） */
-export type ChatMessageItem = Message & { card?: ChatCard | null; correction?: string | null };
+export type ChatMessageItem = Message & {
+  card?: ChatCard | null;
+  correction?: string | null;
+  /** 指名回合（或委派回复）的回答者署名（#590 M2；空 = 没有署名） */
+  answered_by?: AgentSignature | null;
+};
+
+/** 发送失败时 App 交回的信息：@ 指名失败（不存在 / 歧义）带可指名候选，形如「id（名称）」（#590 M1） */
+export type SendFailure = { message: string; candidates: string[] };
+
+/** 光标前正在输入的 @ 记号：返回 @ 的位置与其后的过滤词；不在输入 @ 时返回 null。
+ *  口径与后端一致：`@` 在开头或空白之后，token 到空白为止（docs/agent-mention-routing.md 第 4 节）。 */
+export function activeMention(text: string, caret: number): { start: number; query: string } | null {
+  const m = /(^|\s)@([^\s@]*)$/.exec(text.slice(0, caret));
+  if (!m) return null;
+  return { start: caret - m[2].length - 1, query: m[2] };
+}
+
+/** 从候选「id（名称）」里取 agent_id */
+export function candidateId(c: string): string {
+  const i = c.indexOf("（");
+  return i < 0 ? c : c.slice(0, i);
+}
 import type { TaskRecord } from "../bindings/TaskRecord";
 import { shouldShowArtifactList } from "../artifacts";
 import { taskStatusLine } from "../labels";
@@ -70,6 +95,12 @@ const MessageRow = memo(function MessageRow(props: {
         {/* AG.4：对话里的卡片（确认 / 选择 / 引导 / 结果 / 发现） */}
         {m.card && (
           <ChatCardView card={m.card} conversationId={m.conversation_id} onChanged={() => onCardChanged?.()} />
+        )}
+        {/* #577 M3：指名 / 委派回复的署名（CH-P2：谁在回答要看得见） */}
+        {m.role !== "user" && m.answered_by && (
+          <div className="answered-by muted" data-testid="answered-by" data-agent-id={m.answered_by.agent_id}>
+            由 {m.answered_by.agent_name} 回答
+          </div>
         )}
         {/* UXFIX-S（#347）：仅本人、非任务、非卡片的消息提供更正 / 删除；删除后整体刷新 */}
         {m.role === "user" && !m.task_id && !m.card && (
@@ -214,7 +245,7 @@ export function ChatView(props: {
   conversationId?: string | null;
   /** 卡片上的操作完成后重新读取消息（AG.4） */
   onRefresh?: () => void;
-  onSend: (text: string) => Promise<void>;
+  onSend: (text: string) => Promise<SendFailure | void>;
   /** 正在流式生成的回答（最终消息到达后不再显示） */
   streaming: { id: string; text: string } | null;
   tasks?: TaskRecord[];
@@ -230,6 +261,12 @@ export function ChatView(props: {
   const notes = props.notes ?? {};
   const streaming = props.streaming && !messages.some((m) => m.id === props.streaming!.id) ? props.streaming : null;
   const [text, setText] = useState("");
+  // #577 M3：@ 指名选择器。候选来自助手列表（首次输入 @ 时才取），选中插入 agent_id
+  const [caret, setCaret] = useState(0);
+  const [mentionable, setMentionable] = useState<AgentCard[] | null>(null);
+  const [pick, setPick] = useState(0);
+  const [pickClosed, setPickClosed] = useState(false);
+  const [mentionFail, setMentionFail] = useState<SendFailure | null>(null);
   const [sending, setSending] = useState(false);
   const [busyTask, setBusyTask] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -305,12 +342,44 @@ export function ChatView(props: {
     const t = text.trim();
     if (!t || sending) return;
     setText("");
+    setMentionFail(null);
     setSending(true);
     try {
-      await onSend(t);
+      const failure = await onSend(t);
+      // @ 指名失败：回合没有落消息，原文放回输入框，并提示可指名的助手（CH-P3，不静默回退）
+      if (failure) {
+        setText(t);
+        setMentionFail(failure);
+      }
     } finally {
       setSending(false);
     }
+  };
+
+  // 光标前的 @ 记号与候选（只列已启用的助手；按 id / 名称包含过滤）
+  const mention = activeMention(text, caret);
+  useEffect(() => {
+    if (mention && mentionable === null) api.agents().then(setMentionable).catch(() => setMentionable([]));
+  }, [mention, mentionable]);
+  const options = mention
+    ? (mentionable ?? []).filter(
+        (a) => a.enabled && (a.id.toLowerCase().includes(mention.query.toLowerCase()) || a.name.toLowerCase().includes(mention.query.toLowerCase())),
+      )
+    : [];
+  const pickerOpen = !!mention && !pickClosed && options.length > 0;
+  /** 把当前 @ 记号替换为 `@agent_id `（agent_id 是指名的唯一口径） */
+  const insertMention = (id: string, at?: { start: number; end: number }) => {
+    const start = at?.start ?? mention!.start;
+    const end = at?.end ?? caret;
+    const next = `${text.slice(0, start)}@${id} ${text.slice(end)}`;
+    setText(next);
+    setMentionFail(null);
+    const pos = start + id.length + 2;
+    setCaret(pos);
+    requestAnimationFrame(() => {
+      inputRef.current?.focus();
+      inputRef.current?.setSelectionRange(pos, pos);
+    });
   };
 
   // 通过 ref 读取最新的回调，使 act 的引用保持稳定，memo 才能跳过无关行的重渲染
@@ -392,15 +461,86 @@ export function ChatView(props: {
         <div ref={bottomRef} />
       </div>
       <div className="composer">
+        {pickerOpen && (
+          <ul className="mention-list" role="listbox" aria-label="可指名的助手">
+            {options.map((a, i) => (
+              <li
+                key={a.id}
+                role="option"
+                aria-selected={i === pick}
+                className={i === pick ? "mention-item active" : "mention-item"}
+                data-agent-id={a.id}
+                // mousedown 而不是 click：避免先让输入框失焦、列表消失
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  insertMention(a.id);
+                }}
+              >
+                <strong>{a.name}</strong> <span className="muted">@{a.id}</span>
+                {a.description && <span className="muted"> · {a.description}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+        {mentionFail && (
+          <div className="mention-fail" role="alert">
+            <span>{mentionFail.message}</span>
+            <span className="mention-fail-list">
+              {mentionFail.candidates.map((c) => {
+                const id = candidateId(c);
+                return (
+                  <button
+                    key={c}
+                    type="button"
+                    className="btn"
+                    data-agent-id={id}
+                    onClick={() => {
+                      // 把输入框里开头那个写错的 @记号 换成选中的助手
+                      const m = /^(\s*)@[^\s@]*/.exec(text);
+                      insertMention(id, m ? { start: m[1].length, end: m[0].length } : { start: 0, end: 0 });
+                    }}
+                  >
+                    {c}
+                  </button>
+                );
+              })}
+            </span>
+          </div>
+        )}
         <textarea
           ref={inputRef}
           value={text}
           aria-label="输入消息"
           placeholder="输入消息，Enter 发送，Shift+Enter 换行"
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => {
+            setText(e.target.value);
+            setCaret(e.target.selectionStart);
+            setPick(0);
+            setPickClosed(false);
+            setMentionFail(null);
+          }}
+          onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
           onFocus={() => props.onComposerFocusChange?.(true)}
           onBlur={() => props.onComposerFocusChange?.(false)}
           onKeyDown={(e) => {
+            // 选择器打开时：上下选、Enter / Tab 插入、Esc 收起（输入法组字时不拦截）
+            if (pickerOpen && !e.nativeEvent.isComposing) {
+              if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                e.preventDefault();
+                setPick((p) => (p + (e.key === "ArrowDown" ? 1 : options.length - 1)) % options.length);
+                return;
+              }
+              if (e.key === "Enter" || e.key === "Tab") {
+                e.preventDefault();
+                insertMention(options[Math.min(pick, options.length - 1)].id);
+                return;
+              }
+              if (e.key === "Escape") {
+                e.preventDefault();
+                setPickClosed(true);
+                return;
+              }
+            }
             // 输入法组字过程中按 Enter 不发送
             if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
               e.preventDefault();

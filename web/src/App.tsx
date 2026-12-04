@@ -6,7 +6,7 @@ import { createDeltaBuffer, createEventPump, REFRESH_INTERVAL_MS } from "./refre
 import type { Conversation } from "./bindings/Conversation";
 import type { MessageView } from "./bindings/MessageView";
 import type { TaskRecord } from "./bindings/TaskRecord";
-import { ChatView, type TaskActionKind } from "./components/ChatView";
+import { ChatView, type SendFailure, type TaskActionKind } from "./components/ChatView";
 import { RouteLogPanel } from "./components/RouteLogPanel";
 import { TaskPanel, taskMessageIds } from "./components/TaskPanel";
 import { NodesPanel } from "./components/NodesPanel";
@@ -552,7 +552,7 @@ export default function App() {
   };
 
   /** 发送消息：先乐观地显示用户消息，等后端返回后再整体刷新 */
-  const send = async (text: string) => {
+  const send = async (text: string): Promise<SendFailure | undefined> => {
     let cid = current;
     if (!cid) {
       const c = await api.createConversation();
@@ -571,15 +571,24 @@ export default function App() {
     };
     setMessages((m) => [...m, optimistic]);
     setStreaming(null);
+    let failure: SendFailure | undefined;
     try {
       await api.send(cid, text);
       setError(null);
     } catch (e) {
-      setError(`发送失败：${e}`);
+      const candidates = (e as { candidates?: string[] }).candidates;
+      if (candidates) {
+        // @ 指名失败：回合没有落消息；撤掉乐观消息，让输入区保留原文并提示候选（CH-P3）
+        setMessages((m) => m.filter((x) => x.id !== optimistic.id));
+        failure = { message: (e as Error).message, candidates };
+      } else {
+        setError(`发送失败：${e}`);
+      }
     } finally {
       await refreshConversation(cid);
       loadConversations().catch(() => {});
     }
+    return failure;
   };
 
   /**

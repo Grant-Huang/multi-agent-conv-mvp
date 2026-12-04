@@ -1,0 +1,22 @@
+{
+  "id": "E2E-MENTION-UNKNOWN",
+  "feature": "conversation",
+  "kind": "browser-e2e",
+  "group": "输入框里 @ 选择助手，发送后回复带署名（#577 M3）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-MENTION-UNKNOWN",
+    "conversation",
+    "新会话页；输入框写入 @不存在的助手 开头的问题",
+    "点发送",
+    "出现提示（role=alert）写明“不存在的助手”并列出可指名的助手（来自 400 响应的 candidates，可点选）；输入框保留原文不丢（CH-P3 不静默回退）。Red→Green：Red=现状没有候选提示"
+  ],
+  "raw": "| E2E-MENTION-UNKNOWN | conversation | 新会话页；输入框写入 @不存在的助手 开头的问题 | 点发送 | 出现提示（role=alert）写明“不存在的助手”并列出可指名的助手（来自 400 响应的 candidates，可点选）；输入框保留原文不丢（CH-P3 不静默回退）。Red→Green：Red=现状没有候选提示 |"
+}
