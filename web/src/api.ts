@@ -878,6 +878,15 @@ export const api = {
       method: "PATCH",
       body: JSON.stringify(body),
     }),
+  /** 本人删除自己的历史消息（真删除：之后检索与引用都不再出现） */
+  deleteMessage: (id: string) =>
+    request<{ deleted: boolean }>(`/api/desktop/v1/messages/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  /** 给本人历史消息加「更正」注记（单独记录，原文不改写；重复更正为替换） */
+  correctMessage: (id: string, note: string) =>
+    request<{ message_id: string; note: string; created_at: string }>(
+      `/api/desktop/v1/messages/${encodeURIComponent(id)}/correction`,
+      { method: "POST", body: JSON.stringify({ note }) },
+    ),
   desktopMemoryRestore: (id: string) =>
     request<DesktopMemoryDto>(
       `/api/desktop/v1/memories/${encodeURIComponent(id)}/restore`,

@@ -14,6 +14,7 @@ import { ApprovalInfo } from "./ApprovalInfo";
 import { ArtifactList } from "./ArtifactList";
 import { ConfirmButton } from "./ConfirmButton";
 import { TaskTicker } from "./TaskTicker";
+import { MessageTools } from "./MessageTools";
 import { ChatCardView } from "./ChatCards";
 import { loadReadAnchor, saveReadAnchor } from "../desktop/readAnchorStore";
 
@@ -68,6 +69,10 @@ const MessageRow = memo(function MessageRow(props: {
         {/* AG.4：对话里的卡片（确认 / 选择 / 引导 / 结果 / 发现） */}
         {m.card && (
           <ChatCardView card={m.card} conversationId={m.conversation_id} onChanged={() => onCardChanged?.()} />
+        )}
+        {/* UXFIX-S（#347）：仅本人、非任务、非卡片的消息提供更正 / 删除；删除后整体刷新 */}
+        {m.role === "user" && !m.task_id && !m.card && (
+          <MessageTools messageId={m.id} onDeleted={() => onCardChanged?.()} />
         )}
         {showTicker && tickerTask && (
           <TaskTicker lines={lines} running={isRunning(tickerTask)} failed={tickerTask.status === "FAILED"} />

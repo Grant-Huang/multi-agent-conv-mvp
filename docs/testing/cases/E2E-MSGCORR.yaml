@@ -1,0 +1,22 @@
+{
+  "id": "E2E-MSGCORR",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "UXFIX-S（#347）：历史消息删除与更正",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-MSGCORR",
+    "ai-desktop",
+    "新会话；已发送一条本人消息",
+    "点「更正」填写注记并保存",
+    "原文不改写，气泡下显示「更正：注记」；历史检索命中项带该更正；助手回复不出现更正入口"
+  ],
+  "raw": "| E2E-MSGCORR | ai-desktop | 新会话；已发送一条本人消息 | 点「更正」填写注记并保存 | 原文不改写，气泡下显示「更正：注记」；历史检索命中项带该更正；助手回复不出现更正入口 |"
+}
