@@ -139,9 +139,10 @@ def try_memory_ops(base: str, stats: Stats):
         "POST",
         "/api/desktop/v1/memories",
         {
+            # 2026-12-03 接口对齐：CreateMemoryBody 必填 title + body（原 content/principal 已废弃，principal 走 header 默认 local）
             "kind": "preference",
-            "content": "soak-temp: 回答尽量短。",
-            "principal": "local",
+            "title": "soak-temp 偏好",
+            "body": "soak-temp: 回答尽量短。",
         },
         timeout=30,
     )
@@ -153,7 +154,8 @@ def try_memory_ops(base: str, stats: Stats):
         return
     st2, _ = req(base, "POST", f"/api/desktop/v1/memories/{mid}/confirm", {}, timeout=30)
     stats.log("memory_confirm", http=st2, id=mid)
-    st3, _ = req(base, "POST", f"/api/desktop/v1/memories/{mid}/revoke", {}, timeout=30)
+    # 2026-12-03 接口对齐：撤回路由已改为 DELETE /api/desktop/v1/memories/{id}
+    st3, _ = req(base, "DELETE", f"/api/desktop/v1/memories/{mid}", timeout=30)
     stats.log("memory_revoke", http=st3, id=mid)
 
 
