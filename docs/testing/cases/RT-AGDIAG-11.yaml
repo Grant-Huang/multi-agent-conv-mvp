@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGDIAG-11",
+  "feature": "agent-diagnose",
+  "kind": "integration",
+  "group": "助手排查：诊断包与请其他助手帮忙（AG.5 第 3、4 层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGDIAG-11",
+    "agent-diagnose",
+    "一次发送还在进行时，再发第二次",
+    "第二次被拒绝，提示稍后再试；第一次正常完成"
+  ],
+  "raw": "| RT-AGDIAG-11 | agent-diagnose | 一次发送还在进行时，再发第二次 | 第二次被拒绝，提示稍后再试；第一次正常完成 |",
+  "line": 407,
+  "map_ord": {
+    "agent-diagnose": 9
+  }
+}

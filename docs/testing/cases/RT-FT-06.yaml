@@ -1,0 +1,24 @@
+{
+  "id": "RT-FT-06",
+  "feature": "front-thinking",
+  "kind": "integration",
+  "group": "前台提速：先写理由 / 规则判风险 / 可疑时再思考（FT.1，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-FT-06",
+    "front-thinking",
+    "不思考 + 升级；前台判断第一次输出不是 JSON，第二次合格",
+    "共 2 次请求：第 1 次不思考，第 2 次思考；结果取第 2 次"
+  ],
+  "raw": "| RT-FT-06 | front-thinking | 不思考 + 升级；前台判断第一次输出不是 JSON，第二次合格 | 共 2 次请求：第 1 次不思考，第 2 次思考；结果取第 2 次 |",
+  "line": 295,
+  "map_ord": {
+    "front-thinking": 5
+  }
+}

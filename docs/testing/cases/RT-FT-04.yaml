@@ -1,0 +1,24 @@
+{
+  "id": "RT-FT-04",
+  "feature": "front-thinking",
+  "kind": "integration",
+  "group": "前台提速：先写理由 / 规则判风险 / 可疑时再思考（FT.1，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-FT-04",
+    "front-thinking",
+    "risk_rules 开；模型给 low 的\"删除生产环境数据库旧表\"、给 low 的\"修改 src/main.rs\"、给 high 的\"总结这篇文章\"",
+    "风险分别为 high、medium、high（只升不降）"
+  ],
+  "raw": "| RT-FT-04 | front-thinking | risk_rules 开；模型给 low 的\"删除生产环境数据库旧表\"、给 low 的\"修改 src/main.rs\"、给 high 的\"总结这篇文章\" | 风险分别为 high、medium、high（只升不降） |",
+  "line": 293,
+  "map_ord": {
+    "front-thinking": 3
+  }
+}

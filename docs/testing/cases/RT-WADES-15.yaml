@@ -1,0 +1,26 @@
+{
+  "id": "RT-WADES-15",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M2 远程 DES 动作（断言已冻结；M2-1 Red）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WADES-15",
+    "world-adapter",
+    "已 Execute 且有 `correlation_key`；测试控件丢回执",
+    "仅用 `correlation_key`（无 execution_id）Confirm；恢复回执后再 Confirm",
+    "找回同一 `execution_id`；先 `unknown` 再 `applied`/`confirmed`"
+  ],
+  "raw": "| RT-WADES-15 | world-adapter | 已 Execute 且有 `correlation_key`；测试控件丢回执 | 仅用 `correlation_key`（无 execution_id）Confirm；恢复回执后再 Confirm | 找回同一 `execution_id`；先 `unknown` 再 `applied`/`confirmed` |",
+  "line": 1040,
+  "map_ord": {
+    "world-adapter": 23
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "RT-EXECMAT-04",
+  "feature": "conversation-memory",
+  "kind": "integration",
+  "group": "Agent 准入 HTTP 接口与外部 agent 适配器（E3 第 2b 步，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-EXECMAT-04",
+    "conversation-memory",
+    "本机 coding（无资料）+ 外部 A2A general（扣留）+ 本机 general（注入）各执行一任务（#511 / M8）",
+    "逐任务对照 `session.materials.exec` 日志与实际请求",
+    "`exec_injected` 与请求是否带资料块一致：coding 无注入事件；A2A `exec_injected=false, reason=external_withheld`；本机 general `exec_injected=true, reason=injected`；均带 task_id 与 agent_kind，不含资料正文"
+  ],
+  "raw": "| RT-EXECMAT-04 | conversation-memory | 本机 coding（无资料）+ 外部 A2A general（扣留）+ 本机 general（注入）各执行一任务（#511 / M8） | 逐任务对照 `session.materials.exec` 日志与实际请求 | `exec_injected` 与请求是否带资料块一致：coding 无注入事件；A2A `exec_injected=false, reason=external_withheld`；本机 general `exec_injected=true, reason=injected`；均带 task_id 与 agent_kind，不含资料正文 |",
+  "line": 208,
+  "map_ord": {
+    "conversation-memory": 60
+  }
+}

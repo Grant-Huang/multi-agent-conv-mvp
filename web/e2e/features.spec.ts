@@ -84,7 +84,7 @@ test('E2E-DIAG: 开发者模式中的诊断与路由日志', async ({ page }) =>
 
 test('E2E-MOBILE: 窄屏会话抽屉', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole('button', { name: '☰ 会话', exact: true }).click();
+  await page.getByRole('button', { name: '会话', exact: true }).click();
   await expect(page.getByRole('complementary', { name: '会话列表' })).toBeVisible();
   await page.getByRole('button', { name: '＋ 新会话', exact: true }).click();
   await expect(page.locator('.nav-backdrop')).toHaveCount(0);
@@ -93,6 +93,8 @@ test('E2E-MOBILE: 窄屏会话抽屉', async ({ page }) => {
 });
 
 test('E2E-TICKER: 简短回复后接走马灯，历史从旧到新且不带步骤编号，正文在最后，运行中有指示', async ({ page }) => {
+  // #315：普通模式进度行改用户语言；本用例断言「界面 = 事件原文」，须在开发者模式下运行（断言不变）
+  await page.getByRole('button', { name: '开发者模式：关', exact: true }).click();
   const out = await send(page, '写验证报告');
   await complete(page, out.task.id);
   // 期望的进度文字：按时间顺序取非助手事件，相邻重复只保留一条（与界面的进度列表规则一致）

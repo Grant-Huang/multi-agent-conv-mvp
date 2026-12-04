@@ -1,0 +1,26 @@
+{
+  "id": "RT-OPSDESK-11",
+  "feature": "ops-desk",
+  "kind": "integration",
+  "group": "运营桌面与运营频道 D0/D1（用例草案，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-OPSDESK-11",
+    "ops-desk",
+    "服务端挂桌面路由，已发卡的待批准案例",
+    "approve 两次；错误 plan_revision；不存在案例",
+    "首次 already=false；再次 already=true；卡 approver=supervisor；错误版本 409；不存在 404"
+  ],
+  "raw": "| RT-OPSDESK-11 | ops-desk | 服务端挂桌面路由，已发卡的待批准案例 | approve 两次；错误 plan_revision；不存在案例 | 首次 already=false；再次 already=true；卡 approver=supervisor；错误版本 409；不存在 404 |",
+  "line": 837,
+  "map_ord": {
+    "ops-desk": 10
+  }
+}

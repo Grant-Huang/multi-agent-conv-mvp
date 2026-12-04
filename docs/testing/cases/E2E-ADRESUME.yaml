@@ -1,0 +1,26 @@
+{
+  "id": "E2E-ADRESUME",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-ADRESUME",
+    "ai-desktop",
+    "打开 SMT-03 工作区",
+    "种子双任务 Run；对 A 断线重放含重复事件；对 B 补充输入继续",
+    "A/B 状态不串；A 事件去重后进度更新；B 从 waiting_input 变为 running"
+  ],
+  "raw": "| E2E-ADRESUME | ai-desktop | 打开 SMT-03 工作区 | 种子双任务 Run；对 A 断线重放含重复事件；对 B 补充输入继续 | A/B 状态不串；A 事件去重后进度更新；B 从 waiting_input 变为 running |",
+  "line": 689,
+  "map_ord": {
+    "ai-desktop": 18
+  }
+}

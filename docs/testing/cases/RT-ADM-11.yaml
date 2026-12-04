@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADM-11",
+  "feature": "admission",
+  "kind": "integration",
+  "group": "Agent 准入接入编排器（E3 第 2a 步，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADM-11",
+    "admission",
+    "外部 agent 执行期间因抽检警告被降级（epoch 变化）",
+    "任务结果交回",
+    "凭证已过期，结果被丢弃，任务 FAILED（E_AGENT_REVOKED）、不交付；凭证有效时结果照常接受"
+  ],
+  "raw": "| RT-ADM-11 | admission | 外部 agent 执行期间因抽检警告被降级（epoch 变化） | 任务结果交回 | 凭证已过期，结果被丢弃，任务 FAILED（E_AGENT_REVOKED）、不交付；凭证有效时结果照常接受 |",
+  "line": 190,
+  "map_ord": {
+    "admission": 10
+  }
+}

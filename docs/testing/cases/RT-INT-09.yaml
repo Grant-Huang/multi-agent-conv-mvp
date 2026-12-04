@@ -1,0 +1,26 @@
+{
+  "id": "RT-INT-09",
+  "feature": "introspection",
+  "kind": "integration",
+  "group": "业务内省 INT（S4：调度、租约、超时、取消）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-INT-09",
+    "introspection",
+    "同一数据水位与输入哈希",
+    "内省任务重跑两次",
+    "不产生重复 Finding；稳定 ID 不变；水位不回退"
+  ],
+  "raw": "| RT-INT-09 | introspection | 同一数据水位与输入哈希 | 内省任务重跑两次 | 不产生重复 Finding；稳定 ID 不变；水位不回退 |",
+  "line": 885,
+  "map_ord": {
+    "introspection": 10
+  }
+}

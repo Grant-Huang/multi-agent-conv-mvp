@@ -1,0 +1,25 @@
+{
+  "id": "RT-ADLAUD-02",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop T-99 关联审计上云（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADLAUD-02",
+    "ai-desktop",
+    "任务 A 追加 link；任务 B 追加 revoke",
+    "分别 `GET` 两任务的列表",
+    "各自只含自己的审计（task 过滤互不可见）"
+  ],
+  "raw": "| RT-ADLAUD-02 | ai-desktop | 任务 A 追加 link；任务 B 追加 revoke | 分别 `GET` 两任务的列表 | 各自只含自己的审计（task 过滤互不可见） |",
+  "line": 753,
+  "map_ord": {
+    "ai-desktop": 51
+  }
+}

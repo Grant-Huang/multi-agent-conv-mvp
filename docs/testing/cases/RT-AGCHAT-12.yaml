@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGCHAT-12",
+  "feature": "agent-chat",
+  "kind": "integration",
+  "group": "对话里管理助手（AG.4，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGCHAT-12",
+    "agent-chat",
+    "用户说「管理助手」「查看 / 修改 agent 配置」「接入 Claude」「撤销刚才对助手的修改」等；开关打开；即使模型误判为 delegate（去读配置）",
+    "确定性拦截：走 manage_agents / 确认卡或发现卡，**不**创建交给 General 的任务，回复里也不引导去读 `config.toml` 当操作路径"
+  ],
+  "raw": "| RT-AGCHAT-12 | agent-chat | 用户说「管理助手」「查看 / 修改 agent 配置」「接入 Claude」「撤销刚才对助手的修改」等；开关打开；即使模型误判为 delegate（去读配置） | 确定性拦截：走 manage_agents / 确认卡或发现卡，**不**创建交给 General 的任务，回复里也不引导去读 `config.toml` 当操作路径 |",
+  "line": 377,
+  "map_ord": {
+    "agent-chat": 11
+  }
+}

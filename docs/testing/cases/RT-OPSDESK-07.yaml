@@ -1,0 +1,26 @@
+{
+  "id": "RT-OPSDESK-07",
+  "feature": "ops-desk",
+  "kind": "integration",
+  "group": "运营桌面与运营频道 D0/D1（用例草案，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-OPSDESK-07",
+    "ops-desk",
+    "零案例引擎；另造待批准、受阻、已关闭各一",
+    "调用 `desk_view`",
+    "零案例 `state=no_data`；有案例时 `state=ok`，`rows[0]` 待批准、`rows[1]` 受阻、已完成最后；`strip` 计数一致；每行 `provenance=simulation` 且 case_id 都在引擎里；结果确定"
+  ],
+  "raw": "| RT-OPSDESK-07 | ops-desk | 零案例引擎；另造待批准、受阻、已关闭各一 | 调用 `desk_view` | 零案例 `state=no_data`；有案例时 `state=ok`，`rows[0]` 待批准、`rows[1]` 受阻、已完成最后；`strip` 计数一致；每行 `provenance=simulation` 且 case_id 都在引擎里；结果确定 |",
+  "line": 835,
+  "map_ord": {
+    "ops-desk": 6
+  }
+}

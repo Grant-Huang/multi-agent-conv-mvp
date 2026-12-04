@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADXR-02",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADXR-02",
+    "ai-desktop",
+    "reset 后",
+    "`POST .../assistant/messages/read` 带 `[\"asst-msg-1\"]`",
+    "**200**；`newly_marked=1`；GET 列表该条 `read=true`；`unread_count` 减 1"
+  ],
+  "raw": "| RT-ADXR-02 | ai-desktop | reset 后 | `POST .../assistant/messages/read` 带 `[\"asst-msg-1\"]` | **200**；`newly_marked=1`；GET 列表该条 `read=true`；`unread_count` 减 1 |",
+  "line": 739,
+  "map_ord": {
+    "ai-desktop": 42
+  }
+}

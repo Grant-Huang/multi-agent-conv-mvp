@@ -224,6 +224,7 @@ dependencies = [
  "an-observe",
  "an-runtime",
  "anyhow",
+ "async-trait",
  "axum",
  "futures",
  "mom-external-adapter",

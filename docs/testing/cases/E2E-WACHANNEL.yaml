@@ -1,0 +1,26 @@
+{
+  "id": "E2E-WACHANNEL",
+  "feature": "world-adapter",
+  "kind": "browser-e2e",
+  "group": "World Adapter / DES 实验与运营（M0；DES-UI 已冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-WACHANNEL",
+    "world-adapter",
+    "Mock 实例上工作台有事项",
+    "打开事项 →「前往运营频道」",
+    "离开工作台进入运营频道会话；频道入口可见"
+  ],
+  "raw": "| E2E-WACHANNEL | world-adapter | Mock 实例上工作台有事项 | 打开事项 →「前往运营频道」 | 离开工作台进入运营频道会话；频道入口可见 |",
+  "line": 980,
+  "map_ord": {
+    "world-adapter": 7
+  }
+}

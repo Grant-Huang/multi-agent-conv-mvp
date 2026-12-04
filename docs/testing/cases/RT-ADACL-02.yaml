@@ -1,0 +1,25 @@
+{
+  "id": "RT-ADACL-02",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop T-95 夹具门控与事件去重（运行时 / HTTP，FIX-C/H4）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADACL-02",
+    "ai-desktop",
+    "bob 无授权",
+    "同上带 bob",
+    "**403**；body 不泄露原文/摘要"
+  ],
+  "raw": "| RT-ADACL-02 | ai-desktop | bob 无授权 | 同上带 bob | **403**；body 不泄露原文/摘要 |",
+  "line": 781,
+  "map_ord": {
+    "ai-desktop": 55
+  }
+}

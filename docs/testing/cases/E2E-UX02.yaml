@@ -1,0 +1,26 @@
+{
+  "id": "E2E-UX02",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-UX02",
+    "ai-desktop",
+    "首页快照夹具含 SMT-03",
+    "体验地图 UX-02：进入 SMT-03 工作区 → 写任务草稿 → 切“独立话题” → 输入并发送临时问题 → 切回“继续当前任务”",
+    "全程在同一任务工作区；作用域按钮状态正确切换并恢复；回到任务后原任务草稿仍在（UXFIX-D，INTENT-2026-013）；无整页跳转（基线补录，见 docs/experience-map/journeys/UX-02.md）"
+  ],
+  "raw": "| E2E-UX02 | ai-desktop | 首页快照夹具含 SMT-03 | 体验地图 UX-02：进入 SMT-03 工作区 → 写任务草稿 → 切“独立话题” → 输入并发送临时问题 → 切回“继续当前任务” | 全程在同一任务工作区；作用域按钮状态正确切换并恢复；回到任务后原任务草稿仍在（UXFIX-D，INTENT-2026-013）；无整页跳转（基线补录，见 docs/experience-map/journeys/UX-02.md） |",
+  "line": 656,
+  "map_ord": {
+    "ai-desktop": 39
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "E2E-ADHAND",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-ADHAND",
+    "ai-desktop",
+    "打开 SMT-03 工作区",
+    "手机与桌面各写不同草稿；选手机稿解决冲突；默认未共享转写，授权后再关闭",
+    "同一 Task/Run/阅读锚点；冲突可选后两端一致；未授权显示不共享"
+  ],
+  "raw": "| E2E-ADHAND | ai-desktop | 打开 SMT-03 工作区 | 手机与桌面各写不同草稿；选手机稿解决冲突；默认未共享转写，授权后再关闭 | 同一 Task/Run/阅读锚点；冲突可选后两端一致；未授权显示不共享 |",
+  "line": 697,
+  "map_ord": {
+    "ai-desktop": 26
+  }
+}

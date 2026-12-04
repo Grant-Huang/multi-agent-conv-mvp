@@ -1,0 +1,12 @@
+{
+  "id": "agent-catalog",
+  "document": "docs/feature-map/features/agents.md",
+  "sources": [
+    "crates/agents/src/catalog.rs",
+    "crates/agents/src/acp.rs",
+    "crates/runtime/src/agent_catalog.rs",
+    "crates/server/src/lib.rs",
+    "crates/server/src/bin/mock_acp_agent.rs"
+  ],
+  "coverage": "backend"
+}

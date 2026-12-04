@@ -1,0 +1,26 @@
+{
+  "id": "RT-RESTART-09",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "重启语义（WP7 / G08 / GS6 重启分支；用例冻结；实现只改业务代码）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-RESTART-09",
+    "restart",
+    "RUNNING/VERIFYING 与 CREATED/QUEUED 并存",
+    "同库重启（默认开）",
+    "前者 FAILED + 原因；后者不被启动恢复标记失败（由重排处理）"
+  ],
+  "raw": "| RT-RESTART-09 | restart | RUNNING/VERIFYING 与 CREATED/QUEUED 并存 | 同库重启（默认开） | 前者 FAILED + 原因；后者不被启动恢复标记失败（由重排处理） |",
+  "line": 955,
+  "map_ord": {
+    "ai-desktop": 78
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "E2E-HOMEACCEPT",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-HOMEACCEPT",
+    "ai-desktop",
+    "干净浏览器 · 桌面首页",
+    "S1「委派任务」走 B1 可靠受理（POST 后按丢回执只信 GET）；同 `client_operation_id` 再 POST；打开任务；刷新后再进该会话",
+    "202/回读 status=accepted；dispatch_count=1；同 op 幂等；芯片 task id 可查；重连后仍在原会话"
+  ],
+  "raw": "| E2E-HOMEACCEPT | ai-desktop | 干净浏览器 · 桌面首页 | S1「委派任务」走 B1 可靠受理（POST 后按丢回执只信 GET）；同 `client_operation_id` 再 POST；打开任务；刷新后再进该会话 | 202/回读 status=accepted；dispatch_count=1；同 op 幂等；芯片 task id 可查；重连后仍在原会话 |",
+  "line": 683,
+  "map_ord": {
+    "ai-desktop": 31
+  }
+}

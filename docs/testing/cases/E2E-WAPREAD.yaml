@@ -1,0 +1,26 @@
+{
+  "id": "E2E-WAPREAD",
+  "feature": "world-adapter",
+  "kind": "browser-e2e",
+  "group": "M3 生产只读（断言已冻结；合同 + 浏览器 Green）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-WAPREAD",
+    "world-adapter",
+    "已绑定生产世界并观测；水位可见",
+    "断线或注入过期游标后「重新读取」",
+    "同事件 ID 只应用一次；过期与水位单独显示；可恢复续读"
+  ],
+  "raw": "| E2E-WAPREAD | world-adapter | 已绑定生产世界并观测；水位可见 | 断线或注入过期游标后「重新读取」 | 同事件 ID 只应用一次；过期与水位单独显示；可恢复续读 |",
+  "line": 1055,
+  "map_ord": {
+    "world-adapter": 17
+  }
+}

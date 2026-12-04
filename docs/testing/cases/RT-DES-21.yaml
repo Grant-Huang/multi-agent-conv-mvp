@@ -1,0 +1,26 @@
+{
+  "id": "RT-DES-21",
+  "feature": "mom-des",
+  "kind": "simulation",
+  "group": "MOM 车间 DES 阶段②：工具读取、what-if 与仿真接口（实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DES-21",
+    "mom-des",
+    "默认工厂扩充到 32 台和 33 台设备",
+    "开环运行与在引擎中创建",
+    "32 台可以运行；33 台被拒绝，错误说明设备数上限"
+  ],
+  "raw": "| RT-DES-21 | mom-des | 默认工厂扩充到 32 台和 33 台设备 | 开环运行与在引擎中创建 | 32 台可以运行；33 台被拒绝，错误说明设备数上限 |",
+  "line": 476,
+  "map_ord": {
+    "mom-des": 20
+  }
+}

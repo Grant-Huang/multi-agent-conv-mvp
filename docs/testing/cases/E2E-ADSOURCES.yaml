@@ -1,0 +1,25 @@
+{
+  "id": "E2E-ADSOURCES",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop T-95 夹具门控与事件去重（运行时 / HTTP，FIX-C/H4）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-ADSOURCES",
+    "ai-desktop",
+    "打开证据面板（真实 ACL）",
+    "切换 bob/alice 撤权/carol；搜索",
+    "无授权与撤权后列表与搜索拒绝；carol 仍可读原文"
+  ],
+  "raw": "| E2E-ADSOURCES | ai-desktop | 打开证据面板（真实 ACL） | 切换 bob/alice 撤权/carol；搜索 | 无授权与撤权后列表与搜索拒绝；carol 仍可读原文 |",
+  "line": 785,
+  "map_ord": {
+    "ai-desktop": 6
+  }
+}

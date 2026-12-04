@@ -1,0 +1,26 @@
+{
+  "id": "RT-REP-02",
+  "feature": "reports",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-REP-02",
+    "reports",
+    "路由只要求 web_search（未同时要求 write_file，仍走逐步循环）；受控模型第一步就写文件",
+    "执行任务",
+    "先写的请求被打回，下一次请求含“先调用 web_search”；证据只有 web_search、write_file 各一次；文件含检索来源，没有凭记忆写的正文"
+  ],
+  "raw": "| RT-REP-02 | reports | 路由只要求 web_search（未同时要求 write_file，仍走逐步循环）；受控模型第一步就写文件 | 执行任务 | 先写的请求被打回，下一次请求含“先调用 web_search”；证据只有 web_search、write_file 各一次；文件含检索来源，没有凭记忆写的正文 |",
+  "line": 60,
+  "map_ord": {
+    "reports": 1
+  }
+}

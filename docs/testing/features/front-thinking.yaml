@@ -1,0 +1,11 @@
+{
+  "id": "front-thinking",
+  "document": "docs/feature-map/features/routing-and-admission.md",
+  "sources": [
+    "crates/runtime/src/conversation.rs",
+    "crates/runtime/src/router.rs",
+    "crates/llm/src/lib.rs",
+    "crates/runtime/src/backends.rs"
+  ],
+  "coverage": "backend"
+}

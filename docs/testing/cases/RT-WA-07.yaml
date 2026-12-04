@@ -1,0 +1,26 @@
+{
+  "id": "RT-WA-07",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M0-1 服务端 Mock HTTP 合同（`crates/server/tests/mom_world_mock.rs`）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WA-07",
+    "world-adapter",
+    "正式运行已暂停",
+    "实验员 pause → step 1 分钟",
+    "`run_status=paused` 时事项投影为等待而非失败；step 后 `simulation_minute` +1 且执行可 Confirm 前进"
+  ],
+  "raw": "| RT-WA-07 | world-adapter | 正式运行已暂停 | 实验员 pause → step 1 分钟 | `run_status=paused` 时事项投影为等待而非失败；step 后 `simulation_minute` +1 且执行可 Confirm 前进 |",
+  "line": 996,
+  "map_ord": {
+    "world-adapter": 6
+  }
+}

@@ -72,12 +72,15 @@ impl Api {
     }
 }
 
+// 身份层 S1（#397）：夹具头仅在 test_fixtures=true 时生效；本测试的多用户隔离
+// 口径依赖夹具头，显式开启测试模式（断言不变）。
 fn config(base: &str) -> AppConfig {
     toml::from_str(&format!(
         "[llm]\nbase_url = \"{base}/v1\"\nmodel = \"scripted\"\nmax_retries = 0\ntimeout_secs = 5\n\
          [backends.local]\nkind = \"openai\"\nbase_url = \"{base}/v1\"\n\
          [routing]\nconversation = \"local\"\nrouter = \"local\"\ngeneral = \"local\"\nreviewer = \"local\"\n\
-         [agents.general]\nenabled = false\n[agents.coding]\nenabled = false\n"
+         [agents.general]\nenabled = false\n[agents.coding]\nenabled = false\n\
+         [desktop]\ntest_fixtures = true\n"
     ))
     .unwrap()
 }

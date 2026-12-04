@@ -479,9 +479,12 @@ test('E2E-UX04-I4: 普通模式无内省/节点页签与原始参数，开发者
   // 普通模式：无内省 / 节点页签；展开进度历史，无原始工具参数（用户语言）
   await expect(page.getByRole('tab', { name: /内省/ })).toHaveCount(0);
   await expect(page.getByRole('tab', { name: /节点/ })).toHaveCount(0);
-  await page.locator('.ticker-line').first().click();
+  // 任务刚结束时界面仍在刷新，展开状态可能被一次重渲染冲掉：点击与断言一起重试，断言本身不变
   const history = page.locator('.ticker-history').first();
-  await expect(history).toBeVisible();
+  await expect(async () => {
+    if (!(await history.isVisible())) await page.locator('.ticker-line').first().click();
+    await expect(history).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
   await expect(history).not.toContainText('参数 {');
   await expect(history).toContainText('写入文件');
   await page.locator('.ticker-line').first().click(); // 收起
@@ -490,8 +493,10 @@ test('E2E-UX04-I4: 普通模式无内省/节点页签与原始参数，开发者
   await page.getByRole('button', { name: /开发者模式/ }).click();
   await expect(page.getByRole('tab', { name: /内省/ })).toBeVisible();
   await expect(page.getByRole('tab', { name: /节点/ })).toBeVisible();
-  await page.locator('.ticker-line').first().click();
-  await expect(page.locator('.ticker-history').first()).toContainText('调用工具 write_file');
+  await expect(async () => {
+    if (!(await history.isVisible())) await page.locator('.ticker-line').first().click();
+    await expect(history).toContainText('调用工具 write_file', { timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
   // 收尾：关掉开发者模式，避免影响同服务上的其他用例
   await page.getByRole('button', { name: /开发者模式/ }).click();
 });
@@ -546,5 +551,7 @@ test('E2E-ADICONS: 界面与源码无字符图标与 emoji', async ({ page }) =>
   for (const ch of forbidden) {
     expect(body, '界面出现字符图标 ' + ch).not.toContain(ch);
   }
-  await expect(page.getByRole('button', { name: '会话' })).toBeVisible();
+  // 「会话」入口是窄屏顶栏按钮（#344 起为 SVG 图标 + 文字）；宽屏下隐藏，故切到窄屏再断言可见
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole('button', { name: '会话', exact: true })).toBeVisible();
 });

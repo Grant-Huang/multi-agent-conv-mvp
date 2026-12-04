@@ -1,6 +1,6 @@
 # 测试指南
 
-先读 [功能地图](../feature-map/README.md)、[覆盖与证据](../feature-map/COVERAGE.md)、[方案审查与设计](DESIGN.md)、[端到端用例](CASES.md)，进度见 [计划](PLAN.md)。当前远端代码已与原快照不同，地图不把旧的未提交实现当作当前版本。
+先读 [功能地图](../feature-map/README.md)、[覆盖与证据](../feature-map/COVERAGE.md)、[方案审查与设计](DESIGN.md)、[端到端用例](CASES.md)（一个用例一个文件，见 [CASE_REGISTRY.md](CASE_REGISTRY.md)），进度见 [计划](PLAN.md)。当前远端代码已与原快照不同，地图不把旧的未提交实现当作当前版本。
 
 ## 一次可重复的验证
 
@@ -42,7 +42,7 @@ web/test-results/results.json、junit.xml、cases 下截图/失败 trace，playw
 
 仓库根执行 CARGO_TARGET_DIR=target cargo test --locked、cargo clippy --locked --all-targets、cargo fmt --all -- --check；web 内 npm test、npm run build。保留现有 CI 门禁，不修改它们，也不声称本地通过已等于远端 CI 通过。
 
-新增/改变功能先写 CASES 与可执行 E2E，再改实现；测试定稿后不为迎合实现改断言或跳过。不同层级分别记录：浏览器 E2E、HTTP E2E、Runtime 集成、组件/单元、真实外部依赖。校验器测试会故意输入非法地图确认能失败。
+新增/改变功能先在 `docs/testing/cases/` 写下用例并配上可执行测试，再改实现；测试定稿后不为迎合实现改断言或跳过。不同层级分别记录：浏览器 E2E、HTTP E2E、Runtime 集成、组件/单元、真实外部依赖。校验器测试会故意输入非法地图确认能失败。
 
 方案实施与本次实测结果见 RESULTS.md；持续维护时重复 npm run test:map 和相关浏览器用例。
 

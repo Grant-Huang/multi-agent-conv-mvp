@@ -1,0 +1,30 @@
+{
+  "id": "E2E-CODEFLOW",
+  "feature": [
+    "git-evidence",
+    "agent-ui"
+  ],
+  "kind": "browser-e2e",
+  "group": "浏览器验收用例（实现前定义）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-CODEFLOW",
+    "agent-ui / git-evidence",
+    "harness 临时 git 仓库作 coding workdir；可接入 Claude（模拟 ACP）",
+    "接入助手 → 发「改代码验证：…」→ 等完成",
+    "执行者为 claude；证据含 git_diff_stat 或 diff 产物含 hello.txt；review pass；workdir 为 git 仓且用户暂存区无残留"
+  ],
+  "raw": "| E2E-CODEFLOW | agent-ui / git-evidence | harness 临时 git 仓库作 coding workdir；可接入 Claude（模拟 ACP） | 接入助手 → 发「改代码验证：…」→ 等完成 | 执行者为 claude；证据含 git_diff_stat 或 diff 产物含 hello.txt；review pass；workdir 为 git 仓且用户暂存区无残留 |",
+  "line": 18,
+  "map_ord": {
+    "git-evidence": 0,
+    "agent-ui": 11
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADDRAFTS-01",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop T-86 草稿上云（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADDRAFTS-01",
+    "ai-desktop",
+    "空库",
+    "`PUT /api/desktop/v1/drafts/task/TASK-X` 带 `{text,scope,continue_task_id,version}`；再 `GET` 同路径",
+    "**200**；GET 返回同正文/scope/continue_task_id 与 PUT 的 version"
+  ],
+  "raw": "| RT-ADDRAFTS-01 | ai-desktop | 空库 | `PUT /api/desktop/v1/drafts/task/TASK-X` 带 `{text,scope,continue_task_id,version}`；再 `GET` 同路径 | **200**；GET 返回同正文/scope/continue_task_id 与 PUT 的 version |",
+  "line": 769,
+  "map_ord": {
+    "ai-desktop": 35
+  }
+}

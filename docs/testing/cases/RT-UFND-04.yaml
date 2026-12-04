@@ -1,0 +1,26 @@
+{
+  "id": "RT-UFND-04",
+  "feature": "conversation-memory",
+  "kind": "integration",
+  "group": "内省发现按需进入会话 conversation-memory 5.3（REQ-conversation-memory-04；2026-11-23 用户确认：确定性 bigram 匹配 / 待核实标注注入 / 过闸门即可候选 / 2 条独立计）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-UFND-04",
+    "conversation-memory",
+    "带 case_ids 的发现（cooccur 形态 json）",
+    "相关续问",
+    "来源行含 finding id、topic 与证据 case id"
+  ],
+  "raw": "| RT-UFND-04 | conversation-memory | 带 case_ids 的发现（cooccur 形态 json） | 相关续问 | 来源行含 finding id、topic 与证据 case id |",
+  "line": 1126,
+  "map_ord": {
+    "conversation-memory": 26
+  }
+}

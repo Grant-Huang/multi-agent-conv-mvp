@@ -1,0 +1,14 @@
+{
+  "id": "templates",
+  "document": "docs/feature-map/features/research-and-tools.md",
+  "sources": [
+    "crates/runtime/src/template.rs",
+    "crates/runtime/src/builtin_templates.rs",
+    "crates/runtime/src/orchestrator.rs",
+    "crates/runtime/src/store.rs",
+    "crates/llm/src/backend.rs",
+    "web/src/components/TaskPanel.tsx",
+    "web/src/labels.ts"
+  ],
+  "coverage": "browser"
+}

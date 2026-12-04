@@ -1,0 +1,26 @@
+{
+  "id": "RT-EGR-06",
+  "feature": "egress",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-EGR-06",
+    "egress",
+    "enforce；DLP 返回不符合 schema 的结构化结果 / 判定超时",
+    "调用 web_search",
+    "启动失败或返回 E_EGRESS_UNAVAILABLE；工具未被调用；enforce 下守卫不得缺失"
+  ],
+  "raw": "| RT-EGR-06 | egress | enforce；DLP 返回不符合 schema 的结构化结果 / 判定超时 | 调用 web_search | 启动失败或返回 E_EGRESS_UNAVAILABLE；工具未被调用；enforce 下守卫不得缺失 |",
+  "line": 73,
+  "map_ord": {
+    "egress": 5
+  }
+}

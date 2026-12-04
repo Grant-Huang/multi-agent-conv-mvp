@@ -1,0 +1,26 @@
+{
+  "id": "E2E-ADMIC-03",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-ADMIC-03",
+    "ai-desktop",
+    "media=real；已有最终转写并可播报",
+    "开始播报后插话",
+    "playing=false；phase=listening；final 保留"
+  ],
+  "raw": "| E2E-ADMIC-03 | ai-desktop | media=real；已有最终转写并可播报 | 开始播报后插话 | playing=false；phase=listening；final 保留 |",
+  "line": 693,
+  "map_ord": {
+    "ai-desktop": 22
+  }
+}

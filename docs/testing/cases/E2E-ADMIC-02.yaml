@@ -1,0 +1,26 @@
+{
+  "id": "E2E-ADMIC-02",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-ADMIC-02",
+    "ai-desktop",
+    "media=real；Playwright fake device 可授权",
+    "授权开麦 → ASR 注入部分 → 确认最终并关联",
+    "partial 非空且未关联；finalize 后 final 非空且关联当前 Task"
+  ],
+  "raw": "| E2E-ADMIC-02 | ai-desktop | media=real；Playwright fake device 可授权 | 授权开麦 → ASR 注入部分 → 确认最终并关联 | partial 非空且未关联；finalize 后 final 非空且关联当前 Task |",
+  "line": 692,
+  "map_ord": {
+    "ai-desktop": 21
+  }
+}

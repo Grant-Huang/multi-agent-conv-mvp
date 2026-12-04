@@ -1,0 +1,26 @@
+{
+  "id": "E2E-INTROUNREAD",
+  "feature": "introspection",
+  "kind": "browser-e2e",
+  "group": "业务内省 INT（S6：HTTP + 前端）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-INTROUNREAD",
+    "introspection",
+    "主窗口有未读内省",
+    "看角标、进入主窗口、刷新、再推",
+    "进入前角标>0；进入后清零；刷新仍 0；再推后回升"
+  ],
+  "raw": "| E2E-INTROUNREAD | introspection | 主窗口有未读内省 | 看角标、进入主窗口、刷新、再推 | 进入前角标>0；进入后清零；刷新仍 0；再推后回升 |",
+  "line": 914,
+  "map_ord": {
+    "introspection": 3
+  }
+}

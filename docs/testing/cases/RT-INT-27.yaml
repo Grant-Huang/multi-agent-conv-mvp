@@ -1,0 +1,26 @@
+{
+  "id": "RT-INT-27",
+  "feature": "introspection",
+  "kind": "integration",
+  "group": "业务内省 INT（S5：推送、主窗口、未读、权限、context 前缀）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-INT-27",
+    "introspection",
+    "有未读推送；普通聊天消息；进程重启",
+    "未读计数 / 标已读",
+    "未读只计推送；聊天不计；标已读后持久为 0"
+  ],
+  "raw": "| RT-INT-27 | introspection | 有未读推送；普通聊天消息；进程重启 | 未读计数 / 标已读 | 未读只计推送；聊天不计；标已读后持久为 0 |",
+  "line": 901,
+  "map_ord": {
+    "introspection": 18
+  }
+}

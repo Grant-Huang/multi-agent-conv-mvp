@@ -1,0 +1,26 @@
+{
+  "id": "RT-ASSIGN-01",
+  "feature": "assignment",
+  "kind": "integration",
+  "group": "执行者与审批说明（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ASSIGN-01",
+    "assignment",
+    "只有一个 general agent",
+    "提交任务并等完成",
+    "assignment 为该 agent（id、显示名、接入方式、位置），member_index=0、group_size=1、round=0"
+  ],
+  "raw": "| RT-ASSIGN-01 | assignment | 只有一个 general agent | 提交任务并等完成 | assignment 为该 agent（id、显示名、接入方式、位置），member_index=0、group_size=1、round=0 |",
+  "line": 116,
+  "map_ord": {
+    "assignment": 0
+  }
+}

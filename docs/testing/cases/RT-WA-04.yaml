@@ -1,0 +1,26 @@
+{
+  "id": "RT-WA-04",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M0-1 服务端 Mock HTTP 合同（`crates/server/tests/mom_world_mock.rs`）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WA-04",
+    "world-adapter",
+    "正式运行；运营员",
+    "Propose → Execute（含 approval_ref 与幂等键）→ 同键再 Execute → Confirm",
+    "返回同一 `execution_id`；Confirm `status` 为 `accepted` 或更高；`protocol_version=1`"
+  ],
+  "raw": "| RT-WA-04 | world-adapter | 正式运行；运营员 | Propose → Execute（含 approval_ref 与幂等键）→ 同键再 Execute → Confirm | 返回同一 `execution_id`；Confirm `status` 为 `accepted` 或更高；`protocol_version=1` |",
+  "line": 993,
+  "map_ord": {
+    "world-adapter": 3
+  }
+}

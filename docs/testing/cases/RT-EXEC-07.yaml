@@ -1,0 +1,26 @@
+{
+  "id": "RT-EXEC-07",
+  "feature": "conversation-memory",
+  "kind": "integration",
+  "group": "执行路径会话资料完整块 conversation-memory S6-exec（2026-11-24 用户确认：完整块 / 独立开关+512 / 仅 general / 随任务持久；2026-11-26 场合表修订：执行、委派不带 L5 发现，`render_exec` 剔除 findings，路由线索不进任务上下文）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-EXEC-07",
+    "conversation-memory",
+    "回答与 judge 都关、exec 单开（#362 / R-20261126-M1）",
+    "委派 general",
+    "执行背景含资料块标记与来源 id（collect 按四开关取或）"
+  ],
+  "raw": "| RT-EXEC-07 | conversation-memory | 回答与 judge 都关、exec 单开（#362 / R-20261126-M1） | 委派 general | 执行背景含资料块标记与来源 id（collect 按四开关取或） |",
+  "line": 1192,
+  "map_ord": {
+    "conversation-memory": 55
+  }
+}

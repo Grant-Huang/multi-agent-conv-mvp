@@ -1,0 +1,26 @@
+{
+  "id": "RT-DES-14",
+  "feature": "mom-des",
+  "kind": "simulation",
+  "group": "MOM 车间 DES 阶段④：审核层与批量实验（实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DES-14",
+    "mom-des",
+    "AI 审核已完成",
+    "人工推翻但不写理由；写理由推翻；再确认同意",
+    "无理由推翻被拒绝；有理由推翻被记录，并生成一条 AI 与人工的分歧记录；同意不产生新的分歧"
+  ],
+  "raw": "| RT-DES-14 | mom-des | AI 审核已完成 | 人工推翻但不写理由；写理由推翻；再确认同意 | 无理由推翻被拒绝；有理由推翻被记录，并生成一条 AI 与人工的分歧记录；同意不产生新的分歧 |",
+  "line": 501,
+  "map_ord": {
+    "mom-des": 13
+  }
+}

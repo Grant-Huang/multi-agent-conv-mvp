@@ -1,0 +1,24 @@
+{
+  "id": "RT-FT-12",
+  "feature": "front-thinking",
+  "kind": "integration",
+  "group": "FT.5 类别拆成两个是/否问题（实现前定义，2026-11-18）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-FT-12",
+    "front-thinking",
+    "不写 route_class_questions（基线）",
+    "route_decision 的 schema 有 task_class（枚举 L1～L4），没有 needs_data_tools / needs_document；系统提示词没有这两个问题的说明"
+  ],
+  "raw": "| RT-FT-12 | front-thinking | 不写 route_class_questions（基线） | route_decision 的 schema 有 task_class（枚举 L1～L4），没有 needs_data_tools / needs_document；系统提示词没有这两个问题的说明 |",
+  "line": 308,
+  "map_ord": {
+    "front-thinking": 11
+  }
+}

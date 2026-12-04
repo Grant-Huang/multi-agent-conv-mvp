@@ -1,0 +1,10 @@
+{
+  "id": "observability",
+  "document": "docs/feature-map/features/observability.md",
+  "sources": [
+    "web/src/components/DiagnosticsPanel.tsx",
+    "web/src/diag.test.tsx",
+    "web/src/components/RouteLogPanel.tsx"
+  ],
+  "coverage": "browser"
+}

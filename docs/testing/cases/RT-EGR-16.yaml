@@ -1,0 +1,26 @@
+{
+  "id": "RT-EGR-16",
+  "feature": "egress",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-EGR-16",
+    "egress",
+    "外发检查判定 BLOCK",
+    "调用 chat",
+    "返回 EgressBlocked；模型服务没有收到任何请求"
+  ],
+  "raw": "| RT-EGR-16 | egress | 外发检查判定 BLOCK | 调用 chat | 返回 EgressBlocked；模型服务没有收到任何请求 |",
+  "line": 83,
+  "map_ord": {
+    "egress": 15
+  }
+}

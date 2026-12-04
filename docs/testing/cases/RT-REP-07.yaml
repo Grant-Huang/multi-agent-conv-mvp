@@ -1,0 +1,26 @@
+{
+  "id": "RT-REP-07",
+  "feature": "reports",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-REP-07",
+    "reports",
+    "三章中第2章两次写作都失败，另两章成功",
+    "执行任务",
+    "Succeeded（过半成功）；summary 写明缺失第2章；文件有第1、3章，无第2章正文标题"
+  ],
+  "raw": "| RT-REP-07 | reports | 三章中第2章两次写作都失败，另两章成功 | 执行任务 | Succeeded（过半成功）；summary 写明缺失第2章；文件有第1、3章，无第2章正文标题 |",
+  "line": 65,
+  "map_ord": {
+    "reports": 6
+  }
+}

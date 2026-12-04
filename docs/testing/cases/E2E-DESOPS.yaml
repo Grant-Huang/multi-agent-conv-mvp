@@ -1,0 +1,26 @@
+{
+  "id": "E2E-DESOPS",
+  "feature": "world-adapter",
+  "kind": "browser-e2e",
+  "group": "World Adapter / DES 实验与运营（M0；DES-UI 已冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-DESOPS",
+    "world-adapter",
+    "正式运行已向运营频道投递异常卡",
+    "运营员打开卡 →「查看方案」→「批准」→「查看执行」",
+    "全程在 AI 桌面/运营频道完成；审批匹配方案、事项与世界；执行证据更新原卡；桌面无「批准」"
+  ],
+  "raw": "| E2E-DESOPS | world-adapter | 正式运行已向运营频道投递异常卡 | 运营员打开卡 →「查看方案」→「批准」→「查看执行」 | 全程在 AI 桌面/运营频道完成；审批匹配方案、事项与世界；执行证据更新原卡；桌面无「批准」 |",
+  "line": 970,
+  "map_ord": {
+    "world-adapter": 2
+  }
+}

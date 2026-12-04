@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADSNAP-01",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop T-82 首页快照（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADSNAP-01",
+    "ai-desktop",
+    "fixture 已 reset",
+    "`GET /api/desktop/v1/snapshot`",
+    "**200**；`cards` 含 `card-smt-03`（zone=mine、entity_id=TASK-2026-018、card_type=task、simulated=true、source_refs 为数组）；agent 区含 TASK-2026-021；watch 区可为空（真实读模型）；`counts.tasks_active`/`counts.attention_unread` 为数值；`cursor` 非空"
+  ],
+  "raw": "| RT-ADSNAP-01 | ai-desktop | fixture 已 reset | `GET /api/desktop/v1/snapshot` | **200**；`cards` 含 `card-smt-03`（zone=mine、entity_id=TASK-2026-018、card_type=task、simulated=true、source_refs 为数组）；agent 区含 TASK-2026-021；watch 区可为空（真实读模型）；`counts.tasks_active`/`counts.attention_unread` 为数值；`cursor` 非空 |",
+  "line": 760,
+  "map_ord": {
+    "ai-desktop": 13
+  }
+}

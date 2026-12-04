@@ -1,0 +1,21 @@
+{
+  "id": "PY-DLP-M3",
+  "feature": "tools-evals",
+  "kind": "unit",
+  "group": "R-20261118-M3 常见凭证与同形字",
+  "map": "none",
+  "header": [
+    "Case",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "PY-DLP-M3",
+    "中文密码/口令、token=、DB_PASS=、OpenAI项目key、Google key、同形字AWS/GitHub，共8种合成输入",
+    "evaluate到external_untrusted",
+    "全部BLOCK、不可发送且无原值；其余原文（含℃）不变；正常Unicode和术语不被改写"
+  ],
+  "raw": "| PY-DLP-M3 | 中文密码/口令、token=、DB_PASS=、OpenAI项目key、Google key、同形字AWS/GitHub，共8种合成输入 | evaluate到external_untrusted | 全部BLOCK、不可发送且无原值；其余原文（含℃）不变；正常Unicode和术语不被改写 |",
+  "line": 640
+}

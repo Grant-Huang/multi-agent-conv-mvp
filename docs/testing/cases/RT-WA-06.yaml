@@ -1,0 +1,26 @@
+{
+  "id": "RT-WA-06",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M0-1 服务端 Mock HTTP 合同（`crates/server/tests/mom_world_mock.rs`）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WA-06",
+    "world-adapter",
+    "正式运行；测试控件开",
+    "Execute 后注入 `lose_receipt` 再 Confirm；另注入 `partial_fail`",
+    "先 `unknown`；再 `failed` 且含部分成功子动作证据"
+  ],
+  "raw": "| RT-WA-06 | world-adapter | 正式运行；测试控件开 | Execute 后注入 `lose_receipt` 再 Confirm；另注入 `partial_fail` | 先 `unknown`；再 `failed` 且含部分成功子动作证据 |",
+  "line": 995,
+  "map_ord": {
+    "world-adapter": 5
+  }
+}

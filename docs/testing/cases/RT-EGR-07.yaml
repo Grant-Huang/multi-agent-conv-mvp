@@ -1,0 +1,26 @@
+{
+  "id": "RT-EGR-07",
+  "feature": "egress",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-EGR-07",
+    "egress",
+    "enforce；DLP 进程在第一次判定后退出",
+    "连续调用 4 次",
+    "至少 2 次成功（重新拉起 DLP）；工具从未收到未脱敏参数"
+  ],
+  "raw": "| RT-EGR-07 | egress | enforce；DLP 进程在第一次判定后退出 | 连续调用 4 次 | 至少 2 次成功（重新拉起 DLP）；工具从未收到未脱敏参数 |",
+  "line": 74,
+  "map_ord": {
+    "egress": 6
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "RT-DES-09",
+  "feature": "mom-des",
+  "kind": "simulation",
+  "group": "MOM 车间 DES 阶段③：方案选择、执行回写与核验（实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DES-09",
+    "mom-des",
+    "同上，已按方案 C 执行",
+    "同一设备再到一条质量观测",
+    "观测作为核验证据记录（事件 `VerificationObservationRecorded`），不产生 `PlanInvalidated`，计划版本和阶段不变"
+  ],
+  "raw": "| RT-DES-09 | mom-des | 同上，已按方案 C 执行 | 同一设备再到一条质量观测 | 观测作为核验证据记录（事件 `VerificationObservationRecorded`），不产生 `PlanInvalidated`，计划版本和阶段不变 |",
+  "line": 487,
+  "map_ord": {
+    "mom-des": 8
+  }
+}

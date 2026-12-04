@@ -1,0 +1,26 @@
+{
+  "id": "E2E-UX02-I4",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-UX02-I4",
+    "ai-desktop",
+    "首页快照夹具",
+    "UXFIX-G（INTENT-2026-012）：工作区写草稿 → 点左栏「我的助理」→ 面板对话输入输入文字 → 「调整助理」进设置 → Esc 关闭设置与面板 → 回到工作区",
+    "助理面板有可编辑的对话输入与最近消息区；面板与设置表单不出现内部术语 Soul/Taste（设置用「沟通方式」「判断标准」，DESIGN §7 展示名同步）；关闭面板后任务 ID 与草稿不变；无整页跳转"
+  ],
+  "raw": "| E2E-UX02-I4 | ai-desktop | 首页快照夹具 | UXFIX-G（INTENT-2026-012）：工作区写草稿 → 点左栏「我的助理」→ 面板对话输入输入文字 → 「调整助理」进设置 → Esc 关闭设置与面板 → 回到工作区 | 助理面板有可编辑的对话输入与最近消息区；面板与设置表单不出现内部术语 Soul/Taste（设置用「沟通方式」「判断标准」，DESIGN §7 展示名同步）；关闭面板后任务 ID 与草稿不变；无整页跳转 |",
+  "line": 661,
+  "map_ord": {
+    "ai-desktop": 45
+  }
+}

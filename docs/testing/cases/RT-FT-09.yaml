@@ -1,0 +1,24 @@
+{
+  "id": "RT-FT-09",
+  "feature": "front-thinking",
+  "kind": "integration",
+  "group": "前台提速：先写理由 / 规则判风险 / 可疑时再思考（FT.1，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-FT-09",
+    "front-thinking",
+    "不思考 + 升级；前台判断第一次给 delegate 但 task_goal 为空，思考后合格",
+    "共 2 次请求，第 2 次思考；结果为 delegate 且目标非空"
+  ],
+  "raw": "| RT-FT-09 | front-thinking | 不思考 + 升级；前台判断第一次给 delegate 但 task_goal 为空，思考后合格 | 共 2 次请求，第 2 次思考；结果为 delegate 且目标非空 |",
+  "line": 298,
+  "map_ord": {
+    "front-thinking": 8
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "RT-RESTART-05",
+  "feature": "approval",
+  "kind": "integration",
+  "group": "重启语义（WP7 / G08 / GS6 重启分支；用例冻结；实现只改业务代码）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-RESTART-05",
+    "approval / restart",
+    "待批准（NEEDS_HUMAN 无 result）跨重启",
+    "重启后 `POST .../approve`",
+    "**200**；按路由继续执行至终态"
+  ],
+  "raw": "| RT-RESTART-05 | approval / restart | 待批准（NEEDS_HUMAN 无 result）跨重启 | 重启后 `POST .../approve` | **200**；按路由继续执行至终态 |",
+  "line": 951,
+  "map_ord": {
+    "approval": 7
+  }
+}

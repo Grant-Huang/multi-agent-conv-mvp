@@ -1,0 +1,26 @@
+{
+  "id": "E2E-OPSOFF",
+  "feature": "ops-desk",
+  "kind": "browser-e2e",
+  "group": "运营桌面与运营频道 D0/D1（用例草案，实现前定义）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-OPSOFF",
+    "ops-desk",
+    "默认 harness，未配置 `[mom]`（基线：现状本来就通过，用于防止回归）",
+    "注入 MOM 案例，打开页面，发一句问候",
+    "没有“运营桌面”页签、没有运营频道、`/api/mom/desk` 为 404；原有会话回复正常"
+  ],
+  "raw": "| E2E-OPSOFF | ops-desk | 默认 harness，未配置 `[mom]`（基线：现状本来就通过，用于防止回归） | 注入 MOM 案例，打开页面，发一句问候 | 没有“运营桌面”页签、没有运营频道、`/api/mom/desk` 为 404；原有会话回复正常 |",
+  "line": 819,
+  "map_ord": {
+    "ops-desk": 7
+  }
+}

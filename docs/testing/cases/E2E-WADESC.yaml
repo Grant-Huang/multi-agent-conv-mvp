@@ -1,0 +1,26 @@
+{
+  "id": "E2E-WADESC",
+  "feature": "world-adapter",
+  "kind": "browser-e2e",
+  "group": "M3 生产只读（断言已冻结；合同 + 浏览器 Green）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-WADESC",
+    "world-adapter",
+    "默认 harness（`world_mock=true`）（契约 K4/K6，#488）",
+    "`GET /api/world/descriptors`；`GET /api/world/{mock,des,prod}/health`；`GET /api/world/no-such/health`",
+    "三个后端描述符齐全且含 K6 最小字段（id/kind/transport/endpoint/capabilities/health/owner）；credentials 为 null（当前无外部凭据）；各 health 明确返回 status=ok 与 mode（in_process/stub）与 detail；未知后端 404 不无声失败"
+  ],
+  "raw": "| E2E-WADESC | world-adapter | 默认 harness（`world_mock=true`）（契约 K4/K6，#488） | `GET /api/world/descriptors`；`GET /api/world/{mock,des,prod}/health`；`GET /api/world/no-such/health` | 三个后端描述符齐全且含 K6 最小字段（id/kind/transport/endpoint/capabilities/health/owner）；credentials 为 null（当前无外部凭据）；各 health 明确返回 status=ok 与 mode（in_process/stub）与 detail；未知后端 404 不无声失败 |",
+  "line": 1054,
+  "map_ord": {
+    "world-adapter": 19
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "agent-config",
+  "document": "docs/feature-map/features/agents.md",
+  "sources": [
+    "crates/runtime/src/agent_config.rs",
+    "crates/runtime/src/registry.rs",
+    "crates/runtime/src/lib.rs",
+    "crates/runtime/src/conversation.rs",
+    "crates/runtime/src/composer.rs",
+    "crates/server/src/lib.rs"
+  ],
+  "coverage": "backend"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "E2E-AGGUIDE",
+  "feature": "agent-ui",
+  "kind": "browser-e2e",
+  "group": "助手页签与卡片（AG.3，实现前定义）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-AGGUIDE",
+    "agent-ui",
+    "ZCode 一行点\"看安装步骤\"，再点\"我装好了，重新检测\"",
+    "引导卡列出安装步骤，命令带\"复制\"按钮；检测结果用大白话说明\"还没有安装\""
+  ],
+  "raw": "| E2E-AGGUIDE | agent-ui | ZCode 一行点\"看安装步骤\"，再点\"我装好了，重新检测\" | 引导卡列出安装步骤，命令带\"复制\"按钮；检测结果用大白话说明\"还没有安装\" |",
+  "line": 355,
+  "map_ord": {
+    "agent-ui": 3
+  }
+}

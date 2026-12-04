@@ -1,0 +1,26 @@
+{
+  "id": "RT-WAPROD-07",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M3 生产只读（断言已冻结；合同 + 浏览器 Green）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WAPROD-07",
+    "world-adapter",
+    "生产桩没有显式工单夹具",
+    "选择不透明工单引用",
+    "返回 403；快照入口保持现有合同"
+  ],
+  "raw": "| RT-WAPROD-07 | world-adapter | 生产桩没有显式工单夹具 | 选择不透明工单引用 | 返回 403；快照入口保持现有合同 |",
+  "line": 1066,
+  "map_ord": {
+    "world-adapter": 34
+  }
+}

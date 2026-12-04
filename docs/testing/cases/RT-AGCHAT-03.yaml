@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGCHAT-03",
+  "feature": "agent-chat",
+  "kind": "integration",
+  "group": "对话里管理助手（AG.4，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGCHAT-03",
+    "agent-chat",
+    "模型判断\"接入\"但没说是哪个，角色 coding",
+    "回复选择卡，候选都是负责写代码、尚未接入的助手；在选择卡上点选（会话内提议接口）后，会话里追加一张确认卡"
+  ],
+  "raw": "| RT-AGCHAT-03 | agent-chat | 模型判断\"接入\"但没说是哪个，角色 coding | 回复选择卡，候选都是负责写代码、尚未接入的助手；在选择卡上点选（会话内提议接口）后，会话里追加一张确认卡 |",
+  "line": 368,
+  "map_ord": {
+    "agent-chat": 2
+  }
+}

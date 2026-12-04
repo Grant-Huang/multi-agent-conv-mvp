@@ -868,6 +868,9 @@ export const api = {
   /** AI Desktop T-78：记忆列表（SQLite 权威；fixture/reset 仅测试） */
   desktopMemoriesList: () =>
     request<{ items: DesktopMemoryDto[] }>("/api/desktop/v1/memories"),
+  /** UXFIX-T（#428）：含已撤回条目，供设置里的「已撤回」分组 */
+  desktopMemoriesListWithRevoked: () =>
+    request<{ items: DesktopMemoryDto[] }>("/api/desktop/v1/memories?include_revoked=1"),
   desktopMemoryGet: (id: string) =>
     request<DesktopMemoryDto>(`/api/desktop/v1/memories/${encodeURIComponent(id)}`),
   desktopMemoryPatch: (id: string, body: { title?: string; body?: string; expires?: string }) =>
@@ -878,7 +881,7 @@ export const api = {
   desktopMemoryRestore: (id: string) =>
     request<DesktopMemoryDto>(
       `/api/desktop/v1/memories/${encodeURIComponent(id)}/restore`,
-      { method: 'POST', body: JSON.stringify({}) },
+      { method: "POST", body: JSON.stringify({}) },
     ),
   desktopMemoryDelete: (id: string) =>
     request<{ ok: boolean; id: string; revoked: boolean }>(

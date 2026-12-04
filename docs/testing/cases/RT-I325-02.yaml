@@ -1,0 +1,25 @@
+{
+  "id": "RT-I325-02",
+  "feature": "agent-catalog",
+  "kind": "integration",
+  "group": "Agent 目录与握手检测（AG.1，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-I325-02",
+    "agent-catalog",
+    "探测 kind = not_installed 但体检能找到命令（in_service_path 命中）",
+    "生成诊断结论",
+    "规则 installed_need_recheck：标题「已安装，但检测时没找到」，给出重新检测/重启的明确下一步（不再显示\"没有命中已知规则\"）"
+  ],
+  "raw": "| RT-I325-02 | agent-catalog | 探测 kind = not_installed 但体检能找到命令（in_service_path 命中） | 生成诊断结论 | 规则 installed_need_recheck：标题「已安装，但检测时没找到」，给出重新检测/重启的明确下一步（不再显示\"没有命中已知规则\"） |",
+  "line": 282,
+  "map_ord": {
+    "agent-catalog": 11
+  }
+}

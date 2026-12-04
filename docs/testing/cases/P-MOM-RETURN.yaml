@@ -1,0 +1,19 @@
+{
+  "id": "P-MOM-RETURN",
+  "feature": "mom-workbench-prototype",
+  "kind": "browser-e2e",
+  "group": "MOM 三入口独立原型（非生产集成）",
+  "map": "none",
+  "header": [
+    "Case",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "P-MOM-RETURN",
+    "列表筛选后进入事项，再返回",
+    "原范围、维度、分组和滚动位置保留；不回到笼统首页"
+  ],
+  "raw": "| P-MOM-RETURN | 列表筛选后进入事项，再返回 | 原范围、维度、分组和滚动位置保留；不回到笼统首页 |",
+  "line": 232
+}

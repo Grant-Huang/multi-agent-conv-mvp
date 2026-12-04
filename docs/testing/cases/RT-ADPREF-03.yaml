@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADPREF-03",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADPREF-03",
+    "ai-desktop",
+    "已 PATCH 成功",
+    "再用过期 `expected_version` PATCH",
+    "**409** `version_conflict`；不覆盖已存配置"
+  ],
+  "raw": "| RT-ADPREF-03 | ai-desktop | 已 PATCH 成功 | 再用过期 `expected_version` PATCH | **409** `version_conflict`；不覆盖已存配置 |",
+  "line": 726,
+  "map_ord": {
+    "ai-desktop": 23
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "RT-GIT-03",
+  "feature": "git-evidence",
+  "kind": "integration",
+  "group": "Git 证据采集的索引隔离（实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-GIT-03",
+    "git-evidence",
+    "带空格路径的链接 worktree，并发兜底采集及快照",
+    "两次证据完整，真实索引不变"
+  ],
+  "raw": "| RT-GIT-03 | git-evidence | 带空格路径的链接 worktree，并发兜底采集及快照 | 两次证据完整，真实索引不变 |",
+  "line": 242,
+  "map_ord": {
+    "git-evidence": 2
+  }
+}

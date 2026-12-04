@@ -1,0 +1,10 @@
+{
+  "id": "RT-IDEN-01",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "服务端身份层（RT-IDEN，#397 P2/S1：身份层地基；契约 A7 上半 + B4）",
+  "map": "runtime",
+  "given": "test_fixtures=true，alice / bob / 无头分别请求同一证据的详情与列表",
+  "when": "`GET /api/desktop/v1/evidence/{id}`、`GET /api/desktop/v1/tasks/{id}/evidence`（带/不带 `x-desktop-principal`）",
+  "then": "夹具头逐头解析：alice 200 且回显 alice；bob 无授权 403 / 空列表且回显 bob；无头按本机默认身份（local，有授权）200。基线补录：行为与 S1 落地前一致"
+}

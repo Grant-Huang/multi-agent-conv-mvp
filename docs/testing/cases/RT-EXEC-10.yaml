@@ -1,0 +1,26 @@
+{
+  "id": "RT-EXEC-10",
+  "feature": "conversation-memory",
+  "kind": "integration",
+  "group": "执行路径会话资料完整块 conversation-memory S6-exec（2026-11-24 用户确认：完整块 / 独立开关+512 / 仅 general / 随任务持久；2026-11-26 场合表修订：执行、委派不带 L5 发现，`render_exec` 剔除 findings，路由线索不进任务上下文）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-EXEC-10",
+    "conversation-memory",
+    "多段正文 fact 记忆 + 待批任务，撤回后批准（#501 / R-20261127-H1）",
+    "查执行请求与 `tasks.exec_material`",
+    "不含正文任何一段与记忆 id（多段整体摘除；渲染折叠换行使条目=两行）"
+  ],
+  "raw": "| RT-EXEC-10 | conversation-memory | 多段正文 fact 记忆 + 待批任务，撤回后批准（#501 / R-20261127-H1） | 查执行请求与 `tasks.exec_material` | 不含正文任何一段与记忆 id（多段整体摘除；渲染折叠换行使条目=两行） |",
+  "line": 1195,
+  "map_ord": {
+    "conversation-memory": 58
+  }
+}

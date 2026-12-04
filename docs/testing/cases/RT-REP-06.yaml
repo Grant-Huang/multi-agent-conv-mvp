@@ -1,0 +1,26 @@
+{
+  "id": "RT-REP-06",
+  "feature": "reports",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-REP-06",
+    "reports",
+    "同 RT-REP-03，但检索命令全部失败",
+    "执行任务",
+    "Failed，错误含检索失败；不调用章节写作；工作区无报告文件"
+  ],
+  "raw": "| RT-REP-06 | reports | 同 RT-REP-03，但检索命令全部失败 | 执行任务 | Failed，错误含检索失败；不调用章节写作；工作区无报告文件 |",
+  "line": 64,
+  "map_ord": {
+    "reports": 5
+  }
+}

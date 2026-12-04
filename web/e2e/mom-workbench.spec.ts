@@ -79,7 +79,8 @@ test('E2E-WABIND: 三入口打开同一事项且世界隔离', async ({ page }) 
   await expect(detail.locator('code').first()).toHaveText('case-insert-a');
   await expect(detail).toContainText('资源缺口：机、料');
 
-  await page.getByRole('button', { name: '← 返回桌面', exact: true }).click();
+  // #415 图标化后「←」箭头为 SVG（不在 accessible name 内），按钮名=「返回桌面」
+  await page.getByRole('button', { name: '返回桌面', exact: true }).click();
   await expect(page.getByTestId('desktop-home')).toBeVisible();
   await page.getByTestId('ops-entry-workbench').click();
   await expect(page.getByTestId('mom-workbench')).toBeVisible();

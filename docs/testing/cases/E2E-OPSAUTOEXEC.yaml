@@ -1,0 +1,26 @@
+{
+  "id": "E2E-OPSAUTOEXEC",
+  "feature": "ops-desk",
+  "kind": "browser-e2e",
+  "group": "运营桌面与运营频道 D0/D1（用例草案，实现前定义）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-OPSAUTOEXEC",
+    "ops-desk",
+    "开启桥的实例，有待批准案例（INTENT-027，决定 2026-11-26-ops-approve-auto-execute）",
+    "桌面点「在频道中处理」→ 卡上点「批准」；全程不调用执行 API",
+    "卡变「核验中」并显示执行回执；引擎 stage=VERIFYING 且 actions 非空；桌面「待批准 0」，该事项行显示「核验中」"
+  ],
+  "raw": "| E2E-OPSAUTOEXEC | ops-desk | 开启桥的实例，有待批准案例（INTENT-027，决定 2026-11-26-ops-approve-auto-execute） | 桌面点「在频道中处理」→ 卡上点「批准」；全程不调用执行 API | 卡变「核验中」并显示执行回执；引擎 stage=VERIFYING 且 actions 非空；桌面「待批准 0」，该事项行显示「核验中」 |",
+  "line": 814,
+  "map_ord": {
+    "ops-desk": 8
+  }
+}

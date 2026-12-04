@@ -1,0 +1,26 @@
+{
+  "id": "RT-MOM-05",
+  "feature": "mom",
+  "kind": "integration",
+  "group": "每日审查修复验收（实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-MOM-05",
+    "mom",
+    "有运行子任务的案例被阻断",
+    "推进至租约到期",
+    "子任务 TIMED_OUT，不占用运行名额"
+  ],
+  "raw": "| RT-MOM-05 | mom | 有运行子任务的案例被阻断 | 推进至租约到期 | 子任务 TIMED_OUT，不占用运行名额 |",
+  "line": 108,
+  "map_ord": {
+    "mom": 4
+  }
+}

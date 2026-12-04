@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADLINK-02",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADLINK-02",
+    "ai-desktop",
+    "已成功建链",
+    "同操作 ID、改 `conversation_id` 再 POST",
+    "**409** `operation_conflict`；原 link 不变"
+  ],
+  "raw": "| RT-ADLINK-02 | ai-desktop | 已成功建链 | 同操作 ID、改 `conversation_id` 再 POST | **409** `operation_conflict`；原 link 不变 |",
+  "line": 721,
+  "map_ord": {
+    "ai-desktop": 18
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "RT-FT-16",
+  "feature": "front-thinking",
+  "kind": "integration",
+  "group": "FT.5 类别拆成两个是/否问题（实现前定义，2026-11-18）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-FT-16",
+    "front-thinking",
+    "route_class_questions = true，不改思考设置（开思考）",
+    "请求不带 enable_thinking，schema 同样是两个是/否问题（开关与思考无关）"
+  ],
+  "raw": "| RT-FT-16 | front-thinking | route_class_questions = true，不改思考设置（开思考） | 请求不带 enable_thinking，schema 同样是两个是/否问题（开关与思考无关） |",
+  "line": 312,
+  "map_ord": {
+    "front-thinking": 15
+  }
+}

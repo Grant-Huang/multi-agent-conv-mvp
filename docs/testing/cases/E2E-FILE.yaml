@@ -1,0 +1,26 @@
+{
+  "id": "E2E-FILE",
+  "feature": "tasks",
+  "kind": "browser-e2e",
+  "group": "浏览器验收用例（实现前定义）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-FILE",
+    "tasks",
+    "可用 General/Reviewer、临时目录",
+    "要求写报告，在 UI 查看完成并下载",
+    "task COMPLETED、review pass、下载内容与 artifact 一致，磁盘文件实际写入"
+  ],
+  "raw": "| E2E-FILE | tasks | 可用 General/Reviewer、临时目录 | 要求写报告，在 UI 查看完成并下载 | task COMPLETED、review pass、下载内容与 artifact 一致，磁盘文件实际写入 |",
+  "line": 8,
+  "map_ord": {
+    "tasks": 0
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "RT-GIT-04",
+  "feature": "git-evidence",
+  "kind": "integration",
+  "group": "Git 证据采集的索引隔离（实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-GIT-04",
+    "git-evidence",
+    "Git 索引损坏，采集失败",
+    "明确报告证据不可用，不改变原索引，不伪报无改动"
+  ],
+  "raw": "| RT-GIT-04 | git-evidence | Git 索引损坏，采集失败 | 明确报告证据不可用，不改变原索引，不伪报无改动 |",
+  "line": 243,
+  "map_ord": {
+    "git-evidence": 3
+  }
+}

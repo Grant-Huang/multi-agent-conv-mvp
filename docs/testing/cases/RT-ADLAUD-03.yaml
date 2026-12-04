@@ -1,0 +1,25 @@
+{
+  "id": "RT-ADLAUD-03",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop T-99 关联审计上云（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADLAUD-03",
+    "ai-desktop",
+    "harness",
+    "`POST` 带 `action:\"其他值\"`",
+    "**400** `invalid_request`（action 仅 link/revoke）"
+  ],
+  "raw": "| RT-ADLAUD-03 | ai-desktop | harness | `POST` 带 `action:\"其他值\"` | **400** `invalid_request`（action 仅 link/revoke） |",
+  "line": 754,
+  "map_ord": {
+    "ai-desktop": 52
+  }
+}

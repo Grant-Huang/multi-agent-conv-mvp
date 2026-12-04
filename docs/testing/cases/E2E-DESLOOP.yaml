@@ -1,0 +1,26 @@
+{
+  "id": "E2E-DESLOOP",
+  "feature": "world-adapter",
+  "kind": "browser-e2e",
+  "group": "World Adapter / DES 实验与运营（M0；DES-UI 已冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-DESLOOP",
+    "world-adapter",
+    "Mock 双角色就绪（实验员 + 运营员）",
+    "实验员启动正式运行 → 运营员批准维修 → 实验员推进 → 运营员看核验证据",
+    "Mock 下业务路径闭环；两端关联同一执行；标准答案仅审核可见（物理断言随 M2）"
+  ],
+  "raw": "| E2E-DESLOOP | world-adapter | Mock 双角色就绪（实验员 + 运营员） | 实验员启动正式运行 → 运营员批准维修 → 实验员推进 → 运营员看核验证据 | Mock 下业务路径闭环；两端关联同一执行；标准答案仅审核可见（物理断言随 M2） |",
+  "line": 973,
+  "map_ord": {
+    "world-adapter": 5
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "RT-DES-15",
+  "feature": "mom-des",
+  "kind": "simulation",
+  "group": "MOM 车间 DES 阶段④：审核层与批量实验（实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DES-15",
+    "mom-des",
+    "P0 固定剧本，seed 1–100，AI-Native 与传统两种策略",
+    "运行两次批量实验并导出 CSV",
+    "两次结果完全相同；每个 seed 两种策略各一行，共 200 行；CSV 有表头和 200 行数据；传统策略的平均决策耗时大于 AI-Native"
+  ],
+  "raw": "| RT-DES-15 | mom-des | P0 固定剧本，seed 1–100，AI-Native 与传统两种策略 | 运行两次批量实验并导出 CSV | 两次结果完全相同；每个 seed 两种策略各一行，共 200 行；CSV 有表头和 200 行数据；传统策略的平均决策耗时大于 AI-Native |",
+  "line": 502,
+  "map_ord": {
+    "mom-des": 14
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "E2E-FAILCARD",
+  "feature": "tasks",
+  "kind": "browser-e2e",
+  "group": "浏览器验收用例（实现前定义）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-FAILCARD",
+    "tasks",
+    "受控模型对该任务返回 500，General 出错",
+    "发送后等任务 FAILED，展开走马灯历史",
+    "收起行显示失败原因；历史从旧到新、无编号列表；末尾即失败原因；不再有单独错误段和“失败”状态行"
+  ],
+  "raw": "| E2E-FAILCARD | tasks | 受控模型对该任务返回 500，General 出错 | 发送后等任务 FAILED，展开走马灯历史 | 收起行显示失败原因；历史从旧到新、无编号列表；末尾即失败原因；不再有单独错误段和“失败”状态行 |",
+  "line": 14,
+  "map_ord": {
+    "tasks": 2
+  }
+}

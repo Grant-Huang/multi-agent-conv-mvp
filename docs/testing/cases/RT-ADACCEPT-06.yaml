@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADACCEPT-06",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADACCEPT-06",
+    "ai-desktop",
+    "两会话、8 个同步并发线程",
+    "同操作键提交相同/不同载荷",
+    "仅一个 Created；同载荷 Replay、异载荷 Conflict；总用户消息一条"
+  ],
+  "raw": "| RT-ADACCEPT-06 | ai-desktop | 两会话、8 个同步并发线程 | 同操作键提交相同/不同载荷 | 仅一个 Created；同载荷 Replay、异载荷 Conflict；总用户消息一条 |",
+  "line": 712,
+  "map_ord": {
+    "ai-desktop": 5
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGCFG-02",
+  "feature": "agent-config",
+  "kind": "integration",
+  "group": "托管配置、热注册与撤销（AG.2，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGCFG-02",
+    "agent-config",
+    "两个 coding agent m1、m2（config.toml 没写执行组）；提议把 coding 默认设为 m2 并确认",
+    "新的 coding 分配得到 m2"
+  ],
+  "raw": "| RT-AGCFG-02 | agent-config | 两个 coding agent m1、m2（config.toml 没写执行组）；提议把 coding 默认设为 m2 并确认 | 新的 coding 分配得到 m2 |",
+  "line": 332,
+  "map_ord": {
+    "agent-config": 1
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "E2E-ADLAYOUT",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-ADLAYOUT",
+    "ai-desktop",
+    "已从首页打开 SMT-03 工作区",
+    "S2→S3→S2；刷新页面",
+    "仍在同一 Task；布局偏好恢复为离开前的 S2 或 S3；执行区展开状态可观察"
+  ],
+  "raw": "| E2E-ADLAYOUT | ai-desktop | 已从首页打开 SMT-03 工作区 | S2→S3→S2；刷新页面 | 仍在同一 Task；布局偏好恢复为离开前的 S2 或 S3；执行区展开状态可观察 |",
+  "line": 650,
+  "map_ord": {
+    "ai-desktop": 1
+  }
+}

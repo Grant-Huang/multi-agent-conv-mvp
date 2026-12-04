@@ -1,0 +1,26 @@
+{
+  "id": "RT-DESC-04",
+  "feature": "des-factory",
+  "kind": "simulation",
+  "group": "模拟工厂连接器（阶段⑤a-2）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DESC-04",
+    "des-factory",
+    "命令不存在；或模拟工厂运行中进程被杀",
+    "启动连接器；推进",
+    "启动在超时内报 `E_DES_UNAVAILABLE`；进程退出后推进报 `E_DES_UNAVAILABLE`，引擎时钟与案例数不变（不静默推进、不写假观测），引擎中也没有进程内仿真可以回退（`des_factory_view` 报错）"
+  ],
+  "raw": "| RT-DESC-04 | des-factory | 命令不存在；或模拟工厂运行中进程被杀 | 启动连接器；推进 | 启动在超时内报 `E_DES_UNAVAILABLE`；进程退出后推进报 `E_DES_UNAVAILABLE`，引擎时钟与案例数不变（不静默推进、不写假观测），引擎中也没有进程内仿真可以回退（`des_factory_view` 报错） |",
+  "line": 608,
+  "map_ord": {
+    "des-factory": 18
+  }
+}

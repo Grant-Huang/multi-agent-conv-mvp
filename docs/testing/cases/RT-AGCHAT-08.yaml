@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGCHAT-08",
+  "feature": "agent-chat",
+  "kind": "integration",
+  "group": "对话里管理助手（AG.4，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGCHAT-08",
+    "agent-chat",
+    "旧数据库的 messages 表没有 card_json 列",
+    "打开时自动补列，可重复打开；旧消息可读，卡片为空"
+  ],
+  "raw": "| RT-AGCHAT-08 | agent-chat | 旧数据库的 messages 表没有 card_json 列 | 打开时自动补列，可重复打开；旧消息可读，卡片为空 |",
+  "line": 373,
+  "map_ord": {
+    "agent-chat": 7
+  }
+}

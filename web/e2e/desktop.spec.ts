@@ -307,6 +307,27 @@ test('E2E-ADMEMW: 记忆纠错与撤回', async ({ page, request }) => {
   await expect(page.getByTestId('workspace-input')).toHaveValue('纠错时应保留的草稿');
 });
 
+test('E2E-ADMEMR: 已撤回记忆可在分组中恢复', async ({ page, request }) => {
+  const reset = await request.post('/api/desktop/v1/memories/fixture/reset', { data: {} });
+  expect(reset.ok()).toBeTruthy();
+
+  await page.goto('/');
+  await page.getByTestId('card-smt-03').click();
+  await page.getByTestId('workspace-open-settings').click();
+  await page.getByTestId('profile-open-memory').click();
+  await page.getByTestId('memory-item-mem-1').click();
+  await page.getByTestId('memory-withdraw').click();
+  await page.getByTestId('memory-withdraw-confirm-yes').click();
+
+  await expect(page.getByTestId('memory-list')).toBeVisible();
+  await expect(page.getByTestId('memory-item-mem-1')).toHaveCount(0);
+  await expect(page.getByTestId('memory-revoked-item-mem-1')).toBeVisible();
+
+  await page.getByTestId('memory-restore-mem-1').click();
+  await expect(page.getByTestId('memory-item-mem-1')).toBeVisible();
+  await expect(page.getByTestId('memory-revoked-item-mem-1')).toHaveCount(0);
+});
+
 // UX-08-I6（CH-G2，INTENT-2026-031 客户端部分）：撤回需确认；详情显示类型与确认状态（中文）；
 // 有效期可编辑（详情与列表显示新值）。撤销恢复与已撤回记录需服务端支持，另出方案（见 #353 评论）。
 test('E2E-UX08-I6: 撤回需确认；详情显示类型与确认状态；有效期可编辑', async ({ page, request }) => {

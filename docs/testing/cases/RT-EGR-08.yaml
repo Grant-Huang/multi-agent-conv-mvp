@@ -1,0 +1,26 @@
+{
+  "id": "RT-EGR-08",
+  "feature": "egress",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-EGR-08",
+    "egress",
+    "enforce，cloud 后端已绑定 cloud-llm",
+    "外发两条消息（含客户名）；再外发含凭证的消息",
+    "发出的消息已脱敏、角色不变；返回 Token→原值映射，restore 使用 local_ui；含凭证时返回 EgressBlocked"
+  ],
+  "raw": "| RT-EGR-08 | egress | enforce，cloud 后端已绑定 cloud-llm | 外发两条消息（含客户名）；再外发含凭证的消息 | 发出的消息已脱敏、角色不变；返回 Token→原值映射，restore 使用 local_ui；含凭证时返回 EgressBlocked |",
+  "line": 75,
+  "map_ord": {
+    "egress": 7
+  }
+}

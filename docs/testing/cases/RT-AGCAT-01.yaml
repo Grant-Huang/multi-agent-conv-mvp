@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGCAT-01",
+  "feature": "agent-catalog",
+  "kind": "integration",
+  "group": "Agent 目录与握手检测（AG.1，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGCAT-01",
+    "agent-catalog",
+    "PATH 隔离：claude-agent-acp 已安装且自动发现开启；codex-acp 未安装",
+    "目录含全部 7 个预设；claude 为 registered 并带连接状态；codex-acp 为 not_installed"
+  ],
+  "raw": "| RT-AGCAT-01 | agent-catalog | PATH 隔离：claude-agent-acp 已安装且自动发现开启；codex-acp 未安装 | 目录含全部 7 个预设；claude 为 registered 并带连接状态；codex-acp 为 not_installed |",
+  "line": 271,
+  "map_ord": {
+    "agent-catalog": 0
+  }
+}

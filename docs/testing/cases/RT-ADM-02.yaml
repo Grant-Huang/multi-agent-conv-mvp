@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADM-02",
+  "feature": "admission",
+  "kind": "integration",
+  "group": "Agent 准入与持续信任（E3 第 1 步：协议核心与持久化，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADM-02",
+    "admission",
+    "S3 给出完整度、对话质量、测试三项分数",
+    "S4 打分",
+    "默认权重 30/20/50 计算 0–100 总分；≥60 推荐 Member、≥80 推荐 Trusted；推荐等级不超过申请等级；权重可配置"
+  ],
+  "raw": "| RT-ADM-02 | admission | S3 给出完整度、对话质量、测试三项分数 | S4 打分 | 默认权重 30/20/50 计算 0–100 总分；≥60 推荐 Member、≥80 推荐 Trusted；推荐等级不超过申请等级；权重可配置 |",
+  "line": 172,
+  "map_ord": {
+    "admission": 1
+  }
+}

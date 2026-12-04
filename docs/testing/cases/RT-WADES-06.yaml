@@ -1,0 +1,26 @@
+{
+  "id": "RT-WADES-06",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M1 远程 DES 读取（断言已冻结；M1-1 Red）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WADES-06",
+    "world-adapter",
+    "已 step 发布一次",
+    "Observe；空 pending 再 commit",
+    "`as_of`/`objects.publish_seq` 与事件水位一致；无重复 `event_id`；空 commit 不抬水位"
+  ],
+  "raw": "| RT-WADES-06 | world-adapter | 已 step 发布一次 | Observe；空 pending 再 commit | `as_of`/`objects.publish_seq` 与事件水位一致；无重复 `event_id`；空 commit 不抬水位 |",
+  "line": 1017,
+  "map_ord": {
+    "world-adapter": 14
+  }
+}

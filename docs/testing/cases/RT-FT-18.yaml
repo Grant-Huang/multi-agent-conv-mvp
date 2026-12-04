@@ -1,0 +1,24 @@
+{
+  "id": "RT-FT-18",
+  "feature": "front-thinking",
+  "kind": "integration",
+  "group": "FT.5b 类别由工具清单算出（实现前定义，2026-11-19）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-FT-18",
+    "front-thinking",
+    "route_class_from_tools = true；模型依次给 general 且（工具 [read_file]，L1）、（工具 []，L2）、（工具 [write_file]，L1）、（工具 []，L3）、（工具 [read_file, write_file]，L1）",
+    "类别依次为 L2、L1、L3、L3、L4"
+  ],
+  "raw": "| RT-FT-18 | front-thinking | route_class_from_tools = true；模型依次给 general 且（工具 [read_file]，L1）、（工具 []，L2）、（工具 [write_file]，L1）、（工具 []，L3）、（工具 [read_file, write_file]，L1） | 类别依次为 L2、L1、L3、L3、L4 |",
+  "line": 321,
+  "map_ord": {
+    "front-thinking": 17
+  }
+}

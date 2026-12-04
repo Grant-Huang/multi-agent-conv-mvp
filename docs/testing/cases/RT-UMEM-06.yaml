@@ -1,0 +1,26 @@
+{
+  "id": "RT-UMEM-06",
+  "feature": "conversation-memory",
+  "kind": "integration",
+  "group": "个人记忆生命周期与隔离 conversation-memory 5.2a（REQ-conversation-memory-02；2026-11-23 用户确认：POST 端点 + kind 补列 + 夹具头隔离口径）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-UMEM-06",
+    "conversation-memory",
+    "保存夹带可疑指令样式 / 敏感信息样式 / 正常内容的记忆各一（#346 片5，REQ-07 §7.3）",
+    "查保存响应、列表、详情",
+    "扫描只标注不阻断（201）；夹带指令样式标 `injection_risk`、敏感信息样式标 `sensitive_info`；正常条目 flags 为空；列表与详情同样带 flags（读时派生，不改库）"
+  ],
+  "raw": "| RT-UMEM-06 | conversation-memory | 保存夹带可疑指令样式 / 敏感信息样式 / 正常内容的记忆各一（#346 片5，REQ-07 §7.3） | 查保存响应、列表、详情 | 扫描只标注不阻断（201）；夹带指令样式标 `injection_risk`、敏感信息样式标 `sensitive_info`；正常条目 flags 为空；列表与详情同样带 flags（读时派生，不改库） |",
+  "line": 1099,
+  "map_ord": {
+    "conversation-memory": 16
+  }
+}

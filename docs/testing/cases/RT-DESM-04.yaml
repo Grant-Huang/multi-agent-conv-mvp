@@ -1,0 +1,26 @@
+{
+  "id": "RT-DESM-04",
+  "feature": "des-factory",
+  "kind": "integration",
+  "group": "审查修复 2026-11-19：R-20261119-M2、M13、M14",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DESM-04",
+    "des-factory",
+    "MCP 服务（stdio）已创建 DES-1（M2）",
+    "用 `start_minute = u64::MAX-10` 创建仿真；再读 DES-1 的设备状态",
+    "创建返回工具错误（`isError`），不是 -32603 内部错误；DES-1 的设备状态与之前相同（服务没有因锁中毒而永久不可用）"
+  ],
+  "raw": "| RT-DESM-04 | des-factory | MCP 服务（stdio）已创建 DES-1（M2） | 用 `start_minute = u64::MAX-10` 创建仿真；再读 DES-1 的设备状态 | 创建返回工具错误（`isError`），不是 -32603 内部错误；DES-1 的设备状态与之前相同（服务没有因锁中毒而永久不可用） |",
+  "line": 558,
+  "map_ord": {
+    "des-factory": 13
+  }
+}

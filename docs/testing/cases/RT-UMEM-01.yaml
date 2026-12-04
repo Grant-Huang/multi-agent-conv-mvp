@@ -1,0 +1,26 @@
+{
+  "id": "RT-UMEM-01",
+  "feature": "conversation-memory",
+  "kind": "integration",
+  "group": "个人记忆生命周期与隔离 conversation-memory 5.2a（REQ-conversation-memory-02；2026-11-23 用户确认：POST 端点 + kind 补列 + 夹具头隔离口径）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-UMEM-01",
+    "conversation-memory",
+    "无头（local）",
+    "`POST /memories`（title/body/expires/kind=fact）",
+    "**201**；`id` 以 `mem-` 开头；`kind=fact`；`source` 含「用户保存」；列表与详情可见"
+  ],
+  "raw": "| RT-UMEM-01 | conversation-memory | 无头（local） | `POST /memories`（title/body/expires/kind=fact） | **201**；`id` 以 `mem-` 开头；`kind=fact`；`source` 含「用户保存」；列表与详情可见 |",
+  "line": 1094,
+  "map_ord": {
+    "conversation-memory": 8
+  }
+}

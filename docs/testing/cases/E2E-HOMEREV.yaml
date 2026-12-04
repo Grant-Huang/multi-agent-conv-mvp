@@ -1,0 +1,30 @@
+{
+  "id": "E2E-HOMEREV",
+  "feature": [
+    "approval",
+    "ai-desktop"
+  ],
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-HOMEREV",
+    "ai-desktop / approval",
+    "桌面首页；受控模型「人工验收」→ needs_human+result",
+    "S1 委派 → 打开原会话 →「判定通过」",
+    "任务 COMPLETED；`GET .../messages` 有 `task_id` 绑定的助理 Composer 交付；任务 `result` 含产物或证据；刷新后再进发起会话仍可断言（GS3 通过；T1/S7）"
+  ],
+  "raw": "| E2E-HOMEREV | ai-desktop / approval | 桌面首页；受控模型「人工验收」→ needs_human+result | S1 委派 → 打开原会话 →「判定通过」 | 任务 COMPLETED；`GET .../messages` 有 `task_id` 绑定的助理 Composer 交付；任务 `result` 含产物或证据；刷新后再进发起会话仍可断言（GS3 通过；T1/S7） |",
+  "line": 684,
+  "map_ord": {
+    "approval": 3,
+    "ai-desktop": 32
+  }
+}

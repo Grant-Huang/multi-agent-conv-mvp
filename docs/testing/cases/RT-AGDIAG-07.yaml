@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGDIAG-07",
+  "feature": "agent-diagnose",
+  "kind": "integration",
+  "group": "助手排查：诊断包与请其他助手帮忙（AG.5 第 3、4 层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGDIAG-07",
+    "agent-diagnose",
+    "选一个已连通的助手当帮手，生成预览，再用同意凭证发送",
+    "预览返回完整待发内容、目的地说明和一次性凭证；帮手实际收到的内容与预览一字不差；不带凭证、凭证错误、凭证用过、凭证过期都被拒绝，且帮手没有被启动"
+  ],
+  "raw": "| RT-AGDIAG-07 | agent-diagnose | 选一个已连通的助手当帮手，生成预览，再用同意凭证发送 | 预览返回完整待发内容、目的地说明和一次性凭证；帮手实际收到的内容与预览一字不差；不带凭证、凭证错误、凭证用过、凭证过期都被拒绝，且帮手没有被启动 |",
+  "line": 404,
+  "map_ord": {
+    "agent-diagnose": 6
+  }
+}

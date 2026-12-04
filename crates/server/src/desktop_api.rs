@@ -17,11 +17,11 @@ use an_runtime::store::{
 };
 use an_runtime::Runtime;
 use axum::extract::{Path, Query, State};
-use axum::http::{HeaderMap, StatusCode};
+use axum::http::StatusCode;
 use axum::response::sse::{Event, KeepAlive, Sse};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{delete, get, post};
-use axum::{Json, Router};
+use axum::{Extension, Json, Router};
 use futures::stream::{self, StreamExt as FuturesStreamExt};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -117,6 +117,11 @@ pub fn routes(test_fixtures: bool) -> Router<AppState> {
             .route(
                 "/api/desktop/v1/memories/{id}/confirm",
                 post(confirm_memory),
+            )
+            // UXFIX-T（#428）：撤销恢复——已撤回的记忆重新变为活动
+            .route(
+                "/api/desktop/v1/memories/{id}/restore",
+                post(restore_memory),
             )
             .route(
                 "/api/desktop/v1/memories/{id}",
@@ -265,31 +270,13 @@ pub fn routes(test_fixtures: bool) -> Router<AppState> {
     }
 }
 
-pub(crate) fn principal_from(headers: &HeaderMap) -> String {
-    headers
-        .get("x-desktop-principal")
-        .and_then(|v| v.to_str().ok())
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .unwrap_or("alice")
-        .to_string()
-}
-
-/// conversation-memory 5.2a：记忆与回答注入的作用域（沿用 T-78 的 `local` 契约；
-/// 夹具头 `x-desktop-principal` 提供多用户测试口径，无头回退 `LOCAL_USER`）。
-pub(crate) fn principal_or_local(headers: &HeaderMap) -> String {
-    headers
-        .get("x-desktop-principal")
-        .and_then(|v| v.to_str().ok())
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .unwrap_or(an_runtime::session_materials::LOCAL_USER)
-        .to_string()
-}
+// 记忆/消息作用域与证据 ACL 的取身份收敛到 crate::identity（中间件统一解析），
+// 处理器从 extensions 取 Principal 后做端点兼容投影。
+use crate::identity::Principal;
 
 async fn create_request(
     State(rt): State<AppState>,
-    headers: HeaderMap,
+    Extension(principal): Extension<Principal>,
     Path(conversation_id): Path<String>,
     Json(body): Json<CreateRequestBody>,
 ) -> Response {
@@ -342,7 +329,7 @@ async fn create_request(
             // 后台继续分流；失败不影响已返回的 202 受理
             let text = rec.text.clone();
             let conv = rec.conversation_id.clone();
-            let user = principal_or_local(&headers);
+            let user = principal.memory_scope();
             let turn_rt = rt.clone();
             tokio::spawn(async move {
                 if let Err(e) = turn_rt
@@ -780,10 +767,10 @@ struct CreateMemoryBody {
 
 async fn create_memory(
     State(rt): State<AppState>,
-    headers: HeaderMap,
+    Extension(principal): Extension<Principal>,
     Json(body): Json<CreateMemoryBody>,
 ) -> Response {
-    let user = principal_or_local(&headers);
+    let user = principal.memory_scope();
     match rt.store.create_desktop_memory(
         &user,
         &body.title,
@@ -809,6 +796,7 @@ fn memory_json(m: &DesktopMemory) -> serde_json::Value {
         "expires": m.expires,
         "kind": m.kind,
         "confirmed": m.confirmed_at.is_some(),
+        "revoked": m.revoked,
         "flags": memory_flags(&m.title, &m.body),
     })
 }
@@ -851,10 +839,10 @@ fn memory_flags(title: &str, body: &str) -> Vec<&'static str> {
 /// conversation-memory 5.2b：确认（预览闸门）。幂等；未知 id 404。
 async fn confirm_memory(
     State(rt): State<AppState>,
-    headers: HeaderMap,
+    Extension(principal): Extension<Principal>,
     Path(id): Path<String>,
 ) -> Response {
-    let user = principal_or_local(&headers);
+    let user = principal.memory_scope();
     match rt.store.confirm_desktop_memory(&user, &id) {
         Ok(Some(m)) => (StatusCode::OK, Json(memory_json(&m))).into_response(),
         Ok(None) => (
@@ -880,23 +868,38 @@ fn memory_store_err(e: anyhow::Error) -> Response {
         .into_response()
 }
 
-async fn list_memories(State(rt): State<AppState>, headers: HeaderMap) -> Response {
-    let user = principal_or_local(&headers);
-    match rt.store.list_desktop_memories(&user) {
-        Ok(items) => {
-            let items: Vec<_> = items.iter().map(memory_json).collect();
-            (StatusCode::OK, Json(json!({ "items": items }))).into_response()
+async fn list_memories(
+    State(rt): State<AppState>,
+    Extension(principal): Extension<Principal>,
+    axum::extract::Query(q): axum::extract::Query<std::collections::HashMap<String, String>>,
+) -> Response {
+    let user = principal.memory_scope();
+    // UXFIX-T（#428）：include_revoked=1 时含已撤回条目（设置"已撤回"分组用）
+    if q.get("include_revoked").map(|v| v == "1").unwrap_or(false) {
+        match rt.store.list_desktop_memories_with_revoked(&user) {
+            Ok(items) => {
+                let items: Vec<_> = items.iter().map(memory_json).collect();
+                (StatusCode::OK, Json(json!({ "items": items }))).into_response()
+            }
+            Err(e) => memory_store_err(e),
         }
-        Err(e) => memory_store_err(e),
+    } else {
+        match rt.store.list_desktop_memories(&user) {
+            Ok(items) => {
+                let items: Vec<_> = items.iter().map(memory_json).collect();
+                (StatusCode::OK, Json(json!({ "items": items }))).into_response()
+            }
+            Err(e) => memory_store_err(e),
+        }
     }
 }
 
 async fn get_memory(
     State(rt): State<AppState>,
-    headers: HeaderMap,
+    Extension(principal): Extension<Principal>,
     Path(id): Path<String>,
 ) -> Response {
-    let user = principal_or_local(&headers);
+    let user = principal.memory_scope();
     match rt.store.get_desktop_memory(&user, &id) {
         Ok(Some(item)) if !item.revoked => {
             (StatusCode::OK, Json(memory_json(&item))).into_response()
@@ -925,11 +928,11 @@ async fn get_memory(
 
 async fn patch_memory(
     State(rt): State<AppState>,
-    headers: HeaderMap,
+    Extension(principal): Extension<Principal>,
     Path(id): Path<String>,
     Json(body): Json<PatchMemoryBody>,
 ) -> Response {
-    let user = principal_or_local(&headers);
+    let user = principal.memory_scope();
     // #499：expires 预校验——非法值 400 且库不变（与 create 口径一致）
     if let Some(v) = body.expires.as_deref() {
         if an_runtime::store::Store::validate_expires(v).is_err() {
@@ -972,10 +975,10 @@ async fn patch_memory(
 
 async fn delete_memory(
     State(rt): State<AppState>,
-    headers: HeaderMap,
+    Extension(principal): Extension<Principal>,
     Path(id): Path<String>,
 ) -> Response {
-    let user = principal_or_local(&headers);
+    let user = principal.memory_scope();
     match rt.store.revoke_desktop_memory(&user, &id) {
         Ok(Some(_)) => (
             StatusCode::OK,
@@ -995,8 +998,33 @@ async fn delete_memory(
     }
 }
 
-async fn reset_memories_fixture(State(rt): State<AppState>, headers: HeaderMap) -> Response {
-    let user = principal_or_local(&headers);
+/// UXFIX-T（#428）：撤销恢复——已撤回的记忆重新变为活动（revoked=0）。幂等。
+async fn restore_memory(
+    State(rt): State<AppState>,
+    Extension(principal): Extension<Principal>,
+    Path(id): Path<String>,
+) -> Response {
+    let user = principal.memory_scope();
+    match rt.store.restore_desktop_memory(&user, &id) {
+        Ok(Some(m)) => (StatusCode::OK, Json(memory_json(&m))).into_response(),
+        Ok(None) => (
+            StatusCode::NOT_FOUND,
+            Json(json!({
+                "code": "not_found",
+                "message": "记忆条目不存在",
+                "retryable": false
+            })),
+        )
+            .into_response(),
+        Err(e) => memory_store_err(e),
+    }
+}
+
+async fn reset_memories_fixture(
+    State(rt): State<AppState>,
+    Extension(principal): Extension<Principal>,
+) -> Response {
+    let user = principal.memory_scope();
     match rt.store.reset_desktop_memories(&user) {
         Ok(()) => (StatusCode::OK, Json(json!({ "ok": true, "reset": true }))).into_response(),
         Err(e) => memory_store_err(e),
@@ -1019,7 +1047,6 @@ struct HistorySearchQuery {
 async fn search_history_api(
     State(rt): State<AppState>,
     Query(q): Query<HistorySearchQuery>,
-    _headers: HeaderMap,
 ) -> Response {
     let query = q.q.as_deref().unwrap_or("").trim().to_string();
     if query.is_empty() {
@@ -1061,11 +1088,7 @@ async fn search_history_api(
 
 /// 本人删除个人会话消息：真删除（REQ-05），删除后不再进入检索与引用。
 /// 任务、审批相关记录不在删除面（保留原件供审计）。
-async fn delete_message_api(
-    State(rt): State<AppState>,
-    Path(id): Path<String>,
-    _headers: HeaderMap,
-) -> Response {
+async fn delete_message_api(State(rt): State<AppState>, Path(id): Path<String>) -> Response {
     match rt.store.delete_message(&id) {
         Ok(true) => (StatusCode::OK, Json(json!({ "deleted": true }))).into_response(),
         Ok(false) => (
@@ -1085,10 +1108,10 @@ async fn delete_message_api(
 /// 回答（注入轮次留痕；含已撤回记忆）。未知记忆 404。
 async fn memory_impact_api(
     State(rt): State<AppState>,
-    headers: HeaderMap,
+    Extension(principal): Extension<Principal>,
     Path(id): Path<String>,
 ) -> Response {
-    let user = principal_or_local(&headers);
+    let user = principal.memory_scope();
     match rt.store.desktop_memory_impact(&user, &id) {
         Ok((true, hits)) => {
             let items: Vec<serde_json::Value> = hits
@@ -1764,9 +1787,12 @@ async fn create_link_audit(
         Err(e) => drafts_internal_err(e),
     }
 }
-async fn list_assistant_messages(State(rt): State<AppState>, headers: HeaderMap) -> Response {
+async fn list_assistant_messages(
+    State(rt): State<AppState>,
+    Extension(principal): Extension<Principal>,
+) -> Response {
     // M4（#361）：已读状态按调用者隔离；夹具头 x-desktop-principal 提供多用户测试口径，无头回退 local
-    let user = principal_or_local(&headers);
+    let user = principal.memory_scope();
     match rt.store.list_desktop_assistant_messages(&user) {
         Ok(rows) => {
             let items: Vec<_> = rows
@@ -1800,8 +1826,11 @@ fn assistant_internal_err(e: anyhow::Error) -> Response {
         .into_response()
 }
 
-async fn get_assistant_reads(State(rt): State<AppState>, headers: HeaderMap) -> Response {
-    let user = principal_or_local(&headers);
+async fn get_assistant_reads(
+    State(rt): State<AppState>,
+    Extension(principal): Extension<Principal>,
+) -> Response {
+    let user = principal.memory_scope();
     match rt.store.list_desktop_assistant_read_ids(&user) {
         Ok(mut read_ids) => {
             read_ids.sort();
@@ -1813,10 +1842,10 @@ async fn get_assistant_reads(State(rt): State<AppState>, headers: HeaderMap) -> 
 
 async fn mark_assistant_reads(
     State(rt): State<AppState>,
-    headers: HeaderMap,
+    Extension(principal): Extension<Principal>,
     Json(body): Json<MarkAssistantReadBody>,
 ) -> Response {
-    let user = principal_or_local(&headers);
+    let user = principal.memory_scope();
     let ids: Vec<String> = body
         .message_ids
         .into_iter()
@@ -1847,8 +1876,11 @@ async fn mark_assistant_reads(
     }
 }
 
-async fn reset_assistant_read_fixture(State(rt): State<AppState>, headers: HeaderMap) -> Response {
-    let user = principal_or_local(&headers);
+async fn reset_assistant_read_fixture(
+    State(rt): State<AppState>,
+    Extension(principal): Extension<Principal>,
+) -> Response {
+    let user = principal.memory_scope();
     match rt.store.reset_desktop_assistant_reads(&user) {
         Ok(()) => (StatusCode::OK, Json(json!({ "ok": true, "reset": true }))).into_response(),
         Err(e) => assistant_internal_err(e),
@@ -1873,9 +1905,9 @@ struct RevokeEvidenceBody {
 async fn list_evidence(
     State(rt): State<AppState>,
     Path(task_id): Path<String>,
-    headers: HeaderMap,
+    Extension(principal): Extension<Principal>,
 ) -> Response {
-    let principal = principal_from(&headers);
+    let principal = principal.acl_principal();
     match rt.store.list_desktop_evidence_for(&task_id, &principal) {
         Ok(items) => (
             StatusCode::OK,
@@ -1894,9 +1926,9 @@ async fn get_evidence(
     State(rt): State<AppState>,
     Path(id): Path<String>,
     Query(q): Query<EvidenceViewQuery>,
-    headers: HeaderMap,
+    Extension(principal): Extension<Principal>,
 ) -> Response {
-    let principal = principal_from(&headers);
+    let principal = principal.acl_principal();
     let view = q.view.as_deref().unwrap_or("summary");
     match rt.store.get_desktop_evidence_for(&id, &principal, view) {
         Ok(DesktopEvidenceAccess::Allowed(ev)) => (
@@ -1940,9 +1972,9 @@ async fn get_evidence(
 async fn search_evidence(
     State(rt): State<AppState>,
     Query(q): Query<EvidenceSearchQuery>,
-    headers: HeaderMap,
+    Extension(principal): Extension<Principal>,
 ) -> Response {
-    let principal = principal_from(&headers);
+    let principal = principal.acl_principal();
     match rt
         .store
         .search_desktop_evidence_for(&principal, q.q.as_deref().unwrap_or(""))

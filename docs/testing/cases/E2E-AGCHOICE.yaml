@@ -1,0 +1,24 @@
+{
+  "id": "E2E-AGCHOICE",
+  "feature": "agent-ui",
+  "kind": "browser-e2e",
+  "group": "对话里管理助手（AG.4，实现前定义）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-AGCHOICE",
+    "agent-ui",
+    "对话里说\"帮我接个写代码的助手\"",
+    "对话里出现选择卡 → 点选一个 → 对话里出现确认卡"
+  ],
+  "raw": "| E2E-AGCHOICE | agent-ui | 对话里说\"帮我接个写代码的助手\" | 对话里出现选择卡 → 点选一个 → 对话里出现确认卡 |",
+  "line": 382,
+  "map_ord": {
+    "agent-ui": 8
+  }
+}

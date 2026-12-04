@@ -1,0 +1,26 @@
+{
+  "id": "RT-WA-02",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M0-1 服务端 Mock HTTP 合同（`crates/server/tests/mom_world_mock.rs`）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WA-02",
+    "world-adapter",
+    "已有配置版本与 `start_key`",
+    "两次「启动正式运行」同键同载荷；另有一次试跑",
+    "两次返回同一 `official_run_id`；试跑 ID ≠ 正式 ID；正式运行 `delivery_count=1` 且有 `case_id`"
+  ],
+  "raw": "| RT-WA-02 | world-adapter | 已有配置版本与 `start_key` | 两次「启动正式运行」同键同载荷；另有一次试跑 | 两次返回同一 `official_run_id`；试跑 ID ≠ 正式 ID；正式运行 `delivery_count=1` 且有 `case_id` |",
+  "line": 991,
+  "map_ord": {
+    "world-adapter": 1
+  }
+}

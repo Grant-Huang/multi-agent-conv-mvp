@@ -1,0 +1,24 @@
+{
+  "id": "E2E-AGDISABLE",
+  "feature": "agent-ui",
+  "kind": "browser-e2e",
+  "group": "助手页签与卡片（AG.3，实现前定义）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-AGDISABLE",
+    "agent-ui",
+    "再次接入 Claude Code 后停用它，然后在对话里要求改代码",
+    "确认卡警告\"写代码\"类任务将没有执行者；之后对话中的回复是大白话，错误码只在末尾括号里"
+  ],
+  "raw": "| E2E-AGDISABLE | agent-ui | 再次接入 Claude Code 后停用它，然后在对话里要求改代码 | 确认卡警告\"写代码\"类任务将没有执行者；之后对话中的回复是大白话，错误码只在末尾括号里 |",
+  "line": 358,
+  "map_ord": {
+    "agent-ui": 6
+  }
+}

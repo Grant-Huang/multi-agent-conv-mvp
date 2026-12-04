@@ -1,0 +1,23 @@
+{
+  "id": "HTTP-DES-05",
+  "feature": "mom-des",
+  "kind": "integration",
+  "group": "审查修复 2026-11-18：R-20261118-H2、M1、L1",
+  "map": "none",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "HTTP-DES-05",
+    "mom-des",
+    "只有一个异步工作线程的服务，配置了脚本审核替身，P0 DES 案例",
+    "先在没有 AI 审核时 POST 同意；再让另一线程持引擎锁 2 秒，同时 POST AI 审核，并在请求期间每 50 ms 打一次心跳",
+    "同意返回 400。心跳的最大间隔小于 1 秒（处理函数不在异步工作线程上同步等锁）；AI 审核最终返回 200，状态 completed"
+  ],
+  "raw": "| HTTP-DES-05 | mom-des | 只有一个异步工作线程的服务，配置了脚本审核替身，P0 DES 案例 | 先在没有 AI 审核时 POST 同意；再让另一线程持引擎锁 2 秒，同时 POST AI 审核，并在请求期间每 50 ms 打一次心跳 | 同意返回 400。心跳的最大间隔小于 1 秒（处理函数不在异步工作线程上同步等锁）；AI 审核最终返回 200，状态 completed |",
+  "line": 543
+}

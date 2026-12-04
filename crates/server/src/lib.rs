@@ -23,6 +23,7 @@
 pub mod admission_api;
 pub mod desktop_api;
 pub mod host_guard;
+pub mod identity;
 pub mod introspection_api;
 pub mod mom;
 pub mod mom_des_connector;
@@ -40,12 +41,13 @@ use std::time::Duration;
 
 use an_core::{Conversation, TaskEvent, TaskRecord};
 use an_runtime::Runtime;
-use axum::extract::{Path, Query, State};
+use axum::extract::{Path, Query, Request, State};
 use axum::http::StatusCode;
+use axum::middleware::{self, Next};
 use axum::response::sse::{Event, KeepAlive, Sse};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
-use axum::{Json, Router};
+use axum::{Extension, Json, Router};
 use futures::Stream;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -77,6 +79,9 @@ type ApiResult<T> = Result<Json<T>, AppError>;
 
 /// 构建 API 路由
 pub fn api(rt: AppState) -> Router {
+    // 身份层（#397 P2/S1）：全路由统一解析身份并注入 extensions；
+    // 夹具头仅在 test_fixtures 开启时生效，生产模式不采信（identity 模块注释）。
+    let test_fixtures = rt.config.desktop.test_fixtures;
     Router::new()
         .route("/api/health", get(health))
         .route("/api/agents", get(agents))
@@ -119,6 +124,9 @@ pub fn api(rt: AppState) -> Router {
         .merge(admission_api::routes())
         .merge(introspection_api::routes())
         .merge(desktop_api::routes(rt.config.desktop.test_fixtures))
+        .layer(middleware::from_fn(move |req: Request, next: Next| {
+            identity::inject(req, next, test_fixtures)
+        }))
         .with_state(rt)
 }
 
@@ -387,7 +395,7 @@ struct SendMessage {
 
 async fn send_message(
     State(rt): State<AppState>,
-    headers: axum::http::HeaderMap,
+    Extension(principal): Extension<identity::Principal>,
     Path(id): Path<String>,
     Json(body): Json<SendMessage>,
 ) -> ApiResult<an_runtime::conversation::TurnOutcome> {
@@ -401,7 +409,7 @@ async fn send_message(
     // 请求被丢弃时回合也会中途终止（LLM 调用被断开，助手消息不落库）。
     // 独立任务不受请求生命周期影响，回合会照常完成；请求还连着时仍同步返回结果。
     let text = body.text.trim().to_string();
-    let user = desktop_api::principal_or_local(&headers);
+    let user = principal.memory_scope();
     let turn_rt = rt.clone();
     let turn = tokio::spawn(async move {
         turn_rt

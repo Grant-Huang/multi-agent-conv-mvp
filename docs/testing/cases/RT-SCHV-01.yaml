@@ -1,0 +1,25 @@
+{
+  "id": "RT-SCHV-01",
+  "feature": "http-host",
+  "kind": "integration",
+  "group": "R-20261113-L1 11-15 预审回归（实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-SCHV-01",
+    "runtime-store",
+    "全新库",
+    "`Store::open`",
+    "版本戳写为当前 `SCHEMA_VERSION`；`newer_schema_version()` 为空"
+  ],
+  "raw": "| RT-SCHV-01 | runtime-store | 全新库 | `Store::open` | 版本戳写为当前 `SCHEMA_VERSION`；`newer_schema_version()` 为空 |",
+  "line": 437,
+  "map_ord": {
+    "http-host": 8
+  }
+}

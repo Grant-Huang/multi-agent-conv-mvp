@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADACCEPT-08",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADACCEPT-08",
+    "ai-desktop",
+    "真实 HTTP 已受理",
+    "改会话/scope/task_id，再同载荷重试",
+    "异载荷 409 且不泄露正文；同载荷 202 重放；不重复写消息"
+  ],
+  "raw": "| RT-ADACCEPT-08 | ai-desktop | 真实 HTTP 已受理 | 改会话/scope/task_id，再同载荷重试 | 异载荷 409 且不泄露正文；同载荷 202 重放；不重复写消息 |",
+  "line": 714,
+  "map_ord": {
+    "ai-desktop": 7
+  }
+}

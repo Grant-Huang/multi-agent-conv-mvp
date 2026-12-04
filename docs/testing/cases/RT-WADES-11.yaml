@@ -1,0 +1,26 @@
+{
+  "id": "RT-WADES-11",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M2 远程 DES 动作（断言已冻结；M2-1 Red）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WADES-11",
+    "world-adapter",
+    "案例取消且仍有未发缓冲；另有已发子动作",
+    "取消后冲刷；迟到回执到达",
+    "未发不发送；迟到回执只更新证据，案例终态保留（非重新打开执行）"
+  ],
+  "raw": "| RT-WADES-11 | world-adapter | 案例取消且仍有未发缓冲；另有已发子动作 | 取消后冲刷；迟到回执到达 | 未发不发送；迟到回执只更新证据，案例终态保留（非重新打开执行） |",
+  "line": 1036,
+  "map_ord": {
+    "world-adapter": 19
+  }
+}

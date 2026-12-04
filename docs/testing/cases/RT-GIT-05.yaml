@@ -1,0 +1,24 @@
+{
+  "id": "RT-GIT-05",
+  "feature": "git-evidence",
+  "kind": "integration",
+  "group": "Git 证据采集的索引隔离（实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-GIT-05",
+    "git-evidence",
+    "快照的 Git clean filter 正在运行时取消采集",
+    "有界终止本次进程组、回收私有索引目录；真实索引不变"
+  ],
+  "raw": "| RT-GIT-05 | git-evidence | 快照的 Git clean filter 正在运行时取消采集 | 有界终止本次进程组、回收私有索引目录；真实索引不变 |",
+  "line": 244,
+  "map_ord": {
+    "git-evidence": 4
+  }
+}

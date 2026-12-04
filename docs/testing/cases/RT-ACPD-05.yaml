@@ -1,0 +1,24 @@
+{
+  "id": "RT-ACPD-05",
+  "feature": "acp-discovery",
+  "kind": "integration",
+  "group": "ACP 自动发现预设（AG.0，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ACPD-05",
+    "acp-discovery",
+    "读取预设清单；PATH 同时有 opencode 和 claude-agent-acp",
+    "前三个预设仍是 opencode、hermes、pi，命令与参数不变，新预设排在其后；opencode 与 claude 都被注册"
+  ],
+  "raw": "| RT-ACPD-05 | acp-discovery | 读取预设清单；PATH 同时有 opencode 和 claude-agent-acp | 前三个预设仍是 opencode、hermes、pi，命令与参数不变，新预设排在其后；opencode 与 claude 都被注册 |",
+  "line": 263,
+  "map_ord": {
+    "acp-discovery": 4
+  }
+}

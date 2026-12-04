@@ -1,0 +1,21 @@
+{
+  "id": "PY-DLP-H1",
+  "feature": "tools-evals",
+  "kind": "unit",
+  "group": "R-20261118-H1 嵌套路由载荷",
+  "map": "none",
+  "header": [
+    "Case",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "PY-DLP-H1",
+    "external_untrusted；to/attendees/cc下多层dict/list含合成凭证或客户名",
+    "调用evaluate；另注入字符串分析缺失",
+    "凭证及漏分析均BLOCK且不回传原值；客户名Token化，非字符串与结构保持"
+  ],
+  "raw": "| PY-DLP-H1 | external_untrusted；to/attendees/cc下多层dict/list含合成凭证或客户名 | 调用evaluate；另注入字符串分析缺失 | 凭证及漏分析均BLOCK且不回传原值；客户名Token化，非字符串与结构保持 |",
+  "line": 33
+}

@@ -1,0 +1,25 @@
+{
+  "id": "RT-ADVOICE-01",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop T-95 夹具门控与事件去重（运行时 / HTTP，FIX-C/H4）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADVOICE-01",
+    "ai-desktop",
+    "reset 后 permission=denied",
+    "as-text",
+    "**200**；final_text 为文字继续；可无麦克风"
+  ],
+  "raw": "| RT-ADVOICE-01 | ai-desktop | reset 后 permission=denied | as-text | **200**；final_text 为文字继续；可无麦克风 |",
+  "line": 793,
+  "map_ord": {
+    "ai-desktop": 66
+  }
+}

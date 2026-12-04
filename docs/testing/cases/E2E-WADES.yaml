@@ -1,0 +1,26 @@
+{
+  "id": "E2E-WADES",
+  "feature": "world-adapter",
+  "kind": "browser-e2e",
+  "group": "M1 远程 DES 读取（断言已冻结；M1-1 Red）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-WADES",
+    "world-adapter",
+    "主应用可挂远程 DES；工作台可选 DES 世界",
+    "绑定远程世界 → 看板/任务/资源打开同一事项 → 再切另一世界",
+    "同一 world/case；跨世界不泄露；`data-provenance` 或来源标签为 DES"
+  ],
+  "raw": "| E2E-WADES | world-adapter | 主应用可挂远程 DES；工作台可选 DES 世界 | 绑定远程世界 → 看板/任务/资源打开同一事项 → 再切另一世界 | 同一 world/case；跨世界不泄露；`data-provenance` 或来源标签为 DES |",
+  "line": 1006,
+  "map_ord": {
+    "world-adapter": 8
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "E2E-ACK",
+  "feature": "conversation",
+  "kind": "browser-e2e",
+  "group": "浏览器验收用例（实现前定义）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-ACK",
+    "conversation",
+    "发送超过 80 字、结尾带标记的任务要求",
+    "等任务完成，检查第一条简短回复",
+    "简短回复完整包含用户意图（含结尾标记），不出现省略号"
+  ],
+  "raw": "| E2E-ACK | conversation | 发送超过 80 字、结尾带标记的任务要求 | 等任务完成，检查第一条简短回复 | 简短回复完整包含用户意图（含结尾标记），不出现省略号 |",
+  "line": 15,
+  "map_ord": {
+    "conversation": 2
+  }
+}

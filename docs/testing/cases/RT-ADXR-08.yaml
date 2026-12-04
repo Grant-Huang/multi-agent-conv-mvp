@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADXR-08",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADXR-08",
+    "ai-desktop",
+    "旧库（`desktop_assistant_read_ids` 无 `user_id` 列，含 1 条已读）",
+    "`Store::open` 两次",
+    "自动迁移为 `(user_id, id)` 主键；旧行并入 `local`、`alice` 不可见；local 列表该条 `read=true`；重复打开幂等"
+  ],
+  "raw": "| RT-ADXR-08 | ai-desktop | 旧库（`desktop_assistant_read_ids` 无 `user_id` 列，含 1 条已读） | `Store::open` 两次 | 自动迁移为 `(user_id, id)` 主键；旧行并入 `local`、`alice` 不可见；local 列表该条 `read=true`；重复打开幂等 |",
+  "line": 745,
+  "map_ord": {
+    "ai-desktop": 48
+  }
+}

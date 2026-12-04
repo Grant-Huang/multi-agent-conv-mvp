@@ -1,0 +1,26 @@
+{
+  "id": "RT-USTY-01",
+  "feature": "conversation-memory",
+  "kind": "integration",
+  "group": "风格/画像预览与下一会话生效 conversation-memory 5.2b（REQ-conversation-memory-02 生效闸门；2026-11-23 用户确认：推导式判定 / 独立风格卡 / fact 不走闸门 / ≤200 token + 护栏）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-USTY-01",
+    "conversation-memory",
+    "保存 kind=style 条目（不确认）",
+    "续问 + 查列表",
+    "风格卡不存在（草稿不注入）；列表可见该条（含 `confirmed=false` 标记）"
+  ],
+  "raw": "| RT-USTY-01 | conversation-memory | 保存 kind=style 条目（不确认） | 续问 + 查列表 | 风格卡不存在（草稿不注入）；列表可见该条（含 `confirmed=false` 标记） |",
+  "line": 1110,
+  "map_ord": {
+    "conversation-memory": 17
+  }
+}

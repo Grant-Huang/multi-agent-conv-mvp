@@ -1,6 +1,7 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { assembleFeatures, loadRegistry, validateRegistry } from './registry.mjs';
 
 // RT-TPL-01 → rt_tpl_01_
 export function runtimePrefix(id) {
@@ -42,13 +43,14 @@ export function validateMap(features, { exists, caseIds, testIds, runtimeCaseIds
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = fileURLToPath(new URL('../../', import.meta.url));
-  const features = JSON.parse(readFileSync(path.join(root,'docs/testing/features.json'),'utf8'));
-  const cases = readFileSync(path.join(root,'docs/testing/CASES.md'),'utf8');
+  const loaded = loadRegistry(root);
+  const registryErrors = validateRegistry(loaded.features, loaded.cases);
+  const features = assembleFeatures(loaded.features, loaded.cases);
   const tests = readdirSync(path.join(root,'web/e2e')).filter(f=>f.endsWith('.spec.ts')).map(f=>readFileSync(path.join(root,'web/e2e',f),'utf8')).join('\n');
   // 允许 E2E-ADMIC-01 这类带数字后缀的 Case ID
-  const caseIds = [...cases.matchAll(/^\| (E2E-[A-Z][A-Z0-9-]*) \|/gm)].map(m=>m[1]);
+  const caseIds = loaded.cases.map(c => c.id).filter(id => /^E2E-[A-Z][A-Z0-9-]*$/.test(id));
   const testIds = [...tests.matchAll(/test\('(E2E-[A-Z][A-Z0-9-]*):/g)].map(m=>m[1]);
-  const runtimeCaseIds = [...cases.matchAll(/^\| (RT-[A-Z0-9]+-[0-9]+) \|/gm)].map(m=>m[1]);
+  const runtimeCaseIds = loaded.cases.map(c => c.id).filter(id => /^RT-[A-Z0-9]+-[0-9]+$/.test(id));
   // Rust 集成测试：crates/*/tests/*.rs 中以 rt_ 开头的测试函数
   const rustTests = [];
   for (const crate of readdirSync(path.join(root,'crates'))) {
@@ -58,7 +60,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       for (const m of readFileSync(path.join(dir,f),'utf8').matchAll(/fn (rt_[a-z0-9_]+)\s*\(/g)) rustTests.push(m[1]);
     }
   }
-  const errors = validateMap(features, {exists:p=>!path.isAbsolute(p) && !p.split('/').includes('..') && existsSync(path.join(root,p)),caseIds,testIds,runtimeCaseIds,runtimeTestIds:rustTests});
+  const errors = registryErrors.concat(validateMap(features, {exists:p=>!path.isAbsolute(p) && !p.split('/').includes('..') && existsSync(path.join(root,p)),caseIds,testIds,runtimeCaseIds,runtimeTestIds:rustTests}));
   if (errors.length) { console.error(errors.join('\n')); process.exitCode=1; }
   else console.log(`Feature map valid: ${features.length} features, ${testIds.length} browser cases`);
 }

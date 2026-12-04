@@ -1,0 +1,26 @@
+{
+  "id": "RT-WA-03",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M0-1 服务端 Mock HTTP 合同（`crates/server/tests/mom_world_mock.rs`）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WA-03",
+    "world-adapter",
+    "正式运行世界",
+    "Observe → Subscribe；测试注入游标过期后再 Subscribe",
+    "首读有 `cursor`/`events`；过期后 `CURSOR_EXPIRED`（HTTP 409）"
+  ],
+  "raw": "| RT-WA-03 | world-adapter | 正式运行世界 | Observe → Subscribe；测试注入游标过期后再 Subscribe | 首读有 `cursor`/`events`；过期后 `CURSOR_EXPIRED`（HTTP 409） |",
+  "line": 992,
+  "map_ord": {
+    "world-adapter": 2
+  }
+}

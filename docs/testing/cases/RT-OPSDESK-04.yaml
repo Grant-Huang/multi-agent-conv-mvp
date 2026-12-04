@@ -1,0 +1,26 @@
+{
+  "id": "RT-OPSDESK-04",
+  "feature": "ops-desk",
+  "kind": "integration",
+  "group": "运营桌面与运营频道 D0/D1（用例草案，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-OPSDESK-04",
+    "ops-desk",
+    "不同的 `[mom]` 配置文本",
+    "解析配置",
+    "未配置时开关关闭；打开开关时合并窗口默认 60 秒、每小时上限默认 10；显式配置值被采用；无未知字段"
+  ],
+  "raw": "| RT-OPSDESK-04 | ops-desk | 不同的 `[mom]` 配置文本 | 解析配置 | 未配置时开关关闭；打开开关时合并窗口默认 60 秒、每小时上限默认 10；显式配置值被采用；无未知字段 |",
+  "line": 831,
+  "map_ord": {
+    "ops-desk": 3
+  }
+}
