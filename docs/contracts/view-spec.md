@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 |---|---|
 | 层级 | D1（见 [DEV_STANDARD.md](../../DEV_STANDARD.md) 第 2、3 节） |
-| 状态 | **草案，待第 4 线会签、用户批准**。批准前不约束任何改动。本文件是 [#603](https://github.com/Grant-Huang/multi-agent-conv-mvp/issues/603) G0 的交付物之一 |
+| 状态 | **用户已按推荐批准（2026-12-04，见[决定 2026-12-04-chart-engine-vega-lite](../decisions/2026-12-04-chart-engine-vega-lite.md)），待第 4 线会签后生效**；会签前不约束第 4 线的改动。本文件是 [#603](https://github.com/Grant-Huang/multi-agent-conv-mvp/issues/603) G0 的交付物之一 |
 | 服务宪章 | CH-U6（AI 决定展示什么，固定组件决定怎么展示）、CH-P8（真实/仿真/模拟可辨）、CH-G3（选择可复盘） |
 | 负责线 | 第 1 线（契约与前端渲染）；展示决策与结构化输出由第 4 线配合（[#604](https://github.com/Grant-Huang/multi-agent-conv-mvp/issues/604)） |
 | 来源 | [特性设计 generative-ui](../features/generative-ui/README.md)；[决定 2026-12-04-generative-ui](../decisions/2026-12-04-generative-ui.md)（D-17～D-24，用户 2026-12-04 回复“全部按建议”） |
@@ -68,12 +68,12 @@
 | V13 | 描述里的字段名只能引用 `data_ref` 返回的列；引用不存在的列时拒绝生成并降级为文字 | 防止模型编造列；与 V2 配套 |
 | V14 | 前端对不认识的 `kind` 或更高 `schema_version` 降级为“表格 + 提示”，不白屏 | 版本演进安全 |
 
-## 5. 待决定（需要用户拍板）
+## 5. 已定与待办（用户 2026-12-04 按推荐定，见上方决定）
 
-1. **图表引擎**：推荐 Vega-Lite，依据见 [G0 POC 结果](../features/generative-ui/G0-engine-poc.md)。契约本身与引擎无关（引擎配置由我们的代码从 ViewSpec 映射，不由模型输出）。
-2. **V11 是否采纳**（卡片存数据快照）。不采纳则前端渲染时按 `data_ref` 现查，需要新增查询接口且断网渲染要另行保证。
-3. **V10 的四档与 RelOS 现有叫法的对应**：需要第 4 线和 RelOS 设计会签。
-4. `ChatCard` 新增 `view` 类型的枚举与 TypeScript 绑定改动（`crates/core`，会重新生成 `web/src/bindings/`）：G1 开工时另出方案。
+1. **图表引擎（已定）**：Vega-Lite，依据见 [G0 POC 结果](../features/generative-ui/G0-engine-poc.md)。契约本身与引擎无关（引擎配置由我们的代码从 ViewSpec 映射，不由模型输出）。
+2. **V11（已定：采纳）**：卡片存数据快照。
+3. **V10 的四档与 RelOS 现有叫法的对应（待办）**：需要第 4 线和 RelOS 设计会签。
+4. **`ChatCard` 新增 `view` 类型（待办）**：枚举与 TypeScript 绑定改动（`crates/core`，会重新生成 `web/src/bindings/`），G1 开工前另出方案。
 
 ## 6. 验收
 
