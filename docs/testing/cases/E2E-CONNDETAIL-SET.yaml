@@ -1,0 +1,22 @@
+{
+  "id": "E2E-CONNDETAIL-SET",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "界面减法（#596，第一批：假数据与开发说明）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-CONNDETAIL-SET",
+    "ai-desktop",
+    "打开应用进入会话页",
+    "查看左栏连接状态；再进入设置与管理的「连接与能力」",
+    "左栏只有一句「连接正常」，没有「连接详情」按钮与 json_schema；「连接与能力」里有连接详情，含结构化模式（#596 U-12）"
+  ],
+  "raw": "| E2E-CONNDETAIL-SET | ai-desktop | 打开应用进入会话页 | 查看左栏连接状态；再进入设置与管理的「连接与能力」 | 左栏只有一句「连接正常」，没有「连接详情」按钮与 json_schema；「连接与能力」里有连接详情，含结构化模式（#596 U-12） |"
+}

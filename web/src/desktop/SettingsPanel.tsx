@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { ConnectionDetails } from "../components/ConnectionDetails";
+import type { Health } from "../api";
 import { AgentsPanel } from "../components/AgentsPanel";
 import { DiscoveryCard } from "../components/AgentCards";
 import type { CatalogItem } from "../bindings/CatalogItem";
@@ -39,6 +41,8 @@ type Props = {
   closeToSource?: boolean;
   /** UXFIX-B（INTENT-003）：服务端告知的测试模式；仅在 true 时渲染“注入冲突（测试）” */
   testFixtures?: boolean;
+  /** #596 U-12：连接详情放在「连接与能力」 */
+  health?: Health | null;
   /** #596 U-05：开发者模式开关放在设置里，会话页不再常驻入口 */
   devMode?: boolean;
   onToggleDevMode?: () => void;
@@ -54,6 +58,7 @@ export function SettingsPanel({
   onProfileSaved,
   closeToSource = false,
   testFixtures = false,
+  health = null,
   devMode = false,
   onToggleDevMode,
 }: Props) {
@@ -290,6 +295,7 @@ export function SettingsPanel({
                 />
               )}
               <AgentsPanel />
+              <ConnectionDetails health={health} />
               {onToggleDevMode && (
                 <div className="settings-dev-mode">
                   <button

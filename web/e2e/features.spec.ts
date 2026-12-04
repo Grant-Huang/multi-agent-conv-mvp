@@ -312,6 +312,17 @@ test('E2E-BRAND: 产品名为 AgentOne（标题、界面、README）', async ({ 
   expect(readme).not.toContain('AgentNexus');
 });
 
+// #596 U-12：模型地址、结构化模式、agent 明细从左栏移到「设置 → 连接与能力」。
+test('E2E-CONNDETAIL-SET: 左栏只留一句状态，详情在设置里', async ({ page }) => {
+  await expect(page.getByText(/连接正常/)).toBeVisible();
+  await expect(page.getByRole('button', { name: /连接详情/ })).toHaveCount(0);
+  await expect(page.locator('.health')).not.toContainText('json_schema');
+
+  await page.getByTestId('open-settings').click();
+  await page.getByTestId('settings-cat-connect').click();
+  await expect(page.getByTestId('connection-details')).toContainText('结构化');
+});
+
 // #596 U-05：「开发者模式」开关从会话页右栏移进「设置与管理 → 连接与能力」，正式界面默认看不到入口。
 test('E2E-DEVMODE-SET: 开发者模式开关在设置里，会话页没有', async ({ page }) => {
   // beforeEach 已进入一个空会话：右栏页签可见，但没有开关按钮，也没有开发者页签
