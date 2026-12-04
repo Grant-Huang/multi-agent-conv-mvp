@@ -1,0 +1,10 @@
+{
+  "id": "RT-TPLSRC-01",
+  "feature": "tasks",
+  "kind": "integration",
+  "group": "流程模板来源（RT-TPLSRC，#578 T1：注册表版本化；设计 template-sourcing.md §2.1）",
+  "map": "runtime",
+  "given": "同 id 模板注册两个版本（v1=builtin 种子，v2=data_collection 晋升）",
+  "when": "`register_versioned(v2)` 后 `get(id)` 与 `entries_for(id)`、`decide_split`",
+  "then": "两版本共存不覆盖（案例追溯 entries 按 (id,version) 可取回）；运行时解析取最新版；拆分决定不受影响。Red→Green（Red=现状 new() 同 id 整体报「模板 id 重复」+ 新 API 不存在）"
+}
