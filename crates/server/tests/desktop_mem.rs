@@ -420,7 +420,9 @@ async fn rt_admem_12_restore_and_include_revoked() {
     assert_eq!(revoked["revoked"].as_bool(), Some(true), "{v2}");
 
     // restore 后活动列表重新出现
-    let (s2, _) = api.post("/api/desktop/v1/memories/mem-1/restore", json!({})).await;
+    let (s2, _) = api
+        .post("/api/desktop/v1/memories/mem-1/restore", json!({}))
+        .await;
     assert_eq!(s2, 200);
     let (_, v3) = api.get("/api/desktop/v1/memories").await;
     let ids3: Vec<&str> = v3["items"]

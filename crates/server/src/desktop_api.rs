@@ -1024,9 +1024,7 @@ async fn restore_memory(
 ) -> Response {
     let user = principal_or_local(&headers);
     match rt.store.restore_desktop_memory(&user, &id) {
-        Ok(Some(m)) => {
-            (StatusCode::OK, Json(memory_json(&m))).into_response()
-        }
+        Ok(Some(m)) => (StatusCode::OK, Json(memory_json(&m))).into_response(),
         Ok(None) => (
             StatusCode::NOT_FOUND,
             Json(json!({
@@ -1039,7 +1037,6 @@ async fn restore_memory(
         Err(e) => memory_store_err(e),
     }
 }
-
 
 async fn reset_memories_fixture(State(rt): State<AppState>, headers: HeaderMap) -> Response {
     let user = principal_or_local(&headers);

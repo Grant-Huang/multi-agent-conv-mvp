@@ -8,7 +8,7 @@ import {
   SETTINGS_CATEGORIES,
   bumpProfileVersionForConflict,
   correctMemory,
-  fetchMemories,
+  fetchMemoriesWithRevoked,
   fetchMemory,
   fetchProfile,
   saveProfile,
@@ -72,8 +72,10 @@ export function SettingsPanel({
   }, [layer, categoryId, connectCardDismissed, connectCatalog]);
   const [injecting, setInjecting] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [memories, setMemories] = useState<MemoryEntry[]>([]);
+  const [memories, setMemories] = useState<(MemoryEntry & { revoked: boolean })[]>([]);
   const [memoryDetail, setMemoryDetail] = useState<MemoryEntry | null>(null);
+  const [memoryReload, setMemoryReload] = useState(0);
+  const [memoryUndo, setMemoryUndo] = useState<{ id: string; until: number } | null>(null);
   const [memoryError, setMemoryError] = useState<string | null>(null);
   const [memoryLoading, setMemoryLoading] = useState(false);
   const draftRef = useRef(draft);
@@ -125,7 +127,7 @@ export function SettingsPanel({
           if (!cancelled) setMemoryLoading(false);
         });
     } else {
-      void fetchMemories()
+      void fetchMemoriesWithRevoked()
         .then((items) => {
           if (!cancelled) {
             setMemories(items);
@@ -142,7 +144,18 @@ export function SettingsPanel({
     return () => {
       cancelled = true;
     };
-  }, [layer, memoryId]);
+  }, [layer, memoryId, memoryReload]);
+
+  useEffect(() => {
+    if (!memoryUndo) return;
+    const left = memoryUndo.until - Date.now();
+    if (left <= 0) {
+      setMemoryUndo(null);
+      return;
+    }
+    const timer = window.setTimeout(() => setMemoryUndo(null), left);
+    return () => window.clearTimeout(timer);
+  }, [memoryUndo]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -388,16 +401,39 @@ export function SettingsPanel({
             <MemoryDetail
               entry={memoryDetail}
               onSaved={(m) => setMemoryDetail(m)}
-              onWithdrawn={() =>
-                onNavigate({ layer: "memory", categoryId: "assistant", memoryId: null })
-              }
+              onWithdrawn={() => {
+                if (memoryId) setMemoryUndo({ id: memoryId, until: Date.now() + 10_000 });
+                setMemoryReload((n) => n + 1);
+                onNavigate({ layer: "memory", categoryId: "assistant", memoryId: null });
+              }}
               onBack={() => onNavigate({ layer: "memory", categoryId: "assistant", memoryId: null })}
             />
           ) : (
             <MemoryList
-              items={memories}
+              items={memories.filter((m) => !m.revoked)}
+              revoked={memories.filter((m) => m.revoked)}
+              undoId={memoryUndo?.id ?? null}
               onOpen={(id) => onNavigate({ layer: "memory", categoryId: "assistant", memoryId: id })}
               onBack={() => onNavigate({ layer: "assistant", categoryId: "assistant", memoryId: null })}
+              onUndo={() => {
+                if (!memoryUndo) return;
+                const id = memoryUndo.id;
+                void restoreMemory(id).then(() => {
+                  setMemoryUndo(null);
+                  setMemoryReload((n) => n + 1);
+                });
+              }}
+              onDismissUndo={() => setMemoryUndo(null)}
+              onWithdrawn={(id) => {
+                setMemoryUndo({ id, until: Date.now() + 10_000 });
+                setMemoryReload((n) => n + 1);
+              }}
+              onRestore={(id) => {
+                void restoreMemory(id).then(() => {
+                  setMemoryUndo((current) => (current?.id === id ? null : current));
+                  setMemoryReload((n) => n + 1);
+                });
+              }}
             />
           )}
         </div>
@@ -408,13 +444,28 @@ export function SettingsPanel({
 
 function MemoryList({
   items,
+  revoked,
+  undoId,
   onOpen,
   onBack,
+  onUndo,
+  onDismissUndo,
+  onWithdrawn,
+  onRestore,
 }: {
   items: MemoryEntry[];
+  revoked: MemoryEntry[];
+  undoId: string | null;
   onOpen: (id: string) => void;
   onBack: () => void;
+  onUndo: () => void;
+  onDismissUndo: () => void;
+  onWithdrawn: (id: string) => void;
+  onRestore: (id: string) => void;
 }) {
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
   return (
     <div data-testid="memory-list">
       {items.length === 0 ? (
@@ -432,9 +483,97 @@ function MemoryList({
                 {m.title}
                 <span className="muted">有效期 {m.expires}</span>
               </button>
+              <button
+                type="button"
+                className="btn small"
+                data-testid="memory-withdraw"
+                onClick={() => setConfirmId(m.id)}
+              >
+                撤回此记忆
+              </button>
             </li>
           ))}
         </ul>
+      )}
+      {confirmId && (
+        <div data-testid="memory-withdraw-confirm" role="alert">
+          <p className="bad-text">
+            撤回后这条记忆将不再参与下一次回答（已撤回记录的保留规则见分层记忆规则）。
+          </p>
+          <div className="settings-actions">
+            <button
+              type="button"
+              className="btn small"
+              data-testid="memory-withdraw-confirm-yes"
+              disabled={busy}
+              onClick={() => {
+                const id = confirmId;
+                setBusy(true);
+                setErr(null);
+                void withdrawMemory(id)
+                  .then(() => {
+                    setConfirmId(null);
+                    onWithdrawn(id);
+                  })
+                  .catch((e: Error) => setErr(e.message))
+                  .finally(() => setBusy(false));
+              }}
+            >
+              确认撤回
+            </button>
+            <button
+              type="button"
+              className="btn small"
+              data-testid="memory-withdraw-cancel"
+              onClick={() => setConfirmId(null)}
+            >
+              取消
+            </button>
+          </div>
+        </div>
+      )}
+      {undoId && (
+        <div data-testid="memory-withdrawn-undo" role="status">
+          <p className="settings-saved">已撤回（下一次回答不再参考）。10 秒内可撤销恢复。</p>
+          <div className="settings-actions">
+            <button type="button" className="btn small" data-testid="memory-undo-withdraw" onClick={onUndo}>
+              撤销撤回
+            </button>
+            <button
+              type="button"
+              className="btn small"
+              data-testid="memory-back-after-withdraw"
+              onClick={onDismissUndo}
+            >
+              返回列表
+            </button>
+          </div>
+        </div>
+      )}
+      <h4>已撤回</h4>
+      {revoked.length === 0 ? (
+        <p className="muted">没有已撤回的记忆</p>
+      ) : (
+        <ul className="settings-cat-list" data-testid="memory-revoked-list">
+          {revoked.map((m) => (
+            <li key={m.id}>
+              <span data-testid={`memory-revoked-item-${m.id}`}>{m.title}</span>
+              <button
+                type="button"
+                className="btn small"
+                data-testid={`memory-restore-${m.id}`}
+                onClick={() => onRestore(m.id)}
+              >
+                恢复
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {err && (
+        <p className="evidence-error" role="alert">
+          {err}
+        </p>
       )}
       <button type="button" className="btn small" data-testid="memory-back" onClick={onBack}>
         返回助理分类
@@ -461,14 +600,11 @@ function MemoryDetail({
   // UXFIX-T（#353）：有效期编辑与撤回确认
   const [draftExpires, setDraftExpires] = useState(entry.expires);
   const [confirmWithdraw, setConfirmWithdraw] = useState(false);
-  // UXFIX-T（#428）：撤回后短时撤销
-  const [withdrawn, setWithdrawn] = useState(false);
 
   useEffect(() => {
     setDraftBody(entry.body);
     setDraftExpires(entry.expires);
     setConfirmWithdraw(false);
-    setWithdrawn(false);
     setErr(null);
   }, [entry.id, entry.body, entry.expires]);
 
@@ -583,7 +719,7 @@ function MemoryDetail({
                 void withdrawMemory(entry.id)
                   .then(() => {
                     setConfirmWithdraw(false);
-                    setWithdrawn(true);
+                    onWithdrawn();
                   })
                   .catch((e: Error) => setErr(e.message))
                   .finally(() => setBusy(false));
@@ -598,40 +734,6 @@ function MemoryDetail({
               onClick={() => setConfirmWithdraw(false)}
             >
               取消
-            </button>
-          </div>
-        </div>
-      )}
-      {withdrawn && (
-        <div data-testid="memory-withdrawn-undo" role="status">
-          <p className="settings-saved">已撤回（下一次回答不再参考）。可撤销恢复。</p>
-          <div className="settings-actions">
-            <button
-              type="button"
-              className="btn small"
-              data-testid="memory-undo-withdraw"
-              disabled={busy}
-              onClick={() => {
-                setBusy(true);
-                setErr(null);
-                void restoreMemory(entry.id)
-                  .then((m) => {
-                    onSaved(m);
-                    setWithdrawn(false);
-                  })
-                  .catch((e: Error) => setErr(e.message))
-                  .finally(() => setBusy(false));
-              }}
-            >
-              撤销撤回
-            </button>
-            <button
-              type="button"
-              className="btn small"
-              data-testid="memory-back-after-withdraw"
-              onClick={onWithdrawn}
-            >
-              返回列表
             </button>
           </div>
         </div>
