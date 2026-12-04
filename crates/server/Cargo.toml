@@ -49,3 +49,5 @@ toml.workspace = true
 tracing-subscriber.workspace = true
 # RT-L2H-03：回填 180 天窗口外的 created_at（REQ-05 检索窗口语义）
 rusqlite.workspace = true
+# RT-EXECMAT-03：自定义 coding 假执行者（AgentAdapter）验证 S6 仅 general 闸门
+async-trait.workspace = true

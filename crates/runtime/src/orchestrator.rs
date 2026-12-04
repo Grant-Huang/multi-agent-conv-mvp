@@ -1238,6 +1238,19 @@ impl Orchestrator {
         if card.kind != an_agents::a2a::KIND {
             if let Some(m) = exec_material.filter(|m| !m.trim().is_empty()) {
                 spec.context = format!("{}\n\n{}", spec.context, m);
+                // #511 / R-20261127-M8：注入事实在实际注入位置记录（带 agent_kind）；
+                // 委派处不再按角色推断（曾与本机 coding / A2A general 的事实相反）。
+                // 只记量与来源类型，不记资料正文。
+                tracing::info!(
+                    event = "session.materials.exec",
+                    task_id = %task.id,
+                    conv_id = %task.conversation_id,
+                    agent_kind = %card.kind,
+                    exec_injected = true,
+                    reason = "injected",
+                    exec_chars = m.trim().chars().count() as u64,
+                    "本机执行者注入执行资料块"
+                );
             }
         } else if exec_material.is_some() {
             tracing::info!(
@@ -1245,6 +1258,19 @@ impl Orchestrator {
                 task_id = %task.id,
                 agent_kind = %card.kind,
                 "外部 agent 不下发执行资料块"
+            );
+            // #511 / R-20261127-M8：同事件口径补发扣留事实，与请求是否带块可对账
+            tracing::info!(
+                event = "session.materials.exec",
+                task_id = %task.id,
+                conv_id = %task.conversation_id,
+                agent_kind = %card.kind,
+                exec_injected = false,
+                reason = "external_withheld",
+                exec_chars = exec_material
+                    .map(|m| m.trim().chars().count() as u64)
+                    .unwrap_or(0),
+                "外部 agent 扣留执行资料块"
             );
         }
         // 先记下执行者，再改成 RUNNING：前端收到 RUNNING 事件刷新任务时就能看到是谁在做。

@@ -928,6 +928,22 @@ impl ConversationRuntime {
                     Some((base, _)) => base,
                     None => ctx,
                 };
+                // S6-exec 闸门（#511 / R-20261127-M5）：仅 execution_role=General 携带执行资料块
+                //（基线 f419500 在委派处有此闸门；#407 重构时误删且无偏离说明，coding/reviewer
+                // 的本机执行者因此拿到个人记忆）。coding / reviewer 不注入、不落库。
+                let (exec_block, exec_deny) = match exec_block {
+                    Some(b)
+                        if !b.trim().is_empty()
+                            && route.decision.execution_role == an_core::Role::General =>
+                    {
+                        (Some(b), None)
+                    }
+                    Some(b) => (
+                        None,
+                        Some(("role_skipped", b.trim().chars().count() as u64)),
+                    ),
+                    None => (None, Some(("empty", 0))),
+                };
                 let task = self.orchestrator.submit(
                     &conversation_id,
                     goal,
@@ -937,31 +953,31 @@ impl ConversationRuntime {
                     exec_block,
                 )?;
                 log.task_id = Some(task.id.clone());
-                // #364 / R-20261126-L1：委派成功的执行资料埋点——注入量与原因可观测
-                //（AGENTS.md 日志约定：关联 task_id；字段登记于 DESIGN 第 10.3 节
-                // `session.materials` 行）。只记量与原因，不记资料正文。
-                let (exec_injected, exec_reason) = match exec_block {
-                    Some(b)
-                        if !b.trim().is_empty()
-                            && route.decision.execution_role == an_core::Role::General =>
-                    {
-                        (true, "injected")
-                    }
-                    Some(b) if !b.trim().is_empty() => (false, "role_skipped"),
-                    Some(_) => (false, "empty"),
-                    None => (false, "switch_off"),
-                };
-                tracing::info!(
-                    event = "session.materials.exec",
-                    task_id = %task.id,
-                    conv_id = %conversation_id,
-                    exec_injected = exec_injected,
-                    reason = exec_reason,
-                    exec_chars = exec_block
-                        .map(|b| b.trim().chars().count() as u64)
-                        .unwrap_or(0),
-                    "委派执行资料注入"
-                );
+                // #364 / #511（R-20261127-M8）：「是否注入」由 run_on_group 在实际注入/扣留
+                // 位置按 agent_kind 发 `session.materials.exec`；委派处不再按角色推断
+                //（本机 coding、A2A general 曾与事实相反）。这里只对「永远不会有注入」的
+                // 结局发事件；只记量与原因，不记资料正文。
+                if !self.session_materials_exec {
+                    tracing::info!(
+                        event = "session.materials.exec",
+                        task_id = %task.id,
+                        conv_id = %conversation_id,
+                        exec_injected = false,
+                        reason = "switch_off",
+                        exec_chars = 0_u64,
+                        "委派执行资料：开关未启用"
+                    );
+                } else if let Some((reason, chars)) = exec_deny {
+                    tracing::info!(
+                        event = "session.materials.exec",
+                        task_id = %task.id,
+                        conv_id = %conversation_id,
+                        exec_injected = false,
+                        reason = reason,
+                        exec_chars = chars,
+                        "委派执行资料：不注入"
+                    );
+                }
                 let reply = if route.policy.auto_execute {
                     // 完整显示用户意图（只压缩连续空白），不再截断：用户要求能看到自己的完整要求
                     let intent = goal.split_whitespace().collect::<Vec<_>>().join(" ");
