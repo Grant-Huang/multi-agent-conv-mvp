@@ -215,6 +215,7 @@ fn fake_task(t: &ActiveTask) -> TaskRecord {
         role: Role::parse(&t.role).unwrap_or(Role::General),
         status: TaskStatus::parse(&t.status).unwrap_or(TaskStatus::Running),
         route: RouteDecision {
+            preferred_agent: None,
             task_class: TaskClass::L1,
             execution_role: Role::General,
             required_tools: vec![],

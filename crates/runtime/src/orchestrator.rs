@@ -1619,6 +1619,7 @@ mod tests {
 
     fn route() -> RouteDecision {
         RouteDecision {
+            preferred_agent: None,
             task_class: TaskClass::L1,
             execution_role: Role::General,
             required_tools: vec![],

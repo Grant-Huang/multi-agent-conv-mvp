@@ -270,6 +270,7 @@ fn seed_task_fanout(
         role,
         status,
         route: RouteDecision {
+            preferred_agent: None,
             task_class: TaskClass::L1,
             execution_role: role,
             required_tools: vec![],

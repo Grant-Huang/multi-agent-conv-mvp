@@ -51,6 +51,7 @@ struct RouteAnswer {
 impl RouteAnswer {
     fn into_decision(self) -> RouteDecision {
         RouteDecision {
+            preferred_agent: None,
             task_class: class_from_answers(self.needs_data_tools, self.needs_document),
             execution_role: self.execution_role,
             required_tools: self.required_tools,

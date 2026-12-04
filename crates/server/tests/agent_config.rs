@@ -596,6 +596,7 @@ async fn rt_agcfg_14_failed_delivery_plain_language() {
     let (_base, rt) = sb.serve(&llm, "[acp]\nauto_detect = false").await;
     let conv = rt.store.create_conversation("测试").unwrap();
     let route = RouteDecision {
+            preferred_agent: None,
         task_class: TaskClass::L2,
         execution_role: Role::Coding,
         required_tools: vec![],

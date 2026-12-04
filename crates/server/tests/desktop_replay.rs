@@ -187,6 +187,7 @@ async fn rt_adreplay_02_duplicate_event_ids_deduped_snapshot_stable() {
         role: an_core::Role::General,
         status: TaskStatus::Completed,
         route: an_core::RouteDecision {
+            preferred_agent: None,
             task_class: an_core::TaskClass::L1,
             execution_role: an_core::Role::General,
             required_tools: vec![],

@@ -121,6 +121,7 @@ async fn rt_adsnap_02_real_task_reflects() {
         role: an_core::Role::General,
         status: an_core::TaskStatus::Queued,
         route: an_core::RouteDecision {
+            preferred_agent: None,
             task_class: an_core::TaskClass::L1,
             execution_role: an_core::Role::General,
             required_tools: vec![],

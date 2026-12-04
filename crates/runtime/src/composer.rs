@@ -177,6 +177,7 @@ mod tests {
             role: Role::Coding,
             status: TaskStatus::Failed,
             route: RouteDecision {
+            preferred_agent: None,
                 task_class: TaskClass::L3,
                 execution_role: Role::Coding,
                 required_tools: vec![],

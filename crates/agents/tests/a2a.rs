@@ -35,6 +35,7 @@ fn task() -> TaskSpec {
         goal: "分析 B77 批次 CPK 下降".into(),
         context: "Line-B".into(),
         route: RouteDecision {
+            preferred_agent: None,
             task_class: TaskClass::L1,
             execution_role: Role::General,
             required_tools: vec![],
