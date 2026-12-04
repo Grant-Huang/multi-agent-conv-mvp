@@ -30,11 +30,14 @@ function toCard(d: DesktopSnapshotCardDto): DesktopCard {
 
 function Zone({
   title,
+  empty,
   cards,
   onOpen,
   onEvidence,
 }: {
   title: string;
+  /** #596 U-21：这一栏没有卡片时显示的一句引导 */
+  empty: string;
   cards: DesktopCard[];
   onOpen: (c: DesktopCard) => void;
   onEvidence: (taskId: string) => void;
@@ -42,6 +45,11 @@ function Zone({
   return (
     <section className="desktop-zone" aria-label={title}>
       <h2 className="desktop-zone-title">{title}</h2>
+      {cards.length === 0 && (
+        <p className="muted desktop-zone-empty" data-testid="zone-empty">
+          {empty}
+        </p>
+      )}
       <ul className="desktop-card-list">
         {cards.map((c) => (
           <li key={c.id}>
@@ -146,9 +154,9 @@ export function DesktopHome({
         )}
         {cards !== null && (
           <div className="desktop-zones">
-            <Zone title="我的工作" cards={cards.filter((c) => c.zone === "mine")} onOpen={open} onEvidence={onOpenEvidence} />
-            <Zone title="Agent 工作" cards={cards.filter((c) => c.zone === "agent")} onOpen={open} onEvidence={onOpenEvidence} />
-            <Zone title="为你关注" cards={cards.filter((c) => c.zone === "watch")} onOpen={open} onEvidence={onOpenEvidence} />
+            <Zone title="我的工作" empty="需要你亲自处理的事会放在这里，现在没有。" cards={cards.filter((c) => c.zone === "mine")} onOpen={open} onEvidence={onOpenEvidence} />
+            <Zone title="交给助理的工作" empty="你交给助理去做的事会显示在这里，现在没有。" cards={cards.filter((c) => c.zone === "agent")} onOpen={open} onEvidence={onOpenEvidence} />
+            <Zone title="为你关注" empty="助理觉得值得你留意的提醒会出现在这里，现在没有。" cards={cards.filter((c) => c.zone === "watch")} onOpen={open} onEvidence={onOpenEvidence} />
           </div>
         )}
       </div>

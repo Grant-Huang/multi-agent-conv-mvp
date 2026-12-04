@@ -47,6 +47,18 @@ function fieldFromSummary(summary: string | undefined, key: string): string | nu
   return m?.[1] ?? null;
 }
 
+// #597 U-16：案例紧急程度不再显示 P0～P3 内部编号，改白话。
+const LEVEL_LABEL: Record<string, string> = {
+  P0: "紧急",
+  P1: "重要",
+  P2: "一般",
+  P3: "低",
+};
+
+function levelLabel(level: string): string {
+  return LEVEL_LABEL[level] ?? level;
+}
+
 export function OpsCaseCard({ card, onChanged }: { card: OpsCase; onChanged?: () => void }) {
   // UXFIX-Q（INTENT-029）：阶段用中文；批准后与摘要一致显示“已批准，待执行”
   const stage = opsStageText(card.stage, card.approver);
@@ -55,6 +67,14 @@ export function OpsCaseCard({ card, onChanged }: { card: OpsCase; onChanged?: ()
   // 需重新批准」）；#406 摘要改版后整段不再展示，按标记提取回显，不整段重显原文。
   const blockedNote = card.summary?.match(/（执行受阻：[^）]*）/)?.[0] ?? "";
   const expiredNote = card.summary?.includes("批准已过期") ? "批准已过期，需重新批准" : "";
+  // #597 U-16：约束直接显示在卡面（引擎摘要携带「约束：…」段，constraintText 转白话）；
+  // 无约束时不再出现「约束见下方」这句空指。
+  const cardConstraints =
+    card.summary
+      ?.match(/(?:；|，)约束：(.+)$/)?.[1]
+      ?.split("、")
+      .map((c) => constraintText(c))
+      .filter(Boolean) ?? [];
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [localApprover, setLocalApprover] = useState<string | null>(null);
@@ -189,7 +209,7 @@ export function OpsCaseCard({ card, onChanged }: { card: OpsCase; onChanged?: ()
       data-testid="ops-case-card"
     >
       <h3>
-        <span className="badge">{card.level}</span> {card.title} <span className="badge sim">模拟</span>
+        <span className="badge">{levelLabel(card.level)}</span> {card.title} <span className="badge sim">模拟</span>
       </h3>
       <p>
         <span data-testid="ops-stage">案例 {card.case_id} · {stage}</span>
@@ -197,7 +217,12 @@ export function OpsCaseCard({ card, onChanged }: { card: OpsCase; onChanged?: ()
       {/* UXFIX-Q（INTENT-028）：约束用中文，原文折叠；摘要只保留阶段前缀（原文随引擎读取刷新）。
           testid 用 ops-stage-note：#406 曾沿用 ops-summary 与汇总卡消息（ChatView 的 ops_summary
           类型消息）撞名，E2E-OPSNOISE 的 getByTestId('ops-summary') strict mode 命中 11 个元素。 */}
-      <p className="hint" data-testid="ops-stage-note">{stage}{blockedNote}{expiredNote}；约束见下方</p>
+      <p className="hint" data-testid="ops-stage-note">
+        {stage}
+        {blockedNote}
+        {expiredNote}
+        {cardConstraints.length > 0 ? `；约束：${cardConstraints.join("、")}` : ""}
+      </p>
       {panel === "plan" && (
         <div className="hint" data-testid="ops-constraints">
           <ul>
@@ -218,10 +243,7 @@ export function OpsCaseCard({ card, onChanged }: { card: OpsCase; onChanged?: ()
           </details>
         </div>
       )}
-      <p className="hint">
-        责任：{card.owner}
-        {approver ? ` · 批准人：${approver}` : ""}
-      </p>
+      {approver ? <p className="hint">批准人：{approver}</p> : null}
       <div className="ops-card-actions">
         <button type="button" className="btn small" onClick={() => setPanel(panel === "plan" ? null : "plan")}>
           查看方案

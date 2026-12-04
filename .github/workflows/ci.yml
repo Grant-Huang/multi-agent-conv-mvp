@@ -53,14 +53,16 @@ jobs:
           set -euo pipefail
           mkdir -p triage
           if [ "$EVENT" != "pull_request" ]; then
+            echo all > triage/scope.txt
             python3 tools/ci/ci_path_triage.py --event push --json-out triage/result.json --quiet
           elif git cat-file -e "origin/${BASE_REF:-master}" 2>/dev/null; then
             BASE_SHA="$(git merge-base "origin/${BASE_REF:-master}" HEAD)"
             # --no-renames（R-20261127-M4）：改名两边都按字面路径参与判定，
             # 否则「crate 文件改名为 docs 形态」会只见新路径、全部代码作业被跳过。
-            git diff --no-renames --name-only "$BASE_SHA" | python3 tools/ci/ci_path_triage.py --event pull_request --json-out triage/result.json
+            git diff --no-renames --name-only "$BASE_SHA" | tee triage/files.txt | python3 tools/ci/ci_path_triage.py --event pull_request --json-out triage/result.json
           else
             # 基准分支取不到时宁可全量，不可漏跑。
+            echo all > triage/scope.txt
             python3 tools/ci/ci_path_triage.py --event push --json-out triage/result.json --quiet
           fi
       - name: 落输出（fail-safe：结果文件缺失/损坏时回退全量，R-20261127-L1）
@@ -74,6 +76,7 @@ jobs:
             echo "run_python_websearch=true" >> "$GITHUB_OUTPUT"
             echo "run_python_dlp_egress=true" >> "$GITHUB_OUTPUT"
             echo "run_python_tools=true" >> "$GITHUB_OUTPUT"
+            echo "test_scope=all" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           echo "run_rust=$(jq -r .rust triage/result.json)" >> "$GITHUB_OUTPUT"
@@ -81,12 +84,22 @@ jobs:
           echo "run_python_websearch=$(jq -r '.["python-websearch"]' triage/result.json)" >> "$GITHUB_OUTPUT"
           echo "run_python_dlp_egress=$(jq -r '.["python-dlp-egress"]' triage/result.json)" >> "$GITHUB_OUTPUT"
           echo "run_python_tools=$(jq -r '.["python-tools"]' triage/result.json)" >> "$GITHUB_OUTPUT"
+          if [ -f triage/scope.txt ] || [ ! -s triage/files.txt ]; then
+            echo "test_scope=all" >> "$GITHUB_OUTPUT"
+          else
+            {
+              echo "test_scope<<EOF"
+              cat triage/files.txt
+              echo "EOF"
+            } >> "$GITHUB_OUTPUT"
+          fi
     outputs:
       run_rust: ${{ steps.switches.outputs.run_rust }}
       run_web: ${{ steps.switches.outputs.run_web }}
       run_python_websearch: ${{ steps.switches.outputs.run_python_websearch }}
       run_python_dlp_egress: ${{ steps.switches.outputs.run_python_dlp_egress }}
       run_python_tools: ${{ steps.switches.outputs.run_python_tools }}
+      test_scope: ${{ steps.switches.outputs.test_scope }}
 
   # ---------- Rust ----------
   rust:
@@ -121,10 +134,53 @@ jobs:
       - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c
         with:
           tool: cargo-nextest
-      - name: cargo nextest（并行跑全部单元/集成测试）
-        run: cargo nextest run --locked --workspace
-      - name: cargo test --doc（doc-test 单独跑）
-        run: cargo test --locked --doc
+      # PR 上按依赖图缩小测试；主干推送、判断不了、脚本出错都退回全量。
+      - name: 计算受影响的 crate
+        env:
+          TEST_SCOPE: ${{ needs.triage.outputs.test_scope }}
+        run: |
+          set -euo pipefail
+          mkdir -p triage
+          if [ "$TEST_SCOPE" = "all" ] || [ -z "$TEST_SCOPE" ]; then
+            echo ALL > triage/crates.txt
+          elif ! printf '%s\n' "$TEST_SCOPE" | python3 tools/ci/affected_crates.py > triage/crates.txt; then
+            echo ALL > triage/crates.txt
+          fi
+          if [ ! -s triage/crates.txt ]; then
+            echo ALL > triage/crates.txt
+          fi
+          echo "本次测试范围："
+          cat triage/crates.txt
+      - name: cargo nextest（受影响的 crate；判断不了则全量）
+        run: |
+          set -euo pipefail
+          if grep -qx ALL triage/crates.txt; then
+            cargo nextest run --locked --workspace
+          else
+            args=()
+            while IFS= read -r pkg; do
+              [ -n "$pkg" ] && args+=(-p "$pkg")
+            done < triage/crates.txt
+            cargo nextest run --locked "${args[@]}"
+          fi
+      - name: cargo test --doc（doc-test 单独跑，范围与上面相同）
+        run: |
+          set -euo pipefail
+          if grep -qx ALL triage/crates.txt; then
+            cargo test --locked --doc
+          else
+            args=()
+            while IFS= read -r pkg; do
+              [ -n "$pkg" ] && args+=(-p "$pkg")
+            done < triage/crates.txt
+            cargo test --locked --doc "${args[@]}"
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: incremental-crates
+          path: triage/crates.txt
+          if-no-files-found: ignore
 
       - name: bindings 是否最新
         run: |

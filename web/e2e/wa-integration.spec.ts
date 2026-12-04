@@ -36,7 +36,7 @@ test('E2E-WACHANNEL: 工作台事项前往运营频道', async ({ page }) => {
   await page.getByTestId('ops-entry-workbench').click();
   await expect(page.getByTestId('mom-workbench')).toBeVisible();
   await expect(page.getByTestId('mom-workbench')).toBeVisible();
-  await page.getByLabel('选择世界').selectOption({ label: '华东精加工 · 模拟' });
+  await page.getByLabel('工厂 / 数据来源').selectOption({ label: '华东精加工 · 模拟' });
   await page.getByRole('button', { name: '看板', exact: true }).click();
   await page.getByRole('button', { name: '事项 插单 A · CNC-XX 振动' }).click();
   const detail = page.getByTestId('mom-case-page');

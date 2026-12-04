@@ -371,3 +371,16 @@ test('E2E-MATERIALS: 回答可展开「本次参考了」，没有来源时明�
   await toggle.click();
   await expect(panel).toHaveCount(0);
 });
+
+// #596 U-23：左栏「任务」打开的侧栏要有边距，「任务 关闭」不贴边框。
+test('E2E-TASKSPAD: 任务侧栏标题与关闭按钮不贴边', async ({ page }) => {
+  await page.getByTestId('open-tasks').click();
+  const panel = page.getByTestId('tasks-side');
+  await expect(panel).toBeVisible();
+  const aside = page.getByRole('complementary', { name: '任务与状态' });
+  const a = (await aside.boundingBox())!;
+  const close = (await page.getByRole('button', { name: '关闭任务面板' }).boundingBox())!;
+  const title = (await panel.locator('.settings-crumb, .desktop-panel-head h2').first().boundingBox())!;
+  expect(title.x - a.x, '标题距左边框').toBeGreaterThanOrEqual(8);
+  expect(a.x + a.width - (close.x + close.width), '关闭按钮距右边框').toBeGreaterThanOrEqual(8);
+});
