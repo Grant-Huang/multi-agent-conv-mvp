@@ -1,0 +1,34 @@
+# 合并队列（#433）。每 4 小时分类一次开着的 PR。
+# 不合并，不推送别人的分支。检查通过的触发 t2-integration.yml。
+# 状态写到 Issue 490。时刻避开整点，与派工巡检的 :38 对齐。
+
+name: merge-queue
+
+on:
+  schedule:
+    - cron: "38 */4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: merge-queue
+  cancel-in-progress: false
+
+jobs:
+  classify:
+    name: classify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - name: 分类、提醒、触发组合验证
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/lines/merge-queue.sh
