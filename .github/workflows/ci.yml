@@ -227,6 +227,17 @@ jobs:
     timeout-minutes: 10
     if: github.event_name == 'pull_request'
     steps:
+      # 派工规则第 12 条（#462）：目标不是主干就失败，避免修复合进别的分支后丢失。
+      # 本作业只在 pull_request 运行，推送到主干不会走到这里。
+      - name: 目标分支必须是主干
+        env:
+          GITHUB_BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_BASE_REF}" != "master" ]; then
+            echo "PR 只合进 master，见派工规则第 12 条。当前目标分支：${GITHUB_BASE_REF:-（空）}"
+            exit 1
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
