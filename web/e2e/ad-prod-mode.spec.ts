@@ -142,6 +142,15 @@ test('E2E-NOFAKE-ASSIST: 正式配置下首页不出现编造的「产线联锁�
   await expect(page.locator('body')).not.toContainText('产线联锁');
 });
 
+// #596 U-01 补充（#608）：正式配置下证据读接口不得惰性写入 SMT-03 种子与 alice/carol 授权。
+test('E2E-NOFAKE-EVID: 正式配置下证据搜索为空，首页不出现 SMT-03', async ({ page, request }) => {
+  const res = (await getJson(request, '/api/desktop/v1/evidence/search?q=')) as { evidence: unknown[] };
+  expect(res.evidence).toHaveLength(0);
+  await page.goto(on + '/');
+  await expect(page.getByRole('complementary', { name: '会话列表' })).toBeVisible();
+  await expect(page.locator('body')).not.toContainText('SMT-03');
+});
+
 // #596 U-21：首页三栏没有数据时各给一句引导；“Agent 工作”改成用户能懂的名字。
 test('E2E-HOMEEMPTY: 正式配置下首页空栏有引导，栏名用户能懂', async ({ page }) => {
   await page.goto(on + '/');

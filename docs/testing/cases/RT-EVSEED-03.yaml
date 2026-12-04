@@ -1,0 +1,22 @@
+{
+  "id": "RT-EVSEED-03",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "界面减法（#596，第一批：假数据与开发说明）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-EVSEED-03",
+    "ai-desktop",
+    "旧库：夹具启动留下种子 + 一条自定义证据及授权",
+    "以 `test_fixtures=false` 重启（两次）",
+    "4 条固定 id 种子证据及授权被清；自定义证据与授权保留；重复启动不报错"
+  ],
+  "raw": "| RT-EVSEED-03 | ai-desktop | 旧库：夹具启动留下种子 + 一条自定义证据及授权 | 以 `test_fixtures=false` 重启（两次） | 4 条固定 id 种子证据及授权被清；自定义证据与授权保留；重复启动不报错 |"
+}
