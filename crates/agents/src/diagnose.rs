@@ -218,15 +218,15 @@ pub fn check_items(c: &Checkup) -> Vec<CheckItem> {
     let mut v = vec![match &c.in_service_path {
         Some(p) => item(
             "command_in_service_path",
-            "AgentNexus 能找到启动命令",
+            "AgentOne 能找到启动命令",
             "ok",
             format!("找到了：{}", p.display()),
         ),
         None => item(
             "command_in_service_path",
-            "AgentNexus 能找到启动命令",
+            "AgentOne 能找到启动命令",
             "problem",
-            "AgentNexus 找不到这个命令".into(),
+            "AgentOne 找不到这个命令".into(),
         ),
     }];
     v.push(match &c.login_shell {
@@ -363,14 +363,14 @@ pub fn rules(probe: &ProbeOutcome, c: &Checkup, ctx: &RuleContext) -> Vec<Findin
                 .unwrap_or_default();
             out.push(Finding {
                 rule: "path_mismatch".into(),
-                title: "AgentNexus 找不到命令，但终端里能找到".into(),
+                title: "AgentOne 找不到命令，但终端里能找到".into(),
                 explain: format!(
-                    "「{name}」已经装好了，终端里能找到它：{}。但 AgentNexus 启动时的 PATH 里没有这个目录（用桌面应用或服务方式启动时常见）。",
+                    "「{name}」已经装好了，终端里能找到它：{}。但 AgentOne 启动时的 PATH 里没有这个目录（用桌面应用或服务方式启动时常见）。",
                     p.display()
                 ),
                 steps: vec![
                     step(
-                        &format!("办法一：把 {dir} 加进启动 AgentNexus 的环境变量 PATH，然后重启 AgentNexus"),
+                        &format!("办法一：把 {dir} 加进启动 AgentOne 的环境变量 PATH，然后重启 AgentOne"),
                         None,
                     ),
                     step(
@@ -385,7 +385,7 @@ pub fn rules(probe: &ProbeOutcome, c: &Checkup, ctx: &RuleContext) -> Vec<Findin
             out.push(Finding {
                 rule: "not_installed".into(),
                 title: format!("「{name}」还没有安装"),
-                explain: format!("AgentNexus 和终端里都找不到启动命令 `{}`。按下面的步骤安装后，再点「重新检测」。", ctx.command),
+                explain: format!("AgentOne 和终端里都找不到启动命令 `{}`。按下面的步骤安装后，再点「重新检测」。", ctx.command),
                 steps: ctx.install.clone(),
             });
         }
@@ -398,12 +398,12 @@ pub fn rules(probe: &ProbeOutcome, c: &Checkup, ctx: &RuleContext) -> Vec<Findin
             rule: "installed_need_recheck".into(),
             title: format!("「{name}」已安装，但检测时没找到"),
             explain: format!(
-                "体检能找到启动命令 `{}`，说明已经安装；可能是 AgentNexus 启动后命令才安装，或启动环境不同。点「重新检测」即可，多数情况无需重启。",
+                "体检能找到启动命令 `{}`，说明已经安装；可能是 AgentOne 启动后命令才安装，或启动环境不同。点「重新检测」即可，多数情况无需重启。",
                 ctx.command
             ),
             steps: vec![
                 step("点「重新检测」再试一次", None),
-                step("若仍失败，重启 AgentNexus 后再检测", None),
+                step("若仍失败，重启 AgentOne 后再检测", None),
             ],
         });
     }
@@ -415,12 +415,12 @@ pub fn rules(probe: &ProbeOutcome, c: &Checkup, ctx: &RuleContext) -> Vec<Findin
             rule: "node_missing".into(),
             title: "找不到 Node.js".into(),
             explain: format!(
-                "「{name}」需要 Node.js 才能运行，但 AgentNexus 启动它时找不到 node。可能是没装 Node.js，或装了但不在 AgentNexus 的 PATH 里。"
+                "「{name}」需要 Node.js 才能运行，但 AgentOne 启动它时找不到 node。可能是没装 Node.js，或装了但不在 AgentOne 的 PATH 里。"
             ),
             steps: vec![
                 step("安装 Node.js（建议 22 或更高），官网：https://nodejs.org", None),
                 step("装好后在终端确认版本", Some("node --version")),
-                step("如果终端里有 node 但 AgentNexus 仍找不到，把 node 所在目录加进启动 AgentNexus 的 PATH 后重启", None),
+                step("如果终端里有 node 但 AgentOne 仍找不到，把 node 所在目录加进启动 AgentOne 的 PATH 后重启", None),
             ],
         });
     }
@@ -514,7 +514,7 @@ pub struct PackageInput<'a> {
 /// 只包含排查需要的信息：助手、启动命令、检测结果、体检、已知原因、系统和版本；环境变量只列名字
 pub fn package_text(input: &PackageInput) -> String {
     let mut out = String::new();
-    out.push_str("AgentNexus 诊断包（助手接入失败）\n");
+    out.push_str("AgentOne 诊断包（助手接入失败）\n");
     out.push_str(&format!("助手：{}（{}）\n", input.name, input.id));
     let mut cmd = input.command.to_string();
     for a in input.args {
@@ -556,7 +556,7 @@ pub fn package_text(input: &PackageInput) -> String {
         std::env::consts::OS,
         std::env::consts::ARCH
     ));
-    out.push_str(&format!("AgentNexus 版本：{}\n", env!("CARGO_PKG_VERSION")));
+    out.push_str(&format!("AgentOne 版本：{}\n", env!("CARGO_PKG_VERSION")));
     scrub_local(&out)
 }
 

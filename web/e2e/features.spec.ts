@@ -294,3 +294,19 @@ test('E2E-MSGCORR: 更正只加注记，原文不改写，检索带出更正', a
   const hit = (await historyHits(page, marker))[0];
   expect(hit.correction).toBe('我其实想问的是另一件事');
 });
+
+// #577（决定 2026-12-04-agentone-single-user）：产品名改为 AgentOne，只改用户看得见的名字
+// （页面标题、界面文字、README）；代码标识、目录、环境变量、配置字段不改（D-15），不在本用例范围。
+test('E2E-BRAND: 产品名为 AgentOne（标题、界面、README）', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveTitle(/AgentOne/);
+  await expect(page).not.toHaveTitle(/AgentNexus/);
+  await expect(page.getByRole('button', { name: /AgentOne/ })).toBeVisible();
+  // 首页与会话页的可见文字都不再出现旧名
+  expect(await page.locator('body').innerText()).not.toContain('AgentNexus');
+  await page.getByRole('button', { name: '＋ 新会话', exact: true }).click();
+  expect(await page.locator('body').innerText()).not.toContain('AgentNexus');
+  const readme = await readFile(new URL('../../README.md', import.meta.url), 'utf8');
+  expect(readme.split('\n')[0]).toContain('AgentOne');
+  expect(readme).not.toContain('AgentNexus');
+});
