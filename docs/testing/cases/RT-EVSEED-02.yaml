@@ -1,0 +1,22 @@
+{
+  "id": "RT-EVSEED-02",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "界面减法（#596，第一批：假数据与开发说明）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-EVSEED-02",
+    "ai-desktop",
+    "`test_fixtures=true` 的库，启动两次",
+    "查库",
+    "4 条 SMT-03 种子证据、12 条授权（4×alice/carol/local），重复启动不重复"
+  ],
+  "raw": "| RT-EVSEED-02 | ai-desktop | `test_fixtures=true` 的库，启动两次 | 查库 | 4 条 SMT-03 种子证据、12 条授权（4×alice/carol/local），重复启动不重复 |"
+}

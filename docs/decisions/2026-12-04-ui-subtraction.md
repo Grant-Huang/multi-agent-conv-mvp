@@ -95,8 +95,10 @@
 ## 出问题先看
 
 - 正式部署出现“模拟”“Mock”“产线联锁”或 `TASK-2026-018`：查测试开关 `[desktop] test_fixtures`，以及 U-01～U-03 的改动。
+- 正式部署的证据面板或证据搜索里出现 SMT-03 / alice / carol：查 `crates/server/src/lib.rs` `api()` 里启动时对 `ensure_desktop_evidence_fixtures` / `purge_desktop_evidence_seed` 的分支，以及 `store.rs` 证据读方法是否又加回了惰性播种。
 - 找不到某个入口：查 U-06～U-10 批准过的导航方案（贴在 #596、#597）。
 
 ## 变更记录
 
 - 2026-12-04：新建。
+- 2026-12-04：U-01 补充（#608）落地。依据：用户 2026-12-04 在 #596 批准方案（“批准，按方案做”）；代码事实：`ensure_desktop_evidence_fixtures()` 原先在 `has_active_evidence_grant`、`list/get/search_desktop_evidence_for` 四个读方法里无条件调用。做法：读方法不再播种；`test_fixtures=true` 时启动播一次，`false` 时启动清掉 4 个固定 id（`ev-smt-qc-1`、`ev-smt-fail`、`ev-smt-exp`、`ev-smt-revoked-src`）的证据与授权，其他证据保留；用例 RT-EVSEED-01～03、E2E-NOFAKE-EVID。遗留：证据 ACL 端点无身份头时历史默认主体仍是 `alice`（`identity.rs` `LEGACY_ACL_DEFAULT`），播种清掉后，正式环境里授权给 `local` 的真实证据对该端点不可见；此口径属身份层，未在本次改动，已在 PR 里提出。

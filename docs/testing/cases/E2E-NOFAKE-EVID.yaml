@@ -1,0 +1,22 @@
+{
+  "id": "E2E-NOFAKE-EVID",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "界面减法（#596，第一批：假数据与开发说明）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-NOFAKE-EVID",
+    "ai-desktop",
+    "正式配置启动（test_fixtures=false）",
+    "搜索证据并打开首页",
+    "证据搜索接口为空，首页不出现 SMT-03（#596 U-01 补充 / #608）"
+  ],
+  "raw": "| E2E-NOFAKE-EVID | ai-desktop | 正式配置启动（test_fixtures=false） | 搜索证据并打开首页 | 证据搜索接口为空，首页不出现 SMT-03（#596 U-01 补充 / #608） |"
+}

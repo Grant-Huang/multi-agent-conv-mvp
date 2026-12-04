@@ -92,6 +92,15 @@ pub fn api(rt: AppState) -> Router {
     if let Err(e) = seeded {
         tracing::warn!("助理消息种子初始化/清理失败: {e:#}");
     }
+    // #596 U-01 补充：SMT-03 证据与 alice/carol 授权种子同样按开关处理（失败只记警告，不阻止启动）
+    let ev_seeded = if test_fixtures {
+        rt.store.ensure_desktop_evidence_fixtures()
+    } else {
+        rt.store.purge_desktop_evidence_seed().map(|_| ())
+    };
+    if let Err(e) = ev_seeded {
+        tracing::warn!("证据种子初始化/清理失败: {e:#}");
+    }
     Router::new()
         .route("/api/health", get(health))
         .route("/api/agents", get(agents))
