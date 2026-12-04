@@ -11,10 +11,18 @@ use tokio::process::Command;
 
 /// 展开路径开头的 `~`（子进程不经过 shell，`~` 不会被自动展开）
 pub fn expand_tilde(s: &str) -> String {
-    match (s.strip_prefix("~/"), std::env::var("HOME")) {
-        (Some(rest), Ok(home)) => format!("{home}/{rest}"),
-        _ if s == "~" => std::env::var("HOME").unwrap_or_else(|_| s.into()),
-        _ => s.into(),
+    match std::env::var("HOME") {
+        Ok(home) => expand_tilde_in(s, &home),
+        Err(_) => s.into(),
+    }
+}
+
+/// 同 [`expand_tilde`]，home 显式传入（测试零环境变量改动，避免并行互踩）
+pub(crate) fn expand_tilde_in(s: &str, home: &str) -> String {
+    match s.strip_prefix("~/") {
+        Some(rest) => format!("{home}/{rest}"),
+        None if s == "~" => home.to_string(),
+        None => s.into(),
     }
 }
 
@@ -36,24 +44,63 @@ const EXTRA_DIRS: &[&str] = &[
 /// - 否则依次在 PATH 和常见安装目录中查找。
 ///
 /// 只检查文件是否存在且可执行，不会运行它（有些 agent 的 `--version` 会启动交互）。
+/// 命令解析（K5 统一定位，迁移清单②）三级顺序：
+/// ①显式路径（含 `~`，用户自定命令照旧）→ ②目录候选（`catalog::resolve_in_catalog`，
+/// 按预设逐 agent 声明的显式候选）→ ③宿主 PATH（**迁移期兜底**：与契约 §7②
+/// 「先告警后拒绝」同构，命中时记 WARN `agent.command_from_path`；期满翻转拒绝
+/// 随里程碑拍板）。
 pub fn resolve_command(cmd: &str) -> Option<PathBuf> {
-    let expanded = expand_tilde(cmd);
+    let path_env = std::env::var_os("PATH");
+    let home = std::env::var_os("HOME").map(std::path::PathBuf::from);
+    resolve_command_in(cmd, path_env.as_deref(), home.as_deref())
+}
+
+/// 同 [`resolve_command`]，PATH 与 HOME 显式传入（测试零环境变量改动）
+pub(crate) fn resolve_command_in(
+    cmd: &str,
+    path_env: Option<&std::ffi::OsStr>,
+    home: Option<&std::path::Path>,
+) -> Option<PathBuf> {
+    let expanded = match home {
+        Some(h) => expand_tilde_in(cmd, &h.to_string_lossy()),
+        None => cmd.to_string(),
+    };
     if expanded.contains('/') {
         let p = PathBuf::from(&expanded);
         return is_executable(&p).then_some(p);
     }
-    let path_dirs = std::env::var_os("PATH")
-        .map(|p| std::env::split_paths(&p).collect::<Vec<_>>())
+    if let Some(p) = crate::catalog::resolve_in_catalog_in(
+        cmd,
+        home.map(|h| h.to_string_lossy().into_owned()).as_deref(),
+    ) {
+        return Some(p);
+    }
+    let path_dirs = path_env
+        .map(|p| std::env::split_paths(p).collect::<Vec<_>>())
         .unwrap_or_default();
-    let extra = EXTRA_DIRS.iter().map(|d| PathBuf::from(expand_tilde(d)));
-    path_dirs
+    let extra_dirs = match home {
+        Some(h) => EXTRA_DIRS
+            .iter()
+            .map(|d| PathBuf::from(expand_tilde_in(d, &h.to_string_lossy())))
+            .collect::<Vec<_>>(),
+        None => EXTRA_DIRS.iter().map(PathBuf::from).collect(),
+    };
+    let found = path_dirs
         .into_iter()
-        .chain(extra)
+        .chain(extra_dirs)
         .map(|d| d.join(&expanded))
-        .find(|p| is_executable(p))
+        .find(|p| is_executable(p));
+    if found.is_some() {
+        tracing::warn!(
+            event = "agent.command_from_path",
+            command = %cmd,
+            "命令经宿主 PATH 定位（迁移期兜底；目录候选未命中）"
+        );
+    }
+    found
 }
 
-fn is_executable(p: &Path) -> bool {
+pub(crate) fn is_executable(p: &Path) -> bool {
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
@@ -453,5 +500,37 @@ mod tests {
         let (evidence, artifacts) = collect_git_changes(&dir, None).await;
         assert!(artifacts.is_empty());
         assert!(evidence[0].content.contains("不是 git 仓库"));
+    }
+
+    /// K5（迁移清单②）：目录候选命中优先于宿主 PATH——两处同名可执行，取目录侧
+    /// （path/home 显式注入，不读环境变量，不与并行测试互踩）
+    #[test]
+    fn resolve_command_prefers_catalog_over_path() {
+        let root = std::env::temp_dir().join(an_core::new_id("k5util"));
+        let home = root.join("home");
+        let path_bin = root.join("pathbin");
+        std::fs::create_dir_all(&home).unwrap();
+        std::fs::create_dir_all(&path_bin).unwrap();
+        let mk = |p: &std::path::Path| {
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(p, "#!/bin/sh\nexit 0\n").unwrap();
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                std::fs::set_permissions(p, std::fs::Permissions::from_mode(0o755)).unwrap();
+            }
+        };
+        let catalog_hit = home.join(".hermes/bin/hermes");
+        let path_hit = path_bin.join("hermes");
+        mk(&catalog_hit);
+        mk(&path_hit);
+        let got = resolve_command_in("hermes", Some(path_bin.as_os_str()), Some(&home));
+        assert_eq!(got, Some(catalog_hit), "目录候选应优先于宿主 PATH");
+        // 目录候选未命中（home 里没有 .hermes）→ PATH 兜底照常工作（迁移期保留）
+        let empty_home = root.join("empty-home");
+        std::fs::create_dir_all(&empty_home).unwrap();
+        let fallback = resolve_command_in("hermes", Some(path_bin.as_os_str()), Some(&empty_home));
+        assert_eq!(fallback, Some(path_hit), "PATH 兜底应命中（迁移期保留）");
+        let _ = std::fs::remove_dir_all(&root);
     }
 }
