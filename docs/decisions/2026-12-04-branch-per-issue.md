@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 |---|---|
 | 日期 | 2026-12-04 |
-| 来源 | 用户确认（2026-12-04 对话）：<br>• 用户提问“有时候开发 agent 会提交到错误的分支，怎么解决？”，并举第 3 线（实为第 4 线 M2）推错分支的例子；<br>• 用户回复“D-65 按建议，出方案”，随后“D-65 按补充后的方案批准” |
+| 来源 | 用户确认（2026-12-04 对话）：<br>• 用户提问“有时候开发 agent 会提交到错误的分支，怎么解决？”，并举第 3 线（实为第 4 线 M2）推错分支的例子；<br>• 用户回复“D-65 按建议，出方案”，随后“D-65 按补充后的方案批准”；<br>• 合并后发现定时任务尚未安装、各线是手动会话，用户回复“D-70 按建议”“D-71 按建议”，并说明“cursor 跑的是 2 线、10 线，codex 跑 7 线” |
 | 状态 | 有效。`AGENTS.md`、`.github/workflows/ci.yml`、`tools/ci/` 的高风险改动随同一 PR 入库，合并须 CODEOWNERS 批准 |
 | 影响范围 | 第 1～6 线的分支用法；`scripts/lines/`（line-tick.sh、hooks/pre-push、README）；CI `change-policy` 作业；派工巡检 |
 | 相关设计 | [决定 2026-11-25-dispatch-to-workstreams](2026-11-25-dispatch-to-workstreams.md)；[决定 2026-12-04-line0-bridge-split](2026-12-04-line0-bridge-split.md)；`scripts/lines/README.md` 第 2 节 |
@@ -39,6 +39,8 @@
 | D-65·2 | `line-tick.sh` 启动会话前 `export LINE_N`；提示词第 4 步要求动手前先确认或新建本单分支，已合并或关闭的新建分支。README 第 2 节改为 `--detach` 建工作目录，不再建长期分支 |
 | D-65·3 | 机器检查：<br>• `scripts/lines/hooks/pre-push`（只在设了 `LINE_N` 时生效）拒绝推 master/main、拒绝分支名不含 `line<N>` 加分隔符的推送、拒绝往最新提交已在 `origin/master` 里的远端分支追加；删除远端分支放行。各线工作目录执行 `git config core.hooksPath scripts/lines/hooks` 安装，`settings.json` 的 deny 加 `git push --no-verify*`。<br>• CI `change-policy` 新增“分支与线号核对”，分支线号与标题“[第N线]”不一致时只警告（`tools/ci/branch_line_check.py`） |
 | D-65·4 | 派工巡检增加一项：最近合并的 PR，其分支在合并后又有新提交、且没有新 PR 的，在原派工单留言提醒 |
+| D-70 | **手动会话也受推送前检查**：定时任务（D-41）尚未安装，各线目前是手动打开的会话，不经 `line-tick.sh`，没有 `LINE_N`。改为在用 Claude Code 的线（第 1、3、4、5、6 线）的目录里，在 `.claude/settings.local.json`（已被 `.gitignore` 忽略）写 `"env": {"LINE_N": "<线号>"}`，并执行 `git config core.hooksPath scripts/lines/hooks`。依据：Claude Code 官方 [settings-reference 的 env 条目](https://code.claude.com/docs/en/settings-reference)，原文 “Set environment variables for every session and for the subprocesses Claude Code starts from it”，目录受信任后生效、保存修改后运行中的会话也会更新 |
+| D-71 | D-70 写入 `scripts/lines/README.md` 第 2 节，新建线目录照做。适用范围：第 2、10 线在 Cursor 里跑，不读 Claude Code 设置，暂靠 CI 警告与派工巡检兜底；第 7 线用 Codex，在 MOM-MCP 仓库，按该仓规则 |
 
 ## 简单设计
 
@@ -66,3 +68,4 @@
 ## 变更记录
 
 - 2026-12-04：创建。
+- 2026-12-04：补 D-70、D-71（手动会话经 `settings.local.json` 设 `LINE_N`；Cursor 与 Codex 的线不适用）。
