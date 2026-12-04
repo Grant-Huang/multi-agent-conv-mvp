@@ -3230,7 +3230,7 @@ impl Store {
         })
     }
 
-    /// AI Desktop T-96：助理消息种子（内容静态）。空表时播种；已读状态存 read_ids 表。
+    /// AI Desktop T-96：助理消息演示种子（内容静态，仅 test_fixtures 模式写入）；已读状态存 read_ids 表。
     fn desktop_assistant_seed_rows() -> [(&'static str, &'static str, &'static str, &'static str); 3]
     {
         [
@@ -3255,7 +3255,10 @@ impl Store {
         ]
     }
 
-    fn ensure_desktop_assistant_seed_conn(conn: &Connection) -> Result<()> {
+    /// 写入演示种子（仅 `test_fixtures=true` 时由服务启动调用）。
+    /// 幂等：空表才播种；生产模式不调用，故不会出现编造消息（#596 U-01）。
+    pub fn seed_desktop_assistant_fixture(&self) -> Result<()> {
+        let conn = self.write();
         let count: i64 =
             conn.query_row("SELECT COUNT(*) FROM desktop_assistant_messages", [], |r| {
                 r.get(0)
@@ -3272,6 +3275,24 @@ impl Store {
         Ok(())
     }
 
+    /// 清理已部署旧库里的演示种子：只删固定的 3 个 id 及其已读记录，
+    /// 其他消息一律保留（#596 D1）。返回删除的消息条数。
+    pub fn purge_desktop_assistant_seed(&self) -> Result<usize> {
+        let conn = self.write();
+        let mut removed = 0;
+        for (id, ..) in Self::desktop_assistant_seed_rows() {
+            conn.execute(
+                "DELETE FROM desktop_assistant_read_ids WHERE id = ?1",
+                params![id],
+            )?;
+            removed += conn.execute(
+                "DELETE FROM desktop_assistant_messages WHERE id = ?1",
+                params![id],
+            )?;
+        }
+        Ok(removed)
+    }
+
     fn map_desktop_assistant_message(r: &Row<'_>) -> rusqlite::Result<DesktopAssistantMessageRow> {
         let read: i64 = r.get(7)?;
         Ok(DesktopAssistantMessageRow {
@@ -3286,15 +3307,11 @@ impl Store {
         })
     }
 
-    /// 列表（含 read 投影，按 `user_id` 隔离）；空表时播种种子（每库一次）。
+    /// 列表（含 read 投影，按 `user_id` 隔离）。不再自动播种。
     pub fn list_desktop_assistant_messages(
         &self,
         user_id: &str,
     ) -> Result<Vec<DesktopAssistantMessageRow>> {
-        {
-            let conn = self.write();
-            Self::ensure_desktop_assistant_seed_conn(&conn)?;
-        }
         let conn = self.read();
         let mut st = conn.prepare(
             "SELECT m.id, m.kind, m.title, m.body, m.source, m.created_at, m.task_id,
