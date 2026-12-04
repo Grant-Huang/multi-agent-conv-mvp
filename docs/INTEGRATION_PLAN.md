@@ -27,6 +27,7 @@
 
 | 研发线 | 负责的交付 | 近期次序 |
 |---|---|---|
+| 0 宪章与设计（桥） | 产品宪章、共享契约与跨线设计的守门；收 `line:0` 的设计问题与跨线会签，核对宪章后把批准的结论写成决定与设计文档并入库，再在 GitHub 拆单派给实现线；汇总第 2、6、10 线的结果作为讨论依据。**不写产品代码**；L0～L2 PR 按清单核对后合并（[决定 2026-12-04-review-session-merges-l0-l2](decisions/2026-12-04-review-session-merges-l0-l2.md)）。过渡期由审查会话兼任设计角色（2026-12-04 用户确认，见 [决定 2026-12-04-line0-bridge-split](decisions/2026-12-04-line0-bridge-split.md)） | 收口实现线的四类设计问题；开发流水线模式就绪后，设计讨论迁入 AgentDeck |
 | 1 AI 桌面产品入口 | 正常入口、交互反馈、任务和证据展示；**主动消息与注意力预算的统一出口**（所有主动消息含内省推送都经第 1 线的提醒管道与预算，第 5 线只提供候选；2026-11-26 起，见 [决定 2026-11-26-workstream-realignment](decisions/2026-11-26-workstream-realignment.md)） | 首页真实委派优先。消费第 4 线的请求和任务状态；继续维护第 3 线的运营频道入口 |
 | 2 独立复跑与集成协调 | 跨组场景、复跑环境、验收证据、问题归属和复验；**CI 与夜间 E2E 健康、测试卫生、评测基建**（2026-11-26 起从第 3 线接过夜间监视，见 [决定 2026-11-26-workstream-realignment](decisions/2026-11-26-workstream-realignment.md)）；**合并队列与集成 agent、CI 分层（T1～T3）、基线 tag**（2026-11-26 起，见 [集成流水线](fencing/INTEGRATION_PIPELINE.md)） | 输入为任务卡、PR、Feature Map、CASES 和证据；按合入 SHA 复跑，分别记录 fixture、真实服务和未验项。沿用 [T-60](testing/evidence/t60-cross-group-acceptance.md) 和 [T-63](testing/evidence/t63-m2-reverify.md)；T-63 已验合同及 harness，远程 DES MCP 仍待本线独立复跑 |
 | 3 工业业务闭环 | DES、MOM、运营处置与 World Adapter；业务来源核验；**业务执行网关 NexusOps 主责**（第 1 线配合界面、第 4 线配合审批契约）（2026-11-26 起；夜间监视移交第 2 线） | 沿用 M2-6 准出与 [T-63](testing/evidence/t63-m2-reverify.md)；**M3 桩数据准出**（[wa-m3-5.md](testing/evidence/wa-m3-5.md)）；M4 写须过 [WA_M4_TASKS](mom/WA_M4_TASKS.md) 准入；下一待授权 **M4-1 候选站只读** |
