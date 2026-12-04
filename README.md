@@ -29,7 +29,7 @@ Conversation Agent + Router + 3 个执行 Agent 的最小可运行骨架。后�
 
 ## 快速开始
 
-前置：Rust 1.80+、Node 20+、已启动的 llama.cpp / OpenAI 兼容模型服务（样例默认 `http://127.0.0.1:8098/v1`；本机 35B 常见为 `8200`）、可选的本机 agent（Claude Code / Codex 等，见 [手册·接入助手](docs/manual/03-connect-agents.md)）。
+前置：Rust 1.80+（用 [rustup](https://rustup.rs) 装，进仓库后按 `rust-toolchain.toml` 自动对齐钉住的版本）、Node 20+（[nodejs.org](https://nodejs.org) LTS 包或 nvm）、已启动的 llama.cpp / OpenAI 兼容模型服务（样例默认 `http://127.0.0.1:8098/v1`；本机 35B 常见为 `8200`）、可选的本机 agent（Claude Code / Codex 等，见 [手册·接入助手](docs/manual/03-connect-agents.md)）。
 
 ```bash
 cp config.example.toml config.toml   # 按需修改模型地址、本机 agent、工作目录
