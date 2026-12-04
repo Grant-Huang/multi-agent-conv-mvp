@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 |---|---|
 | 特性 ID | generative-ui |
-| 状态 | 设计中（方向与第 2、3 节要点已由用户采纳；两份共享契约草案已起草，图表引擎 POC 结果见 [G0-engine-poc](G0-engine-poc.md)，均待用户批准） |
+| 状态 | 设计中（方向与第 2、3 节要点已由用户采纳；两份共享契约草案已起草，图表引擎 POC 结果见 [G0-engine-poc](G0-engine-poc.md)，用户 2026-12-04 已按推荐批准，契约待第 4 线会签；选型见[决定 2026-12-04-chart-engine-vega-lite](../../decisions/2026-12-04-chart-engine-vega-lite.md)） |
 | 所属层 | 产品外壳（第 1 线主责）；交互与决策（第 4 线配合） |
 | 服务宪章 | [PRODUCT.md](../../PRODUCT.md) CH-N1（能取证的 AI 桌面）、CH-U1（对话随时可达）、CH-U6（AI 决定展示什么，固定组件决定怎么展示）、CH-U7（布局稳定、对话框不跑）、CH-P8（真实/仿真/模拟可辨） |
 | 核对基线 | 远端 master `2aa7caf7`（2026-12-04） |
@@ -108,7 +108,7 @@ flowchart LR
 |---|---|---|
 | [events-and-trace](../../contracts/events-and-trace.md) | CH-G3 留痕 | 图表选择与布局草稿事件带 `task_id`／会话 ID；事件名在 `docs/DESIGN.md` 第 10 节登记 |
 | [connector](../../contracts/connector.md)（草案） | CH-G4 | 图表数据只经连接器或已登记查询获得 |
-| [view-spec](../../contracts/view-spec.md)、[layout-spec](../../contracts/layout-spec.md)（草案） | 见各自第 3 节 | G0 已起草（#603），待第 4 线会签、用户批准后生效 |
+| [view-spec](../../contracts/view-spec.md)、[layout-spec](../../contracts/layout-spec.md)（草案） | 见各自第 3 节 | G0 已起草（#603），用户已批准，待第 4 线会签后生效 |
 
 ## 4. 实现入口
 
