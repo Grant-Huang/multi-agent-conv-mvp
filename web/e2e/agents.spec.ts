@@ -6,11 +6,10 @@ import { test, expect, type Page, type Locator } from '@playwright/test';
 
 test.describe.configure({ mode: 'serial' });
 
-/** 打开「助手」页签，返回某个 agent 的一行 */
+/** 打开「设置与管理 → 连接与能力」，返回助手列表（#596 U-07：会话页右栏的「助手」页签已删，管理只在这里） */
 async function openAgents(page: Page) {
-  // T-88：助手管理页签在会话视图右栏；先从侧栏进入会话
-  await page.getByRole('button', { name: '＋ 新会话', exact: true }).click();
-  await page.getByRole('tab', { name: '助手' }).click();
+  await page.getByTestId('open-settings').click();
+  await page.getByTestId('settings-cat-connect').click();
   return page.getByRole('region', { name: '助手列表' });
 }
 function row(list: Locator, id: string) {
@@ -43,7 +42,8 @@ test('E2E-AGFIRST: 首次打开显示发现卡，关掉后不再出现', async (
   await page.getByTestId('settings-cat-connect').click();
   await expect(page.getByRole('region', { name: '发现的助手' })).toHaveCount(0);
   await page.getByRole('button', { name: '＋ 新会话', exact: true }).click();
-  await expect(page.getByRole('tab', { name: '助手' })).toBeVisible();
+  // #596 U-07：会话页右栏不再有「助手」页签，助手管理只在设置里
+  await expect(page.getByRole('tab', { name: '助手' })).toHaveCount(0);
 });
 
 test('E2E-AGLIST: 助手页签列出状态、来源和用途', async ({ page }) => {
@@ -116,7 +116,8 @@ test('E2E-AGDISABLE: 停用最后一个写代码的助手后，对话用大白�
   await page.getByRole('button', { name: '发送', exact: true }).click();
   const reply = page.locator('.msg.assistant').last();
   await expect(reply).toContainText('现在没有能写代码的助手');
-  const text = (await reply.innerText()).trim();
+  // 只读气泡正文：回答下方的「本次参考了」入口（#347）不属于回复正文
+  const text = (await reply.locator('.bubble').innerText()).trim();
   expect(text.startsWith('[')).toBeFalsy();
   expect(text).toMatch(/（技术信息：E_ROUTE_NO_AGENT）$/);
 });

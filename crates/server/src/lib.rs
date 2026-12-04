@@ -83,6 +83,15 @@ pub fn api(rt: AppState) -> Router {
     // 身份层（#397 P2/S1）：全路由统一解析身份并注入 extensions；
     // 夹具头仅在 test_fixtures 开启时生效，生产模式不采信（identity 模块注释）。
     let test_fixtures = rt.config.desktop.test_fixtures;
+    // #596 U-01：演示种子只在夹具模式存在；生产模式清掉旧库里固定 id 的种子（不动其他消息）
+    let seeded = if test_fixtures {
+        rt.store.seed_desktop_assistant_fixture()
+    } else {
+        rt.store.purge_desktop_assistant_seed().map(|_| ())
+    };
+    if let Err(e) = seeded {
+        tracing::warn!("助理消息种子初始化/清理失败: {e:#}");
+    }
     Router::new()
         .route("/api/health", get(health))
         .route("/api/agents", get(agents))

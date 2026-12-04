@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, type DesktopHandoffDto, type DesktopVoiceSessionDto } from "../api";
 
 type Props = {
@@ -12,10 +12,14 @@ export function HandoffMockPanel({ taskId }: Props) {
   const [peerVoice, setPeerVoice] = useState<DesktopVoiceSessionDto | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const apply = (next: DesktopHandoffDto) => {
+  // 用户每编辑一次草稿就加 1。读取请求发出时记下当时的值，响应回来时若已变化，说明用户在等待期间
+  // 又输入了，这份响应里的草稿已是旧的，不能覆盖输入框（#605：E2E-ADD01-02 的真实原因）。
+  const editSeq = useRef({ phone: 0, desktop: 0 });
+
+  const apply = (next: DesktopHandoffDto, issuedAt?: { phone: number; desktop: number }) => {
     setS(next);
-    setPhoneDraft(next.phone_text);
-    setDesktopDraft(next.desktop_text);
+    if (!issuedAt || issuedAt.phone === editSeq.current.phone) setPhoneDraft(next.phone_text);
+    if (!issuedAt || issuedAt.desktop === editSeq.current.desktop) setDesktopDraft(next.desktop_text);
     setError(null);
   };
 
@@ -31,10 +35,11 @@ export function HandoffMockPanel({ taskId }: Props) {
   };
 
   const refreshAll = () => {
+    const issuedAt = { ...editSeq.current };
     void api
       .desktopHandoffGet(taskId)
       .then((r) => {
-        apply(r.handoff);
+        apply(r.handoff, issuedAt);
         refreshPeerVoice();
       })
       .catch((e: Error) => setError(e.message));
@@ -42,12 +47,13 @@ export function HandoffMockPanel({ taskId }: Props) {
 
   useEffect(() => {
     let cancelled = false;
+    const issuedAt = { ...editSeq.current };
     // 挂载只 GET，不 reset——双 context 桌面续接依赖手机侧已写状态
     api
       .desktopHandoffGet(taskId)
       .then((r) => {
         if (cancelled) return;
-        apply(r.handoff);
+        apply(r.handoff, issuedAt);
         return api.desktopVoiceGet(taskId);
       })
       .then((r) => {
@@ -118,6 +124,7 @@ export function HandoffMockPanel({ taskId }: Props) {
           value={phoneDraft}
           onChange={(e) => {
             const text = e.target.value;
+            editSeq.current.phone += 1;
             setPhoneDraft(text);
             void api
               .desktopHandoffDraft(taskId, "phone", text)
@@ -137,6 +144,7 @@ export function HandoffMockPanel({ taskId }: Props) {
           value={desktopDraft}
           onChange={(e) => {
             const text = e.target.value;
+            editSeq.current.desktop += 1;
             setDesktopDraft(text);
             void api
               .desktopHandoffDraft(taskId, "desktop", text)

@@ -131,7 +131,7 @@ jobs:
       # 改用 nextest 把各二进制的串行时间重叠起来（并行、失败输出可读）；
       # doc-test 不在 nextest 覆盖范围内，单独保留。
       # taiki-e/install-action@v2
-      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83
         with:
           tool: cargo-nextest
       # PR 上按依赖图缩小测试；主干推送、判断不了、脚本出错都退回全量。
@@ -353,7 +353,7 @@ jobs:
         with:
           fetch-depth: 0
       # taiki-e/install-action@v2
-      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83
         with:
           tool: cargo-audit
       - name: cargo audit

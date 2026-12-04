@@ -1,0 +1,22 @@
+{
+  "id": "E2E-NOFAKE-ASSIST",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "界面减法（#596，第一批：假数据与开发说明）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-NOFAKE-ASSIST",
+    "ai-desktop",
+    "正式配置启动（test_fixtures=false）",
+    "打开首页",
+    "助理消息接口为空、未读数 0，首页不出现「产线联锁」（#596 U-01）"
+  ],
+  "raw": "| E2E-NOFAKE-ASSIST | ai-desktop | 正式配置启动（test_fixtures=false） | 打开首页 | 助理消息接口为空、未读数 0，首页不出现「产线联锁」（#596 U-01） |"
+}
