@@ -222,3 +222,59 @@ async fn rt_adacl_05_expired_or_revoked_source_returns_410() {
     assert_eq!(s3, 410, "{v3}");
     assert!(!v3.to_string().contains("BODY-LEAK"));
 }
+
+/// RT-IDEN-20（#397 P2/S3，契约 A7 下半）：撤回后预览不可访问 + 撤回信号上事件总线
+/// （订阅的读模型/界面据此失效缓存）。用例定义见 docs/testing/cases/RT-IDEN-20.yaml。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn rt_iden_20_revocation_blocks_preview_and_publishes_event() {
+    let (api, _rt) = boot().await;
+    // 先订阅事件流（本机默认身份 local；无 conversation_id 过滤）
+    let mut sse = api
+        .http
+        .get(format!("{}/api/events", api.base))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(sse.status(), 200);
+
+    // alice 撤回自己的授权（既有幂等撤权端点）
+    let (r, rv) = api
+        .post(
+            "/api/desktop/v1/evidence/ev-smt-qc-1/revoke",
+            json!({ "principal_id": "alice" }),
+        )
+        .await;
+    assert_eq!(r, 200, "{rv}");
+
+    // 预览（source 正文）立即不可访问
+    let (s, v) = api
+        .get("/api/desktop/v1/evidence/ev-smt-qc-1?view=source", "alice")
+        .await;
+    assert_eq!(s, 403, "撤回后预览应立即拒绝：{v}");
+    assert!(!v.to_string().contains("LOT=SMT-03-Q"), "不得泄漏正文");
+    // 列表同步消失
+    let (_, vl) = api
+        .get("/api/desktop/v1/tasks/TASK-2026-018/evidence", "alice")
+        .await;
+    assert!(
+        !vl.to_string().contains("ev-smt-qc-1"),
+        "撤回后列表不得含该证据：{vl}"
+    );
+
+    // 撤回事件上总线：有界窗口内可观测（读模型据此失效缓存）
+    let mut saw_event = false;
+    for _ in 0..10 {
+        let chunk = tokio::time::timeout(Duration::from_secs(2), sse.chunk())
+            .await
+            .expect("等待撤回事件超时")
+            .unwrap();
+        if let Some(bytes) = chunk {
+            let text = String::from_utf8_lossy(&bytes);
+            if text.contains("ev-smt-qc-1") && text.contains("撤回") {
+                saw_event = true;
+                break;
+            }
+        }
+    }
+    assert!(saw_event, "撤回应发布可观测的总线事件（A7 下半：失效信号）");
+}
