@@ -1042,10 +1042,11 @@ struct HistorySearchQuery {
 }
 
 /// L2 历史记录检索。结果均为带时间与出处的资料：AI 历史回答 `kind = 当时的回答`，
-/// 只作参考不作事实来源（CH-G5）；已删除消息不在检索面。检索面 = 本库会话消息
-/// 与已完成任务回执（单用户桌面库；多用户隔离随服务端身份，REQ-03）。
+/// 只作参考不作事实来源（CH-G5）；已删除消息不在检索面。检索面 = 本人（principal）
+/// 会话消息与已完成任务回执（#515 / REQ-05「只检索本人」；无头请求 = LOCAL_USER）。
 async fn search_history_api(
     State(rt): State<AppState>,
+    Extension(principal): Extension<Principal>,
     Query(q): Query<HistorySearchQuery>,
 ) -> Response {
     let query = q.q.as_deref().unwrap_or("").trim().to_string();
@@ -1056,9 +1057,10 @@ async fn search_history_api(
         )
             .into_response();
     }
+    let user = principal.memory_scope();
     match rt
         .store
-        .search_history(&query, q.days.unwrap_or(180), q.limit.unwrap_or(50))
+        .search_history_for(&user, &query, q.days.unwrap_or(180), q.limit.unwrap_or(50))
     {
         Ok(hits) => {
             let items: Vec<serde_json::Value> = hits
@@ -1086,12 +1088,25 @@ async fn search_history_api(
     }
 }
 
-/// 本人删除个人会话消息：真删除（REQ-05），删除后不再进入检索与引用。
+/// 本人删除个人会话消息：真删除（REQ-05），删除后不再进入检索与引用；
+/// 硬删除写 `history.message_deleted` 审计事件（#515，不含正文）。
 /// 任务、审批相关记录不在删除面（保留原件供审计）。
-async fn delete_message_api(State(rt): State<AppState>, Path(id): Path<String>) -> Response {
-    match rt.store.delete_message(&id) {
-        Ok(true) => (StatusCode::OK, Json(json!({ "deleted": true }))).into_response(),
-        Ok(false) => (
+/// 非本人会话的消息与不存在一律 404（#515：不泄露存在性）；本人消息但不可删
+/// （AI 回答 / 系统事件）403。
+async fn delete_message_api(
+    State(rt): State<AppState>,
+    Extension(principal): Extension<Principal>,
+    Path(id): Path<String>,
+) -> Response {
+    let user = principal.memory_scope();
+    match rt.store.delete_message_for(&user, &id) {
+        Ok(an_runtime::store::DeleteOutcome::Deleted) => {
+            (StatusCode::OK, Json(json!({ "deleted": true }))).into_response()
+        }
+        Ok(
+            an_runtime::store::DeleteOutcome::NotFound
+            | an_runtime::store::DeleteOutcome::Forbidden,
+        ) => (
             StatusCode::NOT_FOUND,
             Json(json!({ "code": "not_found", "message": "消息不存在", "retryable": false })),
         )
@@ -1158,8 +1173,10 @@ struct ImportHistoryBody {
 
 /// #440 / W2 本地数据集：免 LLM 历史消息批量导入（test_fixtures 门控）。
 /// 只写库不触发推理；供可部署性 / 长程测试按会话批量造历史。
+/// 新建会话时归属随调用者（#515 / REQ-05；无头 = LOCAL_USER）。
 async fn import_history_api(
     State(rt): State<AppState>,
+    Extension(principal): Extension<Principal>,
     Json(body): Json<ImportHistoryBody>,
 ) -> Response {
     if body.messages.is_empty() || body.messages.len() > 500 {
@@ -1187,7 +1204,13 @@ async fn import_history_api(
     }
     let conv_id = match body.conversation_id.as_deref() {
         Some(id) if !id.trim().is_empty() => {
-            if rt.store.get_conversation(id).unwrap_or(None).is_none() {
+            // #515 / REQ-05：只能往本人会话导入（不匹配按不存在处理）
+            let owner_ok = rt
+                .store
+                .conversation_owner(id.trim())
+                .unwrap_or(None)
+                .is_some_and(|o| o == principal.memory_scope());
+            if !owner_ok {
                 return (
                     StatusCode::NOT_FOUND,
                     Json(
@@ -1198,7 +1221,10 @@ async fn import_history_api(
             }
             id.trim().to_string()
         }
-        _ => match rt.store.create_conversation("导入") {
+        _ => match rt
+            .store
+            .create_conversation_for(&principal.memory_scope(), "导入")
+        {
             Ok(c) => c.id,
             Err(e) => return (
                 StatusCode::INTERNAL_SERVER_ERROR,
@@ -1249,8 +1275,10 @@ struct CorrectionBody {
 
 /// 本人给历史消息加「更正」注记（REQ-05）：更正单独记录、原文不改写；
 /// 检索命中被纠正消息时附注记并优先展示纠正后版本。
+/// 非本人会话的消息与不存在一律 404（#515：不泄露存在性）；本人消息但不可更正 403。
 async fn correct_message_api(
     State(rt): State<AppState>,
+    Extension(principal): Extension<Principal>,
     Path(id): Path<String>,
     Json(body): Json<CorrectionBody>,
 ) -> Response {
@@ -1261,8 +1289,9 @@ async fn correct_message_api(
         )
             .into_response();
     }
-    match rt.store.correct_message(&id, &body.note) {
-        Ok(Some(c)) => (
+    let user = principal.memory_scope();
+    match rt.store.correct_message_for(&user, &id, &body.note) {
+        Ok(an_runtime::store::CorrectionOutcome::Corrected(c)) => (
             StatusCode::OK,
             Json(json!({
                 "message_id": c.message_id,
@@ -1271,7 +1300,10 @@ async fn correct_message_api(
             })),
         )
             .into_response(),
-        Ok(None) => (
+        Ok(
+            an_runtime::store::CorrectionOutcome::NotFound
+            | an_runtime::store::CorrectionOutcome::Forbidden,
+        ) => (
             StatusCode::NOT_FOUND,
             Json(json!({ "code": "not_found", "message": "消息不存在", "retryable": false })),
         )

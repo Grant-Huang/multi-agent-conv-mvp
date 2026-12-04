@@ -350,26 +350,39 @@ struct NewConversation {
 
 async fn create_conversation(
     State(rt): State<AppState>,
+    Extension(principal): Extension<identity::Principal>,
     body: Option<Json<NewConversation>>,
 ) -> ApiResult<Conversation> {
     let title = body
         .and_then(|b| b.0.title)
         .unwrap_or_else(|| "新会话".into());
-    Ok(Json(rt.store.create_conversation(&title)?))
+    // #515 / REQ-05：会话归属随调用者（memory_scope 无头回退 LOCAL_USER，单用户行为不变）
+    Ok(Json(rt.store.create_conversation_for(
+        &principal.memory_scope(),
+        &title,
+    )?))
 }
 
-async fn list_conversations(State(rt): State<AppState>) -> ApiResult<Vec<Conversation>> {
-    Ok(Json(rt.store.list_conversations()?))
+async fn list_conversations(
+    State(rt): State<AppState>,
+    Extension(principal): Extension<identity::Principal>,
+) -> ApiResult<Vec<Conversation>> {
+    Ok(Json(
+        rt.store.list_conversations_for(&principal.memory_scope())?,
+    ))
 }
 
 /// 消息列表：在原有字段之外多一个 `card`（AG.4 对话里的卡片；没有卡片时为 null）
 async fn list_messages(
     State(rt): State<AppState>,
+    Extension(principal): Extension<identity::Principal>,
     Path(id): Path<String>,
 ) -> ApiResult<Vec<an_core::MessageView>> {
-    rt.store
-        .get_conversation(&id)?
-        .ok_or_else(|| not_found("会话"))?;
+    // #515 / REQ-05：非本人会话按不存在处理（不泄露存在性）
+    match rt.store.conversation_owner(&id)? {
+        Some(owner) if owner == principal.memory_scope() => {}
+        _ => return Err(not_found("会话")),
+    }
     Ok(Json(rt.store.list_message_views(&id, None)?))
 }
 
