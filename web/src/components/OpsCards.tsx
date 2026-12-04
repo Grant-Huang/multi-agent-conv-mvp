@@ -403,7 +403,7 @@ export function OpsSummaryCard({ card }: { card: OpsSummary }) {
       <h3>
         另有 {card.count} 条案例未单独发卡 <span className="badge sim">模拟</span>
       </h3>
-      <p className="hint">超过每小时上限，已合并；全部案例见运营桌面。</p>
+      <p className="hint">超过每小时上限，已合并；全部案例见运营频道。</p>
       <p className="hint">{card.case_ids.join("、")}</p>
     </section>
   );

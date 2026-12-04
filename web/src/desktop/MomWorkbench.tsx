@@ -15,6 +15,8 @@ export type MomEntry = "board" | "task" | "resource";
 
 type Props = {
   onBack: () => void;
+  /** 返回按钮文案：频道内看板视图为「返回会话流」，独立页为「返回桌面」（默认） */
+  backLabel?: string;
   onOpenOpsChannel?: (caseId: string) => void;
   onOpenDesExperiment?: () => void;
   /** 从外部跳入时预选（如 DES 回跳） */
@@ -95,6 +97,7 @@ function CaseCard({
 
 export function MomWorkbench({
   onBack,
+  backLabel = "返回桌面",
   onOpenOpsChannel,
   onOpenDesExperiment,
   initialWorldId,
@@ -350,9 +353,9 @@ export function MomWorkbench({
     >
       <header className="mom-wb-header">
         <button type="button" className="ghost" onClick={onBack}>
-          <IconArrowLeft size={14} /> 返回桌面
+          <IconArrowLeft size={14} /> {backLabel}
         </button>
-        <h1>运营工作台</h1>
+        <h1>运营看板</h1>
         <span className="mom-provenance" aria-label="来源类型">
           {provenanceLabel(world)}
         </span>

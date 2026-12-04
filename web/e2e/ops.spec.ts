@@ -89,22 +89,6 @@ async function seedBlocked(request: APIRequestContext, batch: string) {
   const r = await trip(request, batch);
   expect(r.ok(), await r.text()).toBeTruthy();
 }
-async function seedClosed(request: APIRequestContext) {
-  const id = await scenario(request);
-  const view = unwrap(await (await request.get(mom(`/cases/${id}`))).json());
-  await command(request, id, { command: 'approve', scope: 'production', plan_revision: view.plan_revision, actor: 'supervisor' });
-  await command(request, id, { command: 'execute', scope: 'production' });
-  await command(request, id, { command: 'advance', minutes: 5 });
-  await command(request, id, { command: 'close' });
-  return id;
-}
-async function openDesk(page: Page) {
-  await page.goto(on + '/');
-  await page.getByTestId('ops-entry-desk').click();
-  await expect(page.getByTestId('ops-strip')).toBeVisible();
-}
-const strip = (page: Page) => page.getByTestId('ops-strip');
-const rows = (page: Page) => page.getByTestId('ops-row');
 async function openChannel(page: Page) {
   await page.goto(on + '/');
   // 旧壳=会话列表按钮（selectConversation，触发 opsRead 清零）；新壳同名入口在「最近工作」导航
@@ -112,57 +96,30 @@ async function openChannel(page: Page) {
 }
 const channelMessages = async (request: APIRequestContext) => (await (await request.get(`${on}/api/conversations/${CHANNEL}/messages`)).json()) as unknown[];
 
-test('E2E-OPSDESK: 桌面按风险排序，待批准置顶，已完成折叠，数据标模拟，桌面不能批准', async ({ page, request }) => {
-  const pending = await scenario(request);
-  await seedBlocked(request, 'OPS-BLOCKED-1');
-  const closed = await seedClosed(request);
-  await openDesk(page);
-  // 厂况条数字与事项一致
-  await expect(strip(page)).toContainText('待批准 1');
-  await expect(strip(page)).toContainText('受阻 1');
-  // 待批准置顶，其次受阻
-  await expect(rows(page).first()).toContainText(pending);
-  await expect(rows(page).nth(1)).toContainText('受阻');
-  // 已完成默认折叠，但保留总数；已完成案例不在可见事项行中
-  await expect(page.getByRole('button', { name: /已完成.*1/ })).toBeVisible();
-  await expect(rows(page).filter({ hasText: closed })).toHaveCount(0);
-  // 每行有“模拟”标识，且只有一个主操作
-  for (const row of await rows(page).all()) {
-    await expect(row).toContainText('模拟');
-    await expect(row.getByRole('button')).toHaveCount(1);
-  }
-  await expect(rows(page).first().getByRole('button', { name: '在频道中处理' })).toBeVisible();
-  // 桌面没有批准入口
+// #597 U-06（方案 A，用户 2026-12-04 批）：入口三并二——频道单入口 + 看板并入频道视图
+test('E2E-OPSCHANNELVIEW: 运营频道单入口，页头切换会话流与看板，返回会话流', async ({ page, request }) => {
+  const id = await scenario(request);
+  await page.goto(on + '/');
+  // 旧入口已删除：桌面与工作台一级入口不存在，只有「运营频道」（含未读徽标）与「仿真实验」
+  await expect(page.getByTestId('ops-entry-desk')).toHaveCount(0);
+  await expect(page.getByTestId('ops-entry-workbench')).toHaveCount(0);
+  await expect(page.getByTestId('ops-entry-channel')).toBeVisible();
+  await page.getByTestId('ops-entry-channel').click();
+  await expect(page.getByTestId('chat-messages')).toBeVisible();
+  // 频道卡在会话流内可见；页头视图切换：会话流 ⇄ 看板
+  const toggle = page.getByRole('tablist', { name: '运营频道视图' });
+  await expect(toggle.getByRole('button', { name: '会话流' })).toHaveAttribute('aria-pressed', 'true');
+  await toggle.getByRole('button', { name: '看板' }).click();
+  await expect(page.getByTestId('mom-workbench')).toBeVisible();
+  await expect(page.getByRole('heading', { name: '运营看板' })).toBeVisible();
+  // 批准入口只在频道案例卡上（D-02）：看板视图没有批准按钮
   await expect(page.getByRole('button', { name: /^批准（方案修订/ })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: '批准执行' })).toHaveCount(0);
-  // 筛选选择在刷新后保持
-  await page.getByRole('button', { name: '待我批准' }).click();
-  await expect(page.getByRole('button', { name: '待我批准' })).toHaveAttribute('aria-pressed', 'true');
-  await page.reload();
-  await page.getByTestId('ops-entry-desk').click();
-  await expect(page.getByTestId('ops-strip')).toBeVisible();
-  await expect(page.getByRole('button', { name: '待我批准' })).toHaveAttribute('aria-pressed', 'true');
-});
-
-test('E2E-OPSDRAWER: 详情抽屉按六个业务问题展示，原始数据折叠，关闭后回到触发位置', async ({ page, request }) => {
-  const pending = await scenario(request);
-  await openDesk(page);
-  const row = rows(page).filter({ hasText: pending }).first();
-  await row.click();
-  const drawer = page.getByRole('dialog', { name: '事项详情' });
-  await expect(drawer).toBeVisible();
-  for (const h of ['发生了什么与影响', '责任', '方案与前提', '缺什么', '进展与下次反馈', '凭什么算解决']) {
-    await expect(drawer.getByRole('heading', { name: h })).toBeVisible();
-  }
-  // 原始数据默认折叠
-  await expect(drawer.getByText('projection_seq')).toBeHidden();
-  await drawer.getByText('原始数据').click();
-  await expect(drawer.getByText('projection_seq')).toBeVisible();
-  // 抽屉里也没有批准按钮
-  await expect(drawer.getByRole('button', { name: /^批准（方案修订/ })).toHaveCount(0);
-  await page.keyboard.press('Escape');
-  await expect(drawer).toBeHidden();
-  await expect(row).toBeFocused();
+  // 看板返回键=「返回会话流」，回到频道会话流且卡片仍在
+  await page.getByRole('button', { name: '返回会话流', exact: true }).click();
+  await expect(page.getByTestId('chat-messages')).toBeVisible();
+  await expect(page.getByTestId('ops-case-card').filter({ hasText: id }).first()).toBeVisible();
+  await toggle.getByRole('button', { name: '会话流' }).click();
+  await expect(toggle.getByRole('button', { name: '会话流' })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('E2E-OPSCHANNEL: P0 事件在运营频道只出一张卡并就地更新，未读计数，无模型回复无任务', async ({ page, request }) => {
@@ -189,7 +146,7 @@ test('E2E-OPSCHANNEL: P0 事件在运营频道只出一张卡并就地更新，�
   expect(tasks).toHaveLength(0);
 });
 
-test('E2E-OPSNOISE: 超过小时上限合并成汇总卡，同案例重复观测不新增消息，桌面保留全部', async ({ page, request }) => {
+test('E2E-OPSNOISE: 超过小时上限合并成汇总卡，同案例重复观测不新增消息', async ({ page, request }) => {
   // 先让一个案例有卡，再对它重复上报观测：只更新原卡，不新增频道消息
   const same = 'OPS-NOISE-SAME';
   await seedBlocked(request, same);
@@ -204,18 +161,12 @@ test('E2E-OPSNOISE: 超过小时上限合并成汇总卡，同案例重复观测
   await openChannel(page);
   await expect(page.getByTestId('ops-card')).toHaveCount(10);
   await expect(page.getByTestId('ops-summary')).toContainText('另有 3 条');
-  // 桌面仍能看到全部 13 个事项，没有静默丢弃
-  await page.getByTestId('ops-entry-desk').click();
-  await expect(page.getByTestId('ops-strip')).toBeVisible();
-  await expect(rows(page)).toHaveCount(13);
-  for (const id of ids) await expect(rows(page).filter({ hasText: id })).toHaveCount(1);
+  // #597 U-06 后无桌面页；「不静默丢弃」由频道流全量断言（10 张卡 + 汇总卡 3 条）承接
 });
 
-test('E2E-OPSAPPROVE: 桌面进频道后在卡上批准，卡与引擎同步，桌面无批准按钮', async ({ page, request }) => {
+test('E2E-OPSAPPROVE: 运营频道在卡上批准，卡与引擎同步（D-02 批准只在频道卡）', async ({ page, request }) => {
   const id = await scenario(request);
-  await openDesk(page);
-  const row = rows(page).filter({ hasText: id }).first();
-  await row.getByRole('button', { name: '在频道中处理' }).click();
+  await openChannel(page);
   const card = page.getByTestId('ops-card').filter({ hasText: id });
   await expect(card).toBeVisible();
   // #597 U-16/U-18 新行为断言：卡面白话紧急程度（无 P0 编号）、约束直接显示、
@@ -233,18 +184,12 @@ test('E2E-OPSAPPROVE: 桌面进频道后在卡上批准，卡与引擎同步，�
   const view = unwrap(await (await request.get(mom(`/cases/${id}`))).json());
   const approved = JSON.stringify(view.decision_inbox ?? view);
   expect(approved).toContain('supervisor');
-  await page.getByTestId('ops-entry-desk').click();
-  await expect(page.getByTestId('ops-strip')).toBeVisible();
-  await expect(page.getByRole('button', { name: /^批准（方案修订/ })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: '批准执行' })).toHaveCount(0);
 });
 
 // INTENT-027（Issue #340）：批准即执行——频道卡批准后引擎按批准自动执行，不设单独执行入口。
-test('E2E-OPSAUTOEXEC: 频道卡批准即自动执行，卡片与桌面显示真实执行状态', async ({ page, request }) => {
+test('E2E-OPSAUTOEXEC: 频道卡批准即自动执行，卡片显示真实执行状态', async ({ page, request }) => {
   const id = await scenario(request);
-  await openDesk(page);
-  const row = rows(page).filter({ hasText: id }).first();
-  await row.getByRole('button', { name: '在频道中处理' }).click();
+  await openChannel(page);
   const card = page.getByTestId('ops-card').filter({ hasText: id });
   await expect(card).toBeVisible();
   // 批准即执行：点批准后案例自动进入核验，全程只点卡片按钮，不调用执行 API
@@ -255,11 +200,6 @@ test('E2E-OPSAUTOEXEC: 频道卡批准即自动执行，卡片与桌面显示真
   const view = unwrap(await (await request.get(mom(`/cases/${id}`))).json());
   expect(view.stage).toBe('VERIFYING');
   expect(Object.keys(view.actions ?? {}).length).toBeGreaterThan(0);
-  // 桌面同步：该案例离开待批准，事项行显示核验中
-  await page.getByTestId('ops-entry-desk').click();
-  await expect(page.getByTestId('ops-strip')).toBeVisible();
-  await expect(strip(page)).toContainText('待批准 0');
-  await expect(rows(page).filter({ hasText: id }).first()).toContainText('核验中');
 });
 
 // INTENT-027（Issue #340）：执行受阻时批准保留，批准到期后卡片明确提示重新批准。
@@ -268,9 +208,7 @@ test('E2E-OPSEXPIRE: 执行受阻的批准到期后卡片提示已过期，刷�
   const id = await scenario(request);
   // 测试布置：注入资源故障，让执行前提不满足（批准校验不查资源可用性）
   await command(request, id, { command: 'fault', key: 'resources_available', value: false });
-  await openDesk(page);
-  const row = rows(page).filter({ hasText: id }).first();
-  await row.getByRole('button', { name: '在频道中处理' }).click();
+  await openChannel(page);
   const card = page.getByTestId('ops-card').filter({ hasText: id });
   await expect(card).toBeVisible();
   await card.getByRole('button', { name: /^批准（方案修订/ }).click();
@@ -522,8 +460,8 @@ test('E2E-OPSPLAN: 方案要点可见、约束中文可折叠、批准后阶段�
   await expect(card.getByTestId('ops-stage')).not.toContainText('待批准', { timeout: 15_000 });
   await expect(card.getByTestId('ops-stage')).toContainText(/已批准，待执行|核验中|已关闭/);
 
-  // 工作台不出现英文状态码
-  await page.getByTestId('ops-entry-workbench').click();
+  // 看板不出现英文状态码（#597 U-06：看板是频道页头部的视图）
+  await page.getByRole('tablist', { name: '运营频道视图' }).getByRole('button', { name: '看板' }).click();
   await expect(page.getByTestId('mom-workbench')).toBeVisible();
   await expect(page.getByTestId('mom-workbench')).not.toContainText(/WAITING_HUMAN|INVESTIGATING|BLOCKED/);
 });

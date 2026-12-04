@@ -1,0 +1,22 @@
+{
+  "id": "E2E-OPSCHANNELVIEW",
+  "feature": "ops-desk",
+  "kind": "browser-e2e",
+  "group": "运营桌面与运营频道 D0/D1（用例草案，实现前定义）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-OPSCHANNELVIEW",
+    "ops-desk",
+    "开关打开；注入一个待批准案例",
+    "从左栏「运营频道」进入频道，页头切换「会话流 / 看板」，看板返回会话流",
+    "旧桌面/工作台一级入口不存在；看板视图复用运营看板且无批准按钮（D-02 批准只在频道卡）；返回会话流后频道卡仍在，视图切换 aria-pressed 正确"
+  ],
+  "raw": "| E2E-OPSCHANNELVIEW | ops-desk | 开关打开；注入一个待批准案例 | 从左栏「运营频道」进入频道，页头切换「会话流 / 看板」，看板返回会话流 | 旧桌面/工作台一级入口不存在；看板视图复用运营看板且无批准按钮（D-02 批准只在频道卡）；返回会话流后频道卡仍在，视图切换 aria-pressed 正确 |"
+}

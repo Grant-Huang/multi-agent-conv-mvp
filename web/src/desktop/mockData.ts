@@ -53,10 +53,8 @@ export type WorkspaceLayout = "s2" | "s3";
 export type DesktopMainView =
   | "home"
   | "chat"
-  | "desk"
   | "workspace"
-  | "des-experiment"
-  | "mom-workbench";
+  | "des-experiment";
 
 export function readWorkspaceLayout(): WorkspaceLayout {
   try {
@@ -82,10 +80,8 @@ export function readDesktopView(): { view: DesktopMainView; taskId: string | nul
     if (view === "workspace" && taskId) return { view, taskId };
     if (
       view === "chat" ||
-      view === "desk" ||
       view === "home" ||
-      view === "des-experiment" ||
-      view === "mom-workbench"
+      view === "des-experiment"
     ) {
       return { view, taskId: null };
     }

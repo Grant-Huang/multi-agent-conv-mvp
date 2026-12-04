@@ -165,32 +165,6 @@ export interface TaskDetail {
   events: TaskEvent[];
 }
 
-/** 运营桌面读模型（与后端 `ops_view::DeskView` 对齐，手写，不进 bindings） */
-export interface OpsDeskStrip {
-  pending: number;
-  blocked: number;
-  overdue: number;
-  risk: number;
-  completed: number;
-}
-export interface OpsDeskRow {
-  case_id: string;
-  title: string;
-  stage: string;
-  stage_label: string;
-  group: string;
-  owner: string;
-  deadline_minutes_left: number | null;
-  stale: boolean;
-  provenance: string;
-}
-export interface OpsDeskView {
-  mode: string;
-  now: number;
-  state: string;
-  strip: OpsDeskStrip;
-  rows: OpsDeskRow[];
-}
 /** 抽屉详情：复用 human_view 的 JSON，字段按需读取 */
 export type OpsDeskCaseDetail = Record<string, unknown>;
 
@@ -317,14 +291,8 @@ export const api = {
   /** 运营频道未读数；开关关闭时接口不存在（404），调用方当作没有运营频道 */
   opsUnread: () => request<{ unread: number }>("/api/mom/desk/unread"),
   opsRead: () => request<{ unread: number }>("/api/mom/desk/read", { method: "POST" }),
-  /** 运营桌面读模型（D1-2）；开关关闭时 404 */
-  opsDesk: () => request<OpsDeskView>("/api/mom/desk"),
+  /** 引擎案例视图（案例卡「查看方案 / 核验证据」用；#597 U-06 后桌面读模型列表接口不再被前端使用，后端保留） */
   opsDeskCase: (id: string) => request<OpsDeskCaseDetail>(`/api/mom/desk/cases/${encodeURIComponent(id)}`),
-  opsOpenInChannel: (id: string) =>
-    request<{ message_id: string; conversation_id: string }>(
-      `/api/mom/desk/cases/${encodeURIComponent(id)}/open-in-channel`,
-      { method: "POST", body: "{}" },
-    ),
   /** 运营频道卡片批准（决定 60；批准即执行见决定 2026-11-26-ops-approve-auto-execute）；过期方案回 409 */
   opsApprove: (id: string, body: { scope: string; plan_revision: number }) =>
     request<{ already: boolean; approver: string; executed?: boolean; blocked_reason?: string }>(
