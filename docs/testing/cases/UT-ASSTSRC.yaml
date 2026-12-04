@@ -1,0 +1,22 @@
+{
+  "id": "UT-ASSTSRC",
+  "feature": "ai-desktop",
+  "kind": "unit",
+  "group": "AgentOne 单人化（#577）：专业 Agent 署名",
+  "map": "none",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "UT-ASSTSRC",
+    "ai-desktop",
+    "助理消息：一条带专业 Agent 署名、时间和关联任务；一条系统消息（都为空）",
+    "渲染助理消息列表",
+    "专业 Agent 消息显示“来自 xx”、时间、可打开关联任务；系统消息不显示“来自”、时间和任务入口（#577）"
+  ],
+  "raw": "| UT-ASSTSRC | ai-desktop | 助理消息：一条带专业 Agent 署名、时间和关联任务；一条系统消息（都为空） | 渲染助理消息列表 | 专业 Agent 消息显示“来自 xx”、时间、可打开关联任务；系统消息不显示“来自”、时间和任务入口（#577） |"
+}

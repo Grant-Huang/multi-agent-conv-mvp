@@ -13,6 +13,15 @@ type Props = {
   onCountChange?: (n: number) => void;
 };
 
+/** 把 RFC3339 时间转成本地的“月-日 时:分”；空串或解析失败返回空串（不显示） */
+function shortTime(iso?: string): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const p2 = (n: number) => String(n).padStart(2, "0");
+  return `${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+}
+
 /** 助理消息已读跨端（T-73）：服务夹具权威；双端同未读。 */
 export function AssistantReadPanel({ taskNotices = [], onOpenNotice, onUnreadChange, onCountChange }: Props) {
   const [items, setItems] = useState<DesktopAssistantMessageDto[]>([]);
@@ -88,7 +97,29 @@ export function AssistantReadPanel({ taskNotices = [], onOpenNotice, onUnreadCha
             data-msg-id={it.id}
           >
             <strong>{it.title}</strong>
+            {/* #577：专业 Agent 署名（宪章 CH-P2）；系统消息 source 为空，不显示 */}
+            {it.source && (
+              <span className="muted" data-testid={`asst-read-source-${it.id}`}>
+                来自 {it.source}
+              </span>
+            )}
+            {shortTime(it.created_at) && (
+              <span className="muted" data-testid={`asst-read-time-${it.id}`}>
+                {shortTime(it.created_at)}
+              </span>
+            )}
             <span className="muted">{it.body}</span>
+            {/* 关联任务：能打开时给入口（复用任务完成通知的打开方式） */}
+            {it.task_id && onOpenNotice && (
+              <button
+                type="button"
+                className="btn small"
+                data-testid={`asst-read-task-${it.id}`}
+                onClick={() => onOpenNotice(it.task_id as string)}
+              >
+                查看任务
+              </button>
+            )}
             <span className="muted" data-testid={`asst-read-flag-${it.id}`}>
               {it.read ? "已读" : "未读"}
             </span>
