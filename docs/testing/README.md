@@ -4,21 +4,25 @@
 
 ## 一次可重复的验证
 
-需要 Rust/Cargo、Node 22+、npm、Chromium。云环境激活示例：
+需要 Rust/Cargo、Node 22+、npm，以及 Playwright 安装的 Chromium。云环境激活示例：
 
 ```bash
 export CARGO_HOME=/workspace/.cargo RUSTUP_HOME=/workspace/.rustup
 export PATH="/workspace/.cargo/bin:$PATH"
 cd web
 npm ci
-# 已有 /usr/bin/chromium 时自动使用；也可显式选择：
-# export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/path/to/chromium
-# 其他机器：npx playwright install chromium
+npx playwright install chromium --with-deps
+# 不要设置 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH。
+# 配置若发现 /usr/bin/chromium 会改用它，并发出警告；那不是基线。
 npm run test:map
 npm run verify
 ```
 
-verify 顺序：地图检查→Vite/TS构建→Cargo build（CARGO_TARGET_DIR=target）→真实 Chromium 用例。占用专用 loopback 18787，不复用现有服务器；如端口占用先定位，不终止不属于本次的服务。所有业务数据在一次性临时目录，状态记录在 web/test-results/runtime/state.json；证据先保留，不自动删除目录。
+基线浏览器是上面这条命令装下来的 Playwright Chromium。发行版自带的 Chromium 不作为基线。2026-12-04 的云容器把 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` 指到预装浏览器，master `9c62773f` 上有 7 条失败：E2E-DESOPS、E2E-DESPAUSE、E2E-DESLOOP、E2E-INTROVIEW、E2E-INTROLABEL、E2E-INTROPUSH、E2E-INTROUNREAD。这 7 条用例以及 `OpsCards.tsx`、`IntrospectionPanel.tsx`、`waMockServer.ts` 到 `3ef28bdf` 都没有改动，夜间在该提交上全绿，7 条都通过：<https://github.com/Grant-Huang/multi-agent-conv-mvp/actions/runs/47394410752>。所以这 7 条不是主干回归，不另派修复。E2E-TICKER 在同一次全套里通过；容器里整套偶发、单独重复又通过，基线环境没有复现，先不派单。
+
+端口必须空闲：18787（默认服务）、18789（就绪检查）、18792（DES 实验与内省共用）。18792 被别的进程占用时，用例会连到那个进程上，表现为运营卡没有「批准（方案修订…）」按钮，或内省列表里没有 `.intro-item`。先查端口，不结束不属于这次的进程。
+
+verify 顺序：地图检查→Vite/TS构建→Cargo build（CARGO_TARGET_DIR=target）→真实 Chromium 用例。占用专用 loopback 18787，不复用现有服务器。所有业务数据在一次性临时目录，状态记录在 web/test-results/runtime/state.json；证据先保留，不自动删除目录。
 
 只执行已构建的浏览器测试可用 npm run test:e2e。无需真实模型密钥、搜索或 ACP 安装；外部模型是受控替身，应用/HTTP/SSE/SQLite/文件工具真实运行。
 
