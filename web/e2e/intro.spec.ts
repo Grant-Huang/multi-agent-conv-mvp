@@ -126,12 +126,18 @@ async function runFixture(request: APIRequestContext, fixture: string) {
   expect(j.status).toBe('done');
 }
 
+// #315：「内省」页签仅开发者模式显示；预置本地开关（与界面开关同一个 localStorage 键），断言不变
+async function enableDevMode(page: Page) {
+  await page.addInitScript(() => localStorage.setItem('agentnexus.devMode', '1'));
+}
+
 async function openApp(page: Page) {
   await page.goto(on + '/');
   await expect(page.getByRole('button', { name: '＋ 新会话' })).toBeVisible();
 }
 
 test('E2E-INTROVIEW: 内省页查看与否决', async ({ page, request }) => {
+  await enableDevMode(page);
   await runFixture(request, 'adoption_push');
   await openApp(page);
   // T-88 入口适配：右栏页签仅在会话视图渲染；用空会话进入，不触碰主窗口已读状态（断言不变）
@@ -151,6 +157,7 @@ test('E2E-INTROVIEW: 内省页查看与否决', async ({ page, request }) => {
 });
 
 test('E2E-INTROLABEL: 未推送原因与标注', async ({ page, request }) => {
+  await enableDevMode(page);
   await runFixture(request, 'adoption_hold');
   await openApp(page);
   // T-88 入口适配：右栏页签仅在会话视图渲染；用空会话进入，不触碰主窗口已读状态（断言不变）
