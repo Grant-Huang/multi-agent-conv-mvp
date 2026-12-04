@@ -70,15 +70,18 @@ trap 'exit 130' INT TERM
 
 # ---- 本轮提示词：与 AGENTS.md“开始前”第 4 条、派工决策第 10～12 条一致 ----
 PROMPT="这是系统定时任务触发的第${N}线例行领单（无人值守，不会有人回答你的提问）。按顺序做：
-1. git fetch origin，把 origin/master 合进你当前的工作分支（不 rebase、不强推）；重读 AGENTS.md 中“开始前”“跨线分工”“禁止”三节。
+1. git fetch origin；重读 AGENTS.md 中“开始前”“跨线分工”“禁止”三节。
 2. 用 gh 列出标签 dispatch + line:${N}、状态 open 的 Issue。
 3. 未标 queued 的单，不论严重度，凡是本线还没留言认领的，都在 8 小时内留言认领：写本线、计划、预计开始时间和预计 PR；排在后面的写明预计开始时间。标了 queued 的只看不领。
-4. 继续推进你已认领、还没完成的单：上一轮做到一半的先接着做完，不要另起炉灶；之后先做 severity:high（多张时编号小的先做），其余按 Issue 编号从小到大；被依赖阻塞的可以跳过，但要在该单写明在等什么。遵守在制品上限（每线待合并 PR 最多 3 个），完成的按“提交前自检”推送、开 PR（目标分支只能是 master，正文写 Closes #N）。
+4. 一张单一个分支：动手改任何文件前，先确认当前分支是本单的 line${N}/<单号>-<短名>（平台强制前缀时为 <前缀>/line${N}-<单号>-<短名>）。不是就 git switch 过去；不存在就 git switch -c line${N}/<单号>-<短名> origin/master；该分支的 PR 已合并或关闭的，新建分支，不要往旧分支追加。然后把 origin/master 合进这个分支（不 rebase、不强推）。当前在 master、别的线或别人 PR 的分支上时不提交。继续推进你已认领、还没完成的单：上一轮做到一半的先接着做完，不要另起炉灶；之后先做 severity:high（多张时编号小的先做），其余按 Issue 编号从小到大；被依赖阻塞的可以跳过，但要在该单写明在等什么。遵守在制品上限（每线待合并 PR 最多 3 个），完成的按“提交前自检”推送、开 PR（目标分支只能是 master，正文写 Closes #N）。
 5. 本轮结束前，在你推进过的每张单上留一条进展（做到哪、下一步、卡在哪）；需要用户决定或批准的，在 Issue 里写清楚后停在那里，不要等待回复。遇到 AGENTS.md「跨线分工」所列四类设计问题不要自己定：开单给第 0 线（dispatch + line:0），在本单写明在等什么；要别的线回答或会签，开对方的小派工单。
 不合并 L1～L3 的 PR，不批准自己的改动，不改别人的分支；遇到 AGENTS.md 要求“先停下来问人”的事项，写进 Issue 后停下。"
 
 ARGS=(-p --continue --permission-mode "$PERMISSION_MODE" --permission-prompts none)
 [ -n "${LINE_TICK_MODEL:-}" ] && ARGS+=(--model "$LINE_TICK_MODEL")
+
+# 把线号交给本轮会话里的 git：scripts/lines/hooks/pre-push 据此拦截推错分支（D-65·3）
+export LINE_N="$N"
 
 log "开始（目录 $DIR，超时 ${TIMEOUT_SEC} 秒）"
 cd "$DIR" || exit 2

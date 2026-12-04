@@ -26,6 +26,7 @@
 - 研发线的划分以 `docs/INTEGRATION_PLAN.md`「研发线与近期汇合」表为准；线的数量和职责会变，派工前重读，不凭记忆。
 - **设计与实现分开**：以下四类设计，实现线不自己定，开派工单给第 0 线（标签 `dispatch` + `line:0`，宪章与设计线）：① 共享契约、宪章与公开接口（HTTP API、`config.toml` 字段、`AgentAdapter` trait）；② 跨线行为约定；③ 新特性（需在 `docs/DESIGN.md` 第 0.3 节登记的）；④ 用户可见的新交互模式（新卡片类型、新布局元素）。特性内部的实现取舍由本线自定并记决定。见[决定 2026-12-04-line0-bridge-split](docs/decisions/2026-12-04-line0-bridge-split.md)。
 - **跨线问答与会签开小派工单**：标题写“[第N线] 请确认：……”或“[第N线] 会签：……”，正文写问题、截止时间和主单链接；对方答复、结论写回主单后关闭。不要只在别人的单上留言或发在公告单里，对方看不到。
+- **一张单一个分支**：从最新 `origin/master` 新建，命名 `line<N>/<Issue号>-<短名>`（如 `line3/684-mock-mes`）；平台强制前缀的写成 `<前缀>/line<N>-<Issue号>-<短名>`（如 `cursor/line4-issue590-m2`）。只在本单的分支上提交；一个分支只对应一个开着的 PR；PR 合并或关闭后不再复用该分支。不往 master、别的线的分支、别人 PR 的分支提交或推送。第 0 线的分支由运行平台指定，不受此限；第 7 线按 MOM-MCP 仓库的规则。见[决定 2026-12-04-branch-per-issue](docs/decisions/2026-12-04-branch-per-issue.md)。
 - 发现明确属于其他线的工作（缺陷、改进、测试缺口、文档），不要顺手做：开 GitHub Issue 派给对应线，标签 `dispatch` + `line:N`（可加 `severity:high|medium|low`），标题以“[第N线]”开头，正文写来源、问题、证据、验收标准。跨线的写明主责线和配合线。
 - 拿不准归属时标 `line:2`（独立复跑与集成协调，负责问题归属），或先问用户。
 - **一个 Issue 只有一个主责线**：只挂主责线的 `line:N`，配合线写在正文里。主责线负责关闭（有 PR 用 `Closes #N`；没有 PR 的贴结论与证据后关闭）；配合线完成自己那部分只留言。工作能拆开时开总 Issue 加按线的子 Issue，子 Issue 全关后由主责线或派单方关闭总 Issue。公告单用“[各线通知]”开头、标签 `announcement`，不关闭，按月或超过 30 条评论时换新单。细则见 `docs/decisions/2026-11-25-dispatch-to-workstreams.md` 第 10 条。

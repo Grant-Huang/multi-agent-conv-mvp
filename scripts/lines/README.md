@@ -17,7 +17,15 @@
 1. **每条线一个独立目录**（建议用 `git worktree`，不要几条线共用一个目录，因为 `--continue` 按目录找会话）：
 
    ```bash
-   git worktree add ~/lines/line3 -b line3-work origin/master
+   git worktree add --detach ~/lines/line3 origin/master
+   ```
+
+   不再建 `line3-work` 这类长期分支：**一张单一个分支**，由每轮会话按单号新建 `line3/<单号>-<短名>`（[决定 2026-12-04-branch-per-issue](../../docs/decisions/2026-12-04-branch-per-issue.md)）。
+
+   **安装推送前检查**（在该目录执行一次；只对定时任务驱动的会话生效，你手动推送不受影响）：
+
+   ```bash
+   git config core.hooksPath scripts/lines/hooks
    ```
 
 2. **在该目录里交互地跑一次 `claude`**，确认 GitHub 命令行 `gh` 已登录、能正常查单。之后定时任务会接着这次的会话。
@@ -31,12 +39,12 @@
          "Bash(git *)", "Bash(gh *)", "Bash(cargo *)", "Bash(npm *)",
          "Bash(node *)", "Bash(python3 *)", "Bash(ls *)", "Bash(cat *)", "Bash(grep *)"
        ],
-       "deny": ["Bash(git push --force*)", "Bash(git push -f*)", "Bash(git rebase*)", "Bash(gh pr merge*)", "Bash(gh api*)"]
+       "deny": ["Bash(git push --force*)", "Bash(git push -f*)", "Bash(git push --no-verify*)", "Bash(git rebase*)", "Bash(gh pr merge*)", "Bash(gh api*)"]
      }
    }
    ```
 
-   `deny` 里的前三条对应 `AGENTS.md`“跨线分工”：解冲突只合并 master，不 rebase、不强推。**2026-11-27 起（决策 `2026-11-27-unattended-merge-and-tool-gates`）：无人值守任务禁 `gh pr merge` 与 `gh api`——包括 L0 在内的所有 PR 合并一律由人工批准**；无人值守线在 PR 留言请用户合并即可（合并队列 #433 只入队、催批、关卡）。第 6 线如需启动服务，再按需加。
+   `deny` 里的前四条对应 `AGENTS.md`“跨线分工”：解冲突只合并 master，不 rebase、不强推，不绕过推送前检查。**2026-11-27 起（决策 `2026-11-27-unattended-merge-and-tool-gates`）：无人值守任务禁 `gh pr merge` 与 `gh api`——包括 L0 在内的所有 PR 合并一律由人工批准**；无人值守线在 PR 留言请用户合并即可（合并队列 #433 只入队、催批、关卡）。第 6 线如需启动服务，再按需加。
 
 4. **试跑一次**，看日志：
 
