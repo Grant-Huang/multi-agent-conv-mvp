@@ -6,7 +6,7 @@
 | 状态 | **方案稿（待用户批准）**——批准后按分期开工；公开接口口径如获批不变更则免再批 |
 | 来源 | 派工 [Issue #590](https://github.com/Grant-Huang/multi-agent-conv-mvp/issues/590)；[决定 2026-12-04-agentone-single-user](decisions/2026-12-04-agentone-single-user.md) 第 4 条（D-08 / D-08a，用户确认）；[#577](https://github.com/Grant-Huang/multi-agent-conv-mvp/issues/577) |
 | 负责线 | 第 4 线（路由与决策）；配合第 1 线（输入框 @ 选择与署名展示，等本方案接口约定） |
-| 上位文档 | [multi-agent-roles.md](multi-agent-roles.md)（C-Agent / Decision Harness 职责）；[DESIGN.md](DESIGN.md) 第 9 节（Router 封闭选择）；宪章 CH-P2（署名）、4.1（不做多 agent 自由群聊） |
+| 上位文档 | [multi-agent-roles.md](multi-agent-roles.md)（C-Agent / Decision Harness 职责）；[DESIGN.md](DESIGN.md) 第 9 节（Router 封闭选择）；[宪章 v1.7](PRODUCT.md) CH-P2（**已含**「用户可以在任何会话里主动 @ 某个专业 Agent 并由它直接回答」）、CH-P3（出错就报错，不悄悄换人——2.2 的「不静默回退」即此条款落地）、4.1（人与人的协作暂不做） |
 
 **一句话**：消息文本里的 `@名字` 是**用户对执行者的指名**，优先级高于 Router 分类选择——被指名的已注册 Agent 直接回答并署名；名字不存在/有歧义时明确报错提示，绝不静默回退；风险闸门与批准链路一律照走，指名不绕过围栏。
 
