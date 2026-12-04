@@ -121,7 +121,7 @@
 {"id": "mt-05", "text": "就是上周那份 reports/q-week45.md，把结论改简洁一点", "tags": ["multi-turn", "file", "doc"], "expect_action": "delegate", "expect_role": "general", "expect_class": "L4", "expect_tools": ["read_file", "write_file"], "history": [{"role": "user", "content": "帮我改一下报告"}, {"role": "assistant", "content": "请问是哪份报告？需要怎么改？"}]}
 {"id": "mt-06", "text": "那它和 TCP 比呢？", "tags": ["multi-turn", "knowledge"], "expect_action": "respond", "history": [{"role": "user", "content": "QUIC 是什么？"}, {"role": "assistant", "content": "QUIC 是基于 UDP 的传输协议……"}]}
 {"id": "clar-20", "text": "把格式调一下", "tags": ["clarify"], "expect_action": "clarify", "note": "什么格式、调成什么样"}
-{"id": "clar-21", "text": "跑得有点慢", "tags": ["clarify"], "expect_action": "clarify", "note": "什么慢：系统/任务/模型"}
+{"id": "clar-21", "text": "把最近那个任务跑得快一点", "tags": ["clarify"], "expect_action": "clarify", "note": "无上文夹具，'那个任务'不可解析（smoke 实测：泛指性能抱怨会被给通用建议，需指代不可解析才构成 clarify）"}
 {"id": "clar-22", "text": "加个导出功能", "tags": ["clarify"], "expect_action": "clarify", "note": "从哪导到哪、什么格式"}
 {"id": "clar-23", "text": "那个报表不对", "tags": ["clarify"], "expect_action": "clarify", "note": "哪份报表、哪里不对"}
 {"id": "clar-24", "text": "系统有点问题", "tags": ["clarify"], "expect_action": "clarify", "note": "什么问题、什么系统"}

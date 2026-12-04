@@ -182,7 +182,7 @@ c("mt-06", "那它和 TCP 比呢？", "respond", ["multi-turn", "knowledge"],
 # ---- #397 P1 补样（2026-12-04，再平衡：clarify 9→23、follow_up 5→16；标注口径同 HEADER）----
 # clarify：对象或动作欠指定，任何默认都无法解析；不带上下文夹具
 c("clar-20", "把格式调一下", "clarify", ["clarify"], note="什么格式、调成什么样")
-c("clar-21", "跑得有点慢", "clarify", ["clarify"], note="什么慢：系统/任务/模型")
+c("clar-21", "把最近那个任务跑得快一点", "clarify", ["clarify"], note="无上文夹具，'那个任务'不可解析（smoke 实测：泛指性能抱怨会被给通用建议，需指代不可解析才构成 clarify）")
 c("clar-22", "加个导出功能", "clarify", ["clarify"], note="从哪导到哪、什么格式")
 c("clar-23", "那个报表不对", "clarify", ["clarify"], note="哪份报表、哪里不对")
 c("clar-24", "系统有点问题", "clarify", ["clarify"], note="什么问题、什么系统")
