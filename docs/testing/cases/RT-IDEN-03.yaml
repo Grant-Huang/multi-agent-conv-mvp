@@ -1,0 +1,10 @@
+{
+  "id": "RT-IDEN-03",
+  "feature": "ai-desktop",
+  "kind": "unit",
+  "group": "服务端身份层（RT-IDEN，#397 P2/S2a：scopes 契约化 + authorize 通用授权入口）",
+  "map": "runtime",
+  "given": "authorize(principal, action, resource) 的范围闸门与资源闸门（#397 P2/S2a，零行为兼容片）",
+  "when": "缺 scope / 无授权 / 授权查询失败 / 默认身份四类输入",
+  "then": "缺 scope 一律 Deny；无授权与查询失败 fail-closed Deny；夹具与本机默认身份默认持有 read/approve/manage 全量 scope，org_scope 恒 None。Red→Green（Red=资源闸门恒 Deny 桩）"
+}

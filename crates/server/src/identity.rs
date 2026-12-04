@@ -40,11 +40,28 @@ pub enum PrincipalKind {
     Real,
 }
 
+/// 授权范围（#397 P2/S2a 契约化，2026-12-03 用户批准）：read=读模型查询；
+/// approve=审批/确认类动作；manage=撤权/配置等管理动作。
+/// 夹具与本机默认身份默认全量（行为兼容）；真实 scope 差异随 S4 登录与组织模型落地。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Scope {
+    Read,
+    Approve,
+    Manage,
+}
+
+/// 全量范围（默认授予）。
+pub const ALL_SCOPES: [Scope; 3] = [Scope::Read, Scope::Approve, Scope::Manage];
+
 /// 已解析的调用者身份。
 #[derive(Debug, Clone)]
 pub struct Principal {
     pub id: String,
     pub kind: PrincipalKind,
+    /// 持有的授权范围（`authz` 范围闸门依据）。
+    pub scopes: Vec<Scope>,
+    /// 组织范围（预留：第 5 线 REQ-03 / 5.4 组织读模型；S2a 恒 `None`）。
+    pub org_scope: Option<String>,
 }
 
 impl Principal {
@@ -52,6 +69,8 @@ impl Principal {
         Principal {
             id: LOCAL_ID.to_string(),
             kind: PrincipalKind::Real,
+            scopes: ALL_SCOPES.to_vec(),
+            org_scope: None,
         }
     }
 
@@ -59,7 +78,13 @@ impl Principal {
         Principal {
             id: id.to_string(),
             kind: PrincipalKind::Fixture,
+            scopes: ALL_SCOPES.to_vec(),
+            org_scope: None,
         }
+    }
+
+    pub fn has_scope(&self, scope: Scope) -> bool {
+        self.scopes.contains(&scope)
     }
 
     /// 兼容投影：夹具身份返回夹具 id；本机默认身份返回端点历史默认。

@@ -1813,6 +1813,15 @@ impl Store {
         Ok(matches!(row, Some(None)))
     }
 
+    /// 该 principal 对该证据是否有未撤回的授权（#397 P2/S2a：authz 资源闸门的数据源）。
+    /// 与既有 `*_for` 读路径同口径：先确保证据夹具已播种（授权表随夹具写入）；
+    /// 读模型过滤仍在 SQL 侧保持纵深防御。
+    pub fn has_active_evidence_grant(&self, evidence_id: &str, principal: &str) -> Result<bool> {
+        self.ensure_desktop_evidence_fixtures()?;
+        let conn = self.read();
+        Self::grant_active(&conn, evidence_id, principal)
+    }
+
     /// 有权主体可见的任务证据列表（不含正文；摘要仅 ok 且有权时在详情返回）
     pub fn list_desktop_evidence_for(
         &self,
