@@ -38,6 +38,8 @@ async function startServer(name: string) {
     '[agents.coding]', 'enabled=false',
     '[acp]', 'auto_detect=false',
     '[nodes]', 'discovery=false',
+    // #365 收口后 fixture/reset 在 test_fixtures 门内；本实例是测试夹具实例，必须开门（E2E-ADREAD 播种快照卡用）
+    '[desktop]', 'test_fixtures=true',
     '[mom]', 'chat_bridge=true', 'ops_merge_secs=1', 'ops_hourly_cap=10',
     '[logging]', `dir=${JSON.stringify(path.join(dir, 'logs'))}`,
   ].join('\n'));
@@ -131,7 +133,7 @@ test('E2E-OPSDESK: 桌面按风险排序，待批准置顶，已完成折叠，�
   }
   await expect(rows(page).first().getByRole('button', { name: '在频道中处理' })).toBeVisible();
   // 桌面没有批准入口
-  await expect(page.getByRole('button', { name: '批准', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^批准（方案修订/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: '批准执行' })).toHaveCount(0);
   // 筛选选择在刷新后保持
   await page.getByRole('button', { name: '待我批准' }).click();
@@ -157,7 +159,7 @@ test('E2E-OPSDRAWER: 详情抽屉按六个业务问题展示，原始数据折�
   await drawer.getByText('原始数据').click();
   await expect(drawer.getByText('projection_seq')).toBeVisible();
   // 抽屉里也没有批准按钮
-  await expect(drawer.getByRole('button', { name: '批准', exact: true })).toHaveCount(0);
+  await expect(drawer.getByRole('button', { name: /^批准（方案修订/ })).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(drawer).toBeHidden();
   await expect(row).toBeFocused();
@@ -216,16 +218,16 @@ test('E2E-OPSAPPROVE: 桌面进频道后在卡上批准，卡与引擎同步，�
   await row.getByRole('button', { name: '在频道中处理' }).click();
   const card = page.getByTestId('ops-card').filter({ hasText: id });
   await expect(card).toBeVisible();
-  await expect(card.getByRole('button', { name: '批准', exact: true })).toBeVisible();
-  await card.getByRole('button', { name: '批准', exact: true }).click();
+  await expect(card.getByRole('button', { name: /^批准（方案修订/ })).toBeVisible();
+  await card.getByRole('button', { name: /^批准（方案修订/ }).click();
   await expect(card).toContainText('supervisor');
-  await expect(card.getByRole('button', { name: '批准', exact: true })).toHaveCount(0);
+  await expect(card.getByRole('button', { name: /^批准（方案修订/ })).toHaveCount(0);
   const view = unwrap(await (await request.get(mom(`/cases/${id}`))).json());
   const approved = JSON.stringify(view.decision_inbox ?? view);
   expect(approved).toContain('supervisor');
   await page.getByTestId('ops-entry-desk').click();
   await expect(page.getByTestId('ops-strip')).toBeVisible();
-  await expect(page.getByRole('button', { name: '批准', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^批准（方案修订/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: '批准执行' })).toHaveCount(0);
 });
 
@@ -238,7 +240,7 @@ test('E2E-OPSAUTOEXEC: 频道卡批准即自动执行，卡片与桌面显示真
   const card = page.getByTestId('ops-card').filter({ hasText: id });
   await expect(card).toBeVisible();
   // 批准即执行：点批准后案例自动进入核验，全程只点卡片按钮，不调用执行 API
-  await card.getByRole('button', { name: '批准', exact: true }).click();
+  await card.getByRole('button', { name: /^批准（方案修订/ }).click();
   await expect(card).toContainText('核验中');
   await expect(card.getByTestId('execution-receipt')).toBeVisible();
   // 引擎侧：动作已派发（GET 只读核对面，不触发执行）
@@ -263,7 +265,7 @@ test('E2E-OPSEXPIRE: 执行受阻的批准到期后卡片提示已过期，刷�
   await row.getByRole('button', { name: '在频道中处理' }).click();
   const card = page.getByTestId('ops-card').filter({ hasText: id });
   await expect(card).toBeVisible();
-  await card.getByRole('button', { name: '批准', exact: true }).click();
+  await card.getByRole('button', { name: /^批准（方案修订/ }).click();
   // 批准保留、执行受阻：卡片显示已批准待执行与受阻原因，引擎无动作
   await expect(card).toContainText('已批准');
   await expect(card).toContainText('执行受阻');
@@ -284,7 +286,7 @@ test('E2E-OPSEXPIRE: 执行受阻的批准到期后卡片提示已过期，刷�
   await command(request, id, { command: 'advance', minutes: 3 });
   await expect(card).toContainText('待批准');
   // 刷新后在卡上重新批准：批准即执行成功，卡片显示核验中，新批准有效期刷新
-  await card.getByRole('button', { name: '批准', exact: true }).click();
+  await card.getByRole('button', { name: /^批准（方案修订/ }).click();
   await expect(card).toContainText('核验中');
   const view2 = unwrap(await (await request.get(mom(`/cases/${id}`))).json());
   expect(view2.stage).toBe('VERIFYING');

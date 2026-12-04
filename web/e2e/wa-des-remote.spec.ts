@@ -110,7 +110,8 @@ test('E2E-WAOBS: 远程推进后可见正式观测且无标准答案', async ({ 
   await page.getByRole('tab', { name: '正式运行' }).click();
   await expect(page.getByTestId('adapter-mode')).toHaveAttribute('data-mode', 'des');
   await page.getByRole('button', { name: '单步推进', exact: true }).click();
-  await page.getByRole('button', { name: '← 返回桌面' }).click();
+  // #415 图标化后按钮名=「返回桌面」（箭头为 SVG，不入 accessible name）
+  await page.getByRole('button', { name: '返回桌面' }).click();
   await expect(page.getByTestId('desktop-home')).toBeVisible();
   await page.getByTestId('ops-entry-workbench').click();
   await expect(page.getByTestId('mom-workbench')).toBeVisible();

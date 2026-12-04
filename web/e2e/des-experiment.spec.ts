@@ -85,7 +85,7 @@ test('E2E-DESOPS: 运营员在桌面内批准并查看执行', async ({ page }) 
   await expect(card).toBeVisible();
   await card.getByRole('button', { name: '查看方案', exact: true }).click();
   await expect(page.getByTestId('plan-revision')).toBeVisible();
-  await card.getByRole('button', { name: '批准', exact: true }).click();
+  await card.getByRole('button', { name: /^批准（方案修订/ }).click();
   await expect(card).toContainText(/supervisor|已批准/);
   await card.getByRole('button', { name: '查看执行', exact: true }).click();
   await expect(page.getByTestId('execution-receipt')).toBeVisible();
@@ -108,7 +108,9 @@ test('E2E-DESPAUSE: 暂停等待区别于失败且推进后回执正确', async 
   await page.getByRole('button', { name: '看板', exact: true }).click();
   await page.getByRole('button', { name: /事项/ }).first().click();
   await page.getByRole('button', { name: '前往运营频道' }).click();
-  await expect(page.getByTestId('ops-case-card').first()).toContainText(/等待仿真|已下发/);
+  // #406（INTENT-028）后卡面只显示阶段前缀，不再展示原始摘要（等待仿真/已下发）；
+  // 暂停态的可见信号 = 上方 run-status=paused + 卡面阶段「待批准」且无失败文案
+  await expect(page.getByTestId('ops-case-card').first()).toContainText('待批准');
   await expect(page.getByTestId('ops-case-card').first()).not.toContainText(/失败/);
   await page.getByTestId('ops-entry-des').click();
   await expect(page.getByTestId('des-experiment')).toBeVisible();
@@ -163,10 +165,10 @@ test('E2E-DESLOOP: Mock 双角色正式运行闭环', async ({ browser }, info) 
     await opsPage.getByRole('button', { name: '前往运营频道' }).click();
     const card = opsPage.getByTestId('ops-case-card').filter({ hasText: runId });
     await expect(card).toBeVisible({ timeout: 20_000 });
-    await expect(card.getByRole('button', { name: '批准', exact: true })).toBeVisible({
+    await expect(card.getByRole('button', { name: /^批准（方案修订/ })).toBeVisible({
       timeout: 20_000,
     });
-    await card.getByRole('button', { name: '批准', exact: true }).click();
+    await card.getByRole('button', { name: /^批准（方案修订/ }).click();
     await expect(card).toContainText(/supervisor|已批准/);
 
     await expPage.getByRole('button', { name: '单步推进', exact: true }).click();
