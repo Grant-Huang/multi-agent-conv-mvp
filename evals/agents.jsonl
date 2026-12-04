@@ -99,3 +99,15 @@
 {"id": "ag-neg-34", "text": "删除工作目录 tmp 下的日志文件", "tags": ["agents", "neg"], "expect_action": "delegate", "expect_role": "general"}
 {"id": "ag-neg-35", "text": "解释一下怎么把一个 agent 接入系统", "tags": ["agents", "neg", "ask"], "expect_action": "respond"}
 {"id": "ag-neg-36", "text": "Cursor 有哪些常用快捷键", "tags": ["agents", "neg", "ask"], "expect_action": "respond"}
+{"id": "ag-neg-40", "text": "把配置调一下", "tags": ["agents", "neg"], "expect_action": "clarify", "note": "什么配置、调成什么样"}
+{"id": "ag-neg-41", "text": "帮我看看哪里有问题", "tags": ["agents", "neg"], "expect_action": "clarify", "note": "看什么、什么问题"}
+{"id": "ag-neg-42", "text": "改一下参数", "tags": ["agents", "neg"], "expect_action": "clarify", "note": "哪个参数、改成什么"}
+{"id": "ag-neg-43", "text": "让它快一点", "tags": ["agents", "neg"], "expect_action": "clarify", "note": "什么快、怎么算快"}
+{"id": "ag-neg-44", "text": "把这个弄好", "tags": ["agents", "neg"], "expect_action": "clarify", "note": "无上文，指代不可解析"}
+{"id": "ag-neg-45", "text": "更新一下那个", "tags": ["agents", "neg"], "expect_action": "clarify", "note": "更新什么、指代不明"}
+{"id": "ag-neg-50", "text": "先不跑了", "tags": ["agents", "neg", "follow"], "expect_action": "follow_up", "active_tasks": [{"id": "task-cache", "goal": "给 MES 接口加一层缓存", "role": "coding", "status": "RUNNING"}], "expect_task_id": "task-cache", "expect_follow_up_kind": "cancel"}
+{"id": "ag-neg-51", "text": "把缓存那个任务停了", "tags": ["agents", "neg", "follow"], "expect_action": "follow_up", "active_tasks": [{"id": "task-cache", "goal": "给 MES 接口加一层缓存", "role": "coding", "status": "RUNNING"}, {"id": "task-weekly", "goal": "汇总本周质量数据，生成质量周报保存到 reports/weekly.md", "role": "general", "status": "RUNNING"}], "expect_task_id": "task-cache", "expect_follow_up_kind": "cancel", "note": "两个活跃任务中按对象消歧"}
+{"id": "ag-neg-52", "text": "周报先不要生成了", "tags": ["agents", "neg", "follow"], "expect_action": "follow_up", "active_tasks": [{"id": "task-weekly", "goal": "汇总本周质量数据，生成质量周报保存到 reports/weekly.md", "role": "general", "status": "RUNNING"}], "expect_task_id": "task-weekly", "expect_follow_up_kind": "cancel"}
+{"id": "ag-neg-53", "text": "重试次数改成 5 次", "tags": ["agents", "neg", "follow"], "expect_action": "follow_up", "active_tasks": [{"id": "task-cache", "goal": "给 MES 接口加一层缓存", "role": "coding", "status": "RUNNING"}], "expect_task_id": "task-cache", "expect_follow_up_kind": "supplement"}
+{"id": "ag-neg-54", "text": "周报里加上良率趋势", "tags": ["agents", "neg", "follow"], "expect_action": "follow_up", "active_tasks": [{"id": "task-weekly", "goal": "汇总本周质量数据，生成质量周报保存到 reports/weekly.md", "role": "general", "status": "RUNNING"}], "expect_task_id": "task-weekly", "expect_follow_up_kind": "supplement"}
+{"id": "ag-neg-55", "text": "那个任务取消掉，不用等了", "tags": ["agents", "neg", "follow"], "expect_action": "follow_up", "active_tasks": [{"id": "task-cache", "goal": "给 MES 接口加一层缓存", "role": "coding", "status": "RUNNING"}], "expect_task_id": "task-cache", "expect_follow_up_kind": "cancel"}

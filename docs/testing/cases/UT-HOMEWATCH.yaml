@@ -1,0 +1,22 @@
+{
+  "id": "UT-HOMEWATCH",
+  "feature": "ai-desktop",
+  "kind": "unit",
+  "group": "界面减法（#596，第二批：入口去重）",
+  "map": "none",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "UT-HOMEWATCH",
+    "ai-desktop",
+    "首页快照无卡片；助理消息列表有 / 没有消息",
+    "渲染首页",
+    "有助理消息：「为你关注」栏无「现在没有」且标题角标=未读数；都没有：显示空状态引导（#596 U-09 × U-21）"
+  ],
+  "raw": "| UT-HOMEWATCH | ai-desktop | 首页快照无卡片；助理消息列表有 / 没有消息 | 渲染首页 | 有助理消息：「为你关注」栏无「现在没有」且标题角标=未读数；都没有：显示空状态引导（#596 U-09 × U-21） |"
+}

@@ -41,22 +41,21 @@ test('E2E-WABIND: 三入口打开同一事项且世界隔离', async ({ page }) 
   await page.getByTestId('ops-entry-workbench').click();
   await expect(page.getByTestId('mom-workbench')).toBeVisible();
   await expect(page.getByTestId('mom-workbench')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'MOM 工作台' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '运营工作台' })).toBeVisible();
 
-  const worldSelect = page.getByLabel('选择世界');
+  const worldSelect = page.getByLabel('工厂 / 数据来源');
   await expect(worldSelect).toBeVisible();
   await worldSelect.selectOption({ label: '华东精加工 · 模拟' });
-  await expect(page.getByLabel('当前世界标识')).toContainText('world-demo-east');
-  await expect(page.getByLabel('数据来源')).toHaveText('模拟');
+  await expect(worldSelect).toHaveValue('world-demo-east');
+  await expect(page.getByLabel('来源类型')).toHaveText('模拟');
 
   await page.getByRole('button', { name: '看板', exact: true }).click();
   await page.getByRole('button', { name: '事项 插单 A · CNC-XX 振动' }).click();
   const detail = page.getByTestId('mom-case-page');
   await expect(detail).toBeVisible();
   await expect(detail).toHaveAttribute('data-case-id', 'case-insert-a');
-  await expect(detail).toContainText('case_id=');
+  await expect(detail).toContainText('案例 case-insert-a');
   await expect(detail.locator('code').first()).toHaveText('case-insert-a');
-  await expect(detail).toContainText('world-demo-east');
 
   // T-88：看板/任务/资源是工作台自身入口（nav「工作台入口」），aria-pressed 表激活
   const entryTabs = page.getByRole('navigation', { name: '工作台入口' });
@@ -77,7 +76,7 @@ test('E2E-WABIND: 三入口打开同一事项且世界隔离', async ({ page }) 
   await expect(detail).toHaveAttribute('data-case-id', 'case-insert-a');
   await page.getByRole('button', { name: '事项 插单 A · CNC-XX 振动' }).click();
   await expect(detail.locator('code').first()).toHaveText('case-insert-a');
-  await expect(detail).toContainText('资源缺口：机、料');
+  await expect(detail).toContainText('资源缺口：设备、物料');
 
   // #415 图标化后「←」箭头为 SVG（不在 accessible name 内），按钮名=「返回桌面」
   await page.getByRole('button', { name: '返回桌面', exact: true }).click();
@@ -91,18 +90,17 @@ test('E2E-WABIND: 三入口打开同一事项且世界隔离', async ({ page }) 
     'true',
   );
 
-  await worldSelect.selectOption({ label: '刀具磨损演练 · DES' });
-  await expect(page.getByLabel('当前世界标识')).toContainText('world-des-toolwear');
-  await expect(page.getByLabel('数据来源')).toHaveText('DES');
+  await worldSelect.selectOption({ label: '刀具磨损演练 · 仿真' });
+  await expect(worldSelect).toHaveValue('world-des-toolwear');
+  await expect(page.getByLabel('来源类型')).toHaveText('仿真');
   await expect(page.getByTestId('mom-case-page')).toHaveCount(0);
   await expect(
     page.getByRole('button', { name: '事项 插单 A · CNC-XX 振动' }),
   ).toHaveCount(0);
   await page.getByRole('button', { name: '看板', exact: true }).click();
-  await page.getByRole('button', { name: '事项 DES 刀具磨损演练事项' }).click();
+  await page.getByRole('button', { name: '事项 刀具磨损演练事项' }).click();
   await expect(page.getByTestId('mom-case-page')).toHaveAttribute(
     'data-case-id',
     'case-des-tool',
   );
-  await expect(page.getByTestId('mom-case-page')).toContainText('world-des-toolwear');
 });

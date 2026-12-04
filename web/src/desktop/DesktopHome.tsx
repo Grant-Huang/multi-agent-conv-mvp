@@ -38,6 +38,7 @@ function toCard(d: DesktopSnapshotCardDto): DesktopCard {
 
 function Zone({
   title,
+  empty,
   cards,
   onOpen,
   onEvidence,
@@ -45,8 +46,11 @@ function Zone({
   children,
   focusTick = 0,
   onFocused,
+  hasExtra = false,
 }: {
   title: string;
+  /** #596 U-21：这一栏没有卡片时显示的一句引导 */
+  empty: string;
   cards: DesktopCard[];
   onOpen: (c: DesktopCard) => void;
   onEvidence: (taskId: string) => void;
@@ -57,6 +61,8 @@ function Zone({
   /** 变化时滚动到本栏并聚焦标题 */
   focusTick?: number;
   onFocused?: () => void;
+  /** 栏内已有附加内容（如并入的助理消息）时，不再显示“现在没有”的空状态引导 */
+  hasExtra?: boolean;
 }) {
   const headRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -76,6 +82,11 @@ function Zone({
           </span>
         )}
       </h2>
+      {cards.length === 0 && !hasExtra && (
+        <p className="muted desktop-zone-empty" data-testid="zone-empty">
+          {empty}
+        </p>
+      )}
       <ul className="desktop-card-list">
         {cards.map((c) => (
           <li key={c.id}>
@@ -128,6 +139,8 @@ export function DesktopHome({
   onWatchFocused,
 }: Props) {
   const [watchUnread, setWatchUnread] = useState(0);
+  // 并入「为你关注」的助理消息/任务通知条数（有则不显示空状态引导）
+  const [watchExtra, setWatchExtra] = useState(0);
   const [cards, setCards] = useState<DesktopCard[] | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -186,19 +199,26 @@ export function DesktopHome({
         )}
         {cards !== null && (
           <div className="desktop-zones">
-            <Zone title="我的工作" cards={cards.filter((c) => c.zone === "mine")} onOpen={open} onEvidence={onOpenEvidence} />
-            <Zone title="Agent 工作" cards={cards.filter((c) => c.zone === "agent")} onOpen={open} onEvidence={onOpenEvidence} />
+            <Zone title="我的工作" empty="需要你亲自处理的事会放在这里，现在没有。" cards={cards.filter((c) => c.zone === "mine")} onOpen={open} onEvidence={onOpenEvidence} />
+            <Zone title="交给助理的工作" empty="你交给助理去做的事会显示在这里，现在没有。" cards={cards.filter((c) => c.zone === "agent")} onOpen={open} onEvidence={onOpenEvidence} />
             {/* #596 U-09：助理消息（建议关注/紧急提醒/今日摘要/任务完成通知）与「为你关注」同一类，并成一栏 */}
             <Zone
               title="为你关注"
+              empty="助理觉得值得你留意的提醒会出现在这里，现在没有。"
               cards={cards.filter((c) => c.zone === "watch")}
               onOpen={open}
               onEvidence={onOpenEvidence}
               badge={watchUnread}
               focusTick={focusWatchTick}
               onFocused={onWatchFocused}
+              hasExtra={watchExtra > 0}
             >
-              <AssistantReadPanel taskNotices={taskNotices} onOpenNotice={onOpenNotice} onUnreadChange={setWatchUnread} />
+              <AssistantReadPanel
+                taskNotices={taskNotices}
+                onOpenNotice={onOpenNotice}
+                onUnreadChange={setWatchUnread}
+                onCountChange={setWatchExtra}
+              />
             </Zone>
           </div>
         )}

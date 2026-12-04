@@ -41,7 +41,7 @@ test('E2E-DESTRIAL: 配置试跑不向运营频道投递', async ({ page }) => {
   await page.goto(base() + '/');
   await page.getByTestId('ops-entry-des').click();
   await expect(page.getByTestId('des-experiment')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'DES 仿真实验' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '仿真实验' })).toBeVisible();
   await page.getByRole('tab', { name: '配置' }).click();
   await page.getByLabel('场景时长').fill('-1');
   await page.getByRole('button', { name: '保存配置', exact: true }).click();
@@ -132,7 +132,7 @@ test('E2E-DESISO: 跨运行审批被拒绝且无泄露', async ({ page, request 
   await page.getByRole('button', { name: '看板', exact: true }).click();
   await page.getByRole('button', { name: /事项/ }).first().click();
   await page.getByRole('button', { name: '前往运营频道' }).click();
-  await expect(page.getByRole('link', { name: 'DES 仿真实验' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: '仿真实验' })).toHaveCount(0);
   const denied = await request.post(base() + '/api/world/approve', {
     data: { run_id: 'run-b', approval_from_run: 'run-a', plan_revision: 1 },
   });

@@ -450,16 +450,16 @@ test('E2E-UX03-I7: 输入为空时委派不可用且不产生默认任务', asyn
 });
 
 // UXFIX-F（#309，INTENT-2026-010，CH-U4）：设置中心不出现“（占位）”；
-// 未实现的分组显示“即将提供”且不可进入（已在 MOCK_REGISTRY 登记）。
-test('E2E-ADSETGROUPS: 设置中心无占位字样，未实现分组显示即将提供且不可进入', async ({ page }) => {
+// #596 U-19：未实现的分组整个隐藏（不再显示灰掉的“即将提供”），做好一个再放出一个。
+test('E2E-ADSETGROUPS: 设置中心无占位字样，未实现分组不显示', async ({ page }) => {
   await page.goto('/');
   await page.getByTestId('open-settings').click();
   const panel = page.getByTestId('settings-panel');
   await expect(panel).toBeVisible();
   await expect(panel).not.toContainText('（占位）');
-  await expect(panel).toContainText('即将提供');
+  await expect(panel).not.toContainText('即将提供');
   for (const id of ['desktop', 'notify', 'device', 'privacy']) {
-    await expect(page.getByTestId(`settings-cat-${id}`)).toBeDisabled();
+    await expect(page.getByTestId(`settings-cat-${id}`)).toHaveCount(0);
   }
   // 可用分组（我的 AI 助理 / 连接与能力）不受影响
   await expect(page.getByTestId('settings-cat-assistant')).toBeEnabled();

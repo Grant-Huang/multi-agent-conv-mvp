@@ -667,7 +667,11 @@ async fn events(
     {
         Ok(rows) => rows.into_iter().collect(),
         Err(e) => {
-            tracing::warn!("事件流归属映射读取失败，按空处理（fail-closed）：{e:#}");
+            tracing::warn!(
+                event = "identity.events_owner_map_failed",
+                error = %e,
+                "事件流归属映射读取失败，按空处理（fail-closed）"
+            );
             std::collections::HashMap::new()
         }
     };

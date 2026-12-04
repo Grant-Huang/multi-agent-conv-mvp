@@ -9,10 +9,12 @@ type Props = {
   onOpenNotice?: (taskId: string) => void;
   /** 未读数变化时上报（首页「为你关注」栏标题的角标用，#596 U-09） */
   onUnreadChange?: (n: number) => void;
+  /** 消息总条数（含任务完成通知）变化时上报，用于判断栏是否为空 */
+  onCountChange?: (n: number) => void;
 };
 
 /** 助理消息已读跨端（T-73）：服务夹具权威；双端同未读。 */
-export function AssistantReadPanel({ taskNotices = [], onOpenNotice, onUnreadChange }: Props) {
+export function AssistantReadPanel({ taskNotices = [], onOpenNotice, onUnreadChange, onCountChange }: Props) {
   const [items, setItems] = useState<DesktopAssistantMessageDto[]>([]);
   const [unread, setUnread] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -32,6 +34,11 @@ export function AssistantReadPanel({ taskNotices = [], onOpenNotice, onUnreadCha
     const t = setInterval(() => void refresh().catch(() => {}), 5_000);
     return () => clearInterval(t);
   }, []);
+
+  // 消息/通知条数变化即上报（不依赖轮询时机，避免读到旧值）
+  useEffect(() => {
+    onCountChange?.(items.length + taskNotices.length);
+  }, [items.length, taskNotices.length, onCountChange]);
 
   const markRead = async (ids: string[]) => {
     setBusy(true);
