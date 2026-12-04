@@ -609,7 +609,7 @@ export default function App() {
       {navOpen && <div className="nav-backdrop" onClick={() => setNavOpen(false)} aria-hidden="true" />}
 
       <aside className="sidebar" aria-label="会话列表">
-        <button type="button" className="brand brand-btn" onClick={() => setMainView("home")}>
+        <button type="button" className="brand brand-btn" data-testid="brand-home" onClick={() => setMainView("home")}>
           AgentOne <span>Desktop</span>
         </button>
         <button
@@ -621,13 +621,6 @@ export default function App() {
           {assistantProfile.avatar && assistantProfile.avatar !== LEGACY_AVATAR_MARK ? assistantProfile.avatar : <IconAssistant size={14} />} {assistantProfile.name}
         </button>
         <button className="btn primary" onClick={newConversation}>＋ 新会话</button>
-        <button
-          type="button"
-          className={`btn ${mainView === "home" ? "active" : ""}`}
-          onClick={() => setMainView("home")}
-        >
-          我的桌面
-        </button>
         <button
           type="button"
           className={`btn ${desktopSide?.kind === "tasks" ? "active" : ""}`}
@@ -965,7 +958,9 @@ export default function App() {
         ) : (
           <>
             <div className="tabs" role="tablist">
-              <TabButton id="tasks" label="任务" active={activeTab} onSelect={setSideTab}>
+              {/* #596 U-08：「任务」总览只留左栏；会话页右栏默认直接显示本会话任务进度，
+                  页签改叫「进度」（不再与左栏「任务」同名） */}
+              <TabButton id="tasks" label="进度" active={activeTab} onSelect={setSideTab}>
                 {tasks.length > 0 && <span className="count">{tasks.length}</span>}
               </TabButton>
               {/* UXFIX-L（INTENT-018）：内省 / 节点退到开发者模式；

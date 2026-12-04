@@ -121,8 +121,8 @@ test('E2E-CODEFLOW: 接入后改代码产出 git diff 并审查通过', async ({
   });
   expect(cached.trim()).toBe('');
 
-  // 右栏可能停在「助手」；切到任务再断言执行者
-  await page.getByRole('tab', { name: /任务/ }).click();
+  // 右栏可能停在「助手」；切回「进度」再断言执行者
+  await page.getByRole('tab', { name: /^进度/ }).click();
   const card = page.locator('.task-card').filter({ hasText: '改代码验证' });
   await expect(card.locator('.task-head')).toContainText(/claude|Claude/i);
 });

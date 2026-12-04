@@ -378,7 +378,7 @@ test('E2E-ADREAD: 运营频道阅读锚点离开后恢复', async ({ page, reque
     .toBe(topVisibleAfterScroll);
 
   // 软切换：避免整页刷新打乱恢复时序
-  await page.getByRole('button', { name: '我的桌面', exact: true }).click();
+  await page.getByTestId('brand-home').click();
   await expect(page.getByTestId('desktop-home')).toBeVisible();
   await page.getByRole('navigation', { name: '最近工作' }).getByRole('button', { name: /运营频道/ }).click();
   await expect(page.getByTestId('chat-messages')).toBeVisible();
