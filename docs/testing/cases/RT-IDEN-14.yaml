@@ -1,0 +1,10 @@
+{
+  "id": "RT-IDEN-14",
+  "feature": "tasks",
+  "kind": "integration",
+  "group": "任务面与事件面按身份过滤（RT-IDEN，#397 P2/S2b：归属随会话派生）",
+  "map": "runtime",
+  "given": "事件流按会话归属过滤（订阅时快照归属映射；孤儿会话事件按 local；fail-closed）",
+  "when": "`GET /api/events?conversation_id=对方会话`（SSE，bus 注入探针事件）",
+  "then": "alice 收到自己会话的探针事件；bob 有界窗口内收不到该会话事件"
+}

@@ -7,6 +7,12 @@
     "web/src/components/ChatView.tsx",
     "web/src/artifacts.ts",
     "crates/runtime/src/orchestrator.rs",
+    "crates/runtime/src/store.rs",
+    "crates/server/src/lib.rs",
+    "crates/server/src/authz.rs",
+    "crates/server/src/identity.rs",
+    "crates/server/tests/task_scope.rs",
+    "crates/server/tests/task_aggregate.rs",
     "crates/agents/src/general.rs"
   ],
   "coverage": "browser"

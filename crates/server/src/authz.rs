@@ -11,10 +11,11 @@
 use crate::identity::{Principal, Scope};
 use an_runtime::store::Store;
 
-/// 受控资源。S2a 仅证据；S2b 增任务 / 会话（归属随会话派生）。
+/// 受控资源。S2a 证据；S2b 增任务（归属随会话派生，2026-12-04 批准）。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Resource {
     Evidence(String),
+    Task(String),
 }
 
 /// 判定结果。Deny 不区分原因（不向调用方泄漏判定细节）。
@@ -28,11 +29,17 @@ pub enum Decision {
 pub trait AuthorizeStore {
     /// 证据授权表：该 principal 对该证据是否有未撤回的授权。
     fn evidence_grant_active(&self, evidence_id: &str, principal_id: &str) -> anyhow::Result<bool>;
+    /// 任务归属（随会话派生；孤儿 → local）。None = 任务不存在。
+    fn task_owner(&self, id: &str) -> anyhow::Result<Option<String>>;
 }
 
 impl AuthorizeStore for Store {
     fn evidence_grant_active(&self, evidence_id: &str, principal_id: &str) -> anyhow::Result<bool> {
         self.has_active_evidence_grant(evidence_id, principal_id)
+    }
+
+    fn task_owner(&self, id: &str) -> anyhow::Result<Option<String>> {
+        Store::task_owner(self, id).map_err(|e| anyhow::anyhow!("{e:#}"))
     }
 }
 
@@ -54,5 +61,11 @@ pub fn authorize(
                 Ok(false) | Err(_) => Decision::Deny,
             }
         }
+        Resource::Task(id) => match store.task_owner(id) {
+            // 归属即授权：任务随会话派生（孤儿已在 store 侧折算为 local）
+            Ok(Some(owner)) if owner == principal.id => Decision::Allow,
+            // 不存在 / 非本人 / 查询失败：一律拒绝
+            _ => Decision::Deny,
+        },
     }
 }

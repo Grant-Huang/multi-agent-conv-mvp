@@ -1,0 +1,10 @@
+{
+  "id": "RT-IDEN-10",
+  "feature": "tasks",
+  "kind": "integration",
+  "group": "任务面与事件面按身份过滤（RT-IDEN，#397 P2/S2b：归属随会话派生）",
+  "map": "runtime",
+  "given": "任务列表按会话归属过滤——alice 只见自己会话的任务；本机默认身份（local）只加可见孤儿任务",
+  "when": "`GET /api/tasks`（带/不带 x-desktop-principal、带 conversation_id 参数）",
+  "then": "200；列表只含调用者归属（随会话派生）的任务；alice 查 bob 会话得空数组"
+}
