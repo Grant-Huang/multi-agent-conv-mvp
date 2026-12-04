@@ -21,7 +21,8 @@ async fn serve(app: Router) -> String {
 fn config(admission: bool) -> AppConfig {
     let mut text = String::from(
         "[llm]\nbase_url = \"http://127.0.0.1:9/v1\"\nmodel = \"m\"\nmax_retries = 0\n\
-         [agents.general]\nenabled = false\n[agents.coding]\nenabled = false\n",
+         [agents.general]\nenabled = false\n[agents.coding]\nenabled = false\n\
+         [acp]\nauto_detect = false\n",
     );
     if admission {
         text.push_str("[admission]\nenabled = true\n");
@@ -201,7 +202,14 @@ async fn rt_adm_14_admission_http_end_to_end() {
         if matches!(t.status, TaskStatus::Completed | TaskStatus::Failed) {
             break t;
         }
-        assert!(std::time::Instant::now() < deadline, "任务未结束");
+        // #372：超时诊断带最后状态与执行者分配（曾因本机 ACP agent 抢占执行组而静默超时）
+        assert!(
+            std::time::Instant::now() < deadline,
+            "任务未结束（最后状态：{:?}，执行者：{:?}，结果：{:?}）",
+            t.status,
+            t.assignment.as_ref().map(|a| (&a.agent_id, &a.kind)),
+            t.result
+        );
         tokio::time::sleep(Duration::from_millis(20)).await;
     };
     assert_eq!(done.status, TaskStatus::Completed, "{:?}", done.result);
