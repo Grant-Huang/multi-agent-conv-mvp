@@ -9,7 +9,7 @@
 
 采用完整前端先行，各里程碑用同一前端完成全流程。详见 [实施计划与 Mock 替换](WORLD_ADAPTER_PLAN.md) 和 [Playwright Feature Map](../feature-map/features/world-adapter.md)。
 
-与 MOM-MCP（第 7 线）的分工见 [两仓对齐设计](MOM_MCP_ALIGNMENT.md)：本文是对 AgentOne 公开的世界契约的权威位置，MOM-MCP 引用本文（[决定 2026-12-04-mom-mcp-alignment](../decisions/2026-12-04-mom-mcp-alignment.md) D-55）。
+与 MOM-MCP（第 7 线）的分工见 [两仓对齐设计](MOM_MCP_ALIGNMENT.md)：本文是对 AgentDeck 公开的世界契约的权威位置，MOM-MCP 引用本文（[决定 2026-12-04-mom-mcp-alignment](../decisions/2026-12-04-mom-mcp-alignment.md) D-55）。
 
 [DES 实验与运营入口拆分](DES_EXPERIMENT_OPS_SPLIT.md) 定义实验人员和运营人员的产品路径（决定 62）。实验控制经独立入口授权，正式运行的可处置事项由 MOM 发布到 AI 桌面。
 

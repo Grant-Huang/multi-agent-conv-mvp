@@ -1,4 +1,4 @@
-# AgentOne 与 MOM-MCP 两仓对齐设计
+# AgentDeck 与 MOM-MCP 两仓对齐设计
 
 | 项目 | 内容 |
 |---|---|
@@ -19,8 +19,8 @@
 | MX-01 | 两套 DES（本仓 `crates/des` 与 MOM-MCP `mom-des`） | MOM-MCP `mom-des` 为演进方向；本仓 `crates/des` 冻结为 M2 回归基线，不再加新能力。退役另行评审，前提是 MOM-MCP 经 World Adapter 接入并通过同一套 M2 轨迹对比 | D-53 |
 | MX-02 | Agent 直接挂业务 MCP、可直接写 | 产品路径只经 World Adapter：读走 Observe，写走“方案 → 案例卡批准 → Execute”。直接挂 MCP 只用于测试与评测配置，正式配置不开写工具 | D-54 |
 | MX-03 | “MOM”撞名 | 本仓 **MOM** 指案例、方案、审批与动作记录的权威；MOM-MCP 的 **Mock MES** 是“模拟的源系统”，与真实 MES 一样位于 World Adapter 之后 | D-54 |
-| MX-04 | MOM-MCP 浏览器验收台 | 开发与测试工具，不进 AgentOne 产品导航，不作为用户入口 | D-56 |
-| MX-05 | 命名与单人语义 | MOM-MCP 文档按宪章 v1.7 改称 AgentOne（可注“旧名 AgentNexus”）。`tenant_id` 等字段属于已有接口，保留；单人部署时取固定值，不引入多租户语义 | 宪章 v1.7（已有） |
+| MX-04 | MOM-MCP 浏览器验收台 | 开发与测试工具，不进 AgentDeck 产品导航，不作为用户入口 | D-56 |
+| MX-05 | 命名与单人语义 | MOM-MCP 同时支持 AgentNexus 与 AgentDeck：文档和注释统称“AgentNexus 系列（含 AgentDeck）”，代码标识里的 `agentnexus` 不变（用户 2026-12-04 修订，[决定 2026-12-04-agentdeck-name-and-desk-modes](../decisions/2026-12-04-agentdeck-name-and-desk-modes.md) D-63·3）。`tenant_id` 等字段属于已有接口，保留；单人部署时取固定值，不引入多租户语义 | 宪章 v1.7（已有） |
 | MX-06 | 契约写在两处 | 按第 3 节一处权威、另一处引用 | D-55 |
 | MX-07 | 连接器标准仍是草案 | `mom-external-adapter` 按“业务系统连接器”对待，由第 3 线在 World Adapter 宿主侧接入；[连接器契约](../contracts/connector.md) 获批后按其要求补齐，不在本次改契约 | D-55 |
 | MX-08 | 阶段顺序 | 见第 5 节；Odoo 首站审批单另由项目方批准 | D-57 |
@@ -62,7 +62,7 @@
 
 ```mermaid
 flowchart LR
-  U[用户 · AgentOne 桌面] --> C[会话 / 运营频道]
+  U[用户 · AgentDeck 桌面] --> C[会话 / 运营频道]
   C --> M[MOM · 案例与审批]
   M --> W[World Adapter · 模式 des_dynamic]
   W -->|Observe / Execute| X[MOM-MCP 业务 MCP · Mock MES]
@@ -78,7 +78,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  U[用户 · AgentOne 桌面] --> C[会话]
+  U[用户 · AgentDeck 桌面] --> C[会话]
   C --> W[World Adapter · 模式 production]
   W -->|身份校验、绑定解析| B[服务端绑定]
   W -->|Observe| A[mom-external-adapter]
@@ -104,7 +104,7 @@ flowchart LR
 | 阶段 | 内容 | 准出证据 | 回滚边界 |
 |---|---|---|---|
 | S0 对齐 | 本文与决策合入；第 7 线在 MOM-MCP 改引用、改名，删除重复契约 | 两仓文档互链；MOM-MCP 不再自持 M3 公开契约 | 文档回退 |
-| S1 模拟路径串联 | Mock MES 经 World Adapter `des_dynamic` 接入；写只经案例卡批准 | 一条串联证据：未指定外部系统 → DES 发事件 → AgentOne 观察、出方案、批准、执行 → 复查回执（MX-09）；正式配置下 Agent 工具面无 Mock 写工具 | 停用该世界绑定，退回本仓 DES 基线 |
+| S1 模拟路径串联 | Mock MES 经 World Adapter `des_dynamic` 接入；写只经案例卡批准 | 一条串联证据：未指定外部系统 → DES 发事件 → AgentDeck 观察、出方案、批准、执行 → 复查回执（MX-09）；正式配置下 Agent 工具面无 Mock 写工具 | 停用该世界绑定，退回本仓 DES 基线 |
 | S2 DES 对比 | 同一 M2 场景在本仓 DES 与 `mom-des` 上跑轨迹对比 | M2 归一化轨迹一致或差异有说明并获签收 | 保持本仓 DES 为运行基线 |
 | S3 Odoo 首站只读 | 按首站审批单执行（需项目方另批） | 审批单“验收顺序”第 1～2 步证据；正式来源计 Odoo 1/3 | 按审批单回退：停用绑定、撤凭据、撤出站 |
 | S4 OpenMES、Carbon 单站 | 逐站审批、逐站验收 | 三源 3/3；同一工单读取意图在三源返回可追溯结果 | 逐站停用 |

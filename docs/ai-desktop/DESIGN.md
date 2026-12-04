@@ -1,4 +1,4 @@
-# AgentOne AI Desktop V1.7 设计规格
+# AgentDeck AI Desktop V1.7 设计规格
 
 状态：已确认的 UE 设计，协议按远端 `master` 基线 `22dff92b7a9dacec83346dc54f1c00e2171ff1ae` 校订。面向前端、服务端和测试。接口扩展均需随各自实现交付验收。
 
@@ -6,7 +6,7 @@
 
 ## 1. 目标与交付顺序
 
-AgentOne 是单人使用的 AI 工作桌面：一套部署只给一个人用，不做人与人的协作（频道协作、共享范围、邀请、指派他人），见[决定 2026-12-04-agentone-single-user](../decisions/2026-12-04-agentone-single-user.md)。用户可以提问、委派、取证和授权执行。展开工作区或离开任务时，按各自的归属保存草稿、阅读位置、任务上下文和后台执行。S1、S2、S3 分别是日常桌面、分屏工作区、专注工作区，三者共用任务与会话数据。
+AgentDeck（AgentNexus 系列产品，旧名 AgentOne；改名见[决定 2026-12-04-agentdeck-name-and-desk-modes](../decisions/2026-12-04-agentdeck-name-and-desk-modes.md)）是单人使用的 AI 工作桌面：一套部署只给一个人用，不做人与人的协作（频道协作、共享范围、邀请、指派他人），见[决定 2026-12-04-agentone-single-user](../decisions/2026-12-04-agentone-single-user.md)。用户可以提问、委派、取证和授权执行。展开工作区或离开任务时，按各自的归属保存草稿、阅读位置、任务上下文和后台执行。S1、S2、S3 分别是日常桌面、分屏工作区、专注工作区，三者共用任务与会话数据。
 
 | 交付 | 内容 | 完成条件 |
 |---|---|---|
