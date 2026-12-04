@@ -931,6 +931,7 @@ Router 只做封闭选择题，不承担工序知识。输出保持扁平 JSON�
 | 会话资料（撤回清扫） | `materials.context.cleaned`、`materials.context.cleanup_failed`、`materials.impact.record_failed` | 个人记忆撤回的清扫与留痕（#436/#501）。`cleaned`：已从未终态任务 context 清扫（`memory_id`、`tasks`=清扫任务数）；`cleanup_failed`（WARN）：清扫失败不阻断撤回（`memory_id`、`error`）；`record_failed`（WARN）：撤回影响留痕失败，本轮不受影响（`error`） |
 | 历史 | `history.message_deleted` | 个人会话消息硬删除时一条（#515 / REQ-05 审计面，写入 events 表）：`message_id`、`conversation_id`、`principal`；只记 id 与归属，不记正文 |
 | 回答留痕 | `answer.materials.record_failed` | 回答级资料留痕写库失败时一条（WARN，`conv_id`、`error`；#534，本轮回答不受影响） |
+| Agent 目录 | `agent.command_from_path` | 裸命令名经宿主 PATH 定位（目录候选未命中的迁移期兜底）时一条（WARN，`command`；#486 / K5，期满翻转拒绝随里程碑拍板） |
 | 模型 | `llm.request_failed`、`llm.format_retry`、`llm.structured_failed`、`llm.structured_ok`（debug 级别） | 请求失败、格式不合格重试、最终失败 |
 | Agent 排查 | `agent.diagnose`、`agent.diagnose_unmatched`、`agent.diagnose_sent` | 一次排查（分类、命中的结论数）；没有命中任何规则时只记分类和错误输出的长度，不记内容；第 4 层发给帮手时记帮手、内容摘要和长度（`task_id` 为 DLP 映射的作用域），不记内容 |
 | Agent 配置 | `agent.config_proposed`、`agent.config_applied`、`agent.config_reverted`、`agent.config_rejected`、`agent.managed_invalid`、`agent.env_missing` | 托管配置的提议、确认、撤销、被拒（凭证错误 / 过期）；托管文件读取失败；托管 agent 引用的环境变量没有设置 |

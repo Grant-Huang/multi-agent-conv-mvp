@@ -190,7 +190,7 @@ export function WorkspaceComposer({ taskId, delayMs = 800 }: Props) {
     scope === "independent"
       ? "独立话题：普通问答不创建新 Task"
       : scope === "continue"
-        ? `继续任务：固定 ${continueTaskId ?? taskId}`
+        ? `继续当前任务：${continueTaskId ?? taskId}`
         : "自动关联：按当前工作区任务";
 
   const mockSend = async () => {

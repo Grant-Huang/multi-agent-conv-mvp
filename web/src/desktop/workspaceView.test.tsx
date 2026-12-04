@@ -75,6 +75,15 @@ describe("WorkspaceView 开发说明门控（#596 U-03）", () => {
   });
 });
 
+describe("WorkspaceView 布局按钮不带内部编号（#596 U-15）", () => {
+  it("按钮叫「分屏」「专注」，页面上没有 S2 / S3", () => {
+    const { container, getByRole } = render(<WorkspaceView taskId="TASK-2026-018" onBack={() => {}} />);
+    expect(getByRole("button", { name: "分屏" })).toBeTruthy();
+    expect(getByRole("button", { name: "专注" })).toBeTruthy();
+    expect(container.textContent).not.toMatch(/\bS[23]\b/);
+  });
+});
+
 describe("EvidencePanel 测试控件门控", () => {
   const base = {
     taskId: "TASK-2026-018",

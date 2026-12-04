@@ -43,10 +43,12 @@ AgentNexus 是一个“对话 + 多 agent 执行”的最小可运行系统。�
 
 前置：Rust 1.80+、Node 20+、一个 OpenAI 兼容的模型服务（默认本地 llama.cpp，`http://127.0.0.1:8098/v1`）；可选 Codex CLI 等外部 agent。
 
+Rust 用 [rustup](https://rustup.rs) 装（`curl https://sh.rustup.rs -sSf | sh`，装完重开终端）；进仓库后按 `rust-toolchain.toml` 自动对齐钉住的版本。Node 用 [nodejs.org](https://nodejs.org) 的 LTS 包或 nvm 装。
+
 ```bash
 cp config.example.toml config.toml     # 按需改模型地址、工作目录
 cd web && npm install && npm run build && cd ..
-cargo run --release --bin agentnexus
+cargo run --release --bin agentnexus config.toml
 ```
 
 浏览器打开 <http://127.0.0.1:8787>。

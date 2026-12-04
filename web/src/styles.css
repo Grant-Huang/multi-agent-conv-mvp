@@ -701,6 +701,7 @@ code { font-family: ui-monospace, monospace; font-size: 12px; background: var(--
 .scope-controls { margin-bottom: 8px; }
 .scope-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .scope-reason, .scope-task { font-size: 12px; color: #666; margin: 4px 0; }
+.scope-status { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .scope-actions { display: flex; gap: 6px; margin: 4px 0 8px; }
 .scope-audit { font-size: 12px; color: #666; padding-left: 18px; margin: 6px 0 0; }
 .workspace-reply, .workspace-late { font-size: 12px; margin: 6px 0 0; }

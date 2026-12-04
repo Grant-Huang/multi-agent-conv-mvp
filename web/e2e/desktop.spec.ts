@@ -38,11 +38,11 @@ test('E2E-ADLAYOUT: S2与S3切换后刷新仍恢复布局', async ({ page }) => 
   await expect(page.getByTestId('workspace')).toHaveAttribute('data-layout', 's2');
   await expect(page.getByTestId('workspace-task-pane')).toBeVisible();
 
-  await page.getByRole('button', { name: '专注 S3', exact: true }).click();
+  await page.getByRole('button', { name: '专注', exact: true }).click();
   await expect(page.getByTestId('workspace')).toHaveAttribute('data-layout', 's3');
   await expect(page.getByTestId('workspace-task-pane')).toHaveCount(0);
 
-  await page.getByRole('button', { name: '分屏 S2', exact: true }).click();
+  await page.getByRole('button', { name: '分屏', exact: true }).click();
   await expect(page.getByTestId('workspace')).toHaveAttribute('data-layout', 's2');
 
   await page.reload();
@@ -88,17 +88,17 @@ test('E2E-ADSCOPE: 独立话题与继续任务及关联纠正', async ({ page })
   await page.getByTestId('card-smt-03').click();
   await page.getByRole('button', { name: '独立话题', exact: true }).click();
   await expect(page.getByTestId('scope-reason')).toContainText('独立话题');
-  await expect(page.getByTestId('scope-task-id')).toHaveCount(0);
+  await expect(page.getByTestId('scope-reason')).not.toContainText(SMT03_TASK_ID);
 
   await page.getByRole('button', { name: '继续当前任务', exact: true }).click();
-  await expect(page.getByTestId('scope-task-id')).toContainText(SMT03_TASK_ID);
+  await expect(page.getByTestId('scope-reason')).toContainText(SMT03_TASK_ID);
 
   await page.getByRole('button', { name: '纠正关联', exact: true }).click();
   await expect(page.getByTestId('scope-reason')).toContainText('独立话题');
   await expect(page.getByTestId('scope-audit')).toContainText('撤回关联');
 
   await page.getByRole('button', { name: '转为任务', exact: true }).click();
-  await expect(page.getByTestId('scope-task-id')).toContainText(SMT03_TASK_ID);
+  await expect(page.getByTestId('scope-reason')).toContainText(SMT03_TASK_ID);
   await expect(page.getByTestId('scope-audit')).toContainText('建立关联');
 });
 

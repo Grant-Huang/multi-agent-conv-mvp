@@ -1,9 +1,10 @@
 // 连接状态圆点：绿 = 已连通，灰 = 已配置但未连通，红 = 不可用；灰、红的原因写在悬停提示里
-// T-88：诊断行默认折叠到「连接详情」，用例先展开再断言（断言本体不变，检查强度不降）
-import { fireEvent, render } from "@testing-library/react";
+// #596 U-12：诊断行从左栏移到「设置 → 连接与能力」的 ConnectionDetails，断言本体不变
+import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { Health } from "./api";
 import { HealthBox } from "./App";
+import { ConnectionDetails } from "./components/ConnectionDetails";
 
 type Link = { status: "connected" | "configured" | "unavailable"; reason: string };
 
@@ -42,18 +43,32 @@ function rowOf(container: HTMLElement, name: string): HTMLElement {
 
 describe("agent 连接状态圆点", () => {
   it("绿灯=已连通，灰灯=已配置未连通，红灯=不可用", () => {
-    const view = render(<HealthBox health={health} />);
-    // 诊断行折叠在「连接详情」里，展开后断言
-    fireEvent.click(view.getByRole("button", { name: /连接详情/ }));
+    const view = render(<ConnectionDetails health={health} />);
     expect(rowOf(view.container, "green-agent").querySelector(".dot")!.className).toContain("ok");
     expect(rowOf(view.container, "grey-agent").querySelector(".dot")!.className).toContain("idle");
     expect(rowOf(view.container, "red-agent").querySelector(".dot")!.className).toContain("bad");
   });
 
   it("灰灯和红灯的原因写在悬停提示里", () => {
-    const view = render(<HealthBox health={health} />);
-    fireEvent.click(view.getByRole("button", { name: /连接详情/ }));
+    const view = render(<ConnectionDetails health={health} />);
     expect(rowOf(view.container, "grey-agent").title).toBe("未连通：握手超时");
     expect(rowOf(view.container, "red-agent").title).toBe("找不到命令 `x`");
+  });
+});
+
+// #596 U-12：左栏只留一句白话状态，模型地址、结构化模式、agent 明细都不出现，也没有展开按钮
+describe("左栏连接状态只留一句白话", () => {
+  const withDetail = {
+    ...health,
+    llm: { ...health.llm, structured_mode: "json_schema" },
+    backends: [{ name: "本机模型", ok: true, base_url: "http://127.0.0.1:1234", model: "qwen", server_models: ["qwen"], slots: [], error: null }],
+  } as unknown as Health;
+
+  it("没有「连接详情」按钮，也看不到 json_schema / 模型地址 / agent 名", () => {
+    const view = render(<HealthBox health={withDetail} />);
+    expect(view.getByText(/连接正常/)).toBeTruthy();
+    expect(view.queryByRole("button", { name: /连接详情/ })).toBeNull();
+    const text = view.container.textContent ?? "";
+    for (const leaked of ["json_schema", "结构化", "127.0.0.1", "green-agent", "ACP"]) expect(text).not.toContain(leaked);
   });
 });
