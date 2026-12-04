@@ -37,6 +37,7 @@
 | M0～M4 | World Adapter 里程碑（M3 只读接入、M4 写入） | [mom/WORLD_ADAPTER_PLAN.md](mom/WORLD_ADAPTER_PLAN.md) |
 | 5.1、5.2a、5.2b、5.3 | 分层记忆特性的交付切片 | [features/conversation-memory/PLAN.md](features/conversation-memory/PLAN.md) |
 | 记忆层 L0～L5 | 工作现场、会话摘要、历史记录、个人长期记忆、组织知识、内省发现 | [决定 2026-11-26-memory-layers-and-history](decisions/2026-11-26-memory-layers-and-history.md) |
+| 接入程度五档 | 业务系统接入程度只用白话：无接入 / 只有文档 / 只读查询 / 实时事件 / 可写回；内部枚举 `access_mode`（`none`/`docs_only`/`read_only`/`evented`/`writable`）。**不用"接入 L0～L5"编号**（避免与风险等级、记忆层第三次撞名，D-05） | [mom/WORLD_ADAPTER.md](mom/WORLD_ADAPTER.md) §3.1 |
 | `baseline-YYYYMMDD` | 夜间全量全绿后打的基线 tag，长程测试与走查基于它 | [fencing/INTEGRATION_PIPELINE.md](fencing/INTEGRATION_PIPELINE.md) 第 7 节 |
 
 ## 3. 内部术语
