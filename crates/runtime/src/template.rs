@@ -83,15 +83,34 @@ pub enum SplitDecision {
     Split { template_id: String },
 }
 
-/// 已注册模板的集合。id 必须唯一。
+/// 注册条目（#578 T1）：模板按版本注册，来源唯一（builtin | data_collection）。
+/// 同 id 新版本 = 新条目（钉版本、不静默覆盖），旧版本保留供案例追溯。
+#[derive(Debug, Clone)]
+pub struct RegisteredTemplate {
+    /// 来源：`builtin`（手写种子）或 `data_collection`（发布快照晋升）
+    pub source: String,
+    /// 同 id 内从 1 递增；注册时钉版本
+    pub version: u32,
+    /// 注册时间（an_core::now）
+    pub promoted_at: String,
+    /// 晋升门槛元数据引用（RelOS 置信度/人审；builtin 为空）
+    pub evidence_ref: String,
+    pub template: Template,
+}
+
+/// 已注册模板的集合（#578 T1 起版本化）。
+/// `templates` 是解析视图：同 id 仅保留最新版本（`get` 语义不变）；
+/// `entries` 是完整历史（案例追溯）。
 #[derive(Debug, Clone, Default)]
 pub struct TemplateRegistry {
     templates: Vec<Template>,
+    entries: Vec<RegisteredTemplate>,
 }
 
 impl TemplateRegistry {
     /// 构造注册表：每个模板都必须通过 [`validate_template`]，id 不得重复。
     /// 任何一个模板有问题都整体失败，而不是跳过它。
+    /// 构造条目按 `builtin` / 版本 1 登记（T1 兼容口径：内置种子同规则管辖）。
     pub fn new(templates: Vec<Template>, max_branches: usize) -> Result<Self, Vec<String>> {
         let mut problems = Vec::new();
         let mut seen = HashSet::new();
@@ -104,10 +123,93 @@ impl TemplateRegistry {
             }
         }
         if problems.is_empty() {
-            Ok(Self { templates })
+            let entries = templates
+                .iter()
+                .map(|t| RegisteredTemplate {
+                    source: "builtin".into(),
+                    version: 1,
+                    promoted_at: an_core::now(),
+                    evidence_ref: String::new(),
+                    template: t.clone(),
+                })
+                .collect();
+            Ok(Self { templates, entries })
         } else {
             Err(problems)
         }
+    }
+
+    /// 版本化注册（#578 T1 / 方案 2.1）：校验模板后追加新版本条目（钉版本、
+    /// 不覆盖旧版本）；解析视图切换到最新版。返回 (id, 注册后的版本号)。
+    pub fn register_versioned(
+        &mut self,
+        template: Template,
+        source: &str,
+        evidence_ref: &str,
+    ) -> Result<(String, u32), Vec<String>> {
+        let mut problems: Vec<String> = validate_template(&template, self.max_branches_of())
+            .err()
+            .unwrap_or_default();
+        if !matches!(source, "builtin" | "data_collection") {
+            problems.push(format!(
+                "未知模板来源：{source}（builtin | data_collection）"
+            ));
+        }
+        if !problems.is_empty() {
+            return Err(problems);
+        }
+        let id = template.id.clone();
+        let next_version = self
+            .entries
+            .iter()
+            .filter(|e| e.template.id == id)
+            .map(|e| e.version)
+            .max()
+            .unwrap_or(0)
+            + 1;
+        self.entries.push(RegisteredTemplate {
+            source: source.into(),
+            version: next_version,
+            promoted_at: an_core::now(),
+            evidence_ref: evidence_ref.into(),
+            template,
+        });
+        // 解析视图：同 id 取最新版内容
+        let latest = self
+            .entries
+            .iter()
+            .rev()
+            .find(|e| e.template.id == id)
+            .map(|e| e.template.clone())
+            .expect("刚追加的条目");
+        match self.templates.iter().position(|t| t.id == id) {
+            Some(i) => self.templates[i] = latest,
+            None => self.templates.push(latest),
+        }
+        Ok((id, next_version))
+    }
+
+    fn max_branches_of(&self) -> usize {
+        // T1 期以现有分支上限口径执行校验；容量参数随注册接口在实现卡 T3 收口
+        4
+    }
+
+    /// 案例追溯：同 id 的全部注册版本（按版本升序）。
+    pub fn entries_for(&self, id: &str) -> Vec<&RegisteredTemplate> {
+        let mut v: Vec<&RegisteredTemplate> = self
+            .entries
+            .iter()
+            .filter(|e| e.template.id == id)
+            .collect();
+        v.sort_by_key(|e| e.version);
+        v
+    }
+
+    /// 案例追溯：按 (id, version) 精确取回历史版本。
+    pub fn entry_for(&self, id: &str, version: u32) -> Option<&RegisteredTemplate> {
+        self.entries
+            .iter()
+            .find(|e| e.template.id == id && e.version == version)
     }
 
     pub fn get(&self, id: &str) -> Option<&Template> {

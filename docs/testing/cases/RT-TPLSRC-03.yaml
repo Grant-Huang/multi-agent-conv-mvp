@@ -1,0 +1,10 @@
+{
+  "id": "RT-TPLSRC-03",
+  "feature": "tasks",
+  "kind": "integration",
+  "group": "流程模板来源（RT-TPLSRC，#578 T1：注册表版本化；设计 template-sourcing.md §2.1）",
+  "map": "runtime",
+  "given": "builtin 种子经版本化注册，随后晋升新版本",
+  "when": "`entries_for(id)` 与 `entry_for(id, version)` 精确取回",
+  "then": "种子条目 source=builtin/version=1；(id,1) 取回的仍是种子内容、(id,2) 为晋升版（不被新版本覆盖，留痕可追溯）"
+}

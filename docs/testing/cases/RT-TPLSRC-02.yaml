@@ -1,0 +1,10 @@
+{
+  "id": "RT-TPLSRC-02",
+  "feature": "tasks",
+  "kind": "integration",
+  "group": "流程模板来源（RT-TPLSRC，#578 T1：注册表版本化；设计 template-sourcing.md §2.1）",
+  "map": "runtime",
+  "given": "版本化注册表（builtin 种子）",
+  "when": "`decide_split` 遇未注册 id 或 slots_ok=no",
+  "then": "既有整单退回语义不变（Single + 原因写日志）；基线补录，版本化后不回归"
+}

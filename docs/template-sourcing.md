@@ -79,3 +79,4 @@
 | 日期 | 变化 | 关联 |
 |---|---|---|
 | 2026-12-04 | 方案稿新建（#578，待用户批准） | #578、D-03、DAG 报告第 4/5 节 |
+| 2026-12-05 | 方案随 PR #624 合并获批；T1 落地：TemplateRegistry 版本化（RegisteredTemplate{source,version,promoted_at,evidence_ref}；解析视图取最新版、完整历史可追溯；register_versioned 校验来源枚举与模板合法性）；RT-TPLSRC-01~03（Red→Green：Red=现状 new() 同 id 报「模板 id 重复」）。RT-TPL-11~16 与 lib 全绿（行为兼容） | #578、#624 |

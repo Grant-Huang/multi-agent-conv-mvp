@@ -13,7 +13,9 @@
     "crates/server/src/identity.rs",
     "crates/server/tests/task_scope.rs",
     "crates/server/tests/task_aggregate.rs",
-    "crates/agents/src/general.rs"
+    "crates/agents/src/general.rs",
+    "crates/runtime/src/template.rs",
+    "crates/runtime/tests/template_sourcing.rs"
   ],
   "coverage": "browser"
 }
