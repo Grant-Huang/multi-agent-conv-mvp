@@ -634,7 +634,7 @@ export default function App() {
       {navOpen && <div className="nav-backdrop" onClick={() => setNavOpen(false)} aria-hidden="true" />}
 
       <aside className="sidebar" aria-label="会话列表">
-        <button type="button" className="brand brand-btn" onClick={() => setMainView("home")}>
+        <button type="button" className="brand brand-btn" data-testid="brand-home" onClick={() => setMainView("home")}>
           AgentOne <span>Desktop</span>
         </button>
         <button
@@ -656,13 +656,6 @@ export default function App() {
           )}
         </button>
         <button className="btn primary" onClick={newConversation}>＋ 新会话</button>
-        <button
-          type="button"
-          className={`btn ${mainView === "home" ? "active" : ""}`}
-          onClick={() => setMainView("home")}
-        >
-          我的桌面
-        </button>
         <button
           type="button"
           className={`btn ${desktopSide?.kind === "tasks" ? "active" : ""}`}
@@ -984,8 +977,11 @@ export default function App() {
         ) : (
           // 走到这里只会是会话页（非会话页无右栏内容时 sideIdle 为真，整列不渲染）
           <>
+            {/* #596 U-08：「任务」总览只留左栏；会话页右栏默认直接显示本会话任务进度。
+                页签行只在开发者模式出现（要在进度与内省/节点/诊断/路由日志间切换时才需要） */}
+            {devMode && (
             <div className="tabs" role="tablist">
-              <TabButton id="tasks" label="任务" active={activeTab} onSelect={setSideTab}>
+              <TabButton id="tasks" label="进度" active={activeTab} onSelect={setSideTab}>
                 {tasks.length > 0 && <span className="count">{tasks.length}</span>}
               </TabButton>
               {/* UXFIX-L（INTENT-018）：内省 / 节点退到开发者模式；
@@ -997,6 +993,7 @@ export default function App() {
               {devMode && <TabButton id="diag" label="诊断" active={activeTab} onSelect={setSideTab} />}
               {devMode && <TabButton id="logs" label="路由日志" active={activeTab} onSelect={setSideTab} />}
             </div>
+            )}
             {activeTab === "tasks" && (
               <TaskPanel
                 tasks={tasks}
