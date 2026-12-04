@@ -377,7 +377,7 @@ fn unauthorized() -> Response {
     err(
         StatusCode::UNAUTHORIZED,
         codes::NODE_AUTH,
-        "未配对或令牌无效，请在 AgentDeck 中重新配对",
+        "未配对或令牌无效，请在 AgentOne 中重新配对",
     )
 }
 
@@ -513,7 +513,7 @@ struct AbortOnDrop {
 impl Drop for AbortOnDrop {
     fn drop(&mut self) {
         if !self.handle.is_finished() {
-            tracing::info!(event = "node.run_cancelled", task_id = %self.task_id, "AgentDeck 断开连接，终止任务");
+            tracing::info!(event = "node.run_cancelled", task_id = %self.task_id, "AgentOne 断开连接，终止任务");
             self.handle.abort();
         }
     }
