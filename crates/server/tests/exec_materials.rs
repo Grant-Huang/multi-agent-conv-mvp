@@ -8,7 +8,8 @@ use std::time::Duration;
 
 use an_core::TaskRecord;
 use an_core::{
-    PolicyVerdict, Risk, Role, RouteDecision, TaskClass, TaskResult, TaskStatus, WorkerStatus,
+    AgentAdapter, AgentCard, EventSink, PolicyVerdict, Risk, Role, RouteDecision, TaskClass,
+    TaskResult, TaskSpec, TaskStatus, WorkerStatus,
 };
 use an_runtime::config::AppConfig;
 use an_runtime::introspect::model::IntrospectionFinding;
@@ -42,7 +43,16 @@ impl MockLlm {
         Self::start_with_mode(false, true).await
     }
 
+    /// coding_role：route_decision 返回 coding（#511 / RT-EXECMAT-03：S6 仅 general 闸门）
+    async fn start_coding_role() -> Self {
+        Self::start_with_role(false, false, "coding").await
+    }
+
     async fn start_with_mode(respond_mode: bool, high_risk: bool) -> Self {
+        Self::start_with_role(respond_mode, high_risk, "general").await
+    }
+
+    async fn start_with_role(respond_mode: bool, high_risk: bool, exec_role: &'static str) -> Self {
         let requests: Arc<Mutex<Vec<Value>>> = Arc::default();
         let log = requests.clone();
         let app = axum::Router::new().route(
@@ -63,7 +73,7 @@ impl MockLlm {
                                 json!({"action":"delegate","question":"","task_goal":"整理产线报告","task_id":"","follow_up_kind":"","change":""}).to_string()
                             }
                         }
-                        "route_decision" => json!({"task_class":"L3","execution_role":"general","required_tools":["write_file"],"risk_level":if high_risk {"high"} else {"medium"},"reason":"受控验证路由","template_id":"","deliverable":"","slots_ok":"no"}).to_string(),
+                        "route_decision" => json!({"task_class":"L3","execution_role":exec_role,"required_tools":["write_file"],"risk_level":if high_risk {"high"} else {"medium"},"reason":"受控验证路由","template_id":"","deliverable":"","slots_ok":"no"}).to_string(),
                         "general_step" => json!({"thought":"完成","action":"final","tool":"","args":{},"answer":"已根据会话资料完成整理。"}).to_string(),
                         _ => "你好，验证成功。".to_string(),
                     };
@@ -110,6 +120,12 @@ impl MockLlm {
 }
 
 fn runtime(base: &str, conv_extra: &str) -> Runtime {
+    runtime_full(base, conv_extra, "")
+}
+
+/// RT-EXECMAT-03：extra_sections 追加顶层配置段（如 `[agents.assign]` 把 coding
+/// 执行组指到测试自备的假执行者，覆盖默认注册的 ACP coding agent）
+fn runtime_full(base: &str, conv_extra: &str, extra_sections: &str) -> Runtime {
     let dir = std::env::temp_dir().join(an_core::new_id("exec"));
     std::fs::create_dir_all(&dir).unwrap();
     let text = format!(
@@ -133,6 +149,7 @@ workspace_dir = "{}"
 enabled = false
 [conversation]
 {conv_extra}
+{extra_sections}
 "#,
         dir.join("files").display(),
     );
@@ -760,5 +777,133 @@ async fn rt_exec_10_multi_paragraph_revoked_memory_fully_removed() {
     assert!(
         !mat.contains("SECRET-501") && !mat.contains(mem.id.as_str()),
         "exec_material 不得残留：{mat}"
+    );
+}
+
+/// 记录收到的 TaskSpec 的本机假 coding 执行者（RT-EXECMAT-03；card.kind != "a2a"
+/// 即本机执行者，run_on_group 按此判断是否注入）
+struct CodingSpy {
+    card: AgentCard,
+    seen: Arc<Mutex<Option<TaskSpec>>>,
+}
+
+#[async_trait::async_trait]
+impl AgentAdapter for CodingSpy {
+    fn card(&self) -> &AgentCard {
+        &self.card
+    }
+    async fn run(&self, spec: TaskSpec, _: EventSink) -> anyhow::Result<TaskResult> {
+        *self.seen.lock().unwrap() = Some(spec);
+        Ok(TaskResult {
+            status: WorkerStatus::Succeeded,
+            summary: "编码完成（假执行者）".into(),
+            artifacts: vec![],
+            evidence: vec![],
+            errors: vec![],
+        })
+    }
+}
+
+/// RT-EXECMAT-03（#511 / R-20261127-M5，S6 决策 2026-11-24-convmem-s6-exec-materials）：
+/// fact 记忆 + 委派路由到 coding → coding 执行请求（spec.context）与
+/// `tasks.exec_material` 均不含资料块（仅 general 注入；coding/reviewer 不注入、不落库）。
+/// #407 曾在重构中删掉该闸门且无偏离说明，本用例守卫恢复后的行为。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn rt_execmat_03_coding_role_gets_no_exec_material() {
+    let llm = MockLlm::start_coding_role().await;
+    let rt = runtime_full(
+        &llm.base,
+        "",
+        "\n[agents.assign]\ncoding = \"spy-coding\"\n",
+    );
+    let conv = rt.store.create_conversation("t").unwrap();
+    let seen: Arc<Mutex<Option<TaskSpec>>> = Arc::default();
+    rt.registry.register(Arc::new(CodingSpy {
+        card: AgentCard {
+            id: "spy-coding".into(),
+            kind: "builtin".into(),
+            agent_type: "coding".into(),
+            location: "本机".into(),
+            max_concurrent: 1,
+            role: Role::Coding,
+            name: "coding 假执行者".into(),
+            description: String::new(),
+            tools: vec![],
+            enabled: true,
+            disabled_reason: None,
+        },
+        seen: seen.clone(),
+    }));
+    // 种一条有效的 fact 记忆（2099 过期，collection 必然命中）
+    let mem = rt
+        .store
+        .create_desktop_memory(
+            "local",
+            "编码口径记忆",
+            "CODING-511 不应出现在 coding 执行路径的正文。",
+            "2099-01-01",
+            "fact",
+        )
+        .unwrap();
+    for i in 0..12 {
+        rt.store
+            .add_message(&conv.id, "user", &format!("历史填充{i}"), None)
+            .unwrap();
+    }
+    let out = rt
+        .conversation
+        .handle_message(&conv.id, "你好，把那个任务的结论整理成报告并改一下代码")
+        .await
+        .unwrap();
+    let task = out.task.expect("委派应产生任务");
+    // 等 coding 执行者收到 spec 且任务到终态（假执行者立即成功）；失败时带状态与回复诊断
+    let mut got_spec = false;
+    let mut last_status = String::new();
+    for _ in 0..100 {
+        if seen.lock().unwrap().is_some() {
+            got_spec = true;
+        }
+        if let Ok(Some(t)) = rt.store.get_task(&task.id) {
+            last_status = format!(
+                "{:?} assign={:?} result={:?}",
+                t.status, t.assignment, t.result
+            );
+        }
+        if got_spec {
+            if let Ok(Some(t)) = rt.store.get_task(&task.id) {
+                if matches!(
+                    t.status,
+                    TaskStatus::Completed | TaskStatus::Failed | TaskStatus::Cancelled
+                ) {
+                    break;
+                }
+            }
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    let spec = seen.lock().unwrap().clone().unwrap_or_else(|| {
+        panic!(
+            "coding 执行者应收到 spec（任务状态：{}；回复：{}）",
+            last_status, out.reply.content
+        )
+    });
+    assert!(
+        !spec.context.contains("CODING-511") && !spec.context.contains(mem.id.as_str()),
+        "coding 执行请求不得含个人记忆正文或 id（S6：仅 general 注入）：{}",
+        spec.context
+    );
+    assert!(
+        !spec.goal.contains("CODING-511"),
+        "goal 不得携带资料正文：{}",
+        spec.goal
+    );
+    let mat = rt
+        .store
+        .get_task_exec_material(&task.id)
+        .unwrap()
+        .unwrap_or_default();
+    assert!(
+        !mat.contains("CODING-511") && !mat.contains(mem.id.as_str()),
+        "tasks.exec_material 不得为 coding 任务持久化资料块（不落库）：{mat}"
     );
 }
