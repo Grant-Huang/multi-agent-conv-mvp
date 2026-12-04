@@ -1,0 +1,10 @@
+{
+  "id": "RT-IDEN-11",
+  "feature": "tasks",
+  "kind": "integration",
+  "group": "任务面与事件面按身份过滤（RT-IDEN，#397 P2/S2b：归属随会话派生）",
+  "map": "runtime",
+  "given": "他人任务详情与任务不存在同形；孤儿任务 local 可见、他人夹具不可见",
+  "when": "`GET /api/tasks/{id}`",
+  "then": "本人 200；bob 对 alice 任务 404 且与 TASK-GHOST 的 404 响应同形（不泄漏存在性）；孤儿任务 local 200 / alice 404"
+}

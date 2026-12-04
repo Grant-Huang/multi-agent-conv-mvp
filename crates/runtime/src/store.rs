@@ -4012,6 +4012,66 @@ impl Store {
         rows.into_iter().collect()
     }
 
+    /// 任务归属：随会话派生（#397 P2/S2b，2026-12-04 用户批准）。
+    /// 任务不存在 → None；孤儿任务（会话缺失）→ Some(LOCAL_USER)。
+    pub fn task_owner(&self, id: &str) -> Result<Option<String>> {
+        let _timer = ReadTimer::new("task_owner");
+        let conn = self.read();
+        let row: Option<Option<String>> = conn
+            .query_row(
+                "SELECT c.principal_id FROM tasks t LEFT JOIN conversations c ON c.id = t.conversation_id WHERE t.id = ?1",
+                params![id],
+                |r| r.get(0),
+            )
+            .optional()?;
+        Ok(row
+            .map(|owner| owner.unwrap_or_else(|| crate::session_materials::LOCAL_USER.to_string())))
+    }
+
+    /// 按调用者归属列任务（S2b）：JOIN 会话归属过滤，孤儿任务视作 local；保留 conversation_id 过滤。
+    /// 列显式限定表别名，避免与 conversations 同名列歧义。
+    pub fn list_tasks_for(
+        &self,
+        principal: &str,
+        conversation_id: Option<&str>,
+    ) -> Result<Vec<TaskRecord>> {
+        let _timer = ReadTimer::new("list_tasks_for");
+        let conn = self.read();
+        const Q: &str = "SELECT t.id, t.conversation_id, t.goal, t.role, t.status, t.route_json, t.policy_json, t.result_json, t.review_json, t.created_at, t.updated_at, t.assignment_json, t.parent_id, t.fanout_kind, t.branch_id, t.template_id FROM tasks t LEFT JOIN conversations c ON c.id = t.conversation_id";
+        let rows: Vec<Result<TaskRecord>> = match conversation_id {
+            Some(c) => {
+                let mut st = conn.prepare(&format!(
+                    "{Q} WHERE COALESCE(c.principal_id, 'local') = ?1 AND t.conversation_id = ?2 ORDER BY t.created_at DESC"
+                ))?;
+                let r = st
+                    .query_map(params![principal, c], task_from_row)?
+                    .collect::<rusqlite::Result<_>>()?;
+                r
+            }
+            None => {
+                let mut st = conn.prepare(&format!(
+                    "{Q} WHERE COALESCE(c.principal_id, 'local') = ?1 ORDER BY t.created_at DESC LIMIT 200"
+                ))?;
+                let r = st
+                    .query_map(params![principal], task_from_row)?
+                    .collect::<rusqlite::Result<_>>()?;
+                r
+            }
+        };
+        rows.into_iter().collect()
+    }
+
+    /// 全部会话的归属映射（S2b 事件流按会话归属过滤用；桌面规模量级小，订阅时快照）。
+    pub fn conversation_owners(&self) -> Result<Vec<(String, String)>> {
+        let _timer = ReadTimer::new("conversation_owners");
+        let conn = self.read();
+        let mut st = conn.prepare("SELECT id, principal_id FROM conversations")?;
+        let rows = st
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        Ok(rows)
+    }
+
     /// 排队名次：同角色、比这个任务早创建、还在 QUEUED 的任务数（不含自己）
     pub fn queued_ahead(&self, id: &str) -> Result<i64> {
         let _timer = ReadTimer::new("queued_ahead");

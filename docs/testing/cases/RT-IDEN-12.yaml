@@ -1,0 +1,10 @@
+{
+  "id": "RT-IDEN-12",
+  "feature": "tasks",
+  "kind": "integration",
+  "group": "任务面与事件面按身份过滤（RT-IDEN，#397 P2/S2b：归属随会话派生）",
+  "map": "runtime",
+  "given": "他人任务的动作（cancel/approve/review-verdict）",
+  "when": "`POST /api/tasks/{id}/cancel|approve|review-verdict`（bob 对 alice 的任务）",
+  "then": "三个动作全 404（不泄漏存在性）；本人同动作非 404（动作语义由 orchestrator 决定）"
+}
