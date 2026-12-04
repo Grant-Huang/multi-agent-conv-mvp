@@ -159,6 +159,21 @@ pub struct HistoryHit {
     pub correction: Option<String>,
 }
 
+/// #515 / REQ-05：按归属删除的结果三态。`Forbidden`（消息在但不是你的）与
+/// `NotFound` 在 API 层都映射 404——不向调用者泄露他人消息的存在性。
+pub enum DeleteOutcome {
+    Deleted,
+    NotFound,
+    Forbidden,
+}
+
+/// #515 / REQ-05：按归属更正的结果三态（映射口径同 [`DeleteOutcome`]）。
+pub enum CorrectionOutcome {
+    Corrected(MessageCorrection),
+    NotFound,
+    Forbidden,
+}
+
 fn history_kind(role: &str) -> &'static str {
     match role {
         "user" => "用户消息",
@@ -922,6 +937,19 @@ impl Store {
         if has_card == 0 {
             conn.execute_batch("ALTER TABLE messages ADD COLUMN card_json TEXT")?;
         }
+        // #515 / REQ-05：会话归属列（principal_id）。存量单用户数据回填 'local'
+        //（= session_materials::LOCAL_USER，与 5.2a 记忆作用域同口径）；此后检索、
+        // 会话列表、消息读取、删除、更正都按会话归属过滤，硬删除写审计事件。
+        let has_conv_principal: i64 = conn.query_row(
+            "SELECT COUNT(*) FROM pragma_table_info('conversations') WHERE name = 'principal_id'",
+            [],
+            |r| r.get(0),
+        )?;
+        if has_conv_principal == 0 {
+            conn.execute_batch(
+                "ALTER TABLE conversations ADD COLUMN principal_id TEXT NOT NULL DEFAULT 'local'",
+            )?;
+        }
         // 内存库不能跨连接共享，读写仍走同一条。文件库另开只读连接，写的时候读不用等。
         // conversation-memory 5.2a：desktop_memories 补 kind 列（fact / preference / style；旧行为 fact）
         let has_kind: i64 = conn.query_row(
@@ -1049,16 +1077,34 @@ impl Store {
     // ───────────── 会话 ─────────────
 
     pub fn create_conversation(&self, title: &str) -> Result<Conversation> {
+        self.create_conversation_for(crate::session_materials::LOCAL_USER, title)
+    }
+
+    /// #515 / REQ-05：带归属建会话。桌面入口传 `principal_or_local(&headers)`；
+    /// 运行时内部路径（导入、夹具）不带头时落 LOCAL_USER，行为与单用户现状一致。
+    pub fn create_conversation_for(&self, principal: &str, title: &str) -> Result<Conversation> {
         let c = Conversation {
             id: an_core::new_id("conv"),
             title: title.into(),
             created_at: now(),
         };
         self.write().execute(
-            "INSERT INTO conversations (id, title, created_at) VALUES (?1, ?2, ?3)",
-            params![c.id, c.title, c.created_at],
+            "INSERT INTO conversations (id, title, created_at, principal_id) VALUES (?1, ?2, ?3, ?4)",
+            params![c.id, c.title, c.created_at, principal],
         )?;
         Ok(c)
+    }
+
+    /// #515 / REQ-05：读会话归属（无此会话返回 None）。消息面过滤与审计共用。
+    pub fn conversation_owner(&self, id: &str) -> Result<Option<String>> {
+        let conn = self.read();
+        Ok(conn
+            .query_row(
+                "SELECT principal_id FROM conversations WHERE id = ?1",
+                [id],
+                |r| r.get(0),
+            )
+            .optional()?)
     }
 
     /// 确保指定 id 的会话存在（运营频道用固定 id）：已存在就原样返回，不改标题。不改表结构。
@@ -1090,11 +1136,17 @@ impl Store {
     }
 
     pub fn list_conversations(&self) -> Result<Vec<Conversation>> {
+        self.list_conversations_for(crate::session_materials::LOCAL_USER)
+    }
+
+    /// #515 / REQ-05：只列本人会话
+    pub fn list_conversations_for(&self, principal: &str) -> Result<Vec<Conversation>> {
         let _timer = ReadTimer::new("list_conversations");
         let conn = self.read();
-        let mut st = conn
-            .prepare("SELECT id, title, created_at FROM conversations ORDER BY created_at DESC")?;
-        let rows = st.query_map([], |r| {
+        let mut st = conn.prepare(
+            "SELECT id, title, created_at FROM conversations WHERE principal_id = ?1 ORDER BY created_at DESC",
+        )?;
+        let rows = st.query_map(params![principal], |r| {
             Ok(Conversation {
                 id: r.get(0)?,
                 title: r.get(1)?,
@@ -3323,6 +3375,18 @@ impl Store {
     /// 默认只看最近 `days` 天（REQ-05：检索窗口默认 180 天，更早需明确指定）；
     /// 删除的消息不在检索面（真删除）。`limit` 夹取 1..=100。
     pub fn search_history(&self, query: &str, days: u32, limit: usize) -> Result<Vec<HistoryHit>> {
+        self.search_history_for(crate::session_materials::LOCAL_USER, query, days, limit)
+    }
+
+    /// #515 / REQ-05：检索按会话归属过滤——消息与任务回执两路都 JOIN conversations
+    /// 只取 `principal_id` 匹配的行（「只检索本人」；无头请求 = LOCAL_USER，单用户行为不变）。
+    pub fn search_history_for(
+        &self,
+        principal: &str,
+        query: &str,
+        days: u32,
+        limit: usize,
+    ) -> Result<Vec<HistoryHit>> {
         let q = query.trim();
         if q.is_empty() {
             return Err(anyhow!("检索关键词不能为空"));
@@ -3335,11 +3399,13 @@ impl Store {
         let mut hits: Vec<HistoryHit> = Vec::new();
         {
             let mut st = conn.prepare(
-                "SELECT id, conversation_id, role, content, task_id, created_at FROM messages
-                 WHERE instr(content, ?1) > 0 AND created_at >= ?2
-                 ORDER BY created_at DESC, rowid DESC LIMIT ?3",
+                "SELECT m.id, m.conversation_id, m.role, m.content, m.task_id, m.created_at
+                 FROM messages m
+                 JOIN conversations c ON c.id = m.conversation_id
+                 WHERE c.principal_id = ?4 AND instr(m.content, ?1) > 0 AND m.created_at >= ?2
+                 ORDER BY m.created_at DESC, m.rowid DESC LIMIT ?3",
             )?;
-            let rows = st.query_map(params![q, cutoff, limit as i64], |r| {
+            let rows = st.query_map(params![q, cutoff, limit as i64, principal], |r| {
                 let role: String = r.get(2)?;
                 Ok(HistoryHit {
                     source_id: r.get(0)?,
@@ -3358,10 +3424,11 @@ impl Store {
         }
         {
             let mut st = conn.prepare(
-                "SELECT id, conversation_id, result_json, updated_at FROM tasks
-                 WHERE status = ?4 AND result_json IS NOT NULL
-                   AND instr(result_json, ?1) > 0 AND updated_at >= ?2
-                 ORDER BY updated_at DESC LIMIT ?3",
+                "SELECT t.id, t.conversation_id, t.result_json, t.updated_at FROM tasks t
+                 JOIN conversations c ON c.id = t.conversation_id
+                 WHERE c.principal_id = ?5 AND t.status = ?4 AND t.result_json IS NOT NULL
+                   AND instr(t.result_json, ?1) > 0 AND t.updated_at >= ?2
+                 ORDER BY t.updated_at DESC LIMIT ?3",
             )?;
             // #513：状态值绑定 TaskStatus::Completed.as_str()——库里存的是
             // 大写 "COMPLETED"，字面量小写会让任务回执检索永远为空
@@ -3370,7 +3437,8 @@ impl Store {
                     q,
                     cutoff,
                     limit as i64,
-                    an_core::TaskStatus::Completed.as_str()
+                    an_core::TaskStatus::Completed.as_str(),
+                    principal
                 ],
                 |r| {
                     Ok((
@@ -3432,15 +3500,34 @@ impl Store {
     /// 系统事件不是「本人的消息」，不可经此删除。任务、审批相关记录不在本方法
     /// 范围内（保留原件）。`Ok(false)` = 不存在；`Err` = 存在但不可删。
     pub fn delete_message(&self, message_id: &str) -> Result<bool> {
+        match self.delete_message_for(crate::session_materials::LOCAL_USER, message_id)? {
+            DeleteOutcome::Deleted => Ok(true),
+            DeleteOutcome::NotFound => Ok(false),
+            // 旧签名调用方都是 LOCAL_USER 单用户语义，不会走到 Forbidden
+            DeleteOutcome::Forbidden => Ok(false),
+        }
+    }
+
+    /// #515 / REQ-05：按会话归属删除。`Forbidden` = 消息存在但不属于该 principal
+    /// （API 层映射 404，不向调用者泄露他人消息存在性）。`Err` = 本人消息但不可删
+    /// （AI 回答 / 系统事件；保持 403 语义）。
+    pub fn delete_message_for(&self, principal: &str, message_id: &str) -> Result<DeleteOutcome> {
         let conn = self.write();
-        let role: Option<String> = conn
+        let row: Option<(String, String, String)> = conn
             .query_row(
-                "SELECT role FROM messages WHERE id = ?1",
+                "SELECT m.role, m.conversation_id, c.principal_id FROM messages m
+                 JOIN conversations c ON c.id = m.conversation_id
+                 WHERE m.id = ?1",
                 params![message_id],
-                |r| r.get(0),
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
             )
             .optional()?;
-        let Some(role) = role else { return Ok(false) };
+        let Some((role, conversation_id, owner)) = row else {
+            return Ok(DeleteOutcome::NotFound);
+        };
+        if owner != principal {
+            return Ok(DeleteOutcome::Forbidden);
+        }
         if role != "user" {
             return Err(anyhow!("仅本人发送的消息可删除（该消息 role={role}）"));
         }
@@ -3450,7 +3537,22 @@ impl Store {
             "DELETE FROM message_corrections WHERE message_id = ?1",
             params![message_id],
         )?;
-        Ok(true)
+        // #515：硬删除留审计（events 表；只记 id 与归属，不含正文——审计可追查、内容不留痕）
+        conn.execute(
+            "INSERT INTO events (id, conversation_id, task_id, json, created_at) VALUES (?1, ?2, NULL, ?3, ?4)",
+            params![
+                an_core::new_id("evt"),
+                conversation_id,
+                serde_json::json!({
+                    "event": "history.message_deleted",
+                    "message_id": message_id,
+                    "principal": principal,
+                })
+                .to_string(),
+                now(),
+            ],
+        )?;
+        Ok(DeleteOutcome::Deleted)
     }
 
     /// L2 更正注记（REQ-05 / 决策 §6：本人给历史消息加「更正」，更正单独记录、
@@ -3461,19 +3563,40 @@ impl Store {
         message_id: &str,
         note: &str,
     ) -> Result<Option<MessageCorrection>> {
+        match self.correct_message_for(crate::session_materials::LOCAL_USER, message_id, note)? {
+            CorrectionOutcome::Corrected(c) => Ok(Some(c)),
+            CorrectionOutcome::NotFound | CorrectionOutcome::Forbidden => Ok(None),
+        }
+    }
+
+    /// #515 / REQ-05：按会话归属更正。`Forbidden` = 消息存在但不属于该 principal
+    /// （API 层映射 404，不泄露存在性）。
+    pub fn correct_message_for(
+        &self,
+        principal: &str,
+        message_id: &str,
+        note: &str,
+    ) -> Result<CorrectionOutcome> {
         let note = note.trim();
         if note.is_empty() {
             return Err(anyhow!("更正内容不能为空"));
         }
         let conn = self.write();
-        let role: Option<String> = conn
+        let row: Option<(String, String)> = conn
             .query_row(
-                "SELECT role FROM messages WHERE id = ?1",
+                "SELECT m.role, c.principal_id FROM messages m
+                 JOIN conversations c ON c.id = m.conversation_id
+                 WHERE m.id = ?1",
                 params![message_id],
-                |r| r.get(0),
+                |r| Ok((r.get(0)?, r.get(1)?)),
             )
             .optional()?;
-        let Some(role) = role else { return Ok(None) };
+        let Some((role, owner)) = row else {
+            return Ok(CorrectionOutcome::NotFound);
+        };
+        if owner != principal {
+            return Ok(CorrectionOutcome::Forbidden);
+        }
         if role != "user" {
             return Err(anyhow!(
                 "仅本人发送的消息可加更正注记（该消息 role={role}）"
@@ -3486,7 +3609,7 @@ impl Store {
              ON CONFLICT(message_id) DO UPDATE SET note = excluded.note, created_at = excluded.created_at",
             params![message_id, note, created_at],
         )?;
-        Ok(Some(MessageCorrection {
+        Ok(CorrectionOutcome::Corrected(MessageCorrection {
             message_id: message_id.to_string(),
             note: note.to_string(),
             created_at,

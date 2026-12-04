@@ -83,6 +83,17 @@ fn l2h_test_gate() -> &'static Mutex<()> {
 
 /// 进程内夹具：串行化 + 每例全新库
 async fn boot() -> (Arc<Runtime>, Api, MutexGuard<'static, ()>) {
+    let (rt, api, guard, _db) = boot_with_db().await;
+    (rt, api, guard)
+}
+
+/// 同 boot，另返回库文件路径（#515：审计事件断言要直读 events 表）
+async fn boot_with_db() -> (
+    Arc<Runtime>,
+    Api,
+    MutexGuard<'static, ()>,
+    std::path::PathBuf,
+) {
     let guard = l2h_test_gate().lock().await;
     let dir = std::env::temp_dir().join(an_core::new_id("an-l2h"));
     std::fs::create_dir_all(&dir).unwrap();
@@ -95,7 +106,7 @@ async fn boot() -> (Arc<Runtime>, Api, MutexGuard<'static, ()>) {
             .build()
             .unwrap(),
     };
-    (rt, api, guard)
+    (rt, api, guard, db)
 }
 
 fn results_of(v: &Value) -> Vec<Value> {
@@ -566,4 +577,240 @@ async fn rt_l2h_06_import_content_cap_and_batch_limit() {
         )
         .await;
     assert_eq!(s2, 400, "超 500 条应拒绝：{v2}");
+}
+
+// ── #515 / REQ-05：历史检索/删除/更正按会话归属（principal）过滤 ──
+
+impl Api {
+    /// 带 x-desktop-principal 的请求（多用户夹具口径，与 5.2a 记忆隔离同头）
+    async fn get_as(&self, path: &str, principal: &str) -> (u16, Value) {
+        let r = self
+            .http
+            .get(format!("{}{path}", self.base))
+            .header("x-desktop-principal", principal)
+            .send()
+            .await
+            .unwrap();
+        (r.status().as_u16(), r.json().await.unwrap_or(Value::Null))
+    }
+    async fn post_as(&self, path: &str, principal: &str, body: Value) -> (u16, Value) {
+        let r = self
+            .http
+            .post(format!("{}{path}", self.base))
+            .header("x-desktop-principal", principal)
+            .json(&body)
+            .send()
+            .await
+            .unwrap();
+        (r.status().as_u16(), r.json().await.unwrap_or(Value::Null))
+    }
+    async fn delete_as(&self, path: &str, principal: &str) -> (u16, Value) {
+        let r = self
+            .http
+            .delete(format!("{}{path}", self.base))
+            .header("x-desktop-principal", principal)
+            .send()
+            .await
+            .unwrap();
+        (r.status().as_u16(), r.json().await.unwrap_or(Value::Null))
+    }
+}
+
+/// 种两条会话：alice 的（含关键词）与 LOCAL_USER 的（含同关键词）
+fn seed_two_principals(rt: &Runtime) -> (String, String, String, String) {
+    let alice_conv = rt
+        .store
+        .create_conversation_for("alice", "alice 会话")
+        .unwrap();
+    let alice_msg = rt
+        .store
+        .add_message(
+            &alice_conv.id,
+            "user",
+            "alice 的 3 号产线 CPK 复盘记录PRINCIPAL-515。",
+            None,
+        )
+        .unwrap();
+    let local_conv = rt.store.create_conversation("本地会话").unwrap();
+    let local_msg = rt
+        .store
+        .add_message(&local_conv.id, "user", "本地的 CPK 复盘记录。", None)
+        .unwrap();
+    (alice_conv.id, alice_msg.id, local_conv.id, local_msg.id)
+}
+
+/// RT-L2H-07（#515 / REQ-05「只检索本人」）：检索、会话列表、消息读取都按归属过滤。
+/// alice 只见本人会话；bob 检索 alice 关键词为空、看不到 alice 的会话与消息；
+/// 无头请求 = LOCAL_USER，行为与单用户现状一致。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn rt_l2h_07_history_scoped_to_principal() {
+    let (rt, api, _gate, _db) = boot_with_db().await;
+    let (alice_conv, _alice_msg, local_conv, _local_msg) = seed_two_principals(&rt);
+
+    // alice：检索命中本人消息，且不含 LOCAL_USER 会话的命中
+    let (s, v) = api
+        .get_as("/api/desktop/v1/history/search?q=CPK", "alice")
+        .await;
+    assert_eq!(s, 200, "{v}");
+    let hits = results_of(&v);
+    assert!(
+        hits.iter().any(|h| h["conv_id"] == json!(alice_conv)),
+        "alice 应检索到本人会话：{v}"
+    );
+    assert!(
+        hits.iter().all(|h| h["conv_id"] != json!(local_conv)),
+        "alice 不得看到 LOCAL_USER 会话的命中：{v}"
+    );
+
+    // bob：检索 alice 关键词为空（只检索本人）
+    let (s, v) = api
+        .get_as("/api/desktop/v1/history/search?q=PRINCIPAL-515", "bob")
+        .await;
+    assert_eq!(s, 200, "{v}");
+    assert!(
+        results_of(&v).is_empty(),
+        "bob 不得检索到 alice 的消息（REQ-05）：{v}"
+    );
+
+    // 无头 = LOCAL_USER：只见本地会话
+    let (s, v) = api.get("/api/desktop/v1/history/search?q=CPK").await;
+    assert_eq!(s, 200, "{v}");
+    let hits = results_of(&v);
+    assert!(!hits.is_empty(), "无头请求应命中 LOCAL_USER 会话：{v}");
+    assert!(
+        hits.iter().all(|h| h["conv_id"] == json!(local_conv)),
+        "无头请求只看 LOCAL_USER 会话：{v}"
+    );
+
+    // 会话列表按归属过滤
+    let (s, v) = api.get_as("/api/conversations", "bob").await;
+    assert_eq!(s, 200, "{v}");
+    let listed = v.as_array().cloned().unwrap_or_default();
+    assert!(
+        listed.iter().all(|c| c["id"] != json!(alice_conv)),
+        "bob 的会话列表不得含 alice 的会话：{v}"
+    );
+    let (s, v) = api.get_as("/api/conversations", "alice").await;
+    assert_eq!(s, 200, "{v}");
+    assert!(
+        v.as_array()
+            .unwrap()
+            .iter()
+            .any(|c| c["id"] == json!(alice_conv)),
+        "alice 的会话列表应含本人会话：{v}"
+    );
+
+    // 消息读取按归属：bob 读 alice 会话按不存在处理
+    let (s, _) = api
+        .get_as(&format!("/api/conversations/{alice_conv}/messages"), "bob")
+        .await;
+    assert_eq!(s, 404, "bob 读 alice 会话应 404（不泄露存在性）");
+    let (s, _) = api
+        .get_as(
+            &format!("/api/conversations/{alice_conv}/messages"),
+            "alice",
+        )
+        .await;
+    assert_eq!(s, 200, "alice 读本人会话应 200");
+}
+
+/// RT-L2H-08（#515 / REQ-05）：bob 删除 / 更正 alice 的消息一律 404（不泄露存在性）；
+/// alice 本人操作照常成功。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn rt_l2h_08_cross_principal_delete_and_correct_denied() {
+    let (rt, api, _gate, _db) = boot_with_db().await;
+    let (alice_conv, alice_msg, _local_conv, _local_msg) = seed_two_principals(&rt);
+    let alice_msg2 = rt
+        .store
+        .add_message(&alice_conv, "user", "alice 的第二条待更正消息。", None)
+        .unwrap()
+        .id;
+
+    // bob 删除 alice 的消息 → 404
+    let (s, v) = api
+        .delete_as(&format!("/api/desktop/v1/messages/{alice_msg}"), "bob")
+        .await;
+    assert_eq!(s, 404, "bob 删除 alice 消息应 404：{v}");
+    // 消息仍在（未被 bob 删掉）
+    assert!(
+        rt.store
+            .search_history_for("alice", "PRINCIPAL-515", 180, 50)
+            .unwrap()
+            .len()
+            == 1,
+        "bob 的删除请求不得生效"
+    );
+
+    // bob 更正 alice 的消息 → 404
+    let (s, v) = api
+        .post_as(
+            &format!("/api/desktop/v1/messages/{alice_msg2}/correction"),
+            "bob",
+            json!({"note": "bob 的更正"}),
+        )
+        .await;
+    assert_eq!(s, 404, "bob 更正 alice 消息应 404：{v}");
+
+    // alice 本人删除 / 更正照常
+    let (s, v) = api
+        .post_as(
+            &format!("/api/desktop/v1/messages/{alice_msg2}/correction"),
+            "alice",
+            json!({"note": "alice 的更正"}),
+        )
+        .await;
+    assert_eq!(s, 200, "alice 更正本人消息应 200：{v}");
+    let (s, v) = api
+        .delete_as(&format!("/api/desktop/v1/messages/{alice_msg}"), "alice")
+        .await;
+    assert_eq!(s, 200, "alice 删除本人消息应 200：{v}");
+}
+
+/// RT-L2H-09（#515）：硬删除写审计事件（`history.message_deleted`，含
+/// message_id / conversation_id / principal，不含正文）；消息与更正注记随删。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn rt_l2h_09_hard_delete_writes_audit_event() {
+    let (rt, api, _gate, db) = boot_with_db().await;
+    let (_alice_conv, alice_msg, _local_conv, _local_msg) = seed_two_principals(&rt);
+    // 先更正再删除：更正注记应随消息一起消失
+    rt.store
+        .correct_message_for("alice", &alice_msg, "alice 的更正")
+        .unwrap();
+
+    let (s, v) = api
+        .delete_as(&format!("/api/desktop/v1/messages/{alice_msg}"), "alice")
+        .await;
+    assert_eq!(s, 200, "{v}");
+
+    // 消息与更正注记已随删（本人检索不再命中）
+    assert!(
+        rt.store
+            .search_history_for("alice", "PRINCIPAL-515", 180, 50)
+            .unwrap()
+            .is_empty(),
+        "删除后消息不再进入检索面"
+    );
+
+    // 审计事件在 events 表：含 id 与归属，不含正文
+    let conn =
+        rusqlite::Connection::open_with_flags(&db, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+            .unwrap();
+    let mut stmt = conn
+        .prepare("SELECT json FROM events WHERE json LIKE '%history.message_deleted%'")
+        .unwrap();
+    let rows: Vec<String> = stmt
+        .query_map([], |r| r.get(0))
+        .unwrap()
+        .collect::<rusqlite::Result<_>>()
+        .unwrap();
+    assert_eq!(rows.len(), 1, "应恰好一条硬删除审计事件：{rows:?}");
+    let e: Value = serde_json::from_str(&rows[0]).unwrap();
+    assert_eq!(e["event"], "history.message_deleted", "{e}");
+    assert_eq!(e["message_id"], json!(alice_msg), "{e}");
+    assert_eq!(e["principal"], "alice", "{e}");
+    assert!(
+        !rows[0].contains("PRINCIPAL-515"),
+        "审计事件不得含消息正文：{}",
+        rows[0]
+    );
 }

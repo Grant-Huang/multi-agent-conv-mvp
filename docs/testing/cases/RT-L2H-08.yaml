@@ -1,0 +1,26 @@
+{
+  "id": "RT-L2H-08",
+  "feature": "conversation-memory",
+  "kind": "integration",
+  "group": "分层记忆细化（#346；RT-L2H-01～04、RT-ASEL-02 已实现（片 3 / 片 4a / 片 4b，2026-11-26），RT-ASEL-01 为实现前定义随各入口线场合落地补可执行测试）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-L2H-08",
+    "conversation-memory",
+    "alice 的消息；bob 携带 x-desktop-principal=bob",
+    "DELETE /messages/{id}；POST /messages/{id}/correction",
+    "删除与更正均 **404**（不泄露他人消息存在性）；alice 本人操作照常成功"
+  ],
+  "raw": "| RT-L2H-08 | conversation-memory | alice 的消息；bob 携带 x-desktop-principal=bob | DELETE /messages/{id}；POST /messages/{id}/correction | 删除与更正均 **404**（不泄露他人消息存在性）；alice 本人操作照常成功 |",
+  "line": 1213,
+  "map_ord": {
+    "conversation-memory": 51
+  }
+}
