@@ -8,7 +8,7 @@
 #   LINE_TICK_HOME     各线 tick 状态目录（默认 ~/.agentnexus-lines，与 scripts/lines/line-tick.sh 一致）
 #   HEALTH_LINES       检查的线号列表（默认 "1 2 3 4 5 6 10"）
 #   HEALTH_ALERT_CMD   告警命令模板（默认调 gh 发公告单；自测时用本地文件捕获）
-#   HEALTH_ISSUE       公告单号（默认 312）
+#   HEALTH_ISSUE       公告单号（默认 674，2026 年 12 月公告单；#312 已停用）
 #   HEALTH_STALE_HOURS 告警阈值小时数（默认 6）
 # 纯 shell，不调用模型。告警走 gh issue comment（cron 环境需 gh 已登录）。
 set -u
@@ -16,7 +16,7 @@ set -u
 STATE_HOME="${LINE_TICK_HOME:-$HOME/.agentnexus-lines}"
 LINES="${HEALTH_LINES:-1 2 3 4 5 6 10}"
 STALE_HOURS="${HEALTH_STALE_HOURS:-6}"
-ISSUE="${HEALTH_ISSUE:-312}"
+ISSUE="${HEALTH_ISSUE:-674}"
 ALERT_CMD="${HEALTH_ALERT_CMD:-gh issue comment $ISSUE --body-file}"
 HEALTH_DIR="$STATE_HOME/health-state"
 REPO="${HEALTH_REPO:-Grant-Huang/multi-agent-conv-mvp}"
