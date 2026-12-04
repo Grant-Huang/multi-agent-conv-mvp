@@ -2,7 +2,10 @@
 # 见 docs/fencing/EVAL_LOOP.md、docs/fencing/NIGHTLY_DISPATCH_PLAN.md。
 #
 # 触发（#446，2026-11-27 起）：
-# - 主触发：外部准点触发（每天 08:23 UTC 经 workflow_dispatch）；
+# - 主触发：外部准点触发（每天 08:23 UTC）。2026-12-04 起改经 repository_dispatch
+#   （event_type = nightly-e2e）：外部任务调 workflow_dispatch 一直返回 403
+#   “Resource not accessible by integration”，而 POST /repos/{owner}/{repo}/dispatches 可用（实测 204）；
+#   workflow_dispatch 保留给人在 Actions 页面手动运行；
 # - 兜底：本文件 cron 改为非整点 `17 9 * * *`（09:17 UTC，与准点触发错开）；
 # - 守卫：第一步检查过去 20 小时内是否已有成功/进行中的 nightly-e2e（任一触发方式），
 #   命中则本次成功退出，不跑也不开失败 Issue——cron 兜底晚到时不重复执行。
@@ -15,6 +18,9 @@ on:
     # 兜底档：UTC 09:17（非整点半点，避免与整点任务高峰竞争；准点主触发 08:23Z 在外）。
     - cron: "17 9 * * *"
   workflow_dispatch:
+  # 外部准点触发入口：只接受 event_type = nightly-e2e，其他 repository_dispatch 事件不触发本工作流。
+  repository_dispatch:
+    types: [nightly-e2e]
 
 concurrency:
   group: nightly-e2e
