@@ -12,7 +12,7 @@
 **根因更正**：本文 §1 第 1 条「GitHub 排队导致实际触发延迟」不准确。排队与派发是两层：每次运行的 `created_at` 与 `run_started_at` 完全相同 → **不是 runner 排队，是 GitHub schedule 事件本身派发得晚**（7 次运行实测延迟 7～12 小时，且每天都晚、无漏跑；工作流 11-19 起未改过触发配置，`concurrency` 不致延迟）。B1/B3 等仍依赖同一个不可靠定时器的方案据此降权。
 
 **当前形态（2026-11-27 起生效，PR 见 #446 关联）**：
-1. **主触发**：外部准点触发——每天 08:23 UTC 经 `workflow_dispatch` 拉起 `nightly-e2e`（2026-11-26 上线的 claude.ai 定时任务）；
+1. **主触发**：外部准点触发——每天 08:23 UTC 拉起 `nightly-e2e`（2026-11-26 上线的 claude.ai 定时任务）。2026-12-04 起改用 `repository_dispatch`（`event_type = nightly-e2e`），原因与依据见[决定 2026-12-04-nightly-repository-dispatch](../decisions/2026-12-04-nightly-repository-dispatch.md)；
 2. **兜底**：cron 改非整点 `17 9 * * *`（09:17 UTC），与准点触发错开；
 3. **守卫**：`nightly-e2e` 第一步检查过去 20 小时内是否已有成功/进行中运行（任一触发方式），命中即成功退出、不开失败 Issue——兜底晚到时不重复执行。
 

@@ -121,7 +121,7 @@
 | UTC | 温哥华 | 任务 | 依赖 | 形式 |
 |---|---|---|---|---|
 | 每 4 小时 :38（00:38、04:38、08:38 …） | — | 派工巡检与在制品统计 | 无 | claude.ai 定时任务 |
-| 08:23 | 01:23 | **夜间 E2E 准点触发**（`workflow_dispatch` 触发 `nightly-e2e.yml`，6 小时内已有运行则跳过） | 当天合并已完成 | claude.ai 定时任务 |
+| 08:23 | 01:23 | **夜间 E2E 准点触发**（`repository_dispatch`，`event_type = nightly-e2e`，触发 `nightly-e2e.yml`，6 小时内已有运行则跳过；见[决定 2026-12-04-nightly-repository-dispatch](../decisions/2026-12-04-nightly-repository-dispatch.md)） | 当天合并已完成 | claude.ai 定时任务 |
 | 约 08:23～08:40 | — | T3 夜间全量运行；全绿后打基线 tag（#433） | 上一行 | GitHub Actions |
 | 09:41（周日） | 02:41 | 产品守护者周审（基于当晚基线） | 夜间全量 | claude.ai 定时任务 |
 | 11:15 | 04:15 | 夜间评审 agent（读取当晚夜间全量结论） | 夜间全量 | claude.ai 定时任务 |
