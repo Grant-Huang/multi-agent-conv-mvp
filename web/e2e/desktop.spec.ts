@@ -1178,3 +1178,26 @@ test('E2E-ADACCEPT: 丢回执回读与同操作 ID 幂等冲突', async ({ page 
   await expect(page.getByTestId('accept-dispatch-count')).toHaveText('1');
   await expect(page.getByTestId('accept-task')).toHaveText(SMT03_TASK_ID);
 });
+
+// #366：恢复 #349/#350 重构时从 E2E-ADREAD 删掉的断言——工作区收起执行后离开再打开，执行区保持收起。
+// 放在能播种 SMT-03 卡的 desktop 套件。断言口径与原断言一致，不为迎合现状放宽。
+test('E2E-ADEXEC-KEEP: 收起执行区后离开再打开仍保持收起', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('card-smt-03').click();
+  const toggle = page.getByTestId('workspace-exec-toggle');
+  // 默认展开，先收起
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByTestId('workspace-exec')).toHaveCount(0);
+
+  // 离开再打开同一任务
+  await page.getByRole('button', { name: '返回桌面', exact: true }).click();
+  await expect(page.getByTestId('desktop-home')).toBeVisible();
+  await page.getByTestId('card-smt-03').click();
+  await expect(page.getByTestId('workspace-task-id')).toHaveText(SMT03_TASK_ID);
+
+  // 仍然收起
+  await expect(page.getByTestId('workspace-exec')).toHaveCount(0);
+  await expect(page.getByTestId('workspace-exec-toggle')).toHaveAttribute('aria-expanded', 'false');
+});
