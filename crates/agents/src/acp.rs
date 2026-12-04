@@ -165,7 +165,7 @@ pub fn presets() -> Vec<AcpConfig> {
             "hermes",
             &["acp"],
             Role::General,
-            "需安装 Hermes Agent 及其 ACP 扩展，见 Hermes 文档",
+            "需安装 Hermes Agent 及其连接扩展，见 Hermes 文档",
         ),
         preset(
             "pi",
@@ -185,7 +185,7 @@ pub fn presets() -> Vec<AcpConfig> {
         ),
         preset(
             "codex-acp",
-            "Codex（ACP）",
+            "Codex",
             "codex-acp",
             &[],
             Role::Coding,

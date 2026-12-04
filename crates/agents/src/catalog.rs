@@ -119,7 +119,7 @@ fn meta(id: &str) -> Option<CatalogMeta> {
             purpose: "通用助手：查资料、写文档等非编码任务",
             install: vec![step(
                 "all",
-                "安装 Hermes Agent 及其 ACP 扩展（见文档）",
+                "安装 Hermes Agent 及其连接扩展（见文档）",
                 None,
             )],
             login: None,
@@ -164,7 +164,7 @@ fn meta(id: &str) -> Option<CatalogMeta> {
                 ),
                 step(
                     "all",
-                    "安装 ACP 适配器",
+                    "安装连接组件",
                     Some("npm i -g @agentclientprotocol/claude-agent-acp"),
                 ),
             ],
@@ -182,12 +182,12 @@ fn meta(id: &str) -> Option<CatalogMeta> {
         },
         "codex-acp" => CatalogMeta {
             id: "codex-acp",
-            purpose: "OpenAI 的编码助手 Codex（通过 ACP 接入，过程可见）",
+            purpose: "OpenAI 的编码助手 Codex（过程可见）",
             install: vec![
                 step("all", "安装 Codex CLI 并登录", Some("codex login")),
                 step(
                     "all",
-                    "安装 ACP 适配器",
+                    "安装连接组件",
                     Some("npm i -g @agentclientprotocol/codex-acp"),
                 ),
             ],
@@ -205,7 +205,7 @@ fn meta(id: &str) -> Option<CatalogMeta> {
         },
         "cursor" => CatalogMeta {
             id: "cursor",
-            purpose: "Cursor 的命令行编码助手，原生支持 ACP",
+            purpose: "Cursor 的命令行编码助手，可直接接入",
             install: vec![
                 step("all", "按官网说明安装 Cursor CLI（见文档链接）", None),
                 step("all", "登录 Cursor 账号", Some("agent login")),
@@ -232,7 +232,7 @@ fn meta(id: &str) -> Option<CatalogMeta> {
                     None,
                 ),
                 step("all", "确认 zcode 命令在 PATH 上（或设置 ZCODE_BIN）", None),
-                step("all", "安装 ACP 桥接", Some("npm i -g zcode-acp-server")),
+                step("all", "安装连接组件", Some("npm i -g zcode-acp-server")),
             ],
             login: Some("打开 ZCode App 登录一次"),
             requirements: vec!["Node.js ≥ 22"],
