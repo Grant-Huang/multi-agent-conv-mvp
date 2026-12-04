@@ -1,4 +1,6 @@
-# AgentOne MVP
+# AgentDeck MVP
+
+AgentDeck 属于 AgentNexus 系列。代码标识沿用旧名，不改：二进制 `agentnexus`、`data/agentnexus.db`、日志文件名、`~/.agentnexus-node` 等。
 
 Conversation Agent + Router + 3 个执行 Agent 的最小可运行骨架。后端 Rust（axum + tokio + SQLite），前端 TypeScript（React + Vite），模型走 OpenAI 兼容接口（默认对接本地 llama.cpp）。
 
@@ -25,7 +27,7 @@ Conversation Agent + Router + 3 个执行 Agent 的最小可运行骨架。后�
 - **Agents as Tools**：用户只面对 Conversation，Worker 只返回结构化结果。
 - **模型负责理解，程序负责决策**：Router 的风险判断只是建议，审批和审查由 Policy 规则决定。
 - **Worker 完成 ≠ 验收通过**：需要审查的任务（代码、文档）必须经过 Reviewer。
-- **任务状态由 AgentOne 掌握**：全部落 SQLite，事件可回放。
+- **任务状态由 AgentDeck 掌握**：全部落 SQLite，事件可回放。
 
 ## 快速开始
 
@@ -87,7 +89,7 @@ cargo run --release --bin an-eval -- config.toml evals/routing.jsonl --review-mo
 
 ## 接入新 agent（ACP）
 
-AgentOne 通过 [Agent Client Protocol](https://agentclientprotocol.com)（ACP）接入外部 agent：一个通用适配器，所有支持 ACP 的 agent 都能用。
+AgentDeck 通过 [Agent Client Protocol](https://agentclientprotocol.com)（ACP）接入外部 agent：一个通用适配器，所有支持 ACP 的 agent 都能用。
 
 **第 0 步：什么都不用做。** 本机装了下面这些 agent，启动时会被自动发现，左下角会显示出来：
 
@@ -147,7 +149,7 @@ agent 装在另一台电脑上（macOS / Linux / Windows 都可以）时：
    an-node
    ```
    它会自动发现那台电脑上的 agent，并显示地址和 **6 位配对码**。
-2. 在 AgentOne 界面右侧打开「节点」页：同一局域网的节点会自动出现，输入配对码点「配对」。
+2. 在 AgentDeck 界面右侧打开「节点」页：同一局域网的节点会自动出现，输入配对码点「配对」。
    网络不允许自动发现时，用「按地址添加」填 IP 和配对码。
 3. 完成。那台电脑上的 agent 以 `agent名@节点名` 的形式出现，例如 `hermes@office-pc`。
 
@@ -162,12 +164,12 @@ general = ["hermes@office-pc", "hermes@mac-mini"]   # 第一个是主力，其�
 
 节点的配置（全部可选）：`an-node node.toml`，或用参数 `--port`、`--name`、`--workdir`、`--bind`、`--no-advertise`。详见 [设计文档第 8 节](docs/DESIGN.md#8-节点用其他电脑上的-agent)。
 
-⚠️ 节点与 AgentOne 之间目前是明文 HTTP，只在可信的局域网使用；跨网络请用 Tailscale 等私有网络。
+⚠️ 节点与 AgentDeck 之间目前是明文 HTTP，只在可信的局域网使用；跨网络请用 Tailscale 等私有网络。
 
 ## 日志与排查
 
 - 界面右侧「诊断」页：模型连通性、执行组状态、最近的问题和错误码。点「复制诊断信息」可直接贴给 AI 或开发者。
-- JSON 日志：`logs/agentnexus.jsonl.<日期>`（节点在 `~/.agentnexus-node/logs/`）。每条记录有固定的 `event`（事件名）和 `code`（错误码），并关联 `task_id` 等。AgentOne 和节点用同一个 `task_id`，跨电脑也能串起来查：
+- JSON 日志：`logs/agentnexus.jsonl.<日期>`（节点在 `~/.agentnexus-node/logs/`）。每条记录有固定的 `event`（事件名）和 `code`（错误码），并关联 `task_id` 等。AgentDeck 和节点用同一个 `task_id`，跨电脑也能串起来查：
 
 ```bash
 jq -c 'select(.task_id == "task-xxxx") | [.timestamp, .event, .status, .code]' logs/agentnexus.jsonl.*
@@ -185,7 +187,7 @@ jq -c 'select(.task_id == "task-xxxx") | [.timestamp, .event, .status, .code]' l
 ```
 crates/
   core/      数据结构、状态机、错误码、节点协议、AgentAdapter trait（导出 TS 类型到 web/src/bindings）
-  observe/   日志与诊断（AgentOne 和节点共用）
+  observe/   日志与诊断（AgentDeck 和节点共用）
   llm/       OpenAI 兼容客户端：结构化输出、<think> 清理、JSON 提取、校验重试
   agents/    general（工具循环）/ coding（codex 子进程）/ reviewer（只读审查）/ acp（通用 ACP 适配器）/ remote（节点上的 agent）/ tools
   runtime/   conversation / router / policy / orchestrator / registry（执行组）/ nodes（节点管理）/ composer / store / bus

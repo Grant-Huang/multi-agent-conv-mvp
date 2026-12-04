@@ -38,10 +38,10 @@ async fn main() -> Result<()> {
             event = "store.newer_schema",
             lib_version = v,
             binary_version = an_runtime::store::SCHEMA_VERSION,
-            "数据库由更新版本的 AgentOne 写入：个人记忆等新表数据在本程序不可读写"
+            "数据库由更新版本的 AgentDeck 写入：个人记忆等新表数据在本程序不可读写"
         );
         println!(
-            "⚠️ 数据库由更新版本的 AgentOne 写入（库 schema v{v} > 本程序 v{}）：个人记忆等新数据在本程序不可读写；请使用写入该库的版本，或恢复升级前的备份。",
+            "⚠️ 数据库由更新版本的 AgentDeck 写入（库 schema v{v} > 本程序 v{}）：个人记忆等新数据在本程序不可读写；请使用写入该库的版本，或恢复升级前的备份。",
             an_runtime::store::SCHEMA_VERSION
         );
     }
@@ -209,7 +209,7 @@ async fn main() -> Result<()> {
             tracing::info!(event = "pool.resolved", role = role.as_str(), members = ?ids, "执行组");
         }
     }
-    tracing::info!(event = "server.started", bind = %config.server.bind, "AgentOne 已启动：http://{}", config.server.bind);
+    tracing::info!(event = "server.started", bind = %config.server.bind, "AgentDeck 已启动：http://{}", config.server.bind);
     let app = an_server::host_guard::protect(
         app.layer(TraceLayer::new_for_http()),
         listener.local_addr()?.port(),
