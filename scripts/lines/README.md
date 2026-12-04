@@ -79,7 +79,17 @@ TICK=/Users/你/multi-agent-conv-mvp/scripts/lines/line-tick.sh
 | 某一轮卡住 | 单轮超过 100 分钟会被自动终止，下一轮接着做；也可以改 `LINE_TICK_TIMEOUT_SEC` |
 | 停掉一条线 | 删掉 crontab 中那一行，或长期放着 pause 文件 |
 
-## 5. 脚本行为与自测
+## 5. 合并队列
+
+`merge-queue.sh` 由 `.github/workflows/merge-queue.yml` 每 4 小时跑一次，也可以手动 `workflow_dispatch`。它只分类和提醒：状态写到 Issue 490，落后或冲突的请作者线自己把主干合进来。检查通过的触发已有的 `t2-integration.yml`。不执行 `gh pr merge`，不调用 `gh api`，不推送别人的分支。
+
+自测（不联网）：
+
+```bash
+python3 scripts/lines/merge_queue_test.py
+```
+
+## 6. 脚本行为与自测
 
 - 同一条线同一时刻只跑一个；上一轮没结束，本轮跳过；电脑重启留下的残留锁会被自动清理。
 - 每一轮的提示词写在 `line-tick.sh` 中，只列出本轮步骤，并要求先重读 `AGENTS.md`；规则以 `AGENTS.md` 为准。规则改了而步骤不变时，不需要改脚本。

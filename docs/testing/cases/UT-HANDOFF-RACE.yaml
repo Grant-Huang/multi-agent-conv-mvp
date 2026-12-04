@@ -1,0 +1,22 @@
+{
+  "id": "UT-HANDOFF-RACE",
+  "feature": "ai-desktop",
+  "kind": "unit",
+  "group": "E2E 隔离（#605）",
+  "map": "none",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "UT-HANDOFF-RACE",
+    "ai-desktop",
+    "跨端续接面板已加载，用户点了刷新，刷新响应还在路上",
+    "用户在「桌面草稿」里输入，随后旧的刷新响应才返回",
+    "输入框保留用户刚输入的文字，不被服务端旧值覆盖（#605，E2E-ADD01-02 的真实原因）"
+  ],
+  "raw": "| UT-HANDOFF-RACE | ai-desktop | 跨端续接面板已加载，用户点了刷新，刷新响应还在路上 | 用户在「桌面草稿」里输入，随后旧的刷新响应才返回 | 输入框保留用户刚输入的文字，不被服务端旧值覆盖（#605，E2E-ADD01-02 的真实原因） |"
+}

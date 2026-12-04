@@ -109,10 +109,11 @@ flowchart TB
 | 会话图表与定制桌面（内部名 NexusUI） | 外壳 | 1（4 配合展示决策） | [features/generative-ui](features/generative-ui/README.md)（服务 CH-U1、CH-U6、CH-U7、CH-P8） | 同左第 2 节分期 G0～G3 | `core/src/lib.rs`（`ChatCard`）、`web/src/desktop/DesktopHome.tsx` | [2026-12-04-generative-ui](decisions/2026-12-04-generative-ui.md) | 设计中（2026-12-04 登记） |
 | 对话前台与派发 | 交互与决策 | 4 | 本文第 5、9 节 | [PLAN.md](PLAN.md) M4、FT | `runtime/src/conversation.rs`、`router.rs`、`policy.rs`、`prompts.rs` | 18–43 | 已实现 |
 | 多 agent 执行与执行组 | 执行引擎 | 4 | 本文第 7 节 | — | `crates/agents`、`runtime/src/registry.rs`、`orchestrator.rs` | — | 已实现 |
-| 多 Agent 分工与协作（权威协作设计） | 交互与决策 + 执行引擎 | 4 | [multi-agent-roles.md](multi-agent-roles.md)（配套：[身份认证实施方案](multi-agent-roles-identity-plan.md)） | 缺口分期见该文档第 5 节（P1 已落地 #539：路由评测基线、S-Agent 聚合投影；P2 身份 S1 实施中） | 见各角色行 | [workstream-realignment](decisions/2026-11-26-workstream-realignment.md)（#397） | 有效（2026-12-03 用户批准，按分期实施中） |
+| 多 Agent 分工与协作（权威协作设计） | 交互与决策 + 执行引擎 | 4 | [multi-agent-roles.md](multi-agent-roles.md)（配套：[身份认证实施方案](multi-agent-roles-identity-plan.md)） | 缺口分期见该文档第 5 节（P1 已落地 #539；P2 身份 S1～S2b 已合并 #564/#591/#601，S3 PR #612 待审） | 见各角色行 | [workstream-realignment](decisions/2026-11-26-workstream-realignment.md)（#397） | 有效（2026-12-03 用户批准，按分期实施中） |
+| 会话内 @ 指名专业 Agent | 交互与决策 | 4 | [agent-mention-routing.md](agent-mention-routing.md)（服务 D-08/D-08a：用户在任意会话 @ 专业 Agent 直接回答并署名） | 分期 M1～M3 见该文档第 3 节 | `runtime/src/conversation.rs`、`router.rs`、`registry.rs` | [2026-12-04-agentone-single-user](decisions/2026-12-04-agentone-single-user.md)（#590） | 方案稿（待用户批准） |
 | 跨机器节点 | 执行引擎 | 4（执行）；5（接入） | 本文第 8 节 | — | `crates/node`、`runtime/src/nodes.rs` | — | 已实现（局域网明文 HTTP，见第 13 节） |
 | 质检、返工与人工验收 | 执行引擎 | 4 | 本文第 7.6 节；[fencing/REVIEW_VERDICT_DESIGN.md](fencing/REVIEW_VERDICT_DESIGN.md)；[fencing/WP2_IMPLEMENTATION_PLAN.md](fencing/WP2_IMPLEMENTATION_PLAN.md) | [INTEGRATION_PLAN.md](INTEGRATION_PLAN.md) WP2 | `runtime/src/orchestrator.rs`、`policy.rs` | 59（围栏）；[2026-11-22-wp2-review-acceptance-plan](decisions/2026-11-22-wp2-review-acceptance-plan.md) | 部分实现：验收出口已合入（#215）；文案/E2E 见 WP2 |
-| 任务拆分与模板并行 | 执行引擎 | 4 | 本文第 9.6 节；[fencing/WP4_IMPLEMENTATION_PLAN.md](fencing/WP4_IMPLEMENTATION_PLAN.md) | [PLAN.md](PLAN.md) M4.3、INTEGRATION_PLAN WP4 | `runtime/src/template.rs`、`builtin_templates.rs`、`orchestrator.rs`、`store.rs` | [2026-11-22-wp4-task-split-template-plan](decisions/2026-11-22-wp4-task-split-template-plan.md) | **已实现（WP4）**：内置模板接入编排；RT-TPL-11～16 / E2E-TPL；不做动态 DAG / M4.4 |
+| 任务拆分与模板并行 | 执行引擎 | 4 | 本文第 9.6 节；[fencing/WP4_IMPLEMENTATION_PLAN.md](fencing/WP4_IMPLEMENTATION_PLAN.md)；**[template-sourcing.md](template-sourcing.md)（模板来源：Data Collection 发布快照 / 匹配卡 / 缺口回流）** | [PLAN.md](PLAN.md) M4.3、INTEGRATION_PLAN WP4 | `runtime/src/template.rs`、`builtin_templates.rs`、`orchestrator.rs`、`store.rs` | [2026-11-22-wp4-task-split-template-plan](decisions/2026-11-22-wp4-task-split-template-plan.md)；[2026-12-04-prototype-review-outcomes](decisions/2026-12-04-prototype-review-outcomes.md)（#578） | **已实现（WP4）**：内置模板接入编排；RT-TPL-11～16 / E2E-TPL；模板来源=方案稿待批（#578）；不做动态 DAG / M4.4 |
 | 研究报告与网页搜索 | 执行引擎 | 4 | 本文第 9.5 节；[tools/websearch/DESIGN.md](../tools/websearch/DESIGN.md) | [PLAN.md](PLAN.md) M2、M3 | `agents/src/report.rs`、`tools/websearch/` | — | 已实现 |
 | MCP 能力目录与 General Harness | 执行引擎 | 4 | [mcp/DESIGN.md](mcp/DESIGN.md) | [mcp/PLAN.md](mcp/PLAN.md) | `agents/src/mcp.rs`、`agents/src/tools.rs` | — | 已实现首期（`GET /api/capabilities`） |
 | 助手接入与管理（对话式） | 横切 | 5（接入、配置、诊断）；4（调度使用） | 无独立设计文档；目前在 [PLAN.md](PLAN.md)「AG」一节 | 同左 | `runtime/src/agent_catalog.rs`、`agent_config.rs`、`agent_diagnose.rs`、`agent_chat.rs` | 1–14、21、44、59（AG.4）、60 | 已实现；对话里管理助手默认关闭 |
@@ -813,7 +814,7 @@ General Agent 没有用推理服务自带的"函数调用"功能（不同小模�
 
 ### 9.6 M4：模板拆分与输入输出 JSON
 
-本节是 M4.3 的设计。**校验（RT-TPL-01～10）与编排接入（RT-TPL-11～16 / E2E-TPL）已实现**（`template.rs`、`builtin_templates.rs`、`orchestrator`/`store` 父子任务）。方按见 [fencing/WP4_IMPLEMENTATION_PLAN.md](fencing/WP4_IMPLEMENTATION_PLAN.md)。未命中模板时仍是一条消息一个动作；不做模型现场编图。
+本节是 M4.3 的设计。**校验（RT-TPL-01～10）与编排接入（RT-TPL-11～16 / E2E-TPL）已实现**（`template.rs`、`builtin_templates.rs`、`orchestrator`/`store` 父子任务）。方按见 [fencing/WP4_IMPLEMENTATION_PLAN.md](fencing/WP4_IMPLEMENTATION_PLAN.md)。未命中模板时仍是一条消息一个动作；不做模型现场编图。**模板从哪里来（发布快照 / 匹配卡 / 缺口回流）见 [template-sourcing.md](template-sourcing.md)（#578，方案稿待批）**。
 
 能串行做完的留在一个 agent 里。只有几路都长、互不等待、串起来会超过一次任务能扛住的时间，才套模板并行。模型不现场编图。图是人手写的模板；能力卡片只声明节点上谁能做（`id`、角色、输入输出类型、并发、产物），不声明边。
 

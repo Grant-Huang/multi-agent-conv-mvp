@@ -1,0 +1,22 @@
+{
+  "id": "UT-WSSEND",
+  "feature": "ai-desktop",
+  "kind": "unit",
+  "group": "界面减法（#596，第二批：入口去重）",
+  "map": "none",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "UT-WSSEND",
+    "ai-desktop",
+    "真实任务的工作区输入（conversationId 已知 / 未读到）",
+    "发送失败 / 会话未读到 / 发送成功",
+    "失败：显示失败原因、保留草稿、不出现「已受理」；会话未读到：发送按钮禁用；成功：回执不含「模拟」、草稿清空（#596 U-04）"
+  ],
+  "raw": "| UT-WSSEND | ai-desktop | 真实任务的工作区输入（conversationId 已知 / 未读到） | 发送失败 / 会话未读到 / 发送成功 | 失败：显示失败原因、保留草稿、不出现「已受理」；会话未读到：发送按钮禁用；成功：回执不含「模拟」、草稿清空（#596 U-04） |"
+}

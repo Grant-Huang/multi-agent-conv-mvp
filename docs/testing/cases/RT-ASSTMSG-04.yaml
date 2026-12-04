@@ -1,0 +1,22 @@
+{
+  "id": "RT-ASSTMSG-04",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "助理消息元数据（#577 第三个 PR）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ASSTMSG-04",
+    "ai-desktop",
+    "库里有一条带 source 与 task_id 的消息",
+    "`GET /api/desktop/v1/assistant/messages`",
+    "响应带 source/created_at/task_id，unread_count=1"
+  ],
+  "raw": "| RT-ASSTMSG-04 | ai-desktop | 库里有一条带 source 与 task_id 的消息 | `GET /api/desktop/v1/assistant/messages` | 响应带 source/created_at/task_id，unread_count=1 |"
+}

@@ -43,6 +43,8 @@ fn rt_adxr_08_old_read_table_migrates_to_user_scoped() {
                 .is_empty(),
             "迁移后的旧行不属于其他用户"
         );
+        // 列表不再自动播种（#596 U-01）：显式写入夹具种子后再核对已读投影
+        store.seed_desktop_assistant_fixture().unwrap();
         let msgs = store.list_desktop_assistant_messages("local").unwrap();
         let m1 = msgs
             .iter()

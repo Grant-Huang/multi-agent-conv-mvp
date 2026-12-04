@@ -268,6 +268,19 @@ pub fn answer_entries(m: &Materials) -> Vec<AnswerMaterialEntry> {
 /// ISO 日期前缀且早于今天才视为过期；其余一律未过期。用 `get` 切片，
 /// 非 ASCII 输入（存量数据）不得 panic（R-20261127-H3）。
 pub fn memory_expired(expires: &str, today: &str) -> bool {
+    // 调用方传入完整 UTC 时间戳；同一日期仍有效，不能与整串直接比较。
+    let Some(today) = today.get(..10) else {
+        return false;
+    };
+    if !today.bytes().enumerate().all(|(i, b)| {
+        if i == 4 || i == 7 {
+            b == b'-'
+        } else {
+            b.is_ascii_digit()
+        }
+    }) {
+        return false;
+    }
     let e = expires.trim();
     let Some(prefix) = e.get(..10) else {
         return false;

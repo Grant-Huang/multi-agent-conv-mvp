@@ -805,22 +805,16 @@ html[data-reduced-motion="1"] .btn {
 .resume-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .resume-list li { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
 
-/* UXFIX-G：个人助理面板（可对话，非设置表单） */
-.assistant-panel-root { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-start; justify-content: center; padding-top: 8vh; }
-.assistant-panel-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.35); }
-.assistant-panel {
-  position: relative; width: min(560px, 92vw); max-height: 72vh; display: flex; flex-direction: column;
-  background: var(--panel, #fff); color: var(--text, inherit); border: 1px solid var(--border, #ddd);
-  border-radius: 10px; padding: 12px; gap: 8px; box-shadow: 0 12px 32px rgba(0,0,0,.18);
-}
-.assistant-panel-head { display: flex; align-items: center; gap: 8px; }
-.assistant-panel-avatar { font-weight: 600; flex: 1; }
-.assistant-panel-msgs { flex: 1; min-height: 120px; overflow: auto; border: 1px solid var(--border, #ddd); border-radius: 6px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
-.assistant-panel-line { margin: 0; font-size: 13px; }
-.assistant-panel-inputrow { display: flex; gap: 6px; }
-.assistant-panel-inputrow input { flex: 1; font: inherit; padding: 6px 8px; border: 1px solid var(--border, #ddd); border-radius: 6px; background: var(--bg, #fff); color: inherit; }
 /* UXFIX-N：主动消息浮层动作区（打开 / 稍后 / 忽略）与来源行 */
 .attn-source { display: block; font-size: 11px; }
 .attn-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
 .attn-snooze-select { font: inherit; font-size: 12px; padding: 2px 4px; border: 1px solid var(--border, #ddd); border-radius: 4px; background: var(--panel, #fff); color: inherit; }
 .attn-dismiss-hint { display: block; font-size: 11px; color: var(--muted, #888); margin-top: 2px; }
+
+/* #347：回答下方「本次参考了」 */
+.msg-materials-wrap { margin-top: 6px; }
+.msg-materials-toggle { background: none; border: 0; padding: 0; font-size: 12px; color: #666; cursor: pointer; text-decoration: underline; }
+.msg-materials { margin-top: 4px; font-size: 12px; color: #444; }
+.msg-materials ul { margin: 0; padding-left: 16px; }
+.material-layer { color: #666; }
+.material-badge { margin-left: 6px; padding: 0 6px; border: 1px solid #c9b78a; border-radius: 8px; font-size: 11px; color: #8a6d1d; }
