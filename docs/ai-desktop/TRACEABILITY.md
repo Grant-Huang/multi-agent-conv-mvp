@@ -26,7 +26,7 @@
 | M1 受理 | E2E-ADACCEPT；RT-ADACCEPT | a5.4 + a5 整体；**T-61** `ai-desktop-t61-accept.md` |
 | M2 Run 恢复 | E2E-ADRESUME；RT-ADREPLAY-01～05 | a5.2 + a5 整体；**B2** `ai-desktop-b2.md` |
 | M3 助理/设置 | E2E-ADPROF、E2E-ADINPUT | a4；a5 整体复跑 |
-| M4 频道/权限 | E2E-OPS* / E2E-WA*（混合真实）；证据 ACL：RT-ADACL + E2E-ADSOURCES（C1） | 见 MOCK_REGISTRY M4 |
+| M4 运营频道/证据权限 | E2E-OPS* / E2E-WA*（混合真实）；证据 ACL：RT-ADACL + E2E-ADSOURCES（C1） | 见 MOCK_REGISTRY M4 |
 | M5 审批/提醒 | E2E-ADAPPR、E2E-ADATTN、E2E-ADASK | a5.1/a5.2 + a5 整体 |
 | M6 语音/跨端 | E2E-ADVOICE、E2E-ADHAND；RT-ADVOICE/ADHAND | a5.3 + a5 整体；**D** `ai-desktop-d.md` |
 
