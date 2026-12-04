@@ -560,6 +560,21 @@ pub struct MessageView {
     /// 本人对这条消息加的「更正」注记（#347）；没有则为空。原文不改写，注记单独存放
     #[serde(default)]
     pub correction: Option<String>,
+    /// 执行者署名（#590 M2 / CH-P2）：assistant 消息由某 agent 执行产出时，
+    /// 按任务 Assignment 派生；直接回答（无任务）为 None
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub answered_by: Option<AgentSignature>,
+}
+
+/// 执行者署名（#590 M2）：轨迹与结论里可见「谁在回答」（CH-P2）。
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct AgentSignature {
+    /// agent 唯一标识（与任务 Assignment.agent_id 一致）
+    pub agent_id: String,
+    /// 能力卡片显示名
+    pub agent_name: String,
 }
 
 /// 回答级「本次参考了」单条来源（#534 / CH-G1/G5：只记元信息，不记正文）。

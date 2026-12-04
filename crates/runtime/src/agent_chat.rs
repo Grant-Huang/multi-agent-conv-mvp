@@ -168,6 +168,7 @@ impl AgentAdmin {
             message,
             card: Some(card.clone()),
             correction: None,
+            answered_by: None,
         })
     }
 

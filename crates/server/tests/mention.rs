@@ -230,3 +230,70 @@ async fn rt_mention_03_named_turn_still_goes_through_approval_gate() {
         "审批前不应有执行者署名：{tv}"
     );
 }
+
+/// RT-MENTION-04（方案 §3 M2 / CH-P2）：轨迹与结论署名贯通——
+/// 指名回合的助手回复消息视图带 answered_by{agent_id, display_name}；
+/// 非指名回合的直接回答为空。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn rt_mention_04_reply_view_carries_answered_by() {
+    let (api, _rt) = boot().await;
+    // 非指名直接回答：answered_by 缺省
+    let conv0 = api.create_conv().await;
+    let _ = api.post_message(&conv0, "你好").await;
+    let (_, msgs0) = api
+        .get(&format!("/api/conversations/{conv0}/messages"))
+        .await;
+    for m in msgs0.as_array().unwrap() {
+        if m["role"] == "assistant" {
+            assert!(
+                m["answered_by"].is_null(),
+                "非指名回合的回复不应有署名：{}",
+                m
+            );
+        }
+    }
+
+    // 指名回合：回复消息视图带 answered_by
+    let conv = api.create_conv().await;
+    let (s, v) = api
+        .post_message(&conv, "@general 给我讲讲什么是零信任架构")
+        .await;
+    assert_eq!(s, 200, "{v}");
+    let task_id = v["task"]["id"]
+        .as_str()
+        .or(v["task_id"].as_str())
+        .expect("指名委派应产出任务：{v}")
+        .to_string();
+    // 等任务执行完成（回复落库）
+    for _ in 0..40 {
+        let (st, tv) = api.get(&format!("/api/tasks/{task_id}")).await;
+        assert_eq!(st, 200);
+        if matches!(
+            tv["task"]["status"].as_str(),
+            Some("COMPLETED") | Some("FAILED") | Some("NEEDS_HUMAN")
+        ) {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(300)).await;
+    }
+    let (_, msgs) = api
+        .get(&format!("/api/conversations/{conv}/messages"))
+        .await;
+    let mut signed = false;
+    for m in msgs.as_array().unwrap() {
+        if m["role"] == "assistant" && m["task_id"] == json!(task_id) {
+            assert_eq!(
+                m["answered_by"]["agent_id"], "general",
+                "指名回合回复应署名被指名的 agent：{}",
+                m
+            );
+            assert!(
+                m["answered_by"]["agent_name"].is_string(),
+                "署名应含显示名：{}",
+                m
+            );
+            signed = true;
+        }
+    }
+    assert!(signed, "未找到指名回合的回复消息：{}", msgs);
+}

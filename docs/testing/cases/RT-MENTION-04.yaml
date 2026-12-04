@@ -1,0 +1,10 @@
+{
+  "id": "RT-MENTION-04",
+  "feature": "conversation",
+  "kind": "integration",
+  "group": "会话内 @ 指名专业 Agent（RT-MENTION，#590 M2：轨迹与结论署名贯通）",
+  "map": "runtime",
+  "given": "指名回合与非指名回合各产生一条助手回复",
+  "when": "`GET /api/conversations/{id}/messages`（消息视图）",
+  "then": "指名回合的回复视图带 answered_by{agent_id, display_name}（=任务 Assignment 派生，CH-P2）；非指名回合的直接回答无署名字段"
+}
