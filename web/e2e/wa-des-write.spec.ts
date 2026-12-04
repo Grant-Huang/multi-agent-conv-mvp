@@ -247,11 +247,14 @@ test('E2E-WADYN: 干预后前缀不变未来改变且无标准答案', async ({ 
   expect(afterIds.length).toBeGreaterThan(prefixIds.length);
 
   await page.goto(base() + '/');
-  await page.getByTestId('ops-entry-workbench').click();
+  await page.getByTestId('ops-entry-channel').click();
+  // #664：U-06 后工作台并入频道——经左栏「运营频道」进入，页头切「看板」视图
+  await expect(page.getByTestId('chat-messages')).toBeVisible();
+  await page.getByRole('tablist', { name: '运营频道视图' }).getByRole('button', { name: '看板' }).click();
   await expect(page.getByTestId('mom-workbench')).toBeVisible();
   // Red 壳曾写 RegExp；Playwright selectOption.label 只接受 string（与 wa-des-remote 对齐）。
   await page.getByLabel('工厂 / 数据来源').selectOption({ label: '刀具磨损演练 · 仿真' });
-  await page.getByRole('button', { name: '看板', exact: true }).click();
+  await page.getByRole('navigation', { name: '工作台入口' }).getByRole('button', { name: '看板', exact: true }).click();
   await page.getByRole('button', { name: /^事项 / }).first().click();
   const detail = page.getByTestId('mom-case-page');
   await expect(detail.getByTestId('ground-truth')).toHaveCount(0);
@@ -284,9 +287,12 @@ test('E2E-WALOOP: 双角色远程闭环同一 execution_id', async ({ browser, r
   await expect(experimenter.getByTestId('adapter-mode')).toHaveAttribute('data-mode', 'des');
 
   await operator.goto(base() + '/');
-  await operator.getByTestId('ops-entry-workbench').click();
+  await operator.getByTestId('ops-entry-channel').click();
+  // #664：U-06 后工作台并入频道——经左栏「运营频道」进入，页头切「看板」视图
+  await expect(operator.getByTestId('chat-messages')).toBeVisible();
+  await operator.getByRole('tablist', { name: '运营频道视图' }).getByRole('button', { name: '看板' }).click();
   await expect(operator.getByTestId('mom-workbench')).toBeVisible();
-  await operator.getByRole('button', { name: '看板', exact: true }).click();
+  await operator.getByRole('navigation', { name: '工作台入口' }).getByRole('button', { name: '看板', exact: true }).click();
   await operator.getByRole('button', { name: /事项/ }).first().click();
   await operator.getByRole('button', { name: '前往运营频道' }).click();
   const card = operator.getByTestId('ops-case-card').first();
