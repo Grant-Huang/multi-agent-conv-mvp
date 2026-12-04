@@ -132,7 +132,7 @@ export function WorkspaceView({ taskId, onBack, onOpenEvidence, onOpenSettings, 
             aria-pressed={layout === "s2"}
             onClick={() => setAndPersist("s2")}
           >
-            分屏 S2
+            分屏
           </button>
           <button
             type="button"
@@ -140,7 +140,7 @@ export function WorkspaceView({ taskId, onBack, onOpenEvidence, onOpenSettings, 
             aria-pressed={layout === "s3"}
             onClick={() => setAndPersist("s3")}
           >
-            专注 S3
+            专注
           </button>
         </div>
       </header>
