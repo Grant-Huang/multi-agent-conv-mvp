@@ -121,7 +121,7 @@ flowchart LR
 
 ## 5. 质量
 
-- 用例：按 [testing/README](../../testing/README.md) 在实现前建 `docs/testing/features/generative-ui.yaml` 与用例，REQ-01～13 各至少一条；新行为须有 Red→Green 证据。
+- 用例：按 [testing/README](../../testing/README.md) 在实现前建用例，REQ-01～13 各至少一条；新行为须有 Red→Green 证据。**登记状态（2026-12-04）**：特性登记 `docs/testing/features/generative-ui.yaml` 已建，13 条需求的用例列为空、覆盖类型暂记 `backend`；G1 开工时随各条用例补上，有浏览器用例后把覆盖类型改为 `browser`。用例的可执行测试要等 `ChatCard::View` 与第 4 线对 view-spec 的会签（#604）确定后才能写，在此之前不放只有登记没有测试的用例文件。
 - 必测：断网渲染（REQ-06）、无来源数字不出图（REQ-02）、任何布局下浮动会话框可见且可输入（REQ-07，360/768/1024/1440）。
 
 ## 6. 版本历史

@@ -1,0 +1,114 @@
+{
+  "id": "generative-ui",
+  "document": "docs/features/generative-ui/README.md",
+  "dossier": "docs/features/generative-ui/README.md",
+  "status": "设计中",
+  "sources": [
+    "docs/contracts/view-spec.md",
+    "docs/contracts/layout-spec.md",
+    "docs/features/generative-ui/G0-engine-poc.md"
+  ],
+  "coverage": "backend",
+  "requirements": [
+    {
+      "id": "REQ-generative-ui-01",
+      "title": "会话中按数据形状自主选择展示方式",
+      "status": "已确认",
+      "cases": [],
+      "since": null
+    },
+    {
+      "id": "REQ-generative-ui-02",
+      "title": "只有带来源的数据才能画图（D-19）",
+      "status": "已确认",
+      "cases": [],
+      "since": null
+    },
+    {
+      "id": "REQ-generative-ui-03",
+      "title": "图表卡显示数据身份",
+      "status": "已确认",
+      "cases": [],
+      "since": null
+    },
+    {
+      "id": "REQ-generative-ui-04",
+      "title": "图表本地交互",
+      "status": "已确认",
+      "cases": [],
+      "since": null
+    },
+    {
+      "id": "REQ-generative-ui-05",
+      "title": "对话修改图表",
+      "status": "已确认",
+      "cases": [],
+      "since": null
+    },
+    {
+      "id": "REQ-generative-ui-06",
+      "title": "渲染只在本机",
+      "status": "已确认",
+      "cases": [],
+      "since": null
+    },
+    {
+      "id": "REQ-generative-ui-07",
+      "title": "浮动会话框是系统固定位（D-20）",
+      "status": "已确认",
+      "cases": [],
+      "since": null
+    },
+    {
+      "id": "REQ-generative-ui-08",
+      "title": "栏目区可定制",
+      "status": "已确认",
+      "cases": [],
+      "since": null
+    },
+    {
+      "id": "REQ-generative-ui-09",
+      "title": "对话设计桌面",
+      "status": "已确认",
+      "cases": [],
+      "since": null
+    },
+    {
+      "id": "REQ-generative-ui-10",
+      "title": "助理不主动改桌面（D-21）",
+      "status": "已确认",
+      "cases": [],
+      "since": null
+    },
+    {
+      "id": "REQ-generative-ui-11",
+      "title": "版本与撤销",
+      "status": "已确认",
+      "cases": [],
+      "since": null
+    },
+    {
+      "id": "REQ-generative-ui-12",
+      "title": "固定图表首期为快照（D-22）",
+      "status": "已确认",
+      "cases": [],
+      "since": null
+    },
+    {
+      "id": "REQ-generative-ui-13",
+      "title": "选择可复盘（CH-G3）",
+      "status": "已确认",
+      "cases": [],
+      "since": null
+    }
+  ],
+  "contracts": [
+    "docs/contracts/view-spec.md",
+    "docs/contracts/layout-spec.md",
+    "docs/contracts/events-and-trace.md"
+  ],
+  "decisions": [
+    "docs/decisions/2026-12-04-generative-ui.md",
+    "docs/decisions/2026-12-04-chart-engine-vega-lite.md"
+  ]
+}
