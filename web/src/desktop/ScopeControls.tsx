@@ -51,26 +51,24 @@ export function ScopeControls({
           独立话题
         </button>
       </div>
-      <p className="scope-reason" data-testid="scope-reason">
-        {reason}
-      </p>
-      {scope === "continue" && (continueTaskId || defaultTaskId) && (
-        <p className="scope-task" data-testid="scope-task-id">
-          固定任务 {continueTaskId ?? defaultTaskId}
+      {/* #596 U-15：一行状态（原因 + 纠正关联），不再另起“固定任务 TASK-…”和一排动作按钮 */}
+      <div className="scope-status" data-testid="scope-status">
+        <p className="scope-reason" data-testid="scope-reason">
+          {reason}
         </p>
-      )}
-      <div className="scope-actions">
-        {canConvert && (
-          <button type="button" className="btn small" onClick={onConvertTask}>
-            转为任务
-          </button>
-        )}
         {canCorrect && (
           <button type="button" className="btn small" onClick={onCorrectLink}>
             纠正关联
           </button>
         )}
       </div>
+      {canConvert && (
+        <div className="scope-actions">
+          <button type="button" className="btn small" onClick={onConvertTask}>
+            转为任务
+          </button>
+        </div>
+      )}
     </div>
   );
 }
