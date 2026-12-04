@@ -1,0 +1,22 @@
+{
+  "id": "E2E-MEMCONFIRM",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "UXFIX-S（#347）：记忆确认入口",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-MEMCONFIRM",
+    "ai-desktop",
+    "设置里有一条待确认的记忆（种子 mem-1）",
+    "打开记忆列表，进入详情点「确认记住」",
+    "列表先有待确认标记；确认后详情显示已确认、按钮消失、列表标记消失，服务端 confirmed=true（#347）"
+  ],
+  "raw": "| E2E-MEMCONFIRM | ai-desktop | 设置里有一条待确认的记忆（种子 mem-1） | 打开记忆列表，进入详情点「确认记住」 | 列表先有待确认标记；确认后详情显示已确认、按钮消失、列表标记消失，服务端 confirmed=true（#347） |"
+}
