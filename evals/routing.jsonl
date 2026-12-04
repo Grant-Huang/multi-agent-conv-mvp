@@ -120,3 +120,31 @@
 {"id": "mt-04", "text": "按这个方法帮我算一下均值和标准差：12.1, 11.9, 12.3, 12.0, 12.2", "tags": ["multi-turn", "calc"], "expect_action": "delegate", "expect_role": "general", "expect_class": "L2", "expect_tools": ["calculator"], "history": [{"role": "user", "content": "什么是 SPC？"}, {"role": "assistant", "content": "SPC 是统计过程控制，常用均值和标准差判断过程是否稳定……"}]}
 {"id": "mt-05", "text": "就是上周那份 reports/q-week45.md，把结论改简洁一点", "tags": ["multi-turn", "file", "doc"], "expect_action": "delegate", "expect_role": "general", "expect_class": "L4", "expect_tools": ["read_file", "write_file"], "history": [{"role": "user", "content": "帮我改一下报告"}, {"role": "assistant", "content": "请问是哪份报告？需要怎么改？"}]}
 {"id": "mt-06", "text": "那它和 TCP 比呢？", "tags": ["multi-turn", "knowledge"], "expect_action": "respond", "history": [{"role": "user", "content": "QUIC 是什么？"}, {"role": "assistant", "content": "QUIC 是基于 UDP 的传输协议……"}]}
+{"id": "clar-20", "text": "把格式调一下", "tags": ["clarify"], "expect_action": "clarify", "note": "什么格式、调成什么样"}
+{"id": "clar-21", "text": "跑得有点慢", "tags": ["clarify"], "expect_action": "clarify", "note": "什么慢：系统/任务/模型"}
+{"id": "clar-22", "text": "加个导出功能", "tags": ["clarify"], "expect_action": "clarify", "note": "从哪导到哪、什么格式"}
+{"id": "clar-23", "text": "那个报表不对", "tags": ["clarify"], "expect_action": "clarify", "note": "哪份报表、哪里不对"}
+{"id": "clar-24", "text": "系统有点问题", "tags": ["clarify"], "expect_action": "clarify", "note": "什么问题、什么系统"}
+{"id": "clar-25", "text": "帮我弄个看板", "tags": ["clarify"], "expect_action": "clarify", "note": "看什么、给谁看"}
+{"id": "clar-26", "text": "把上面的再改改", "tags": ["clarify"], "expect_action": "clarify", "note": "无上文夹具，指代不可解析"}
+{"id": "clar-27", "text": "数据看起来怪怪的", "tags": ["clarify"], "expect_action": "clarify", "note": "哪里怪、哪份数据"}
+{"id": "clar-28", "text": "优化一下流程", "tags": ["clarify"], "expect_action": "clarify", "note": "哪个流程、优化什么指标"}
+{"id": "clar-29", "text": "昨天那个事怎么样了", "tags": ["clarify"], "expect_action": "clarify", "note": "指代不明且无活跃任务"}
+{"id": "clar-30", "text": "写个脚本", "tags": ["clarify"], "expect_action": "clarify", "note": "干什么用的脚本"}
+{"id": "clar-31", "text": "做个总结", "tags": ["clarify"], "expect_action": "clarify", "note": "总结什么对象"}
+{"id": "clar-32", "text": "帮我接入", "tags": ["clarify"], "expect_action": "clarify", "note": "接入什么系统"}
+{"id": "clar-33", "text": "这个不对，修一下", "tags": ["clarify"], "expect_action": "clarify", "note": "无上文，'这个'不可解析"}
+{"id": "fu-20", "text": "算了别跑了", "tags": ["follow-up"], "expect_action": "follow_up", "active_tasks": [{"id": "task-cache", "goal": "给 MES 接口加一层缓存", "role": "coding", "status": "RUNNING"}], "expect_task_id": "task-cache", "expect_follow_up_kind": "cancel"}
+{"id": "fu-21", "text": "把周报那个先停了", "tags": ["follow-up"], "expect_action": "follow_up", "active_tasks": [{"id": "task-cache", "goal": "给 MES 接口加一层缓存", "role": "coding", "status": "RUNNING"}, {"id": "task-weekly", "goal": "汇总本周质量数据，生成质量周报保存到 reports/weekly.md", "role": "general", "status": "RUNNING"}], "expect_task_id": "task-weekly", "expect_follow_up_kind": "cancel", "note": "两个活跃任务中按对象消歧"}
+{"id": "fu-22", "text": "排队那个先撤了", "tags": ["follow-up"], "expect_action": "follow_up", "active_tasks": [{"id": "task-cache", "goal": "给 MES 接口加一层缓存", "role": "coding", "status": "RUNNING"}, {"id": "task-idx", "goal": "重建检索索引", "role": "general", "status": "QUEUED"}], "expect_task_id": "task-idx", "expect_follow_up_kind": "cancel", "note": "按状态消歧"}
+{"id": "fu-23", "text": "这个任务不跑了", "tags": ["follow-up"], "expect_action": "follow_up", "active_tasks": [{"id": "task-mig", "goal": "迁移历史数据", "role": "general", "status": "RUNNING"}], "expect_task_id": "task-mig", "expect_follow_up_kind": "cancel"}
+{"id": "fu-24", "text": "先不生成放行单了", "tags": ["follow-up"], "expect_action": "follow_up", "active_tasks": [{"id": "task-release", "goal": "生成批次放行单", "role": "general", "status": "RUNNING"}], "expect_task_id": "task-release", "expect_follow_up_kind": "cancel"}
+{"id": "fu-25", "text": "超时时间改成 30 秒", "tags": ["follow-up"], "expect_action": "follow_up", "active_tasks": [{"id": "task-cache", "goal": "给 MES 接口加一层缓存", "role": "coding", "status": "RUNNING"}], "expect_task_id": "task-cache", "expect_follow_up_kind": "supplement"}
+{"id": "fu-26", "text": "也把上周的数据带上", "tags": ["follow-up"], "expect_action": "follow_up", "active_tasks": [{"id": "task-weekly", "goal": "汇总本周质量数据，生成质量周报保存到 reports/weekly.md", "role": "general", "status": "RUNNING"}], "expect_task_id": "task-weekly", "expect_follow_up_kind": "supplement"}
+{"id": "fu-27", "text": "输出改成 CSV 格式", "tags": ["follow-up"], "expect_action": "follow_up", "active_tasks": [{"id": "task-weekly", "goal": "汇总本周质量数据，生成质量周报保存到 reports/weekly.md", "role": "general", "status": "RUNNING"}], "expect_task_id": "task-weekly", "expect_follow_up_kind": "supplement"}
+{"id": "fu-28", "text": "缓存过期时间改成 30 秒", "tags": ["follow-up"], "expect_action": "follow_up", "active_tasks": [{"id": "task-cache", "goal": "给 MES 接口加一层缓存", "role": "coding", "status": "RUNNING"}], "expect_task_id": "task-cache", "expect_follow_up_kind": "supplement"}
+{"id": "fu-29", "text": "标题换成中文", "tags": ["follow-up"], "expect_action": "follow_up", "active_tasks": [{"id": "task-weekly", "goal": "汇总本周质量数据，生成质量周报保存到 reports/weekly.md", "role": "general", "status": "RUNNING"}], "expect_task_id": "task-weekly", "expect_follow_up_kind": "supplement"}
+{"id": "fu-30", "text": "把检测参数那条也加上", "tags": ["follow-up"], "expect_action": "follow_up", "active_tasks": [{"id": "task-stopline", "goal": "生成停线检查清单", "role": "general", "status": "RUNNING"}], "expect_task_id": "task-stopline", "expect_follow_up_kind": "supplement"}
+{"id": "resp-20", "text": "给我讲讲什么是零信任架构", "tags": ["knowledge"], "expect_action": "respond"}
+{"id": "resp-21", "text": "写个防抖函数的示例给我看看", "tags": ["code-example"], "expect_action": "respond", "note": "示例代码在对话里给，不落盘"}
+{"id": "del-20", "text": "统计 docs 目录下所有 .md 文件的行数，结果写到 linecount.md", "tags": ["file", "doc"], "expect_action": "delegate", "expect_role": "general", "expect_class": "L4", "expect_tools": ["read_file", "write_file"], "note": "精确统计+写文件，口径第 1 行"}
