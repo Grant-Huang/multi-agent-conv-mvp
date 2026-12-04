@@ -1,0 +1,22 @@
+{
+  "id": "RT-EVSEED-01",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "界面减法（#596，第一批：假数据与开发说明）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-EVSEED-01",
+    "ai-desktop",
+    "`test_fixtures=false` 的新库",
+    "`GET /api/desktop/v1/evidence/search` 后查库",
+    "搜索结果为空；`desktop_evidence` 无行，alice/carol 授权无行（读接口不再惰性播种，#596 U-01 补充 / #608）"
+  ],
+  "raw": "| RT-EVSEED-01 | ai-desktop | `test_fixtures=false` 的新库 | `GET /api/desktop/v1/evidence/search` 后查库 | 搜索结果为空；`desktop_evidence` 无行，alice/carol 授权无行（读接口不再惰性播种，#596 U-01 补充 / #608） |"
+}

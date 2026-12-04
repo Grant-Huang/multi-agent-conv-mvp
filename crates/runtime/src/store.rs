@@ -1724,7 +1724,32 @@ impl Store {
         Ok(DesktopPrefPatchOutcome::Ok(saved))
     }
 
-    /// 确保 SMT-03 证据种子与 alice/carol 授权（幂等）
+    /// SMT-03 演示证据的 4 个固定 id（播种与清理共用，清理只认这几个 id）
+    const DESKTOP_EVIDENCE_SEED_IDS: [&'static str; 4] = [
+        "ev-smt-qc-1",
+        "ev-smt-fail",
+        "ev-smt-exp",
+        "ev-smt-revoked-src",
+    ];
+
+    /// 清理已部署旧库里的演示证据：只删固定的 4 个 id 及其授权行，
+    /// 其他证据与授权一律保留（#596 U-01 补充 / #608）。返回删除的证据条数。
+    pub fn purge_desktop_evidence_seed(&self) -> Result<usize> {
+        let conn = self.write();
+        let mut removed = 0;
+        for id in Self::DESKTOP_EVIDENCE_SEED_IDS {
+            conn.execute(
+                "DELETE FROM desktop_evidence_grants WHERE evidence_id = ?1",
+                params![id],
+            )?;
+            removed += conn.execute("DELETE FROM desktop_evidence WHERE id = ?1", params![id])?;
+        }
+        Ok(removed)
+    }
+
+    /// 写入 SMT-03 证据种子与 alice/carol/local 授权（幂等）。
+    /// 仅 `test_fixtures=true` 时由服务启动调用；读接口不再惰性调用，
+    /// 所以生产模式不会出现假证据（#596 U-01 补充）。
     pub fn ensure_desktop_evidence_fixtures(&self) -> Result<()> {
         const TASK: &str = "TASK-2026-018";
         let seeds = [
@@ -1867,7 +1892,6 @@ impl Store {
     }
 
     pub fn has_active_evidence_grant(&self, evidence_id: &str, principal: &str) -> Result<bool> {
-        self.ensure_desktop_evidence_fixtures()?;
         let conn = self.read();
         Self::grant_active(&conn, evidence_id, principal)
     }
@@ -1878,7 +1902,6 @@ impl Store {
         task_id: &str,
         principal: &str,
     ) -> Result<Vec<DesktopEvidence>> {
-        self.ensure_desktop_evidence_fixtures()?;
         let _timer = ReadTimer::new("list_desktop_evidence");
         let conn = self.read();
         let mut st = conn.prepare(
@@ -1909,7 +1932,6 @@ impl Store {
         principal: &str,
         view: &str,
     ) -> Result<DesktopEvidenceAccess> {
-        self.ensure_desktop_evidence_fixtures()?;
         let conn = self.read();
         let Some(ev) = Self::load_evidence(&conn, evidence_id)? else {
             return Ok(DesktopEvidenceAccess::NotFound);
@@ -1970,7 +1992,6 @@ impl Store {
         principal: &str,
         query: &str,
     ) -> Result<Vec<DesktopEvidence>> {
-        self.ensure_desktop_evidence_fixtures()?;
         let q = query.trim().to_lowercase();
         let _timer = ReadTimer::new("search_desktop_evidence");
         let conn = self.read();
