@@ -11,7 +11,6 @@ import { RouteLogPanel } from "./components/RouteLogPanel";
 import { TaskPanel, taskMessageIds } from "./components/TaskPanel";
 import { NodesPanel } from "./components/NodesPanel";
 import { DiagnosticsPanel } from "./components/DiagnosticsPanel";
-import { OpsDesk } from "./components/OpsDesk";
 import { IntrospectionPanel } from "./components/IntrospectionPanel";
 import { DesktopHome } from "./desktop/DesktopHome";
 import { DesExperiment } from "./desktop/DesExperiment";
@@ -110,6 +109,8 @@ export default function App() {
   const [current, setCurrent] = useState<string | null>(null);
   // 运营频道未读数；null 表示没有开启运营频道（[mom] chat_bridge 关闭，接口 404）
   const [opsUnread, setOpsUnread] = useState<number | null>(null);
+  // #597 U-06 方案 A：运营频道页的「看板」视图开关（仅频道会话内有效）
+  const [opsBoard, setOpsBoard] = useState(false);
   // 桌面主视图：默认首页；workspace 带 Mock Task（A1）
   const initialDesktop = readDesktopView();
   const [mainView, setMainViewState] = useState<MainView>(initialDesktop.view);
@@ -620,11 +621,9 @@ export default function App() {
         ? "我的桌面"
         : mainView === "workspace"
           ? "工作区"
-          : mainView === "desk"
-            ? "运营桌面"
-            : mainView === "des-experiment"
-              ? "仿真实验"
-              : "运营工作台";
+          : mainView === "des-experiment"
+            ? "仿真实验"
+            : "我的桌面";
 
   // #596 U-09：非会话页且没打开证据/历史/设置/任务列表时，右栏无内容可放，让给主区
   const sideIdle = mainView !== "chat" && !desktopSide;
@@ -672,30 +671,25 @@ export default function App() {
         >
           历史
         </button>
-        {/* #596 U-20：运营模块没开时整个「运营」分组（标题 + 工作台入口）隐藏，不显示灰掉的按钮 */}
+        {/* #596 U-20：运营模块没开时整个「运营」分组隐藏，不显示灰掉的按钮。
+            #597 U-06（方案 A，用户 2026-12-04 批）：入口三并二——只留「运营频道」，
+            看板改为频道页头部「会话流 / 看板」视图切换，删除运营桌面与工作台一级入口。 */}
         {opsUnread !== null && (
           <>
             <p className="sidebar-label">运营</p>
             <button
               type="button"
-              className={`btn ${mainView === "mom-workbench" ? "active" : ""}`}
-              data-testid="ops-entry-workbench"
-              onClick={() => setMainView("mom-workbench")}
+              className={`btn ${mainView === "chat" && current === OPS_CHANNEL_ID ? "active" : ""}`}
+              data-testid="ops-entry-channel"
+              onClick={() => {
+                setOpsBoard(false);
+                openOpsChannel(OPS_CHANNEL_ID, false);
+              }}
             >
-              运营工作台
+              运营频道
+              {opsUnread > 0 && <span className="badge unread" data-testid="ops-unread">{opsUnread}</span>}
             </button>
           </>
-        )}
-        {opsUnread !== null && (
-          <button
-            type="button"
-            className={`btn ${mainView === "desk" ? "active" : ""}`}
-            data-testid="ops-entry-desk"
-            onClick={() => setMainView("desk")}
-          >
-            运营桌面
-            {opsUnread > 0 && <span className="badge unread" data-testid="ops-unread">{opsUnread}</span>}
-          </button>
         )}
         <button
           type="button"
@@ -855,13 +849,6 @@ export default function App() {
             }}
           />
         )}
-        {mainView === "mom-workbench" && (
-          <MomWorkbench
-            onBack={() => setMainView("home")}
-            onOpenOpsChannel={() => openOpsChannel(OPS_CHANNEL_ID, false)}
-            onOpenDesExperiment={() => setMainView("des-experiment")}
-          />
-        )}
         {mainView === "workspace" && workspaceTaskId && (
           <WorkspaceView
             taskId={workspaceTaskId}
@@ -881,8 +868,24 @@ export default function App() {
             onOpenOpsChannel={() => openOpsChannel(OPS_CHANNEL_ID, true)}
           />
         )}
-        {mainView === "desk" && opsUnread !== null && (
-          <OpsDesk onOpenChannel={(id) => openOpsChannel(id, false)} />
+        {mainView === "chat" && current === OPS_CHANNEL_ID && opsUnread !== null && (
+          <div className="des-ops-return" role="tablist" aria-label="运营频道视图">
+            {/* #597 U-06 方案 A：看板作为频道页的视图切换，组件整体复用 */}
+            <button type="button" aria-pressed={!opsBoard} onClick={() => setOpsBoard(false)}>
+              会话流
+            </button>
+            <button type="button" aria-pressed={opsBoard} onClick={() => setOpsBoard(true)}>
+              看板
+            </button>
+          </div>
+        )}
+        {mainView === "chat" && current === OPS_CHANNEL_ID && opsUnread !== null && opsBoard && (
+          <MomWorkbench
+            onBack={() => setOpsBoard(false)}
+            backLabel="返回会话流"
+            onOpenOpsChannel={() => setOpsBoard(false)}
+            onOpenDesExperiment={() => setMainView("des-experiment")}
+          />
         )}
         {mainView === "chat" && opsFromExperiment && current === OPS_CHANNEL_ID && (
           <div className="des-ops-return">
@@ -893,11 +896,11 @@ export default function App() {
                 setMainView("des-experiment");
               }}
             >
-              DES 仿真实验
+              返回仿真实验
             </a>
           </div>
         )}
-        {mainView === "chat" && (
+        {mainView === "chat" && !(current === OPS_CHANNEL_ID && opsUnread !== null && opsBoard) && (
           <ChatView
             conversationId={current}
             messages={messages}
