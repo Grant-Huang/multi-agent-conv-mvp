@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { resetDesktopState } from './helpers/desktopState';
 import { SMT03_TASK_ID } from '../src/desktop/mockData';
 
 // 体验宪章 CH-U7（#321 / INTENT-2026-020）：桌面本身不滚动；各栏按需滚动；
@@ -14,7 +15,7 @@ const SIZES: Array<{ width: number; height: number }> = [
 ];
 
 test.beforeEach(async ({ page }) => {
-  await page.request.post('/api/desktop/v1/snapshot/fixture/reset');
+  await resetDesktopState(page.request);
 });
 
 async function pageMetrics(page: Page) {
