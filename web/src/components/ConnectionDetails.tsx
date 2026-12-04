@@ -4,7 +4,8 @@ import { roleLabel } from "../labels";
 
 const KIND_LABEL: Record<string, string> = { builtin: "内置", cli: "CLI", acp: "ACP", node: "节点" };
 
-export function ConnectionDetails({ health }: { health: Health | null }) {
+/** devMode=false（正式界面）只给白话：谁连着、能不能用；模型地址、结构化模式、接入方式（ACP 等）只在开发者模式显示（#596 验收条件 2） */
+export function ConnectionDetails({ health, devMode = false }: { health: Health | null; devMode?: boolean }) {
   if (!health) return null;
   return (
     <section className="connection-details" data-testid="connection-details">
@@ -24,20 +25,22 @@ export function ConnectionDetails({ health }: { health: Health | null }) {
           <div key={a.id} className="agent-row" title={a.link?.reason}>
             <span className={`dot ${dot}`} />
             {a.name}
-            <span className="agent-meta">{roleLabel(a.role)} · {KIND_LABEL[a.kind] ?? a.kind}</span>
+            <span className="agent-meta">{roleLabel(a.role)}{devMode ? ` · ${KIND_LABEL[a.kind] ?? a.kind}` : ""}</span>
             {!a.enabled && a.disabled_reason && <div className="bad-text agent-reason">{a.disabled_reason}</div>}
           </div>
         );
       })}
-      <div className="health-detail">
-        {(health.backends ?? []).map((b) => (
-          <div key={b.name}>
-            {b.base_url} · {b.server_models.join(", ") || b.model}
-            {b.error && <div className="bad-text">{b.error}</div>}
-          </div>
-        ))}
-        <div>结构化：{health.llm.structured_mode}</div>
-      </div>
+      {devMode && (
+        <div className="health-detail">
+          {(health.backends ?? []).map((b) => (
+            <div key={b.name}>
+              {b.base_url} · {b.server_models.join(", ") || b.model}
+              {b.error && <div className="bad-text">{b.error}</div>}
+            </div>
+          ))}
+          <div>结构化：{health.llm.structured_mode}</div>
+        </div>
+      )}
     </section>
   );
 }
