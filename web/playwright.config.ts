@@ -3,6 +3,11 @@ import { existsSync } from 'node:fs';
 // HARNESS_PORT：同机多线并行跑 E2E 时隔离端口（默认 18787 与 CI 一致；与 e2e/harness.mjs 对应）
 const appPort = Number(process.env.HARNESS_PORT || 18787);
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
+if (executablePath) {
+  console.warn(
+    `[e2e] 当前浏览器是 ${executablePath}，不是基线。基线请先执行 npx playwright install chromium --with-deps，并不要设置 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH，也不要让 /usr/bin/chromium 被自动选中。系统浏览器上的失败不能当成主干回归。`,
+  );
+}
 export default defineConfig({
   testDir: './e2e',
   timeout: 30_000,
