@@ -924,8 +924,10 @@ Router 只做封闭选择题，不承担工序知识。输出保持扁平 JSON�
 | 模块 | 事件 | 什么时候记录 |
 |---|---|---|
 | 启动 | `server.started`、`log.file`、`log.file_unavailable`、`agent.registered`、`agent.detected`、`agent.not_installed`、`pool.resolved`、`pool.invalid`、`config.unknown_key`、`task.interrupted`、`llm.connected`、`llm.unreachable` | 启动时的状态和配置问题 |
-| 对话 | `conversation.turn`、`conversation.reply`、`conversation.reply_stream_failed`、`conversation.reply_failed`、`conversation.config` | 每轮对话一条（决策、角色、任务、尝试次数、耗时）；直接回答的生成（是否流式、字数、耗时）；启动时的审查模式 |
+| 对话 | `conversation.turn`、`conversation.reply`、`conversation.reply_stream_failed`、`conversation.reply_failed`、`conversation.config`、`conversation.risk_restored` | 每轮对话一条（决策、角色、任务、尝试次数、耗时）；直接回答的生成（是否流式、字数、耗时）；启动时的审查模式；`risk_restored`：回答缺风险提示已由程序补齐（`conv_id`、`restored`=补齐条数，CH-G2c） |
 | 会话资料 | `session.materials` | 回答路径注入会话资料时一条（conversation-memory 5.1/5.2a/5.2b）：`selected`（任务回执）、`memories`（fact 记忆）、`style`（生效风格卡）、`skipped`（来源 id 与原因，如 `revoked`、`missing`、`timeout`、`expired`、`draft`、`not_effective`、`over_limit`）、`chars`、`style_chars`；#346 片4b（REQ-06）补 `occasion`（新会话 / 会话续问，程序按状态判断）与 `why`（各段入选原因码 `receipts:in_window`、`memories:effective_fact`、`style:effective_style`、`findings:related_gate`，分号分隔）；`exec_chars`、`exec_injected`；#364（R-20261126-L1）委派成功的执行资料埋点；#511（R-20261127-M8）起发射点与口径：**注入/扣留事实在执行处发**（orchestrator `run_on_group` 按执行者类型：`task_id`、`conv_id`、`agent_kind`、`exec_injected`、`reason`（`injected`＝本机执行者已注入 / `external_withheld`＝外部 A2A 扣留）、`exec_chars`）；**委派处只对「永远不会有注入」的结局发**（conversation.rs：`reason`（`switch_off`＝开关未启用 / `empty`＝无资料 / `role_skipped`＝路由角色非 general，S6 闸门拦下）、`exec_injected=false`）；只记量与原因，不记资料正文与用户正文 |
+| 会话资料（执行） | `session.materials.exec`、`task.exec_material_withheld` | 委派/执行路径的执行资料埋点（#364/#360/#511，R-20261127-M8 口径）。`session.materials.exec` 两处发射：执行处 `run_on_group` 按执行者类型发注入/扣留事实（`task_id`、`conv_id`、`agent_kind`、`exec_injected`、`reason`=`injected`/`external_withheld`、`exec_chars`）；委派处只对「永远不会有注入」发（`reason`=`switch_off`/`empty`/`role_skipped`、`exec_injected=false`）。`task.exec_material_withheld`：外部 A2A 扣留执行资料块（`task_id`、`agent_kind`，#360）。只记量与原因，不记资料正文 |
+| 会话资料（撤回清扫） | `materials.context.cleaned`、`materials.context.cleanup_failed`、`materials.impact.record_failed` | 个人记忆撤回的清扫与留痕（#436/#501）。`cleaned`：已从未终态任务 context 清扫（`memory_id`、`tasks`=清扫任务数）；`cleanup_failed`（WARN）：清扫失败不阻断撤回（`memory_id`、`error`）；`record_failed`（WARN）：撤回影响留痕失败，本轮不受影响（`error`） |
 | 历史 | `history.message_deleted` | 个人会话消息硬删除时一条（#515 / REQ-05 审计面，写入 events 表）：`message_id`、`conversation_id`、`principal`；只记 id 与归属，不记正文 |
 | 模型 | `llm.request_failed`、`llm.format_retry`、`llm.structured_failed`、`llm.structured_ok`（debug 级别） | 请求失败、格式不合格重试、最终失败 |
 | Agent 排查 | `agent.diagnose`、`agent.diagnose_unmatched`、`agent.diagnose_sent` | 一次排查（分类、命中的结论数）；没有命中任何规则时只记分类和错误输出的长度，不记内容；第 4 层发给帮手时记帮手、内容摘要和长度（`task_id` 为 DLP 映射的作用域），不记内容 |
@@ -941,7 +943,9 @@ Router 只做封闭选择题，不承担工序知识。输出保持扁平 JSON�
 | ACP | `acp.permission`、`acp.finished`、`acp.handshake_failed`、`acp.runtime_error`、`acp.timeout` | |
 | Agent 目录 | `agent.probe` | 通过 `/api/agents/probe` 做的一次握手检测：`agent_id`、分类 `kind`、是否已注册 |
 | 质检 | `review.verdict`、`review.failed` | |
-| 外发检查 | `egress.started`、`egress.evaluate`、`egress.blocked`、`egress.guard_unavailable`、`egress.restore_unavailable`、`egress.revoked`、`egress.revoke_failed`、`config.egress` | 每次判定一条 `egress.evaluate`（决策、原因码、request_id、耗时，不含正文）；enforce 拦截时 `egress.blocked`（WARN）；DLP 不可用 ERROR；启动时外发路径未登记 `config.egress`（WARN）。见 `docs/mcp/DLP_EGRESS_DEPLOYMENT.md`。`egress.revoked` / `egress.revoke_failed`：AG.5 排查用完后撤销 Token 映射的结果 |
+| 外发检查 | `egress.started`、`egress.evaluate`、`egress.blocked`、`egress.guard_unavailable`、`egress.restore_unavailable`、`egress.revoked`、`egress.revoke_failed`、`config.egress` | 每次判定一条 `egress.evaluate`（决策、原因码、request_id、耗时，不含正文）；enforce 拦截时 `egress.blocked`（WARN）；DLP 不可用 ERROR；启动时外发路径未登记 `config.egress`（WARN）。见 `docs/mcp/DLP_EGRESS_DEPLOYMENT.md`。`egress.revoked` / `egress.revoke_failed`：AG.5 排查用完后撤销 Token 映射的结果；`agent.a2a_egress_pass`：外部 A2A 委派内容已过出站检查（INFO，`task_id`、`agent_id`）；`agent.a2a_egress_audit_allow`：audit 模式检查未过仍放行原文（WARN，`task_id`、`agent_id`、`verdicts`、`failures`） |
+| 连接器 | `connector.unregistered`、`connector.credential_missing` | World Adapter / an-mom 连接器装配（#487 / K7 拍板）。`unregistered`（WARN，`connector`、`path`）：relos 未注册进连接器注册表，迁移期回退旧配置（先告警，期满翻转拒绝）；`credential_missing`（WARN，`connector`）：凭据引用的 env 未设置，将以无凭据调用 |
+| 存储 | `store.newer_schema` | 打开「更新版本写过的库」时一条（WARN，`lib_version`、`binary_version`）：个人记忆等新表数据在本程序不可读写 |
 | 节点（AgentNexus 侧） | `discovery.found`、`discovery.removed`、`discovery.unavailable`、`node.paired`、`node.pair_failed`、`node.unpaired`、`node.online`、`node.offline`、`node.auth_failed`、`node.run_start`、`node.run_end` | 上线 / 离线只在状态变化时记录，避免刷屏 |
 | 节点（节点侧） | `node.advertised`、`node.advertise_failed`、`node.code_rotated`、`node.paired`、`node.pair_failed`、`node.auth_failed`、`node.busy`、`node.run_start`、`node.run_end`、`node.run_failed`、`node.run_cancelled`、`node.state_save_failed` | |
 
@@ -973,6 +977,7 @@ Router 只做封闭选择题，不承担工序知识。输出保持扁平 JSON�
 | `W_LLM_SLOTS_MISMATCH` | 配置的 `slots` 和 llama-server 实际槽位数（`-np`）不一致 | 改 `[backends.*] slots` 或重启 llama-server，使两边一致 |
 | `W_LLM_CONTEXT_TRIM` | 提示词超过上下文预算，已裁剪（丢旧历史 / 长消息保留头尾） | 看 `llm.context_trim`：丢了几条、截断了几条；经常出现说明会话太长或 `context_tokens` 太小 |
 | `W_LLM_RETRY` | 模型调用失败，已按退避重试 | 偶尔出现正常；频繁出现看 `llm.call` 的 `outcome` |
+| `E_UNKNOWN_BACKEND` | 请求的后端不在已配置清单里 | MOM World Adapter 描述符里的 backend 名与 `[backends.*]` 不一致（404 返回 `{error, backend}`）；改配置或描述符 |
 | `E_HTTP_HOST` | HTTP authority 不在允许范围内（403） | 检查本机 Host 与实际监听端口；查看 `http.host_rejected`。不以放宽规则解决，不代表身份认证失败 |
 | `E_ROUTE_NO_AGENT` | 这类工作没有可用的 agent | 看错误信息里每个成员的原因：未安装、节点离线…… |
 | `E_POOL_CONFIG` | 执行组配置错误 | 成员类型或角色不一致；或 `[agents.assign]` 角色名写错 |
@@ -1032,13 +1037,15 @@ curl -s http://127.0.0.1:8787/api/diagnostics | jq
 
 ### 11.1 数据库（SQLite）
 
+库文件头用 `PRAGMA user_version` 记 schema 版本：新代码打开旧库自动升级；打开「更新版本的程序写过的库」记 `store.newer_schema`（WARN）并停写个人记忆等新表（守卫，见 10.3 存储）。
+
 主库 `[server] db_path`（默认 `data/agentnexus.db`），建表在 `crates/runtime/src/store.rs`：
 
 | 表 | 内容 | 所属特性 |
 |---|---|---|
 | `conversations` | 会话 | 执行引擎 |
 | `messages` | 消息（可关联任务；`card_json` 存对话卡片） | 执行引擎 |
-| `tasks` | 任务：目标、角色、状态、路由、规则结论、结果、审查意见、背景信息；`parent_id` 关联拆分出的子任务（WP4） | 执行引擎 |
+| `tasks` | 任务：目标、角色、状态、路由、规则结论、结果、审查意见、背景信息；`parent_id` 关联拆分出的子任务（WP4）；`exec_material` 存委派执行资料快照（#360：submit 时点快照，批准 / 重试 / 续跑注入本机执行者，撤回清扫覆盖） | 执行引擎 |
 | `events` | 任务事件（界面的时间线） | 执行引擎 |
 | `route_logs` | 每轮对话的决策记录（含模型原始输出），用于调试和积累评测集 | 执行引擎 |
 | `nodes` | 已配对的节点：地址、令牌、最后一次上报的 agent 列表 | 跨机器节点 |
@@ -1053,7 +1060,8 @@ curl -s http://127.0.0.1:8787/api/diagnostics | jq
 | `desktop_attention_items`、`desktop_attention_prefs` | 主动提醒队列与静音偏好 | AI 桌面（C2） |
 | `desktop_voice_sessions`、`desktop_handoff` | 语音会话；跨端续接草稿 | AI 桌面（D） |
 | `desktop_memories` | 个人记忆（保存、纠正、撤回；按说话人作用域） | AI 桌面（T-78）、分层记忆（5.2a） |
-| `desktop_assistant_messages`、`desktop_assistant_read_ids` | 助理消息与已读状态（T-73；进程内夹具首版） | AI 桌面（T-73） |
+| `materials_injections`、`message_corrections` | 会话资料注入留痕（层 / 来源 id / 会话 / section / 时间，REQ-05/06）；消息更正注记（原文不改写，随消息删除） | conversation-memory（5.1/#346 片4a） |
+| `desktop_assistant_messages`、`desktop_assistant_read_ids` | 助理消息与已读状态（T-73；read_ids 以 `(user_id, id)` 为主键） | AI 桌面（T-73） |
 | `desktop_task_link_audits` | 任务关联修正审计（T-99） | AI 桌面（T-99） |
 | `desktop_drafts` | 工作区草稿（服务端权威，乐观版本） | AI 桌面（T-86） |
 
@@ -1133,6 +1141,7 @@ MOM 用独立的库，不与主库混用：主程序在本机监听时用主库�
 | | `route_class_questions` | false | 前台提速实验 FT.5（Q）：路由回答 `needs_data_tools`（计算、查时间、列出或读取工作目录文件、联网搜索算；保存结果的 write_file 不算）和 `needs_document` 两个是/否问题，由代码算出 L1–L4（否否 L1、是否 L2、否是 L3、是是 L4）。`RouteDecision` 和 Policy 不变；与是否思考无关 |
 | | `route_class_from_tools` | false | 前台提速实验 FT.5b（T）：只对 general 任务，按路由列出的工具清单重算类别：有 `write_file` 以外的工具 = 要取数；有 `write_file` 或模型给 L3/L4 = 要文档。提示词和请求不变；改写时记 `route.class_from_tools`。理由见 DECISIONS.md 第 43 条 |
 | `[backends.<名>]` | `front_structured_thinking` / `front_reason_first` / `front_thinking_escalation` | 不写 | 前台判断不思考；不思考时先写依据（A）；可疑时开思考重判一次（D）。A、D 只在关思考时生效 |
+| `[backends.<名>]` | `api_key_env` | 不写 | 保存该后端密钥的**环境变量名**（密钥只从环境变量读取，配置文件里不写明文；#493 / 连接器契约 K7 env 形态） |
 | `[agents.general]` | `max_steps` / `max_concurrent` / `workspace_dir` | 6 / 4 / `workspace/files` | |
 | `[agents.general]` | `report_max_searches` / `report_parallel` | 6 / 3 | 研究报告（见 9.5）：检索去重后上限；同时写作的章节数 |
 | `[agents.reviewer]` | `enabled` | true | 关闭后所有任务跳过质检 |
