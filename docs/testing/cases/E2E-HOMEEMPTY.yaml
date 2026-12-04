@@ -1,0 +1,22 @@
+{
+  "id": "E2E-HOMEEMPTY",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "界面减法（#596，第一批：假数据与开发说明）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-HOMEEMPTY",
+    "ai-desktop",
+    "正式配置（test_fixtures=false），首页快照没有任何卡片",
+    "打开首页",
+    "三栏标题为「我的工作」「交给助理的工作」「为你关注」，每栏没有卡片时各给一句引导，不只剩标题（#596 U-21）"
+  ],
+  "raw": "| E2E-HOMEEMPTY | ai-desktop | 正式配置（test_fixtures=false），首页快照没有任何卡片 | 打开首页 | 三栏标题为「我的工作」「交给助理的工作」「为你关注」，每栏没有卡片时各给一句引导，不只剩标题（#596 U-21） |"
+}

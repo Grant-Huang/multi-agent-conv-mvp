@@ -16,7 +16,7 @@ test('E2E-ADNAV: 桌面首页多入口打开同一 SMT-03 并返回', async ({ p
   await expect(page.getByTestId('desktop-home')).toBeVisible();
   await expect(page.getByRole('heading', { name: '我的 AI 桌面' })).toBeVisible();
   await expect(page.getByRole('region', { name: '我的工作' })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Agent 工作' })).toBeVisible();
+  await expect(page.getByRole('region', { name: '交给助理的工作' })).toBeVisible();
   await expect(page.getByRole('region', { name: '为你关注' })).toBeVisible();
   await expect(page.getByTestId('ops-entry-workbench')).toHaveCount(0); // #596 U-20：运营模块没开，入口隐藏而不是灰掉
   await expect(page.getByText('运营', { exact: true })).toHaveCount(0);
