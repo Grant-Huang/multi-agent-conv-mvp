@@ -1017,13 +1017,14 @@ function TasksSidePanel(props: { onOpenTask: (id: string) => void; onClose: () =
   const done = (tasks ?? []).length - active.length;
 
   return (
-    <div data-testid="tasks-side">
-      <p className="settings-crumb">
-        任务
+    <div className="desktop-panel" data-testid="tasks-side">
+      {/* #596 U-23：复用历史/证据面板的版式（8px 内边距 + 标题行），「任务 关闭」不再贴边 */}
+      <div className="desktop-panel-head">
+        <h2>任务</h2>
         <button type="button" className="btn small" aria-label="关闭任务面板" onClick={props.onClose}>
           关闭
         </button>
-      </p>
+      </div>
       {err && <p className="bad-text" role="alert">{err}</p>}
       {tasks === null && <p className="muted">加载中…</p>}
       {tasks !== null && (
