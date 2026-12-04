@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { resetDesktopState } from './helpers/desktopState';
 import { toggleDevMode } from './helpers/devMode';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +11,7 @@ import { SMT03_TASK_ID } from '../src/desktop/mockData';
 // 体验探针：统计本旅程的操作步数与整页跳转次数，作为附件输出，只记录趋势，不设门槛。
 
 test.beforeEach(async ({ page }) => {
-  await page.request.post('/api/desktop/v1/snapshot/fixture/reset');
+  await resetDesktopState(page.request);
 });
 
 function probe(page: Page) {

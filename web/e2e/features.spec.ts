@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { resetDesktopState } from './helpers/desktopState';
 import { toggleDevMode } from './helpers/devMode';
 import { readFile } from 'node:fs/promises';
 
@@ -16,6 +17,7 @@ async function complete(page: Page, id: string) {
 }
 
 test.beforeEach(async ({ page }) => {
+  await resetDesktopState(page.request);
   await page.goto('/');
   await page.getByRole('button', { name: '＋ 新会话', exact: true }).click();
   await expect(page.locator('.msg')).toHaveCount(0);
