@@ -1,0 +1,22 @@
+{
+  "id": "RT-MSGCORR-01",
+  "feature": "conversation-memory",
+  "kind": "integration",
+  "group": "UXFIX-S（#347）：历史消息删除与更正",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-MSGCORR-01",
+    "conversation-memory",
+    "会话里两条本人消息，其中一条加了更正",
+    "`GET /api/conversations/{id}/messages`",
+    "被更正的带 `correction`、没更正的为空；重复更正取最新；删除消息后随之消失；原文不变（#347）"
+  ],
+  "raw": "| RT-MSGCORR-01 | conversation-memory | 会话里两条本人消息，其中一条加了更正 | `GET /api/conversations/{id}/messages` | 被更正的带 `correction`、没更正的为空；重复更正取最新；删除消息后随之消失；原文不变（#347） |"
+}

@@ -167,6 +167,7 @@ impl AgentAdmin {
         Ok(MessageView {
             message,
             card: Some(card.clone()),
+            correction: None,
         })
     }
 

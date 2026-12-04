@@ -1,0 +1,22 @@
+{
+  "id": "E2E-MSGCORR-RELOAD",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "UXFIX-S（#347）：历史消息删除与更正",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-MSGCORR-RELOAD",
+    "ai-desktop",
+    "本人发了一条消息并加了更正",
+    "刷新页面",
+    "气泡下仍显示更正注记，原文不改写（#347）"
+  ],
+  "raw": "| E2E-MSGCORR-RELOAD | ai-desktop | 本人发了一条消息并加了更正 | 刷新页面 | 气泡下仍显示更正注记，原文不改写（#347） |"
+}

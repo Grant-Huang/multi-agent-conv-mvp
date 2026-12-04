@@ -557,6 +557,9 @@ pub struct MessageView {
     #[ts(flatten)]
     pub message: Message,
     pub card: Option<ChatCard>,
+    /// 本人对这条消息加的「更正」注记（#347）；没有则为空。原文不改写，注记单独存放
+    #[serde(default)]
+    pub correction: Option<String>,
 }
 
 /// 回答级「本次参考了」单条来源（#534 / CH-G1/G5：只记元信息，不记正文）。

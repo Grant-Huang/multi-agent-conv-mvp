@@ -561,6 +561,7 @@ export default function App() {
     }
     const optimistic: MessageView = {
       card: null,
+      correction: null,
       id: `local-${Date.now()}`,
       conversation_id: cid,
       role: "user",

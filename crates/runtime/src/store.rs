@@ -1298,8 +1298,10 @@ impl Store {
         let conn = self.read();
         let limit = last.map(|n| n as i64).unwrap_or(-1);
         let mut st = conn.prepare(
-            "SELECT id, conversation_id, role, content, task_id, created_at, card_json FROM messages
-             WHERE conversation_id = ?1 ORDER BY created_at DESC, rowid DESC LIMIT ?2",
+            "SELECT m.id, m.conversation_id, m.role, m.content, m.task_id, m.created_at, m.card_json,
+                    c.note
+             FROM messages m LEFT JOIN message_corrections c ON c.message_id = m.id
+             WHERE m.conversation_id = ?1 ORDER BY m.created_at DESC, m.rowid DESC LIMIT ?2",
         )?;
         let rows = st.query_map(params![conversation_id, limit], |r| {
             let card: Option<String> = r.get(6)?;
@@ -1313,6 +1315,7 @@ impl Store {
                     created_at: r.get(5)?,
                 },
                 card: card.and_then(|j| serde_json::from_str(&j).ok()),
+                correction: r.get(7)?,
             })
         })?;
         let mut v: Vec<an_core::MessageView> = rows.collect::<rusqlite::Result<_>>()?;

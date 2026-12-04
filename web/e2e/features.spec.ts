@@ -309,6 +309,26 @@ test('E2E-MSGCORR: 更正只加注记，原文不改写，检索带出更正', a
   expect(hit.correction).toBe('我其实想问的是另一件事');
 });
 
+// #347：更正注记刷新后仍在气泡下显示（消息列表接口带出 correction）。
+test('E2E-MSGCORR-RELOAD: 更正后刷新页面，气泡下仍显示更正注记', async ({ page }) => {
+  const marker = '更正刷新' + Date.now();
+  await send(page, '你好' + marker);
+  const bubble = page.locator('main .msg.user', { hasText: marker });
+  await expect(bubble).toHaveCount(1);
+  await bubble.hover();
+  await bubble.getByTestId('msg-correct').click();
+  await bubble.getByTestId('msg-correct-input').fill('刷新后也要看得到');
+  await bubble.getByTestId('msg-correct-save').click();
+  await expect(bubble.getByTestId('msg-correction')).toContainText('刷新后也要看得到');
+
+  // 刷新：本地状态没了，必须由服务端带出
+  await page.reload();
+  const again = page.locator('main .msg.user', { hasText: marker });
+  await expect(again).toHaveCount(1);
+  await expect(again.getByTestId('msg-correction')).toContainText('刷新后也要看得到');
+  await expect(again).toContainText(marker); // 原文不改写
+});
+
 // #577（决定 2026-12-04-agentone-single-user）：产品名改为 AgentOne，只改用户看得见的名字
 // （页面标题、界面文字、README）；代码标识、目录、环境变量、配置字段不改（D-15），不在本用例范围。
 test('E2E-BRAND: 产品名为 AgentOne（标题、界面、README）', async ({ page }) => {
