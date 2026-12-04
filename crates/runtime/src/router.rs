@@ -51,6 +51,7 @@ struct RouteAnswer {
 impl RouteAnswer {
     fn into_decision(self) -> RouteDecision {
         RouteDecision {
+            preferred_agent: None,
             task_class: class_from_answers(self.needs_data_tools, self.needs_document),
             execution_role: self.execution_role,
             required_tools: self.required_tools,
@@ -147,6 +148,7 @@ pub fn apply_risk_rules(task_goal: &str, decision: &mut RouteDecision) -> bool {
 }
 
 /// 路由成功的结果
+#[derive(Clone)]
 pub struct RouteOutcome {
     pub decision: RouteDecision,
     pub policy: PolicyVerdict,
@@ -158,6 +160,7 @@ pub struct RouteOutcome {
 }
 
 /// 路由失败：模型输出不合格，或 Policy 拒绝
+#[derive(Clone)]
 pub struct RouteFailure {
     pub message: String,
     /// 装箱：RouteDecision 较大，避免 Result<_, RouteFailure> 的错误分支过大（clippy::result_large_err）
@@ -200,6 +203,53 @@ impl Router {
     }
 
     /// FT.5b：general 任务的类别改由工具清单算出（只改结果，不改发给模型的请求）
+    /// 注册表卡片（#590 M1：@ 指名解析用；返回当前全部卡片，含未启用的——
+    /// 指名未启用卡片会在租约处得到明确报错，CH-P3）。
+    pub fn cards(&self) -> Vec<an_core::AgentCard> {
+        self.registry.cards()
+    }
+
+    /// #590 M1：@ 指名回合的路由——不做模型封闭选择，以指名卡片直接构造决策，
+    /// 但风险规则与 Policy 闸照走（指名只决定谁回答，不改变怎么被允许）。
+    pub fn route_mentioned(
+        &self,
+        goal: &str,
+        card: &an_core::AgentCard,
+    ) -> Result<RouteOutcome, RouteFailure> {
+        let mut decision = an_core::RouteDecision {
+            task_class: an_core::TaskClass::L1,
+            execution_role: card.role,
+            required_tools: vec![],
+            risk_level: an_core::Risk::Low,
+            reason: format!("mentioned:{}", card.id),
+            template_id: String::new(),
+            deliverable: String::new(),
+            slots_ok: String::new(),
+            preferred_agent: Some(card.id.clone()),
+        };
+        if self.risk_rules && apply_risk_rules(goal, &mut decision) {
+            tracing::info!(event = "route.risk_raised", risk = ?decision.risk_level, "规则提升了风险等级（指名回合）");
+        }
+        match self.policy.evaluate(&mut decision, &self.registry) {
+            Ok(policy) => Ok(RouteOutcome {
+                decision,
+                policy,
+                raw_outputs: vec![],
+                attempts: 0,
+                latency_ms: 0,
+                escalated: None,
+            }),
+            Err(message) => Err(RouteFailure {
+                message,
+                decision: Some(Box::new(decision)),
+                raw_outputs: vec![],
+                attempts: 0,
+                latency_ms: 0,
+                escalated: None,
+            }),
+        }
+    }
+
     pub fn with_class_from_tools(mut self, on: bool) -> Self {
         self.class_from_tools = on;
         self

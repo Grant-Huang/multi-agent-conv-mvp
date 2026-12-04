@@ -425,18 +425,30 @@ struct SendMessage {
     text: String,
 }
 
+/// #590 M1：send_message 的错误载体——Box 装箱大体积 Response（clippy result_large_err）。
+struct RespErr(Box<axum::response::Response>);
+
+impl IntoResponse for RespErr {
+    fn into_response(self) -> axum::response::Response {
+        *self.0
+    }
+}
+
 async fn send_message(
     State(rt): State<AppState>,
     Extension(principal): Extension<identity::Principal>,
     Path(id): Path<String>,
     Json(body): Json<SendMessage>,
-) -> ApiResult<an_runtime::conversation::TurnOutcome> {
+) -> Result<Json<an_runtime::conversation::TurnOutcome>, RespErr> {
     if body.text.trim().is_empty() {
-        return Err(AppError(StatusCode::BAD_REQUEST, "消息不能为空".into()));
+        return Err(RespErr(Box::new(
+            AppError(StatusCode::BAD_REQUEST, "消息不能为空".into()).into_response(),
+        )));
     }
     rt.store
-        .get_conversation(&id)?
-        .ok_or_else(|| not_found("会话"))?;
+        .get_conversation(&id)
+        .map_err(|e| RespErr(Box::new(AppError::from(e).into_response())))?
+        .ok_or_else(|| RespErr(Box::new(not_found("会话").into_response())))?;
     // 回合放进独立任务执行：刷新页面会断开这次 HTTP 请求，如果回合直接跑在请求的 future 里，
     // 请求被丢弃时回合也会中途终止（LLM 调用被断开，助手消息不落库）。
     // 独立任务不受请求生命周期影响，回合会照常完成；请求还连着时仍同步返回结果。
@@ -449,12 +461,40 @@ async fn send_message(
             .handle_message_as(&user, &id, &text)
             .await
     });
-    let outcome = turn.await.map_err(|e| {
-        AppError(
-            StatusCode::INTERNAL_SERVER_ERROR,
-            format!("回合执行异常：{e}"),
-        )
-    })??;
+    let outcome = match turn.await {
+        Ok(Ok(o)) => o,
+        Ok(Err(e)) => {
+            // #590 M1：@ 指名失败 → 400 + 明确错误 + 可指名候选（CH-P3 不静默回退）
+            if let Some(me) = e.downcast_ref::<an_runtime::mention::MentionError>() {
+                return Err(RespErr(Box::new(
+                    (
+                        StatusCode::BAD_REQUEST,
+                        Json(json!({
+                            "error": me.message(),
+                            "candidates": me.candidates(),
+                        })),
+                    )
+                        .into_response(),
+                )));
+            }
+            return Err(RespErr(Box::new(
+                AppError(
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    format!("回合执行失败：{e:#}"),
+                )
+                .into_response(),
+            )));
+        }
+        Err(join) => {
+            return Err(RespErr(Box::new(
+                AppError(
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    format!("回合执行异常：{join}"),
+                )
+                .into_response(),
+            )));
+        }
+    };
     Ok(Json(outcome))
 }
 

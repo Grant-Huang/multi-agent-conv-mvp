@@ -1,0 +1,10 @@
+{
+  "id": "RT-MENTION-03",
+  "feature": "conversation",
+  "kind": "integration",
+  "group": "会话内 @ 指名专业 Agent（RT-MENTION，#590 M1；方案 agent-mention-routing.md）",
+  "map": "runtime",
+  "given": "@general + 高风险目标（删除文件；[conversation] risk_rules=true 时确定性规则提升风险）",
+  "when": "`POST /api/conversations/{id}/messages`",
+  "then": "指名回合的风险/审批闸照走：任务进入 NEEDS_HUMAN 等审批、不自动执行、审批前无执行者署名（指名只决定谁回答，不改变怎么被允许）"
+}

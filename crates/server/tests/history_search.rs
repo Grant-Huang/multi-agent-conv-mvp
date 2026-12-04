@@ -141,6 +141,7 @@ async fn rt_l2h_01_past_answers_marked_and_sourced() {
         role: an_core::Role::General,
         status: an_core::TaskStatus::Completed,
         route: an_core::RouteDecision {
+            preferred_agent: None,
             task_class: an_core::TaskClass::L1,
             execution_role: an_core::Role::General,
             required_tools: vec![],

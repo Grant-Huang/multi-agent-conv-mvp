@@ -30,4 +30,9 @@ deliverable?: string,
 /**
  * `yes` 才允许拆分；其他（含空）整单
  */
-slots_ok?: string, };
+slots_ok?: string, 
+/**
+ * #590 M1：@ 指名专业 Agent 的首选执行者（agent_id）；非指名回合为 None。
+ * 编排器租约优先匹配该卡片；不在组内/不在线时明确报错（CH-P3，不静默换人）。
+ */
+preferred_agent?: string, };

@@ -241,6 +241,11 @@ pub struct RouteDecision {
     #[serde(default)]
     #[ts(as = "Option<String>", optional)]
     pub slots_ok: String,
+    /// #590 M1：@ 指名专业 Agent 的首选执行者（agent_id）；非指名回合为 None。
+    /// 编排器租约优先匹配该卡片；不在组内/不在线时明确报错（CH-P3，不静默换人）。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(as = "Option<String>", optional)]
+    pub preferred_agent: Option<String>,
 }
 
 /// Policy 对路由决策的裁决结果（确定性规则，不调用模型）

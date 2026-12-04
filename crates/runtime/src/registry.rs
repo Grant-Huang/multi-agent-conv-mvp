@@ -62,6 +62,19 @@ pub struct Lease {
     pub epoch: Option<u64>,
 }
 
+impl std::fmt::Debug for Lease {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        // 租约内部含不可 Debug 的注册表/执行者句柄；只暴露调度相关字段
+        f.debug_struct("Lease")
+            .field("agent_id", &self.agent.card().id)
+            .field("member_index", &self.member_index)
+            .field("group_size", &self.group_size)
+            .field("waited_ms", &self.waited.as_millis())
+            .field("epoch", &self.epoch)
+            .finish()
+    }
+}
+
 /// 角色给非专业用户看的叫法
 pub fn role_label(role: Role) -> &'static str {
     match role {
@@ -407,6 +420,7 @@ impl AgentRegistry {
         self: &Arc<Self>,
         role: Role,
         risk: Risk,
+        preferred: Option<&str>,
         on_wait: impl Fn(String),
     ) -> Result<Lease, AgentError> {
         let started = Instant::now();
@@ -417,7 +431,7 @@ impl AgentRegistry {
             notified.as_mut().enable();
             {
                 let mut inner = self.lock();
-                let ids: Vec<String> = Self::group_for(&inner, role, Some(risk))?
+                let mut ids: Vec<String> = Self::group_for(&inner, role, Some(risk))?
                     .iter()
                     .filter(|e| e.agent.card().enabled && Self::admitted(&inner, e, risk))
                     .map(|e| e.agent.card().id.clone())
@@ -429,6 +443,21 @@ impl AgentRegistry {
                         codes::ROUTE_NO_AGENT,
                         format!("没有可用的 {} agent：{}", role.as_str(), reasons.join("；")),
                     ));
+                }
+                // #590 M1：@ 指名回合只考虑指名的卡片——不在可用组内 / 不可用 →
+                // 明确报错，绝不静默改派（宪章 CH-P3）
+                if let Some(p) = preferred {
+                    if !ids.iter().any(|id| id == p) {
+                        drop(inner);
+                        return Err(AgentError::new(
+                            codes::ROUTE_NO_AGENT,
+                            format!(
+                                "指名的 agent「{p}」当前不在可用的 {} 执行组中",
+                                role.as_str()
+                            ),
+                        ));
+                    }
+                    ids.retain(|id| id == p);
                 }
                 let total = ids.len();
                 // 按组内顺序找第一个有空闲名额的
@@ -479,7 +508,7 @@ impl AgentRegistry {
         role: Role,
         on_wait: impl Fn(String),
     ) -> Result<Lease, AgentError> {
-        self.acquire_for(role, Risk::High, on_wait).await
+        self.acquire_for(role, Risk::High, None, on_wait).await
     }
 }
 
@@ -615,5 +644,74 @@ mod tests {
             r.acquire(Role::General, |_| {}).await.err().unwrap().code,
             codes::ROUTE_NO_AGENT
         );
+    }
+
+    mod mention_preferred_tests {
+        use super::*;
+
+        #[tokio::test]
+        async fn preferred_member_is_selected_over_group_order() {
+            let r = AgentRegistry::new(assign("general", &["hermes@a", "hermes@b"]));
+            r.register(fake("hermes@a", "hermes", Role::General, true, 1));
+            r.register(fake("hermes@b", "hermes", Role::General, true, 1));
+            // 默认顺序会选 a；指名 b 必须命中 b（RT-MENTION-01 的租约语义）
+            let l = r
+                .acquire_for(Role::General, Risk::Low, Some("hermes@b"), |_| {})
+                .await
+                .unwrap();
+            assert_eq!(l.agent.card().id, "hermes@b");
+        }
+
+        #[tokio::test]
+        async fn preferred_offline_member_is_explicit_error() {
+            let r = AgentRegistry::new(assign("general", &["hermes@a", "hermes@b"]));
+            r.register(fake("hermes@a", "hermes", Role::General, true, 1));
+            r.register(fake("hermes@b", "hermes", Role::General, false, 1)); // 离线
+                                                                             // 指名离线卡片：明确报错，绝不静默改派 hermes@a（CH-P3）
+            let e = r
+                .acquire_for(Role::General, Risk::Low, Some("hermes@b"), |_| {})
+                .await
+                .unwrap_err();
+            assert_eq!(e.code, codes::ROUTE_NO_AGENT);
+            assert!(e.message.contains("hermes@b"), "{e}");
+            // a 始终未被占用
+            assert_eq!(
+                r.acquire_for(Role::General, Risk::Low, None, |_| {})
+                    .await
+                    .unwrap()
+                    .agent
+                    .card()
+                    .id,
+                "hermes@a"
+            );
+        }
+
+        #[tokio::test]
+        async fn preferred_member_busy_queues_for_it_without_fallback() {
+            let r = AgentRegistry::new(assign("general", &["hermes@a", "hermes@b"]));
+            r.register(fake("hermes@a", "hermes", Role::General, true, 1));
+            r.register(fake("hermes@b", "hermes", Role::General, true, 1));
+            let l_b = r
+                .acquire_for(Role::General, Risk::Low, Some("hermes@b"), |_| {})
+                .await
+                .unwrap();
+            // a 空闲，但指名了 b：即使 a 有空也不改派（排队等 b）
+            let waiter = tokio::spawn(async move {
+                r.acquire_for(Role::General, Risk::Low, Some("hermes@b"), |_| {})
+                    .await
+                    .unwrap()
+                    .agent
+                    .card()
+                    .id
+                    .clone()
+            });
+            tokio::time::sleep(Duration::from_millis(50)).await;
+            assert!(
+                !waiter.is_finished(),
+                "指名忙碌卡片时应排队等待，不得回退 a"
+            );
+            drop(l_b);
+            assert_eq!(waiter.await.unwrap(), "hermes@b");
+        }
     }
 }

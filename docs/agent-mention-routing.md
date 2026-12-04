@@ -69,3 +69,4 @@
 | 日期 | 变化 | 关联 |
 |---|---|---|
 | 2026-12-04 | 方案稿新建（#590，待用户批准） | #590、D-08/D-08a、#577 |
+| 2026-12-04 | 方案随 PR #625 合并获批；M1 落地：`runtime/src/mention.rs`（解析+类型化错误）→ `RouteDecision.preferred_agent`（an-core 纯增量，bindings 重生成）→ `registry.rs acquire_for` 首选参数（指名忙碌只等它不回退、不在组内明确报错 CH-P3）→ `orchestrator.rs` 调用点传提示 → `conversation.rs` 入口解析（失败回合不落消息）→ `router.rs route_mentioned`（跳过模型封闭选择，风险规则与 Policy 闸照走）→ `lib.rs` 400+candidates；RT-MENTION-01~03（integration，conversation 块）+ mention 单测 3 + 租约首选单测 3；事件 `conversation.mention` / `mention_failed` 入 DESIGN 10.3 | #590、#625 |

@@ -1508,6 +1508,7 @@ fn snapshot_fixture_task(
         role,
         status,
         route: RouteDecision {
+            preferred_agent: None,
             task_class: TaskClass::L1,
             execution_role: role,
             required_tools: vec![],
