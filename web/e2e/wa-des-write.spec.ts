@@ -292,7 +292,7 @@ test('E2E-WALOOP: 双角色远程闭环同一 execution_id', async ({ browser, r
   const card = operator.getByTestId('ops-case-card').first();
   await expect(card).toBeVisible();
   await card.getByRole('button', { name: '查看方案', exact: true }).click();
-  await card.getByRole('button', { name: '批准', exact: true }).click();
+  await card.getByRole('button', { name: /^批准（方案修订/ }).click();
   await card.getByRole('button', { name: '查看执行', exact: true }).click();
   const execId = await card.getByTestId('execution-id').innerText();
   expect(execId).toBeTruthy();

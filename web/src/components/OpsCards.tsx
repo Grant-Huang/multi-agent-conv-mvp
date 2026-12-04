@@ -50,6 +50,11 @@ function fieldFromSummary(summary: string | undefined, key: string): string | nu
 export function OpsCaseCard({ card, onChanged }: { card: OpsCase; onChanged?: () => void }) {
   // UXFIX-Q（INTENT-029）：阶段用中文；批准后与摘要一致显示“已批准，待执行”
   const stage = opsStageText(card.stage, card.approver);
+  // INTENT-027（#340）验收：受阻原因与批准过期提示必须在卡面可见。引擎在卡片摘要里
+  // 推导这两类提示（ops_desk build_card：「已批准，待执行（执行受阻：…）」/「批准已过期，
+  // 需重新批准」）；#406 摘要改版后整段不再展示，按标记提取回显，不整段重显原文。
+  const blockedNote = card.summary?.match(/（执行受阻：[^）]*）/)?.[0] ?? "";
+  const expiredNote = card.summary?.includes("批准已过期") ? "批准已过期，需重新批准" : "";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [localApprover, setLocalApprover] = useState<string | null>(null);
@@ -189,8 +194,10 @@ export function OpsCaseCard({ card, onChanged }: { card: OpsCase; onChanged?: ()
       <p>
         <span data-testid="ops-stage">案例 {card.case_id} · {stage}</span>
       </p>
-      {/* UXFIX-Q（INTENT-028）：约束用中文，原文折叠；摘要只保留阶段前缀（原文随引擎读取刷新） */}
-      <p className="hint" data-testid="ops-summary">{stage}；约束见下方</p>
+      {/* UXFIX-Q（INTENT-028）：约束用中文，原文折叠；摘要只保留阶段前缀（原文随引擎读取刷新）。
+          testid 用 ops-stage-note：#406 曾沿用 ops-summary 与汇总卡消息（ChatView 的 ops_summary
+          类型消息）撞名，E2E-OPSNOISE 的 getByTestId('ops-summary') strict mode 命中 11 个元素。 */}
+      <p className="hint" data-testid="ops-stage-note">{stage}{blockedNote}{expiredNote}；约束见下方</p>
       {panel === "plan" && (
         <div className="hint" data-testid="ops-constraints">
           <ul>
