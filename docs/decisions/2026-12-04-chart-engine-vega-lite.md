@@ -4,7 +4,7 @@
 |---|---|
 | 日期 | 2026-12-04 |
 | 来源 | 用户采纳（2026-12-04 在 #603 回复“按推荐来”，所指为第 1 线 G0 结果里“需要用户决定”的三项及各契约第 5 节的建议）；契约会签待第 4 线（[#604](https://github.com/Grant-Huang/multi-agent-conv-mvp/issues/604)） |
-| 状态 | 有效（选型与建议项）；两份契约“用户已批准，待第 4 线会签后生效” |
+| 状态 | **已取代**（被 [2026-12-04-generative-ui-g0-choices](2026-12-04-generative-ui-g0-choices.md) 取代：同一组选型，审查会话那份逐条编号为 D-44·1～D-44·10，内容更全；本文件只保留作为第 1 线当时的记录，不再更新） |
 | 影响范围 | 会话图表卡（G1）、桌面布局（G2）；共享契约 [view-spec](../contracts/view-spec.md)、[layout-spec](../contracts/layout-spec.md) |
 | 相关设计 | [features/generative-ui](../features/generative-ui/README.md)；[G0 引擎 POC 结果](../features/generative-ui/G0-engine-poc.md)；上游决定 [2026-12-04-generative-ui](2026-12-04-generative-ui.md)（D-18 要求只选一个引擎） |
 

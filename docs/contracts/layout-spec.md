@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 |---|---|
 | 层级 | D1（见 [DEV_STANDARD.md](../../DEV_STANDARD.md) 第 2、3 节） |
-| 状态 | **用户已按推荐批准（2026-12-04，见[决定 2026-12-04-chart-engine-vega-lite](../decisions/2026-12-04-chart-engine-vega-lite.md)），待第 4 线会签后生效**；会签前不约束第 4 线的改动。本文件是 [#603](https://github.com/Grant-Huang/multi-agent-conv-mvp/issues/603) G0 的交付物之一；定制桌面本身（G2）另开派工单 |
+| 状态 | **用户已按推荐批准（2026-12-04，见[决定 2026-12-04-generative-ui-g0-choices](../decisions/2026-12-04-generative-ui-g0-choices.md)），待第 4 线会签后生效**；会签前不约束第 4 线的改动。本文件是 [#603](https://github.com/Grant-Huang/multi-agent-conv-mvp/issues/603) G0 的交付物之一；定制桌面本身（G2）另开派工单 |
 | 服务宪章 | CH-U1（对话随时可达）、CH-U3（主动推送克制）、CH-U6、CH-U7（布局稳定、对话框不跑） |
 | 负责线 | 第 1 线 |
 | 来源 | [特性设计 generative-ui](../features/generative-ui/README.md) 第 3.3 节；[决定 2026-12-04-generative-ui](../decisions/2026-12-04-generative-ui.md)（D-20～D-22） |
