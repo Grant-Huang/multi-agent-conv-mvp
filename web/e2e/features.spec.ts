@@ -101,7 +101,7 @@ test('E2E-MOBILE-TITLE: 窄屏首页顶栏写「我的桌面」，会话页写�
   // beforeEach 已进入一个空会话
   await expect(page.locator('.mobile-title')).toHaveText('新会话');
   await page.getByRole('button', { name: '会话', exact: true }).click();
-  await page.getByRole('button', { name: /AgentOne/ }).click();
+  await page.getByRole('button', { name: /AgentDeck/ }).click();
   await expect(page.getByTestId('desktop-home')).toBeVisible();
   await expect(page.locator('.mobile-title')).toHaveText('我的桌面');
 });
@@ -329,20 +329,22 @@ test('E2E-MSGCORR-RELOAD: 更正后刷新页面，气泡下仍显示更正注记
   await expect(again).toContainText(marker); // 原文不改写
 });
 
-// #577（决定 2026-12-04-agentone-single-user）：产品名改为 AgentOne，只改用户看得见的名字
-// （页面标题、界面文字、README）；代码标识、目录、环境变量、配置字段不改（D-15），不在本用例范围。
-test('E2E-BRAND: 产品名为 AgentOne（标题、界面、README）', async ({ page }) => {
+// E2E-BRAND（AgentOne）已由下面的 E2E-BRAND-DECK 取代：用户决定 D-63 把产品名改为 AgentDeck，旧断言的前提不再成立；
+// 登记见 docs/testing/cases/E2E-BRAND.yaml（保留文件作历史，标为已取代）。
+// #697（决定 2026-12-04-agentdeck-name-and-desk-modes，D-63）：用户看得见的产品名改为 AgentDeck，取代 E2E-BRAND（AgentOne）。
+// 只检查用户看得见的名字：页面标题、品牌按钮、页面可见文字、README 首行；代码标识（agentnexus 二进制、数据库、日志文件名等）不在范围（D-63·2）。
+test('E2E-BRAND-DECK: 产品名为 AgentDeck（标题、界面、README）', async ({ page }) => {
   await page.goto('/');
-  await expect(page).toHaveTitle(/AgentOne/);
-  await expect(page).not.toHaveTitle(/AgentNexus/);
-  await expect(page.getByRole('button', { name: /AgentOne/ })).toBeVisible();
-  // 首页与会话页的可见文字都不再出现旧名
-  expect(await page.locator('body').innerText()).not.toContain('AgentNexus');
+  await expect(page).toHaveTitle(/AgentDeck/);
+  await expect(page).not.toHaveTitle(/AgentOne|AgentNexus/);
+  await expect(page.getByRole('button', { name: /AgentDeck/ })).toBeVisible();
+  // 首页与会话页的可见文字都不出现旧名
+  for (const old of ['AgentOne', 'AgentNexus']) expect(await page.locator('body').innerText()).not.toContain(old);
   await page.getByRole('button', { name: '＋ 新会话', exact: true }).click();
-  expect(await page.locator('body').innerText()).not.toContain('AgentNexus');
+  for (const old of ['AgentOne', 'AgentNexus']) expect(await page.locator('body').innerText()).not.toContain(old);
   const readme = await readFile(new URL('../../README.md', import.meta.url), 'utf8');
-  expect(readme.split('\n')[0]).toContain('AgentOne');
-  expect(readme).not.toContain('AgentNexus');
+  expect(readme.split('\n')[0]).toContain('AgentDeck');
+  expect(readme).not.toContain('AgentOne'); // README 里可以写“AgentNexus 系列”，但不再出现上一个名字
 });
 
 // #596 U-12：模型地址、结构化模式、agent 明细从左栏移到「设置 → 连接与能力」。

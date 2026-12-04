@@ -1,0 +1,22 @@
+{
+  "id": "E2E-BRAND-DECK",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "改名 AgentDeck（#697，决定 2026-12-04-agentdeck-name-and-desk-modes）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-BRAND-DECK",
+    "ai-desktop",
+    "打开应用首页与会话页；读取仓库根 README.md",
+    "查看页面标题、品牌按钮、页面可见文字与 README 首行",
+    "产品名为 AgentDeck：标题与品牌按钮含 AgentDeck，页面可见文字不含 AgentOne、AgentNexus，README 首行含 AgentDeck 且全文不含 AgentOne（可写“AgentNexus 系列”）；代码标识不在断言范围（D-63·2）；取代 E2E-BRAND"
+  ],
+  "raw": "| E2E-BRAND-DECK | ai-desktop | 打开应用首页与会话页；读取仓库根 README.md | 查看页面标题、品牌按钮、页面可见文字与 README 首行 | 产品名为 AgentDeck：标题与品牌按钮含 AgentDeck，页面可见文字不含 AgentOne、AgentNexus，README 首行含 AgentDeck 且全文不含 AgentOne（可写“AgentNexus 系列”）；代码标识不在断言范围（D-63·2）；取代 E2E-BRAND |"
+}
