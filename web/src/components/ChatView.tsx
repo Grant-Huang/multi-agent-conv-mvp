@@ -6,7 +6,7 @@ import type { Message } from "../bindings/Message";
 import type { ChatCard } from "../bindings/ChatCard";
 
 /** 对话区的消息：原有消息，可选带一张卡片（AG.4；旧数据和旧调用方没有 card） */
-export type ChatMessageItem = Message & { card?: ChatCard | null };
+export type ChatMessageItem = Message & { card?: ChatCard | null; correction?: string | null };
 import type { TaskRecord } from "../bindings/TaskRecord";
 import { shouldShowArtifactList } from "../artifacts";
 import { taskStatusLine } from "../labels";
@@ -73,7 +73,7 @@ const MessageRow = memo(function MessageRow(props: {
         )}
         {/* UXFIX-S（#347）：仅本人、非任务、非卡片的消息提供更正 / 删除；删除后整体刷新 */}
         {m.role === "user" && !m.task_id && !m.card && (
-          <MessageTools messageId={m.id} onDeleted={() => onCardChanged?.()} />
+          <MessageTools messageId={m.id} initialCorrection={m.correction} onDeleted={() => onCardChanged?.()} />
         )}
         {showTicker && tickerTask && (
           <TaskTicker lines={lines} running={isRunning(tickerTask)} failed={tickerTask.status === "FAILED"} />

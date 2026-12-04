@@ -815,3 +815,76 @@ async fn rt_l2h_09_hard_delete_writes_audit_event() {
         rows[0]
     );
 }
+
+/// RT-MSGCORR-01（#347）：消息列表接口带出更正注记，刷新后气泡下仍能显示。
+/// 没加更正的消息 `correction` 为空；重复更正以最新为准；删除消息后随之消失；原文不改写。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn rt_msgcorr_01_conversation_messages_carry_correction() {
+    let (rt, api, _gate) = boot().await;
+    let conv = rt.store.create_conversation("t").unwrap();
+    let mid_1 = rt
+        .store
+        .add_message(&conv.id, "user", "第一条原文 LIST-CORR", None)
+        .unwrap()
+        .id;
+    let mid_2 = rt
+        .store
+        .add_message(&conv.id, "user", "第二条原文，不更正", None)
+        .unwrap()
+        .id;
+    let list = || async {
+        let (s, v) = api
+            .get(&format!("/api/conversations/{}/messages", conv.id))
+            .await;
+        assert_eq!(s, 200, "{v}");
+        v
+    };
+    let find = |v: &Value, id: &str| -> Option<Value> {
+        v.as_array()?.iter().find(|m| m["id"] == json!(id)).cloned()
+    };
+
+    // 加更正前：两条都没有 correction
+    let v = list().await;
+    assert!(find(&v, &mid_1).unwrap()["correction"].is_null(), "{v}");
+
+    // 加更正后：只有被更正的那条带注记，原文不变
+    let (s, r) = api
+        .post(
+            &format!("/api/desktop/v1/messages/{mid_1}/correction"),
+            json!({ "note": "第一次更正" }),
+        )
+        .await;
+    assert_eq!(s, 200, "{r}");
+    let v = list().await;
+    let m1 = find(&v, &mid_1).unwrap();
+    assert_eq!(m1["correction"], json!("第一次更正"), "{v}");
+    assert_eq!(
+        m1["content"],
+        json!("第一条原文 LIST-CORR"),
+        "原文不得改写：{v}"
+    );
+    assert!(find(&v, &mid_2).unwrap()["correction"].is_null(), "{v}");
+
+    // 重复更正以最新为准
+    let (s, r) = api
+        .post(
+            &format!("/api/desktop/v1/messages/{mid_1}/correction"),
+            json!({ "note": "第二次更正" }),
+        )
+        .await;
+    assert_eq!(s, 200, "{r}");
+    let v = list().await;
+    assert_eq!(
+        find(&v, &mid_1).unwrap()["correction"],
+        json!("第二次更正"),
+        "{v}"
+    );
+
+    // 删除消息后，消息与注记都不再出现
+    let (s, r) = api
+        .delete(&format!("/api/desktop/v1/messages/{mid_1}"))
+        .await;
+    assert_eq!(s, 200, "{r}");
+    let v = list().await;
+    assert!(find(&v, &mid_1).is_none(), "{v}");
+}

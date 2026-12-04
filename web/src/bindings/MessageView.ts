@@ -4,7 +4,11 @@ import type { ChatCard } from "./ChatCard";
 /**
  * 消息 + 卡片（消息列表接口返回它；`Message` 本身不变）
  */
-export type MessageView = { card: ChatCard | null, id: string, conversation_id: string, 
+export type MessageView = { card: ChatCard | null, 
+/**
+ * 本人对这条消息加的「更正」注记（#347）；没有则为空。原文不改写，注记单独存放
+ */
+correction: string | null, id: string, conversation_id: string, 
 /**
  * "user" 或 "assistant"
  */

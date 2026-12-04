@@ -7,11 +7,12 @@ import { api } from "../api";
 import { ConfirmButton } from "./ConfirmButton";
 import { IconEdit, IconTrash } from "./icons";
 
-export function MessageTools(props: { messageId: string; onDeleted: () => void }) {
-  const { messageId, onDeleted } = props;
+export function MessageTools(props: { messageId: string; initialCorrection?: string | null; onDeleted: () => void }) {
+  const { messageId, initialCorrection, onDeleted } = props;
   const [editing, setEditing] = useState(false);
   const [note, setNote] = useState("");
-  const [saved, setSaved] = useState<string | null>(null);
+  // 初始值来自服务端（消息列表带出的更正）；刷新后不丢，保存新注记后以最新为准
+  const [saved, setSaved] = useState<string | null>(initialCorrection ?? null);
   const [error, setError] = useState<string | null>(null);
 
   const save = async () => {

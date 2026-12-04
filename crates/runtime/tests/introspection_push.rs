@@ -149,6 +149,7 @@ fn rt_int_28_context_marks_introspection_as_data_not_command() {
             gate_reason: "推送".into(),
             verification: "supported".into(),
         }),
+        correction: None,
     };
     let text = format_context_for_introspection(&[view]);
     assert!(

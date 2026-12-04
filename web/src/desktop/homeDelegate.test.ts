@@ -99,6 +99,7 @@ describe("waitForTaskDelivery", () => {
           task_id: "task-9",
           created_at: "",
           card: null,
+          correction: null,
         },
       ]);
     const d = await waitForTaskDelivery("c", "task-9", 5_000);
