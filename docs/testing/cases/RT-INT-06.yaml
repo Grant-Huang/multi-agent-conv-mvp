@@ -1,0 +1,26 @@
+{
+  "id": "RT-INT-06",
+  "feature": "introspection",
+  "kind": "integration",
+  "group": "业务内省 INT（S2：采纳模式统计与校验）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-INT-06",
+    "introspection",
+    "任意内省分析路径",
+    "监视引擎状态",
+    "对 MOM 无写调用（序号、时间、阶段、动作数不变）"
+  ],
+  "raw": "| RT-INT-06 | introspection | 任意内省分析路径 | 监视引擎状态 | 对 MOM 无写调用（序号、时间、阶段、动作数不变） |",
+  "line": 863,
+  "map_ord": {
+    "introspection": 1
+  }
+}

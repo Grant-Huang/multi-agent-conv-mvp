@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGCAT-06",
+  "feature": "agent-catalog",
+  "kind": "integration",
+  "group": "Agent 目录与握手检测（AG.1，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGCAT-06",
+    "agent-catalog",
+    "脚本记录 pid 后长时间不响应",
+    "约 10 秒后 kind = timeout；该进程已结束"
+  ],
+  "raw": "| RT-AGCAT-06 | agent-catalog | 脚本记录 pid 后长时间不响应 | 约 10 秒后 kind = timeout；该进程已结束 |",
+  "line": 276,
+  "map_ord": {
+    "agent-catalog": 5
+  }
+}

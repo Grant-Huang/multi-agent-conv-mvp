@@ -1,0 +1,26 @@
+{
+  "id": "RT-DES-34",
+  "feature": "mom-des",
+  "kind": "simulation",
+  "group": "审查修复 2026-11-19：R-20261119-M2、M13、M14",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DES-34",
+    "mom-des",
+    "P0 案例已执行，AI 审核先后得到结论 A（版本 a）和 B（版本 b）（M14）",
+    "按版本 a 提交\"同意\"；再按版本 b 提交\"同意\"",
+    "按 a 提交被拒绝，错误含 `E_REVIEW_STALE`，报告的 `human` 仍为空；按 b 提交成功，记录的 `ai_version` 为 b"
+  ],
+  "raw": "| RT-DES-34 | mom-des | P0 案例已执行，AI 审核先后得到结论 A（版本 a）和 B（版本 b）（M14） | 按版本 a 提交\"同意\"；再按版本 b 提交\"同意\" | 按 a 提交被拒绝，错误含 `E_REVIEW_STALE`，报告的 `human` 仍为空；按 b 提交成功，记录的 `ai_version` 为 b |",
+  "line": 560,
+  "map_ord": {
+    "mom-des": 30
+  }
+}

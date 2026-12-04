@@ -1,0 +1,26 @@
+{
+  "id": "E2E-ADVOICE",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-ADVOICE",
+    "ai-desktop",
+    "打开 SMT-03 工作区",
+    "拒绝麦克风后改文字；开启后注入部分转写再确认最终并关联；播报中插话；断线后改文字",
+    "部分转写不关联任务；确认后关联 SMT-03；插话停止播报并保留最终转写；拒麦/断线均可文字继续"
+  ],
+  "raw": "| E2E-ADVOICE | ai-desktop | 打开 SMT-03 工作区 | 拒绝麦克风后改文字；开启后注入部分转写再确认最终并关联；播报中插话；断线后改文字 | 部分转写不关联任务；确认后关联 SMT-03；插话停止播报并保留最终转写；拒麦/断线均可文字继续 |",
+  "line": 690,
+  "map_ord": {
+    "ai-desktop": 19
+  }
+}

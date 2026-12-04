@@ -1,0 +1,23 @@
+{
+  "id": "HTTP-MOM-RELOS-01",
+  "feature": "mom",
+  "kind": "integration",
+  "group": "MOM × RelOS 关系上下文接入（E1-C，实现前定义）",
+  "map": "none",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "HTTP-MOM-RELOS-01",
+    "mom",
+    "an-mom 配置桩 RelOS",
+    "POST /api/mom/scenarios/s1",
+    "请求以 CNC-XX 为中心、含 Line-B 锚点与预算；Agent 视图中诊断节点带桩返回的候选根因与关系 ID"
+  ],
+  "raw": "| HTTP-MOM-RELOS-01 | mom | an-mom 配置桩 RelOS | POST /api/mom/scenarios/s1 | 请求以 CNC-XX 为中心、含 Line-B 锚点与预算；Agent 视图中诊断节点带桩返回的候选根因与关系 ID |",
+  "line": 134
+}

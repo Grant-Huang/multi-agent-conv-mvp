@@ -1,0 +1,26 @@
+{
+  "id": "RT-DES-32",
+  "feature": "mom-des",
+  "kind": "simulation",
+  "group": "审查修复 2026-11-18：R-20261118-H2、M1、L1",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DES-32",
+    "mom-des",
+    "P0 案例已执行方案 C",
+    "先在没有 AI 审核时\"同意\"；再在 AI 审核降级（模型报错）后\"同意\"；然后 AI 审核得结论 A 并\"同意\"；再运行 AI 审核得结论 B",
+    "前两次\"同意\"被拒绝。对 A 的\"同意\"记录 AI 审核版本。得到 B 后，AI 审核版本号增加，报告的 `human` 为空（还没有人对 B 下结论），历史记录中原来的\"同意\"标明针对的版本、`applies_to_current_ai = false`"
+  ],
+  "raw": "| RT-DES-32 | mom-des | P0 案例已执行方案 C | 先在没有 AI 审核时\"同意\"；再在 AI 审核降级（模型报错）后\"同意\"；然后 AI 审核得结论 A 并\"同意\"；再运行 AI 审核得结论 B | 前两次\"同意\"被拒绝。对 A 的\"同意\"记录 AI 审核版本。得到 B 后，AI 审核版本号增加，报告的 `human` 为空（还没有人对 B 下结论），历史记录中原来的\"同意\"标明针对的版本、`applies_to_current_ai = false` |",
+  "line": 542,
+  "map_ord": {
+    "mom-des": 28
+  }
+}

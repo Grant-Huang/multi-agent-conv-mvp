@@ -1,0 +1,26 @@
+{
+  "id": "RT-TPL-11",
+  "feature": "templates",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-TPL-11",
+    "templates",
+    "Router 输出 template_id=quote、deliverable=报价单、slots_ok=yes；模板已注册",
+    "委派消息走编排",
+    "创建 1 个 parent（fanout=root）+ 3 个 branch；事件含 template_split / 进度提及拆分"
+  ],
+  "raw": "| RT-TPL-11 | templates | Router 输出 template_id=quote、deliverable=报价单、slots_ok=yes；模板已注册 | 委派消息走编排 | 创建 1 个 parent（fanout=root）+ 3 个 branch；事件含 template_split / 进度提及拆分 |",
+  "line": 85,
+  "map_ord": {
+    "templates": 10
+  }
+}

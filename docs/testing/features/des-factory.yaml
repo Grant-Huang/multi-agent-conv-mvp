@@ -1,0 +1,20 @@
+{
+  "id": "des-factory",
+  "document": "docs/mom/DES_CLOSED_LOOP.md",
+  "sources": [
+    "crates/des/src/lib.rs",
+    "crates/des/src/service.rs",
+    "crates/des/src/scenario.rs",
+    "crates/des/src/physics.rs",
+    "crates/des/src/rng.rs",
+    "crates/des/src/observe.rs",
+    "crates/des/tests/factory.rs",
+    "crates/des-mcp/src/main.rs",
+    "crates/des-mcp/tests/stdio.rs",
+    "crates/runtime/src/mom/des/remote.rs",
+    "crates/server/src/mom_des_connector.rs",
+    "crates/server/tests/mom_des_connector.rs"
+  ],
+  "coverage": "backend",
+  "note": "阶段⑤a-1：模拟工厂服务（an-des）与 MCP stdio 服务（an-des-mcp）；阶段⑤a-2：AgentNexus 侧连接器与引擎远程仿真模式（RT-DESC-01～05），均已实现；阶段⑤a-3：an-mom 接入连接器（RT-DESC-06～12），已实现。参数为建模假设（台账 M27、M28）。"
+}

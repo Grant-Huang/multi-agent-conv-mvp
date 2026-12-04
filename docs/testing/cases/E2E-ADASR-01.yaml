@@ -1,0 +1,26 @@
+{
+  "id": "E2E-ADASR-01",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-ADASR-01",
+    "ai-desktop",
+    "media=real；asr=remote-stub",
+    "开麦后 stub 自动 partial；确认最终并关联",
+    "asr=remote-stub；partial 含「远端」且未关联；finalize 关联 Task；不上送音频"
+  ],
+  "raw": "| E2E-ADASR-01 | ai-desktop | media=real；asr=remote-stub | 开麦后 stub 自动 partial；确认最终并关联 | asr=remote-stub；partial 含「远端」且未关联；finalize 关联 Task；不上送音频 |",
+  "line": 695,
+  "map_ord": {
+    "ai-desktop": 24
+  }
+}

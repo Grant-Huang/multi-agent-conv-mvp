@@ -1,0 +1,26 @@
+{
+  "id": "RT-DES-10",
+  "feature": "mom-des",
+  "kind": "simulation",
+  "group": "MOM 车间 DES 阶段③：方案选择、执行回写与核验（实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DES-10",
+    "mom-des",
+    "同上，已按方案 C 执行",
+    "同一案例再到一张新插单",
+    "仍产生 `PlanInvalidated` 并进入人工处理（基线：既有行为，补录为回归保护）"
+  ],
+  "raw": "| RT-DES-10 | mom-des | 同上，已按方案 C 执行 | 同一案例再到一张新插单 | 仍产生 `PlanInvalidated` 并进入人工处理（基线：既有行为，补录为回归保护） |",
+  "line": 488,
+  "map_ord": {
+    "mom-des": 9
+  }
+}

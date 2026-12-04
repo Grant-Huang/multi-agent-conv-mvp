@@ -1,0 +1,26 @@
+{
+  "id": "RT-DESM-03",
+  "feature": "des-factory",
+  "kind": "integration",
+  "group": "模拟工厂与 MCP 挂载（阶段⑤a-1）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DESM-03",
+    "des-factory",
+    "MCP 服务已创建一个仿真",
+    "调用未知仿真、错误口令、缺审批引用的写操作；然后关闭 stdin",
+    "业务错误作为工具错误返回，不带数据，服务继续可用。未知工具可以是协议错误。关闭 stdin 后进程在 5 秒内正常退出"
+  ],
+  "raw": "| RT-DESM-03 | des-factory | MCP 服务已创建一个仿真 | 调用未知仿真、错误口令、缺审批引用的写操作；然后关闭 stdin | 业务错误作为工具错误返回，不带数据，服务继续可用。未知工具可以是协议错误。关闭 stdin 后进程在 5 秒内正常退出 |",
+  "line": 589,
+  "map_ord": {
+    "des-factory": 12
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "E2E-CANCEL",
+  "feature": "cancellation",
+  "kind": "browser-e2e",
+  "group": "浏览器验收用例（实现前定义）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-CANCEL",
+    "cancellation",
+    "受控模型让 General 挂起",
+    "等执行中，点击取消任务，再点确认取消",
+    "第一次不取消；第二次变 CANCELLED，API 状态一致"
+  ],
+  "raw": "| E2E-CANCEL | cancellation | 受控模型让 General 挂起 | 等执行中，点击取消任务，再点确认取消 | 第一次不取消；第二次变 CANCELLED，API 状态一致 |",
+  "line": 10,
+  "map_ord": {
+    "cancellation": 0
+  }
+}

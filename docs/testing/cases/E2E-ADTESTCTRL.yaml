@@ -1,0 +1,26 @@
+{
+  "id": "E2E-ADTESTCTRL",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-ADTESTCTRL",
+    "ai-desktop",
+    "自管服务器实例（无 [desktop] 段，test_fixtures=false）；同仓 dist",
+    "UXFIX-B（INTENT-003）：读快照 test_fixtures 标志 → 打开「设置与管理」→ 助理面板",
+    "快照 test_fixtures=false；设置面板无「注入冲突（测试）」。工作区模拟按钮与证据面板身份切换/空列表夹具的门控由组件级测试覆盖（workspaceView.test.tsx：关闭时不渲染、开启时渲染，harness 下现有 E2E 不变）"
+  ],
+  "raw": "| E2E-ADTESTCTRL | ai-desktop | 自管服务器实例（无 [desktop] 段，test_fixtures=false）；同仓 dist | UXFIX-B（INTENT-003）：读快照 test_fixtures 标志 → 打开「设置与管理」→ 助理面板 | 快照 test_fixtures=false；设置面板无「注入冲突（测试）」。工作区模拟按钮与证据面板身份切换/空列表夹具的门控由组件级测试覆盖（workspaceView.test.tsx：关闭时不渲染、开启时渲染，harness 下现有 E2E 不变） |",
+  "line": 660,
+  "map_ord": {
+    "ai-desktop": 46
+  }
+}

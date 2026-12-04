@@ -1,0 +1,26 @@
+{
+  "id": "RT-INT-19",
+  "feature": "introspection",
+  "kind": "integration",
+  "group": "业务内省 INT（S3：发送闸门）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-INT-19",
+    "introspection",
+    "已推送且未读",
+    "再次判定",
+    "不重复推送"
+  ],
+  "raw": "| RT-INT-19 | introspection | 已推送且未读 | 再次判定 | 不重复推送 |",
+  "line": 875,
+  "map_ord": {
+    "introspection": 7
+  }
+}

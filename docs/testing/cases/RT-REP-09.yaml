@@ -1,0 +1,26 @@
+{
+  "id": "RT-REP-09",
+  "feature": "reports",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-REP-09",
+    "reports",
+    "规划与检索只有 [S1]；受控模型在第1章写了不存在的 [S9]",
+    "执行任务",
+    "Succeeded；正文无 `[S9]`；参考资料只有检索到的真实链接"
+  ],
+  "raw": "| RT-REP-09 | reports | 规划与检索只有 [S1]；受控模型在第1章写了不存在的 [S9] | 执行任务 | Succeeded；正文无 `[S9]`；参考资料只有检索到的真实链接 |",
+  "line": 67,
+  "map_ord": {
+    "reports": 8
+  }
+}

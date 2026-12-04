@@ -1,0 +1,12 @@
+{
+  "id": "assignment",
+  "document": "docs/feature-map/features/tasks.md",
+  "sources": [
+    "crates/runtime/src/registry.rs",
+    "crates/runtime/src/orchestrator.rs",
+    "crates/runtime/src/store.rs",
+    "web/src/components/AssignmentLine.tsx",
+    "web/src/components/TaskPanel.tsx"
+  ],
+  "coverage": "browser"
+}

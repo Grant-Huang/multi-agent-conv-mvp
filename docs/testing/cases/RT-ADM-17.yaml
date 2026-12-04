@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADM-17",
+  "feature": "admission",
+  "kind": "integration",
+  "group": "Agent 准入与持续信任（E3 第 1 步：协议核心与持久化，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADM-17",
+    "admission",
+    "多个 agent，各自的任务编号连续且只在末尾几位不同（如 w-000…w-039）",
+    "判定是否抽检",
+    "每个 agent 的抽中数都落在二项分布的合理范围内（不会全抽或全不抽）；所有 agent 合计的抽中率接近配置比例（回归：哈希高位混合不足导致抽样聚集）"
+  ],
+  "raw": "| RT-ADM-17 | admission | 多个 agent，各自的任务编号连续且只在末尾几位不同（如 w-000…w-039） | 判定是否抽检 | 每个 agent 的抽中数都落在二项分布的合理范围内（不会全抽或全不抽）；所有 agent 合计的抽中率接近配置比例（回归：哈希高位混合不足导致抽样聚集） |",
+  "line": 179,
+  "map_ord": {
+    "admission": 22
+  }
+}

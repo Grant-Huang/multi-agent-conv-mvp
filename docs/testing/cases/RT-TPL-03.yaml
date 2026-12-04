@@ -1,0 +1,26 @@
+{
+  "id": "RT-TPL-03",
+  "feature": "templates",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-TPL-03",
+    "templates",
+    "模板的分支中写入 depends_on 依赖字段",
+    "解析模板",
+    "解析失败，不存在隐藏的依赖边"
+  ],
+  "raw": "| RT-TPL-03 | templates | 模板的分支中写入 depends_on 依赖字段 | 解析模板 | 解析失败，不存在隐藏的依赖边 |",
+  "line": 52,
+  "map_ord": {
+    "templates": 2
+  }
+}

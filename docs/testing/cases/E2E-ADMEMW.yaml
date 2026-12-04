@@ -1,0 +1,26 @@
+{
+  "id": "E2E-ADMEMW",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-ADMEMW",
+    "ai-desktop",
+    "打开 SMT-03；夹具已 reset",
+    "打开 mem-1 纠错正文并保存；再次打开 mem-1 撤回；回列表",
+    "mem-1 正文已更新；撤回后列表不再含 mem-1；工作区草稿仍在"
+  ],
+  "raw": "| E2E-ADMEMW | ai-desktop | 打开 SMT-03；夹具已 reset | 打开 mem-1 纠错正文并保存；再次打开 mem-1 撤回；回列表 | mem-1 正文已更新；撤回后列表不再含 mem-1；工作区草稿仍在 |",
+  "line": 679,
+  "map_ord": {
+    "ai-desktop": 10
+  }
+}

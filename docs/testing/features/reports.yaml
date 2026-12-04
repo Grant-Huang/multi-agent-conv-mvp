@@ -1,0 +1,11 @@
+{
+  "id": "reports",
+  "document": "docs/feature-map/features/research-and-tools.md",
+  "sources": [
+    "crates/agents/src/general.rs",
+    "crates/agents/src/report.rs",
+    "crates/agents/src/tools.rs",
+    "crates/runtime/src/router.rs"
+  ],
+  "coverage": "backend"
+}

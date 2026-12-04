@@ -1,0 +1,26 @@
+{
+  "id": "RT-EGR-10",
+  "feature": "egress",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-EGR-10",
+    "egress",
+    "enforce 配置",
+    "启动校验：绑定的工具不存在；web_fetch 未绑定；云端后端未绑定；audit 下云端后端未绑定",
+    "前三种拒绝启动并指明对象；本机后端无需绑定；audit 只给出警告"
+  ],
+  "raw": "| RT-EGR-10 | egress | enforce 配置 | 启动校验：绑定的工具不存在；web_fetch 未绑定；云端后端未绑定；audit 下云端后端未绑定 | 前三种拒绝启动并指明对象；本机后端无需绑定；audit 只给出警告 |",
+  "line": 77,
+  "map_ord": {
+    "egress": 9
+  }
+}

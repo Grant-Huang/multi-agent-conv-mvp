@@ -1,0 +1,26 @@
+{
+  "id": "RT-WADES-13",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M2 远程 DES 动作（断言已冻结；M2-1 Red）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WADES-13",
+    "world-adapter",
+    "旧运行绑定的工厂实例已变更",
+    "对旧运行再 Propose/Execute",
+    "失败可见（非静默成功）；新实例不接收旧运行误投"
+  ],
+  "raw": "| RT-WADES-13 | world-adapter | 旧运行绑定的工厂实例已变更 | 对旧运行再 Propose/Execute | 失败可见（非静默成功）；新实例不接收旧运行误投 |",
+  "line": 1038,
+  "map_ord": {
+    "world-adapter": 21
+  }
+}

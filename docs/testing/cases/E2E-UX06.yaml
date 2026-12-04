@@ -1,0 +1,26 @@
+{
+  "id": "E2E-UX06",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-UX06",
+    "ai-desktop",
+    "首页快照夹具含 SMT-03",
+    "体验地图 UX-06：SMT-03 工作区写草稿 → “调整助理” → 改助理名称并保存 → 查看记忆 → 返回助理分类 → 关闭设置 → 返回桌面（末尾恢复原名称）",
+    "捷径直达“我的 AI 助理”分类；记忆子层返回原分类；关闭后回到同一任务且草稿不变；首页显示新名称；无整页跳转（基线补录，见 docs/experience-map/journeys/UX-06.md）"
+  ],
+  "raw": "| E2E-UX06 | ai-desktop | 首页快照夹具含 SMT-03 | 体验地图 UX-06：SMT-03 工作区写草稿 → “调整助理” → 改助理名称并保存 → 查看记忆 → 返回助理分类 → 关闭设置 → 返回桌面（末尾恢复原名称） | 捷径直达“我的 AI 助理”分类；记忆子层返回原分类；关闭后回到同一任务且草稿不变；首页显示新名称；无整页跳转（基线补录，见 docs/experience-map/journeys/UX-06.md） |",
+  "line": 671,
+  "map_ord": {
+    "ai-desktop": 44
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "RT-CONV-01",
+  "feature": "conversation",
+  "kind": "integration",
+  "group": "R-FIRST-05 补充要求路由（实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-CONV-01",
+    "conversation",
+    "已有待审批任务",
+    "补充要求的路由遇到传输失败、格式失败或 Policy 拒绝",
+    "旧任务完整状态和事件不变，不新增任务"
+  ],
+  "raw": "| RT-CONV-01 | conversation | 已有待审批任务 | 补充要求的路由遇到传输失败、格式失败或 Policy 拒绝 | 旧任务完整状态和事件不变，不新增任务 |",
+  "line": 213,
+  "map_ord": {
+    "conversation": 0
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "RT-A2AEGR-03",
+  "feature": "admission",
+  "kind": "integration",
+  "group": "Agent 准入 HTTP 接口与外部 agent 适配器（E3 第 2b 步，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-A2AEGR-03",
+    "admission",
+    "`[egress]` audit + SECRET-",
+    "同上",
+    "原文照发（audit 只记录不阻断）"
+  ],
+  "raw": "| RT-A2AEGR-03 | admission | `[egress]` audit + SECRET- | 同上 | 原文照发（audit 只记录不阻断） |",
+  "line": 203,
+  "map_ord": {
+    "admission": 18
+  }
+}

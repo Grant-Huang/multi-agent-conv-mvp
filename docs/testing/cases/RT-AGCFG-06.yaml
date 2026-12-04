@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGCFG-06",
+  "feature": "agent-config",
+  "kind": "integration",
+  "group": "托管配置、热注册与撤销（AG.2，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGCFG-06",
+    "agent-config",
+    "托管文件有自定义 agent、默认执行者，以及与已安装预设同 id 的托管 agent；重新启动",
+    "托管内容生效；同 id 时托管配置优先于自动发现的预设"
+  ],
+  "raw": "| RT-AGCFG-06 | agent-config | 托管文件有自定义 agent、默认执行者，以及与已安装预设同 id 的托管 agent；重新启动 | 托管内容生效；同 id 时托管配置优先于自动发现的预设 |",
+  "line": 336,
+  "map_ord": {
+    "agent-config": 5
+  }
+}

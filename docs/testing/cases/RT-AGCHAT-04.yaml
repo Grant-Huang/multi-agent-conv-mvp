@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGCHAT-04",
+  "feature": "agent-chat",
+  "kind": "integration",
+  "group": "对话里管理助手（AG.4，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGCHAT-04",
+    "agent-chat",
+    "模型判断\"停用 hand\"（config.toml 里写的）",
+    "大白话说明要改 config.toml，没有卡片"
+  ],
+  "raw": "| RT-AGCHAT-04 | agent-chat | 模型判断\"停用 hand\"（config.toml 里写的） | 大白话说明要改 config.toml，没有卡片 |",
+  "line": 369,
+  "map_ord": {
+    "agent-chat": 3
+  }
+}

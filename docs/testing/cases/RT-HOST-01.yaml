@@ -1,0 +1,24 @@
+{
+  "id": "RT-HOST-01",
+  "feature": "http-host",
+  "kind": "integration",
+  "group": "HTTP Host 防护（实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-HOST-01",
+    "http-host",
+    "启动真实 agentnexus/an-mom 二进制，恶意 Host 请求写入口、页面、API、SSE、同源 MOM",
+    "请求在业务副作用前返回403；业务记录不变；转发头不能绕过"
+  ],
+  "raw": "| RT-HOST-01 | http-host | 启动真实 agentnexus/an-mom 二进制，恶意 Host 请求写入口、页面、API、SSE、同源 MOM | 请求在业务副作用前返回403；业务记录不变；转发头不能绕过 |",
+  "line": 250,
+  "map_ord": {
+    "http-host": 0
+  }
+}

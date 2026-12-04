@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADXR-01",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADXR-01",
+    "ai-desktop",
+    "harness reset",
+    "`GET /api/desktop/v1/assistant/messages`",
+    "**200**；`items` ≥2 含 `asst-msg-1`/`asst-msg-2`；均 `read=false`；`unread_count`≥2"
+  ],
+  "raw": "| RT-ADXR-01 | ai-desktop | harness reset | `GET /api/desktop/v1/assistant/messages` | **200**；`items` ≥2 含 `asst-msg-1`/`asst-msg-2`；均 `read=false`；`unread_count`≥2 |",
+  "line": 738,
+  "map_ord": {
+    "ai-desktop": 41
+  }
+}

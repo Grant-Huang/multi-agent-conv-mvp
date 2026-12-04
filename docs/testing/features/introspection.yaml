@@ -1,0 +1,19 @@
+{
+  "id": "introspection",
+  "document": "docs/memory/INTROSPECTION_PLAN.md",
+  "sources": [
+    "crates/runtime/src/introspect/",
+    "crates/runtime/src/store.rs",
+    "crates/runtime/src/conversation.rs",
+    "crates/core/src/lib.rs",
+    "crates/server/src/introspection_api.rs",
+    "web/src/components/IntrospectionPanel.tsx",
+    "web/e2e/intro.spec.ts",
+    "crates/runtime/src/introspect/explain.rs",
+    "crates/runtime/src/introspect/eval.rs",
+    "docs/memory/eval.md",
+    "crates/runtime/src/introspect/cooccur.rs",
+    "crates/runtime/tests/introspection_cooccur.rs"
+  ],
+  "coverage": "browser"
+}

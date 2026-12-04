@@ -1,0 +1,24 @@
+{
+  "id": "E2E-AGDIAG",
+  "feature": "agent-ui",
+  "kind": "browser-e2e",
+  "group": "助手排查：规则库与本机体检（AG.5 第 1、2 层，实现前定义）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-AGDIAG",
+    "agent-ui",
+    "「助手」页签里未安装的 ZCode 点\"排查\"",
+    "显示排查结果：大白话结论\"还没有安装\"、安装步骤（带复制按钮）和体检项"
+  ],
+  "raw": "| E2E-AGDIAG | agent-ui | 「助手」页签里未安装的 ZCode 点\"排查\" | 显示排查结果：大白话结论\"还没有安装\"、安装步骤（带复制按钮）和体检项 |",
+  "line": 395,
+  "map_ord": {
+    "agent-ui": 9
+  }
+}

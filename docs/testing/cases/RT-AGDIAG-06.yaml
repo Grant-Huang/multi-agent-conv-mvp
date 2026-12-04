@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGDIAG-06",
+  "feature": "agent-diagnose",
+  "kind": "integration",
+  "group": "助手排查：规则库与本机体检（AG.5 第 1、2 层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGDIAG-06",
+    "agent-diagnose",
+    "自定义 agent 以未知报错退出",
+    "没有命中任何规则，结果标记为\"未识别\"；自定义命令不做登录 shell 检查"
+  ],
+  "raw": "| RT-AGDIAG-06 | agent-diagnose | 自定义 agent 以未知报错退出 | 没有命中任何规则，结果标记为\"未识别\"；自定义命令不做登录 shell 检查 |",
+  "line": 394,
+  "map_ord": {
+    "agent-diagnose": 5
+  }
+}

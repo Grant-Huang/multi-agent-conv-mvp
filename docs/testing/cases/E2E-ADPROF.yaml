@@ -1,0 +1,26 @@
+{
+  "id": "E2E-ADPROF",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-ADPROF",
+    "ai-desktop",
+    "打开 SMT-03 并写草稿",
+    "工作区点「调整助理」；改名称并保存；查看记忆再返回；注入冲突后再保存",
+    "侧栏/首页助理名同步；记忆面包屑回到助理分类；草稿仍在；冲突提示且输入框草稿未被存档覆盖"
+  ],
+  "raw": "| E2E-ADPROF | ai-desktop | 打开 SMT-03 并写草稿 | 工作区点「调整助理」；改名称并保存；查看记忆再返回；注入冲突后再保存 | 侧栏/首页助理名同步；记忆面包屑回到助理分类；草稿仍在；冲突提示且输入框草稿未被存档覆盖 |",
+  "line": 677,
+  "map_ord": {
+    "ai-desktop": 8
+  }
+}

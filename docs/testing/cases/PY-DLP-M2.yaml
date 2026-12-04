@@ -1,0 +1,21 @@
+{
+  "id": "PY-DLP-M2",
+  "feature": "tools-evals",
+  "kind": "unit",
+  "group": "R-20261118-M2 JSON 键名检测",
+  "map": "none",
+  "header": [
+    "Case",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "PY-DLP-M2",
+    "external_untrusted；顶层、嵌套数组及路由对象的键名含合成凭证或租户主数据",
+    "evaluate JSON",
+    "BLOCK且不可发送，不回显敏感键名、不写Vault；普通键与结构保持"
+  ],
+  "raw": "| PY-DLP-M2 | external_untrusted；顶层、嵌套数组及路由对象的键名含合成凭证或租户主数据 | evaluate JSON | BLOCK且不可发送，不回显敏感键名、不写Vault；普通键与结构保持 |",
+  "line": 27
+}

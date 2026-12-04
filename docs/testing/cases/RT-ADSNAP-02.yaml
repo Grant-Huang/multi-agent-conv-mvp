@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADSNAP-02",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop T-82 首页快照（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADSNAP-02",
+    "ai-desktop",
+    "fixture reset 后经 B1 受理建真任务",
+    "再 `GET /snapshot`",
+    "真实任务以卡片出现在快照且 `simulated=false`；fixture 卡保持 `simulated=true`（真实/模拟可辨）"
+  ],
+  "raw": "| RT-ADSNAP-02 | ai-desktop | fixture reset 后经 B1 受理建真任务 | 再 `GET /snapshot` | 真实任务以卡片出现在快照且 `simulated=false`；fixture 卡保持 `simulated=true`（真实/模拟可辨） |",
+  "line": 761,
+  "map_ord": {
+    "ai-desktop": 14
+  }
+}

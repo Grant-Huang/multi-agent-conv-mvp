@@ -1,0 +1,26 @@
+{
+  "id": "RT-WA-05",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M0-1 服务端 Mock HTTP 合同（`crates/server/tests/mom_world_mock.rs`）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WA-05",
+    "world-adapter",
+    "正式运行 A 与 B；运营员",
+    "运营员调实验控制；用 A 的提案对 B 的 world 执行",
+    "实验控制 `ACCESS_DENIED`；跨运行 Execute `ACCESS_DENIED`；A/B 的 `action_count` 不变"
+  ],
+  "raw": "| RT-WA-05 | world-adapter | 正式运行 A 与 B；运营员 | 运营员调实验控制；用 A 的提案对 B 的 world 执行 | 实验控制 `ACCESS_DENIED`；跨运行 Execute `ACCESS_DENIED`；A/B 的 `action_count` 不变 |",
+  "line": 994,
+  "map_ord": {
+    "world-adapter": 4
+  }
+}

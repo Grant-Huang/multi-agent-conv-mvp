@@ -1,0 +1,26 @@
+{
+  "id": "RT-TPL-09",
+  "feature": "templates",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-TPL-09",
+    "templates",
+    "信封的 branch_id 不在模板中；同一 branch_id 出现两次",
+    "汇合",
+    "两种情况都整体报错，不生成汇合输入"
+  ],
+  "raw": "| RT-TPL-09 | templates | 信封的 branch_id 不在模板中；同一 branch_id 出现两次 | 汇合 | 两种情况都整体报错，不生成汇合输入 |",
+  "line": 58,
+  "map_ord": {
+    "templates": 8
+  }
+}

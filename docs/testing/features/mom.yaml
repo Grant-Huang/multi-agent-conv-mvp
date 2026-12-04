@@ -1,0 +1,14 @@
+{
+  "id": "mom",
+  "document": "docs/mom/IMPLEMENTATION.md",
+  "sources": [
+    "crates/runtime/src/mom/engine.rs",
+    "crates/server/src/mom.rs",
+    "web/mom/index.html",
+    "crates/runtime/src/mom/simulation.rs",
+    "crates/runtime/src/mom/tools.rs",
+    "crates/server/src/mom_relos.rs",
+    "crates/runtime/src/mom/binding.rs"
+  ],
+  "coverage": "browser"
+}

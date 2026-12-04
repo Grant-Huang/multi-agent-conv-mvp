@@ -1,0 +1,26 @@
+{
+  "id": "RT-WAPROD-05",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M3 生产只读（断言已冻结；合同 + 浏览器 Green）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WAPROD-05",
+    "world-adapter",
+    "多源 stub；测试控件注入延迟",
+    "Observe",
+    "水位与载荷截至时间一致；延迟可见"
+  ],
+  "raw": "| RT-WAPROD-05 | world-adapter | 多源 stub；测试控件注入延迟 | Observe | 水位与载荷截至时间一致；延迟可见 |",
+  "line": 1064,
+  "map_ord": {
+    "world-adapter": 32
+  }
+}

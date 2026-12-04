@@ -1,0 +1,26 @@
+{
+  "id": "RT-TPL-13",
+  "feature": "templates",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-TPL-13",
+    "templates",
+    "同 RT-TPL-11；一路返回坏信封 / 缺字段",
+    "跑完",
+    "该路 missing；交付写明缺失；parent 仍可 COMPLETED；complete 为假"
+  ],
+  "raw": "| RT-TPL-13 | templates | 同 RT-TPL-11；一路返回坏信封 / 缺字段 | 跑完 | 该路 missing；交付写明缺失；parent 仍可 COMPLETED；complete 为假 |",
+  "line": 87,
+  "map_ord": {
+    "templates": 12
+  }
+}

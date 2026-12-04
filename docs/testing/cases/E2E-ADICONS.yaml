@@ -1,0 +1,26 @@
+{
+  "id": "E2E-ADICONS",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-ADICONS",
+    "ai-desktop",
+    "首页快照夹具",
+    "UXFIX-R（#344）：打开桌面与 SMT-03 工作区，扫描界面文本与源码（icons.test.tsx 静态扫描）",
+    "界面与源码不出现字符图标 ☰ ⚠ ✓ ✗ ▴ ▾ ← ◇ 与 emoji；纯图标按钮有无障碍名称；图标为内联 SVG（currentColor）"
+  ],
+  "raw": "| E2E-ADICONS | ai-desktop | 首页快照夹具 | UXFIX-R（#344）：打开桌面与 SMT-03 工作区，扫描界面文本与源码（icons.test.tsx 静态扫描） | 界面与源码不出现字符图标 ☰ ⚠ ✓ ✗ ▴ ▾ ← ◇ 与 emoji；纯图标按钮有无障碍名称；图标为内联 SVG（currentColor） |",
+  "line": 651,
+  "map_ord": {
+    "ai-desktop": 54
+  }
+}

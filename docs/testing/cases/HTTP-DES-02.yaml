@@ -1,0 +1,23 @@
+{
+  "id": "HTTP-DES-02",
+  "feature": "mom-des",
+  "kind": "integration",
+  "group": "MOM 车间 DES 阶段②：工具读取、what-if 与仿真接口（实现前定义）",
+  "map": "none",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "HTTP-DES-02",
+    "mom-des",
+    "同上",
+    "what-if 数量为 0、交期超过 48 小时、未知仿真或设备；创建 33 台设备的仿真",
+    "均返回 400 及说明，2 秒内返回；之后工厂状态接口仍正常响应"
+  ],
+  "raw": "| HTTP-DES-02 | mom-des | 同上 | what-if 数量为 0、交期超过 48 小时、未知仿真或设备；创建 33 台设备的仿真 | 均返回 400 及说明，2 秒内返回；之后工厂状态接口仍正常响应 |",
+  "line": 478
+}

@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADM-01",
+  "feature": "admission",
+  "kind": "integration",
+  "group": "Agent 准入与持续信任（E3 第 1 步：协议核心与持久化，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADM-01",
+    "admission",
+    "外部 agent 提交 Card",
+    "按 S1→S7 推进，或跳步、答非所问",
+    "只能按顺序推进，跳步返回 E_ADMISSION_STATE；Card 自相矛盾（声明可派生子任务却无最大深度、未声明工作语言等）时生成澄清问题；回答数与问题数不符被拒；非法 agent_id 或未知能力维度被拒"
+  ],
+  "raw": "| RT-ADM-01 | admission | 外部 agent 提交 Card | 按 S1→S7 推进，或跳步、答非所问 | 只能按顺序推进，跳步返回 E_ADMISSION_STATE；Card 自相矛盾（声明可派生子任务却无最大深度、未声明工作语言等）时生成澄清问题；回答数与问题数不符被拒；非法 agent_id 或未知能力维度被拒 |",
+  "line": 171,
+  "map_ord": {
+    "admission": 0
+  }
+}

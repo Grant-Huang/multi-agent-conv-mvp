@@ -1,0 +1,26 @@
+{
+  "id": "E2E-ADHOME",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-ADHOME",
+    "ai-desktop",
+    "干净浏览器打开首页（fixture 已播种）",
+    "检查首页与全局：无测试注入控件、无配置类链接行与横幅、无旧顶栏页签与右侧重复面板；侧栏含 助理/新会话/任务/历史/运营(权限)/设置",
+    "首页仅保留 S1 输入与三区快照卡（UI16 无重复面板）；生产界面无测试控制（MOCK_REGISTRY 规则 2）"
+  ],
+  "raw": "| E2E-ADHOME | ai-desktop | 干净浏览器打开首页（fixture 已播种） | 检查首页与全局：无测试注入控件、无配置类链接行与横幅、无旧顶栏页签与右侧重复面板；侧栏含 助理/新会话/任务/历史/运营(权限)/设置 | 首页仅保留 S1 输入与三区快照卡（UI16 无重复面板）；生产界面无测试控制（MOCK_REGISTRY 规则 2） |",
+  "line": 687,
+  "map_ord": {
+    "ai-desktop": 16
+  }
+}

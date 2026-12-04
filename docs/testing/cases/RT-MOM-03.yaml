@@ -1,0 +1,26 @@
+{
+  "id": "RT-MOM-03",
+  "feature": "mom",
+  "kind": "integration",
+  "group": "每日审查修复验收（实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-MOM-03",
+    "mom",
+    "三个不同虚拟时刻的观测",
+    "查询事件",
+    "ObservationRecorded.at 等于接收时虚拟时钟"
+  ],
+  "raw": "| RT-MOM-03 | mom | 三个不同虚拟时刻的观测 | 查询事件 | ObservationRecorded.at 等于接收时虚拟时钟 |",
+  "line": 106,
+  "map_ord": {
+    "mom": 2
+  }
+}

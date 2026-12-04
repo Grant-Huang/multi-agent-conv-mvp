@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADACCEPT-05",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADACCEPT-05",
+    "ai-desktop",
+    "已受理完整载荷",
+    "单独改变会话、scope、task_id 或正文",
+    "Conflict；原记录不变，另一会话无消息"
+  ],
+  "raw": "| RT-ADACCEPT-05 | ai-desktop | 已受理完整载荷 | 单独改变会话、scope、task_id 或正文 | Conflict；原记录不变，另一会话无消息 |",
+  "line": 711,
+  "map_ord": {
+    "ai-desktop": 4
+  }
+}

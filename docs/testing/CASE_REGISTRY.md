@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 |---|---|
 | 地位 | 用例登记格式与迁移的**权威设计**。实施由第 2 线负责（派工见决策） |
-| 状态 | 设计已确认，未实施；实施前仍按现有 `docs/testing/features.json` 与 `docs/testing/CASES.md` 登记 |
+| 状态 | 已实施（2026-12-03，第 2 线 #456）。权威登记是下面两个目录；`features.json` 与完整 `CASES.md` 只作为生成物 |
 | 来源 | 用户确认（2026-11-27：要求找出 PR 交叉冲突的解决方案；对助手方案的三项建议答复“3 个都可以”）。具体格式与步骤为助手建议、用户采纳 |
 | 决策 | [2026-11-27-case-registry-per-file](../decisions/2026-11-27-case-registry-per-file.md) |
 
@@ -45,8 +45,14 @@ then: 详情立即显示新正文；列表不再出现 mem-2；工作区草稿�
 规则：
 
 - 特性的用例清单由“`cases/` 下 `feature` 等于该特性的文件”推导，不在特性文件里重复列出（`DEV_STANDARD.md` 第 3.1 节：一件事只在一处描述）。
-- 运行时用例（`RT-*`）与浏览器用例（`E2E-*`）同样处理，用 `kind` 区分。
+- 运行时用例（`RT-*`）与浏览器用例（`E2E-*`）同样处理，用 `kind` 区分。`kind` 取集成流水线第 5.1 节的七类：`static`、`unit`、`integration`、`simulation`、`browser-e2e`、`long-running`、`security`。
 - 改一个已有用例只改它自己的文件。两个 PR 同时改同一个用例才会冲突，这是真正需要人判断的语义冲突。
+- 落盘用 YAML 1.2 的 JSON 写法（`JSON.parse` 能直接读），避免再引入解析库。逻辑字段与上面的示例一致，另外保留：
+  - `map`：`browser`（进特性的 `cases`）、`runtime`（进 `runtime_cases`）、`none`（只在用例目录里，不进特性清单）。切换时原来没挂进 `features.json` 的行记为 `none`。
+  - `header` / `cells` / `raw`：原表格的表头、各列原文、原始那一行。列里的 `|` 按单元格保留。
+  - `map_ord`：该用例在原特性清单里的顺序，生成汇总时用来保持顺序。
+  - `feature` 可以是一个特性 id，或一个数组（历史上挂在两个特性上的 3 条：`E2E-HOMEREV`、`E2E-HOMEREJ`、`E2E-CODEFLOW`）。表格里的 Feature 列原文留在 `cells`，即使它和登记 id 不一致（例如列上写 `navigation`，登记在 `conversation`）。
+- 检查：文件名（去掉 `.yaml`）必须等于 `id`；`feature` 里的每个 id 必须有 `features/<id>.yaml`；`id` 全仓唯一。
 
 ## 3. 检查与生成
 

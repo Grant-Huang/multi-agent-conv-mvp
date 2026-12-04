@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADM-13",
+  "feature": "admission",
+  "kind": "integration",
+  "group": "Agent 准入接入编排器（E3 第 2a 步，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADM-13",
+    "admission",
+    "外部 agent 完成多个任务（抽检比例 100%）",
+    "记录试用期并回写抽检",
+    "完成数累加；抽中的任务进入待检清单；只能对待检清单里的任务回写结论；配置 agent 完成任务不产生准入记录"
+  ],
+  "raw": "| RT-ADM-13 | admission | 外部 agent 完成多个任务（抽检比例 100%） | 记录试用期并回写抽检 | 完成数累加；抽中的任务进入待检清单；只能对待检清单里的任务回写结论；配置 agent 完成任务不产生准入记录 |",
+  "line": 192,
+  "map_ord": {
+    "admission": 12
+  }
+}

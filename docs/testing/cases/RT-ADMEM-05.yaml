@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADMEM-05",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADMEM-05",
+    "ai-desktop",
+    "reset 后",
+    "`DELETE /memories/mem-1`",
+    "**200**；列表不含 mem-1；再 DELETE 幂等"
+  ],
+  "raw": "| RT-ADMEM-05 | ai-desktop | reset 后 | `DELETE /memories/mem-1` | **200**；列表不含 mem-1；再 DELETE 幂等 |",
+  "line": 731,
+  "map_ord": {
+    "ai-desktop": 28
+  }
+}

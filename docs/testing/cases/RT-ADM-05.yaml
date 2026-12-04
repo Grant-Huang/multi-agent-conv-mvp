@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADM-05",
+  "feature": "admission",
+  "kind": "integration",
+  "group": "Agent 准入与持续信任（E3 第 1 步：协议核心与持久化，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADM-05",
+    "admission",
+    "试用期抽检结论回写",
+    "连续不合格 / 合格穿插 / 累计警告",
+    "连续 2 次不合格记 1 次警告，合格清零连续计数；累计 3 次警告降为 Guest 并标记待人工复核，epoch 加 1，旧凭证失效，不再允许中风险任务"
+  ],
+  "raw": "| RT-ADM-05 | admission | 试用期抽检结论回写 | 连续不合格 / 合格穿插 / 累计警告 | 连续 2 次不合格记 1 次警告，合格清零连续计数；累计 3 次警告降为 Guest 并标记待人工复核，epoch 加 1，旧凭证失效，不再允许中风险任务 |",
+  "line": 175,
+  "map_ord": {
+    "admission": 4
+  }
+}

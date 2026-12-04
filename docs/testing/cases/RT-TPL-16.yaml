@@ -1,0 +1,26 @@
+{
+  "id": "RT-TPL-16",
+  "feature": "templates",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-TPL-16",
+    "templates",
+    "一支审查 needs_human",
+    "未验收前",
+    "不启动 join；WP2 accept 该支后可继续汇合"
+  ],
+  "raw": "| RT-TPL-16 | templates | 一支审查 needs_human | 未验收前 | 不启动 join；WP2 accept 该支后可继续汇合 |",
+  "line": 90,
+  "map_ord": {
+    "templates": 15
+  }
+}

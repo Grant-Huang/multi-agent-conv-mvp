@@ -1,0 +1,26 @@
+{
+  "id": "E2E-ADASK",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-ADASK",
+    "ai-desktop",
+    "干净浏览器 · 桌面首页",
+    "S1 先问答；再委派复杂任务；后台芯片出现后继续问答；手动打开任务",
+    "问答后仍在桌面；委派先「提交中」再「已受理」且不强制进工作区；芯片为真实 task id；打开进入发起会话（聊天）并可看见该任务"
+  ],
+  "raw": "| E2E-ADASK | ai-desktop | 干净浏览器 · 桌面首页 | S1 先问答；再委派复杂任务；后台芯片出现后继续问答；手动打开任务 | 问答后仍在桌面；委派先「提交中」再「已受理」且不强制进工作区；芯片为真实 task id；打开进入发起会话（聊天）并可看见该任务 |",
+  "line": 682,
+  "map_ord": {
+    "ai-desktop": 14
+  }
+}

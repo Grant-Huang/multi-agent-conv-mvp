@@ -1,0 +1,26 @@
+{
+  "id": "E2E-ADACCEPT",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-ADACCEPT",
+    "ai-desktop",
+    "打开 SMT-03 工作区",
+    "现有模式丢回执→须回读；可靠模式丢回执后原操作 ID 重试；同 ID 改正文",
+    "待确认可见；派发次数保持 1；改正文得 409 冲突且不二次派发"
+  ],
+  "raw": "| E2E-ADACCEPT | ai-desktop | 打开 SMT-03 工作区 | 现有模式丢回执→须回读；可靠模式丢回执后原操作 ID 重试；同 ID 改正文 | 待确认可见；派发次数保持 1；改正文得 409 冲突且不二次派发 |",
+  "line": 701,
+  "map_ord": {
+    "ai-desktop": 30
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "RT-TPL-10",
+  "feature": "templates",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-TPL-10",
+    "templates",
+    "后端 llama_cpp 配置 background_slots=[2,3,4,5]；openai 配置 max_inflight=8、reserved_interactive=1；openai 不限并发",
+    "读取 background_capacity",
+    "分别为 4、7、不限（None）"
+  ],
+  "raw": "| RT-TPL-10 | templates | 后端 llama_cpp 配置 background_slots=[2,3,4,5]；openai 配置 max_inflight=8、reserved_interactive=1；openai 不限并发 | 读取 background_capacity | 分别为 4、7、不限（None） |",
+  "line": 84,
+  "map_ord": {
+    "templates": 9
+  }
+}

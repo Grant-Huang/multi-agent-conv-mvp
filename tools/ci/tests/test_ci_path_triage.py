@@ -41,8 +41,8 @@ def test_web_change_does_not_run_rust():
 
 
 def test_docs_testing_triggers_web_for_test_map_gate():
-    # features.json / 用例登记变化必须过 test:map（web 作业），否则地图门失效。
-    assert _run(["docs/testing/features.json"])["web"] is True
+    # 用例登记（cases/*.yaml）变化必须过 test:map（web 作业），否则地图门失效。
+    assert _run(["docs/testing/cases/E2E-CONV.yaml"])["web"] is True
 
 
 def test_bindings_trigger_both_rust_and_web():

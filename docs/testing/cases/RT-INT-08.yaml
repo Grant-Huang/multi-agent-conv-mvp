@@ -1,0 +1,26 @@
+{
+  "id": "RT-INT-08",
+  "feature": "introspection",
+  "kind": "integration",
+  "group": "业务内省 INT（S2：采纳模式统计与校验）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-INT-08",
+    "introspection",
+    "一条 Finding 的证据引用指向不存在的记录，或数字被篡改",
+    "校验",
+    "该条 Drop 并记原因；完好条目仍可 Accept"
+  ],
+  "raw": "| RT-INT-08 | introspection | 一条 Finding 的证据引用指向不存在的记录，或数字被篡改 | 校验 | 该条 Drop 并记原因；完好条目仍可 Accept |",
+  "line": 865,
+  "map_ord": {
+    "introspection": 3
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "RT-L2H-03",
+  "feature": "conversation-memory",
+  "kind": "integration",
+  "group": "分层记忆细化（#346；RT-L2H-01～04、RT-ASEL-02 已实现（片 3 / 片 4a / 片 4b，2026-11-26），RT-ASEL-01 为实现前定义随各入口线场合落地补可执行测试）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-L2H-03",
+    "conversation-memory",
+    "180 天窗口内外的同类记录（片 3）",
+    "默认检索 / `days` 显式指定",
+    "默认只返回最近 180 天；`days` 显式加大才返回更早记录，引用带原始时间；空关键词 400"
+  ],
+  "raw": "| RT-L2H-03 | conversation-memory | 180 天窗口内外的同类记录（片 3） | 默认检索 / `days` 显式指定 | 默认只返回最近 180 天；`days` 显式加大才返回更早记录，引用带原始时间；空关键词 400 |",
+  "line": 1205,
+  "map_ord": {
+    "conversation-memory": 48
+  }
+}

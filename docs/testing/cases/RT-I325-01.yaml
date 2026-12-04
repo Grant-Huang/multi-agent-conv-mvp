@@ -1,0 +1,25 @@
+{
+  "id": "RT-I325-01",
+  "feature": "agent-catalog",
+  "kind": "integration",
+  "group": "Agent 目录与握手检测（AG.1，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-I325-01",
+    "agent-catalog",
+    "Issue #325：适配器创建时命令不存在，之后命令出现在磁盘（可完成 ACP 握手的真二进制）",
+    "再次探测",
+    "首次探测 kind = not_installed；命令出现后再次探测重新解析并 kind = ok（握手成功）；is_installed 与体检口径一致"
+  ],
+  "raw": "| RT-I325-01 | agent-catalog | Issue #325：适配器创建时命令不存在，之后命令出现在磁盘（可完成 ACP 握手的真二进制） | 再次探测 | 首次探测 kind = not_installed；命令出现后再次探测重新解析并 kind = ok（握手成功）；is_installed 与体检口径一致 |",
+  "line": 281,
+  "map_ord": {
+    "agent-catalog": 10
+  }
+}

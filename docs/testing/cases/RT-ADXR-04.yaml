@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADXR-04",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADXR-04",
+    "ai-desktop",
+    "harness",
+    "`POST .../read` 空 `message_ids`",
+    "**400** `invalid_request`"
+  ],
+  "raw": "| RT-ADXR-04 | ai-desktop | harness | `POST .../read` 空 `message_ids` | **400** `invalid_request` |",
+  "line": 741,
+  "map_ord": {
+    "ai-desktop": 44
+  }
+}

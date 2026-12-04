@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGCAT-07",
+  "feature": "agent-catalog",
+  "kind": "integration",
+  "group": "Agent 目录与握手检测（AG.1，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGCAT-07",
+    "agent-catalog",
+    "目录内预设未安装",
+    "kind = not_installed，立即返回"
+  ],
+  "raw": "| RT-AGCAT-07 | agent-catalog | 目录内预设未安装 | kind = not_installed，立即返回 |",
+  "line": 277,
+  "map_ord": {
+    "agent-catalog": 6
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "RT-INT-20",
+  "feature": "introspection",
+  "kind": "integration",
+  "group": "业务内省 INT（S3：发送闸门）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-INT-20",
+    "introspection",
+    "当日已达日上限；另有待处理项",
+    "判定",
+    "不外发；原因含「日上限」与「另有 N 项」"
+  ],
+  "raw": "| RT-INT-20 | introspection | 当日已达日上限；另有待处理项 | 判定 | 不外发；原因含「日上限」与「另有 N 项」 |",
+  "line": 876,
+  "map_ord": {
+    "introspection": 8
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGCHAT-02",
+  "feature": "agent-chat",
+  "kind": "integration",
+  "group": "对话里管理助手（AG.4，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGCHAT-02",
+    "agent-chat",
+    "开关打开，claude-agent-acp 已安装；模型判断\"接入 claude\"",
+    "回复消息带确认卡（提议 id、凭证、说明）；消息正文是大白话，不含凭证"
+  ],
+  "raw": "| RT-AGCHAT-02 | agent-chat | 开关打开，claude-agent-acp 已安装；模型判断\"接入 claude\" | 回复消息带确认卡（提议 id、凭证、说明）；消息正文是大白话，不含凭证 |",
+  "line": 367,
+  "map_ord": {
+    "agent-chat": 1
+  }
+}

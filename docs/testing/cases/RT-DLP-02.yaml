@@ -1,0 +1,24 @@
+{
+  "id": "RT-DLP-02",
+  "feature": "dlp-egress",
+  "kind": "integration",
+  "group": "助手排查：诊断包与请其他助手帮忙（AG.5 第 3、4 层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DLP-02",
+    "dlp-egress",
+    "DLP 把内容里的客户名替换成 `[CUSTOMER_001]`（ANONYMIZE）；帮手的回复里带着这个占位符",
+    "预览和发给帮手的内容里只有占位符、没有原文；显示给用户的帮手回复已还原成原文（context 为 `local_ui`）"
+  ],
+  "raw": "| RT-DLP-02 | dlp-egress | DLP 把内容里的客户名替换成 `[CUSTOMER_001]`（ANONYMIZE）；帮手的回复里带着这个占位符 | 预览和发给帮手的内容里只有占位符、没有原文；显示给用户的帮手回复已还原成原文（context 为 `local_ui`） |",
+  "line": 410,
+  "map_ord": {
+    "dlp-egress": 1
+  }
+}

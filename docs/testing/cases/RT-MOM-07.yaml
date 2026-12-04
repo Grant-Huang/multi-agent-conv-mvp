@@ -1,0 +1,26 @@
+{
+  "id": "RT-MOM-07",
+  "feature": "mom",
+  "kind": "integration",
+  "group": "MOM × RelOS 关系上下文接入（E1-C，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-MOM-07",
+    "mom",
+    "RelOS 不可用 / 超时 / 返回空",
+    "推进到诊断节点执行",
+    "两个诊断节点 UNKNOWN 并带 relos_status；方案排除可疑设备；无下发，未批准的 execute 被拒绝"
+  ],
+  "raw": "| RT-MOM-07 | mom | RelOS 不可用 / 超时 / 返回空 | 推进到诊断节点执行 | 两个诊断节点 UNKNOWN 并带 relos_status；方案排除可疑设备；无下发，未批准的 execute 被拒绝 |",
+  "line": 131,
+  "map_ord": {
+    "mom": 6
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "RT-JMAT-03",
+  "feature": "conversation-memory",
+  "kind": "integration",
+  "group": "判断路径会话资料清单 conversation-memory 5.4a（S4；2026-11-24 用户确认：极简清单 / 默认开 / 仅判断路径 / 先合入后跑 E0 对比）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-JMAT-03",
+    "conversation-memory",
+    "过闸门的发现（与提问不相关）",
+    "无关续问",
+    "发现行不进清单（相关性门只作用于发现；任务回执与记忆不受门限，为 5.1/5.2 既定语义）"
+  ],
+  "raw": "| RT-JMAT-03 | conversation-memory | 过闸门的发现（与提问不相关） | 无关续问 | 发现行不进清单（相关性门只作用于发现；任务回执与记忆不受门限，为 5.1/5.2 既定语义） |",
+  "line": 1138,
+  "map_ord": {
+    "conversation-memory": 31
+  }
+}

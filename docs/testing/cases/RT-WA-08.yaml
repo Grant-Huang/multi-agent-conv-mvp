@@ -1,0 +1,26 @@
+{
+  "id": "RT-WA-08",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M0-1 服务端 Mock HTTP 合同（`crates/server/tests/mom_world_mock.rs`）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WA-08",
+    "world-adapter",
+    "审核员与运营员",
+    "审核员读 `ground_truth`；运营员读同一接口",
+    "审核员可见；运营员 `ACCESS_DENIED` 或字段为空"
+  ],
+  "raw": "| RT-WA-08 | world-adapter | 审核员与运营员 | 审核员读 `ground_truth`；运营员读同一接口 | 审核员可见；运营员 `ACCESS_DENIED` 或字段为空 |",
+  "line": 997,
+  "map_ord": {
+    "world-adapter": 7
+  }
+}

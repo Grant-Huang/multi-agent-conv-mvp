@@ -1,0 +1,24 @@
+{
+  "id": "RT-FT-01",
+  "feature": "front-thinking",
+  "kind": "integration",
+  "group": "前台提速：先写理由 / 规则判风险 / 可疑时再思考（FT.1，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-FT-01",
+    "front-thinking",
+    "不写任何新配置（基线）",
+    "前台请求不带 enable_thinking；turn_decision 没有 reason 字段；route_decision 的 reason 仍在最后"
+  ],
+  "raw": "| RT-FT-01 | front-thinking | 不写任何新配置（基线） | 前台请求不带 enable_thinking；turn_decision 没有 reason 字段；route_decision 的 reason 仍在最后 |",
+  "line": 290,
+  "map_ord": {
+    "front-thinking": 0
+  }
+}

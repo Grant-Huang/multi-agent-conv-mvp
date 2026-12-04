@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGCAT-05",
+  "feature": "agent-catalog",
+  "kind": "integration",
+  "group": "Agent 目录与握手检测（AG.1，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGCAT-05",
+    "agent-catalog",
+    "脚本向错误输出写 \"env: node: No such file or directory\" 后以 127 退出",
+    "kind = missing_dependency；detail 含该错误输出"
+  ],
+  "raw": "| RT-AGCAT-05 | agent-catalog | 脚本向错误输出写 \"env: node: No such file or directory\" 后以 127 退出 | kind = missing_dependency；detail 含该错误输出 |",
+  "line": 275,
+  "map_ord": {
+    "agent-catalog": 4
+  }
+}

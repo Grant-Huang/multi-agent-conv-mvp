@@ -1,0 +1,26 @@
+{
+  "id": "RT-INT-07",
+  "feature": "introspection",
+  "kind": "integration",
+  "group": "业务内省 INT（S2：采纳模式统计与校验）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-INT-07",
+    "introspection",
+    "样本低于门槛或证据不足",
+    "校验",
+    "验真为 inconclusive；不进入可推送集合"
+  ],
+  "raw": "| RT-INT-07 | introspection | 样本低于门槛或证据不足 | 校验 | 验真为 inconclusive；不进入可推送集合 |",
+  "line": 864,
+  "map_ord": {
+    "introspection": 2
+  }
+}

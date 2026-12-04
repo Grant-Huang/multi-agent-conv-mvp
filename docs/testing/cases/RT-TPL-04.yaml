@@ -1,0 +1,26 @@
+{
+  "id": "RT-TPL-04",
+  "feature": "templates",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-TPL-04",
+    "templates",
+    "quote 有 3 个分支",
+    "分别以后台容量 2 与 3 注册",
+    "容量 2 被拒绝且说明超过槽位；容量 3 注册成功"
+  ],
+  "raw": "| RT-TPL-04 | templates | quote 有 3 个分支 | 分别以后台容量 2 与 3 注册 | 容量 2 被拒绝且说明超过槽位；容量 3 注册成功 |",
+  "line": 53,
+  "map_ord": {
+    "templates": 3
+  }
+}

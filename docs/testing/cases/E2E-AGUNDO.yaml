@@ -1,0 +1,24 @@
+{
+  "id": "E2E-AGUNDO",
+  "feature": "agent-ui",
+  "kind": "browser-e2e",
+  "group": "助手页签与卡片（AG.3，实现前定义）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-AGUNDO",
+    "agent-ui",
+    "在结果卡上点\"撤销\"并确认",
+    "Claude Code 恢复为已安装、未接入"
+  ],
+  "raw": "| E2E-AGUNDO | agent-ui | 在结果卡上点\"撤销\"并确认 | Claude Code 恢复为已安装、未接入 |",
+  "line": 357,
+  "map_ord": {
+    "agent-ui": 5
+  }
+}

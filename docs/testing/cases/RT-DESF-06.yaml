@@ -1,0 +1,26 @@
+{
+  "id": "RT-DESF-06",
+  "feature": "des-factory",
+  "kind": "integration",
+  "group": "模拟工厂与 MCP 挂载（阶段⑤a-1）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DESF-06",
+    "des-factory",
+    "已配置管理口令的服务；未配置口令的服务",
+    "分别不带口令、带错误口令、带正确口令读取标准答案；读取全部观测工具",
+    "只有正确口令能读到标准答案；未配置口令时管理工具一律拒绝。观测输出不含 root_causes、mechanisms、spindle_wear、relations、contentions"
+  ],
+  "raw": "| RT-DESF-06 | des-factory | 已配置管理口令的服务；未配置口令的服务 | 分别不带口令、带错误口令、带正确口令读取标准答案；读取全部观测工具 | 只有正确口令能读到标准答案；未配置口令时管理工具一律拒绝。观测输出不含 root_causes、mechanisms、spindle_wear、relations、contentions |",
+  "line": 584,
+  "map_ord": {
+    "des-factory": 5
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "RT-DES-18",
+  "feature": "mom-des",
+  "kind": "simulation",
+  "group": "MOM 车间 DES 阶段③：方案选择、执行回写与核验（实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DES-18",
+    "mom-des",
+    "资源竞争模式的 DES 仿真产生多个不同设备的报警案例",
+    "推进到仿真结束",
+    "同线、共用维修班组的报警案例之间互相记录 `RelatedCaseLinked`，理由写明共用资源；不与脚本案例关联"
+  ],
+  "raw": "| RT-DES-18 | mom-des | 资源竞争模式的 DES 仿真产生多个不同设备的报警案例 | 推进到仿真结束 | 同线、共用维修班组的报警案例之间互相记录 `RelatedCaseLinked`，理由写明共用资源；不与脚本案例关联 |",
+  "line": 490,
+  "map_ord": {
+    "mom-des": 17
+  }
+}

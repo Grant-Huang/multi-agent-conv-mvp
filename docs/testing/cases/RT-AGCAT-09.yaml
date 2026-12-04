@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGCAT-09",
+  "feature": "agent-catalog",
+  "kind": "integration",
+  "group": "Agent 目录与握手检测（AG.1，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGCAT-09",
+    "agent-catalog",
+    "检测已注册 agent 成功",
+    "健康接口中该 agent 的连接状态变为 connected"
+  ],
+  "raw": "| RT-AGCAT-09 | agent-catalog | 检测已注册 agent 成功 | 健康接口中该 agent 的连接状态变为 connected |",
+  "line": 279,
+  "map_ord": {
+    "agent-catalog": 8
+  }
+}

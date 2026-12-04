@@ -1,0 +1,26 @@
+{
+  "id": "E2E-WAPDELAY",
+  "feature": "world-adapter",
+  "kind": "browser-e2e",
+  "group": "M3 生产只读（断言已冻结；合同 + 浏览器 Green）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-WAPDELAY",
+    "world-adapter",
+    "多来源生产 stub；可注入延迟",
+    "观测多源对象与水位",
+    "`as_of`/截至时间可辨；过期空态区别于正常空态"
+  ],
+  "raw": "| E2E-WAPDELAY | world-adapter | 多来源生产 stub；可注入延迟 | 观测多源对象与水位 | `as_of`/截至时间可辨；过期空态区别于正常空态 |",
+  "line": 1056,
+  "map_ord": {
+    "world-adapter": 18
+  }
+}

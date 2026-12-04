@@ -1,0 +1,26 @@
+{
+  "id": "E2E-ADATTN",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-ADATTN",
+    "ai-desktop",
+    "干净浏览器 · 会话输入聚焦",
+    "API 注入普通建议（toast 轮询出现）；静音后再 API 注入；API 注入紧急",
+    "输入框保持焦点；普通建议可见但不抢焦点；静音后普通建议不新增；紧急仍可见；生产界面无注入控件（T-88）"
+  ],
+  "raw": "| E2E-ADATTN | ai-desktop | 干净浏览器 · 会话输入聚焦 | API 注入普通建议（toast 轮询出现）；静音后再 API 注入；API 注入紧急 | 输入框保持焦点；普通建议可见但不抢焦点；静音后普通建议不新增；紧急仍可见；生产界面无注入控件（T-88） |",
+  "line": 686,
+  "map_ord": {
+    "ai-desktop": 15
+  }
+}

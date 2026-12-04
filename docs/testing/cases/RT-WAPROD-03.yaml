@@ -1,0 +1,26 @@
+{
+  "id": "RT-WAPROD-03",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M3 生产只读（断言已冻结；合同 + 浏览器 Green）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WAPROD-03",
+    "world-adapter",
+    "跨 scope 或无授权身份",
+    "Observe / Subscribe / 列表",
+    "明确拒绝（`ACCESS_DENIED` 等，非 200）；无跨站泄露"
+  ],
+  "raw": "| RT-WAPROD-03 | world-adapter | 跨 scope 或无授权身份 | Observe / Subscribe / 列表 | 明确拒绝（`ACCESS_DENIED` 等，非 200）；无跨站泄露 |",
+  "line": 1062,
+  "map_ord": {
+    "world-adapter": 30
+  }
+}

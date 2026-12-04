@@ -1,0 +1,26 @@
+{
+  "id": "E2E-WAEXEC",
+  "feature": "world-adapter",
+  "kind": "browser-e2e",
+  "group": "M2 远程 DES 动作（断言已冻结；M2-1 Red）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-WAEXEC",
+    "world-adapter",
+    "远程正式运行；ops 双角色；已有可批方案",
+    "方案/版本变化后仍用旧批准 Execute；同审批并发提交；取消后再冲刷待发；跨世界 Execute",
+    "过期/变化拒绝执行；同审批只一次业务执行；取消后待发不发、迟到回执只记事实且案例终态不变；跨世界/跨运行拒绝"
+  ],
+  "raw": "| E2E-WAEXEC | world-adapter | 远程正式运行；ops 双角色；已有可批方案 | 方案/版本变化后仍用旧批准 Execute；同审批并发提交；取消后再冲刷待发；跨世界 Execute | 过期/变化拒绝执行；同审批只一次业务执行；取消后待发不发、迟到回执只记事实且案例终态不变；跨世界/跨运行拒绝 |",
+  "line": 1027,
+  "map_ord": {
+    "world-adapter": 11
+  }
+}

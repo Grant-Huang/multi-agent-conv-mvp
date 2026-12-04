@@ -1,0 +1,24 @@
+{
+  "id": "RT-DLP-06",
+  "feature": "dlp-egress",
+  "kind": "integration",
+  "group": "助手排查：诊断包与请其他助手帮忙（AG.5 第 3、4 层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DLP-06",
+    "dlp-egress",
+    "一次发送结束（成功或帮手超时）",
+    "用同一个 `task_id` 调用了 `egress_revoke`；日志里没有待发内容的原文"
+  ],
+  "raw": "| RT-DLP-06 | dlp-egress | 一次发送结束（成功或帮手超时） | 用同一个 `task_id` 调用了 `egress_revoke`；日志里没有待发内容的原文 |",
+  "line": 414,
+  "map_ord": {
+    "dlp-egress": 5
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADREPLAY-01",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADREPLAY-01",
+    "ai-desktop",
+    "会话已有落库事件",
+    "`GET /api/desktop/v1/events?conversation_id=&after=` 再发 live",
+    "**200** SSE：先回放缺口，再续接 live；含 `event_id`/`cursor`"
+  ],
+  "raw": "| RT-ADREPLAY-01 | ai-desktop | 会话已有落库事件 | `GET /api/desktop/v1/events?conversation_id=&after=` 再发 live | **200** SSE：先回放缺口，再续接 live；含 `event_id`/`cursor` |",
+  "line": 715,
+  "map_ord": {
+    "ai-desktop": 8
+  }
+}

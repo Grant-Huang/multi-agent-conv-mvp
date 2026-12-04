@@ -1,0 +1,19 @@
+{
+  "id": "P-MOM-ENTRY",
+  "feature": "mom-workbench-prototype",
+  "kind": "browser-e2e",
+  "group": "MOM 三入口独立原型（非生产集成）",
+  "map": "none",
+  "header": [
+    "Case",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "P-MOM-ENTRY",
+    "桌面或手机进入原型",
+    "仅看板、任务、资源三个主入口；流程、方案、交接在事项内"
+  ],
+  "raw": "| P-MOM-ENTRY | 桌面或手机进入原型 | 仅看板、任务、资源三个主入口；流程、方案、交接在事项内 |",
+  "line": 229
+}

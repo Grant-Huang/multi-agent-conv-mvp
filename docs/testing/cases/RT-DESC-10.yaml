@@ -1,0 +1,26 @@
+{
+  "id": "RT-DESC-10",
+  "feature": "des-factory",
+  "kind": "simulation",
+  "group": "阶段⑤a-3：an-mom 接入模拟工厂连接器（2026-11-19 用户确认）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DESC-10",
+    "des-factory",
+    "接了模拟工厂的 an-mom，已有 S1 案例与一个 P0 仿真，然后杀掉模拟工厂进程",
+    "创建仿真；对 S1 案例发 `advance` 命令；经工具接口读取设备状态",
+    "三者都返回 503，`code` 为 `E_DES_UNAVAILABLE`，10 秒内返回；引擎中仿真数与时钟不变（不回退到进程内仿真、不静默推进）"
+  ],
+  "raw": "| RT-DESC-10 | des-factory | 接了模拟工厂的 an-mom，已有 S1 案例与一个 P0 仿真，然后杀掉模拟工厂进程 | 创建仿真；对 S1 案例发 `advance` 命令；经工具接口读取设备状态 | 三者都返回 503，`code` 为 `E_DES_UNAVAILABLE`，10 秒内返回；引擎中仿真数与时钟不变（不回退到进程内仿真、不静默推进） |",
+  "line": 632,
+  "map_ord": {
+    "des-factory": 24
+  }
+}

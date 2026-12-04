@@ -1,0 +1,24 @@
+{
+  "id": "E2E-AGCHAT",
+  "feature": "agent-ui",
+  "kind": "browser-e2e",
+  "group": "对话里管理助手（AG.4，实现前定义）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-AGCHAT",
+    "agent-ui",
+    "对话里说\"把 Claude Code 接进来\"",
+    "对话里出现确认卡 → 确认 → 对话里出现结果卡；刷新后两张卡仍在，确认卡显示已确认"
+  ],
+  "raw": "| E2E-AGCHAT | agent-ui | 对话里说\"把 Claude Code 接进来\" | 对话里出现确认卡 → 确认 → 对话里出现结果卡；刷新后两张卡仍在，确认卡显示已确认 |",
+  "line": 381,
+  "map_ord": {
+    "agent-ui": 7
+  }
+}

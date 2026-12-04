@@ -1,0 +1,26 @@
+{
+  "id": "RT-WADES-07",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M1 远程 DES 读取（断言已冻结；M1-1 Red）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WADES-07",
+    "world-adapter",
+    "已挂运营投影的远程 DES 适配",
+    "实验员试跑一次",
+    "`delivery_count=0`；运营频道消息数为 0（不投递事项卡）"
+  ],
+  "raw": "| RT-WADES-07 | world-adapter | 已挂运营投影的远程 DES 适配 | 实验员试跑一次 | `delivery_count=0`；运营频道消息数为 0（不投递事项卡） |",
+  "line": 1018,
+  "map_ord": {
+    "world-adapter": 15
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "RT-GIT-02",
+  "feature": "git-evidence",
+  "kind": "integration",
+  "group": "Git 证据采集的索引隔离（实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-GIT-02",
+    "git-evidence",
+    "空仓库无索引，兜底采集",
+    "获得新文件证据，不创建真实索引"
+  ],
+  "raw": "| RT-GIT-02 | git-evidence | 空仓库无索引，兜底采集 | 获得新文件证据，不创建真实索引 |",
+  "line": 241,
+  "map_ord": {
+    "git-evidence": 1
+  }
+}

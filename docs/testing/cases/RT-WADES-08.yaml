@@ -1,0 +1,26 @@
+{
+  "id": "RT-WADES-08",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M1 远程 DES 读取（断言已冻结；M1-1 Red）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WADES-08",
+    "world-adapter",
+    "同上；已有可用 `config_version`",
+    "正式启动一次",
+    "`delivery_count≥1` 且有 `case_id`；运营频道出现 `OpsCase`，`provenance=des`"
+  ],
+  "raw": "| RT-WADES-08 | world-adapter | 同上；已有可用 `config_version` | 正式启动一次 | `delivery_count≥1` 且有 `case_id`；运营频道出现 `OpsCase`，`provenance=des` |",
+  "line": 1019,
+  "map_ord": {
+    "world-adapter": 16
+  }
+}

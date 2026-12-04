@@ -1,0 +1,26 @@
+{
+  "id": "RT-INT-23",
+  "feature": "introspection",
+  "kind": "integration",
+  "group": "业务内省 INT（S4：调度、租约、超时、取消）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-INT-23",
+    "introspection",
+    "未到调度间隔；或手动触发",
+    "查看是否运行 / 跑手动",
+    "未到点不调度；手动也走同一发送闸门并记录原因"
+  ],
+  "raw": "| RT-INT-23 | introspection | 未到调度间隔；或手动触发 | 查看是否运行 / 跑手动 | 未到点不调度；手动也走同一发送闸门并记录原因 |",
+  "line": 888,
+  "map_ord": {
+    "introspection": 13
+  }
+}

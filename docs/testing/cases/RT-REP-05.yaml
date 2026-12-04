@@ -1,0 +1,26 @@
+{
+  "id": "RT-REP-05",
+  "feature": "reports",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-REP-05",
+    "reports",
+    "同 RT-REP-03，report_parallel=2，三章写完顺序被打乱（第2章最快）",
+    "执行任务",
+    "同时进行的章节模型请求 ≤ 2；落盘文件仍按大纲顺序第1→2→3章"
+  ],
+  "raw": "| RT-REP-05 | reports | 同 RT-REP-03，report_parallel=2，三章写完顺序被打乱（第2章最快） | 执行任务 | 同时进行的章节模型请求 ≤ 2；落盘文件仍按大纲顺序第1→2→3章 |",
+  "line": 63,
+  "map_ord": {
+    "reports": 4
+  }
+}

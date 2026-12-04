@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADACCEPT-07",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADACCEPT-07",
+    "ai-desktop",
+    "同库关闭后重开",
+    "相同载荷及跨会话重试",
+    "从库重放全部字段；跨会话 Conflict；保留正文 trim 约定"
+  ],
+  "raw": "| RT-ADACCEPT-07 | ai-desktop | 同库关闭后重开 | 相同载荷及跨会话重试 | 从库重放全部字段；跨会话 Conflict；保留正文 trim 约定 |",
+  "line": 713,
+  "map_ord": {
+    "ai-desktop": 6
+  }
+}

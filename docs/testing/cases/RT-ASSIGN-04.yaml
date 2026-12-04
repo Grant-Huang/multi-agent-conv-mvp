@@ -1,0 +1,26 @@
+{
+  "id": "RT-ASSIGN-04",
+  "feature": "assignment",
+  "kind": "integration",
+  "group": "执行者与审批说明（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ASSIGN-04",
+    "assignment",
+    "旧库 tasks 表没有 assignment_json，policy_json 没有 candidates",
+    "打开数据库并读取旧任务",
+    "自动补列且可重复打开；旧任务其他字段不变，assignment 为空，candidates 为空"
+  ],
+  "raw": "| RT-ASSIGN-04 | assignment | 旧库 tasks 表没有 assignment_json，policy_json 没有 candidates | 打开数据库并读取旧任务 | 自动补列且可重复打开；旧任务其他字段不变，assignment 为空，candidates 为空 |",
+  "line": 119,
+  "map_ord": {
+    "assignment": 3
+  }
+}

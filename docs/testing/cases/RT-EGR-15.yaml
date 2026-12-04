@@ -1,0 +1,26 @@
+{
+  "id": "RT-EGR-15",
+  "feature": "egress",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-EGR-15",
+    "egress",
+    "模型服务替身流式返回，Token 被切在两个数据块之间",
+    "带外发检查的客户端 chat_stream / chat",
+    "模型服务收到的请求只含 Token；用户看到的增量与结果都是恢复后的原值"
+  ],
+  "raw": "| RT-EGR-15 | egress | 模型服务替身流式返回，Token 被切在两个数据块之间 | 带外发检查的客户端 chat_stream / chat | 模型服务收到的请求只含 Token；用户看到的增量与结果都是恢复后的原值 |",
+  "line": 82,
+  "map_ord": {
+    "egress": 14
+  }
+}

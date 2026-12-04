@@ -29,10 +29,10 @@
 |---|---|---|---|
 | 产品方向（D0） | [docs/PRODUCT.md](docs/PRODUCT.md) | 节、条 | 改动须用户确认 |
 | 架构与跨特性约定（D1） | [docs/DESIGN.md](docs/DESIGN.md) 第 0 节；[docs/contracts/](docs/contracts/README.md) | 契约不变量编号（如 A1、S3） | 改动须出方案、用户批准 |
-| 意图与需求（D2） | 特性档案 `docs/features/<特性>/README.md` 的“意图”“需求” | 特性 ID（沿用 `features.json` 的 `id`）；需求 `REQ-<特性>-NN` | 提出需求的人 |
+| 意图与需求（D2） | 特性档案 `docs/features/<特性>/README.md` 的“意图”“需求” | 特性 ID（`docs/testing/features/<特性>.yaml` 的 `id`）；需求 `REQ-<特性>-NN` | 提出需求的人 |
 | 设计（D2） | 特性档案“设计”一节；太长时拆同目录子文档，档案里保留要点和链接 | 章节锚点 | 实现该特性的会话 |
 | 实现 | 代码；档案“实现入口”列路径；PR 写需求编号 | 提交、PR | 实现者 |
-| 质量 | 用例在 [docs/testing/CASES.md](docs/testing/CASES.md)，每条需求挂用例编号；证据在 `docs/testing/evidence/` | `E2E-*`、`RT-*` | 实现者写，评审核对 |
+| 质量 | 用例在 `docs/testing/cases/<用例编号>.yaml`（目录说明见 [docs/testing/CASES.md](docs/testing/CASES.md)），每条需求挂用例编号；证据在 `docs/testing/evidence/` | `E2E-*`、`RT-*` | 实现者写，评审核对 |
 | 版本 | git tag `vX.Y.Z` + `docs/releases/vX.Y.Z.md` | 语义化版本号 | 用户打 tag；版本说明由登记表生成 |
 | 进度（D3） | [docs/PLAN.md](docs/PLAN.md) 及各特性计划：只放里程碑勾选，写需求编号或特性 ID | — | 各会话 |
 | 为什么这样定 | [docs/decisions/](docs/decisions/README.md)，一条一个文件；档案“决策”一节列出相关文件 | 文件名 | 做决定的会话；来源如实标注 |
@@ -49,7 +49,7 @@
 | 特性归哪条线 | [docs/DESIGN.md](docs/DESIGN.md) 第 0.3 节“负责线”列 | 只填线号，不复述职责 |
 | 宪章条款 | [docs/PRODUCT.md](docs/PRODUCT.md) | 引用条款编号（如 CH-G2c），可加一句要点 |
 | 共享约定 | [docs/contracts/](docs/contracts/README.md) | 引用不变量编号（如 A7） |
-| 验收用例 | [docs/testing/CASES.md](docs/testing/CASES.md) | 引用用例编号 |
+| 验收用例 | `docs/testing/cases/<用例编号>.yaml` | 引用用例编号 |
 | 为什么这样定 | [docs/decisions/](docs/decisions/README.md) | 引用决策文件名 |
 | 研发规则 | 本文 | `AGENTS.md`、`CLAUDE.md` 只列要点并链接 |
 | 其他内容 | 第一次完整写下它的地方即为权威；需要改位置时记决策 | 一句要点 + 链接 |
@@ -65,7 +65,7 @@
 
 **特性档案**：每个特性一个目录 `docs/features/<特性 ID>/`，入口 `README.md`，模板见 [feature-dossier-template.md](docs/spec/feature-dossier-template.md)。必备小节：意图、需求、设计（含引用的契约）、实现入口、质量、版本历史、决策、待决定、来源。子文档必须从 `README.md` 链接，不能单独作为入口。
 
-**登记表** `docs/testing/features.json`：保留现有字段，每个特性补：
+**登记表**改为 `docs/testing/features/<特性>.yaml`（一特性一文件）。用例清单不写进特性文件，由 `docs/testing/cases/<用例>.yaml` 的 `feature` 推导。给人看的 `features.json` 与 `CASES.md` 由 `node web/verification/build-registry.mjs` 生成到 `web/test-results/`，不入库。每个特性文件保留原有字段，并补：
 
 | 新字段 | 含义 |
 |---|---|
@@ -111,7 +111,7 @@
 
 | 改动类型 | 必须做的 |
 |---|---|
-| **新需求或行为变化** | ① 特性档案“需求”加一行，确认授权来源（第 5 节）；② 改档案“设计”一节，触及契约先改契约（须批准）；③ 在 CASES 写可执行的验收用例，看到**业务断言**失败（Red，环境失败不算）；④ 实现到通过（Green）；⑤ 更新登记表与档案状态；⑥ PR 正文写特性 ID、需求编号、“设计一致性” |
+| **新需求或行为变化** | ① 特性档案“需求”加一行，确认授权来源（第 5 节）；② 改档案“设计”一节，触及契约先改契约（须批准）；③ 在 `docs/testing/cases/` 新增该用例的文件，看到**业务断言**失败（Red，环境失败不算）；④ 实现到通过（Green）；⑤ 更新特性文件与档案状态；⑥ PR 正文写特性 ID、需求编号、“设计一致性” |
 | **修 bug（不改需求）** | 先写复现测试看到 Red，再修到 Green；PR 写所属需求或用例编号；设计不变时不改档案 |
 | **纯重构** | 改前改后同一组测试都通过（Green → Green）；不改需求和用例断言 |
 | **基础设施（CI、脚本、配置）** | 写正例和反例测试，证明该拦的拦住、该放的放过；涉及 L3 先出方案 |
@@ -170,3 +170,4 @@
 | v0.2 | 2026-11-21 | 移到根目录作为唯一研发规范；加入编号约定、授权、风险对照与底线、例外管理、按任务类型的 TDD、同步分阶段、证据等级、里程碑结论 | [2026-11-21-dev-standard-and-guardrails](docs/decisions/2026-11-21-dev-standard-and-guardrails.md) |
 | v0.3 | 2026-11-24 | 第 12 节：更新试点状态、基线 tag 现状，记录论文约束解除 | [2026-11-24-lift-paper-constraint](docs/decisions/2026-11-24-lift-paper-constraint.md) |
 | v0.4 | 2026-11-26 | 新增第 3.1 节：一件事只在一处描述（单一权威来源），列出常见内容的权威位置 | [2026-11-26-single-source-docs](docs/decisions/2026-11-26-single-source-docs.md) |
+| v0.5 | 2026-12-03 | 第 3、3.1 节：验收用例改为一用例一文件 | [2026-11-27-case-registry-per-file](docs/decisions/2026-11-27-case-registry-per-file.md) |

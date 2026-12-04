@@ -1,0 +1,26 @@
+{
+  "id": "RT-SAGG-02",
+  "feature": "tasks",
+  "kind": "integration",
+  "group": "跨任务聚合只读投影（RT-SAGG，#397 P1：S-Agent 整合规则 4）",
+  "map": "runtime",
+  "header": [
+    "Case ID",
+    "特性",
+    "场景",
+    "操作",
+    "期望"
+  ],
+  "cells": [
+    "RT-SAGG-02",
+    "tasks",
+    "ids 混入不存在的任务",
+    "同上",
+    "200；missing 数组列出缺失 id，其余条目照常"
+  ],
+  "raw": "| RT-SAGG-02 | tasks | ids 混入不存在的任务 | 同上 | 200；missing 数组列出缺失 id，其余条目照常 |",
+  "line": 1162,
+  "map_ord": {
+    "tasks": 1
+  }
+}

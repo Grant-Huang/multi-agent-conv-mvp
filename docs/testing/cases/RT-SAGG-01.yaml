@@ -1,0 +1,26 @@
+{
+  "id": "RT-SAGG-01",
+  "feature": "tasks",
+  "kind": "integration",
+  "group": "跨任务聚合只读投影（RT-SAGG，#397 P1：S-Agent 整合规则 4）",
+  "map": "runtime",
+  "header": [
+    "Case ID",
+    "特性",
+    "场景",
+    "操作",
+    "期望"
+  ],
+  "cells": [
+    "RT-SAGG-01",
+    "tasks",
+    "库里两个已完成任务（各带 summary 与产物）",
+    "`GET /api/desktop/v1/tasks/aggregate?ids=a,b`",
+    "200；逐条含来源（conversation_id/task_id/updated_at）、summary、产物名、证据数"
+  ],
+  "raw": "| RT-SAGG-01 | tasks | 库里两个已完成任务（各带 summary 与产物） | `GET /api/desktop/v1/tasks/aggregate?ids=a,b` | 200；逐条含来源（conversation_id/task_id/updated_at）、summary、产物名、证据数 |",
+  "line": 1161,
+  "map_ord": {
+    "tasks": 0
+  }
+}

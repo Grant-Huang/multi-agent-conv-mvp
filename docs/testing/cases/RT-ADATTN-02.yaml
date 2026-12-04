@@ -1,0 +1,25 @@
+{
+  "id": "RT-ADATTN-02",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop T-95 夹具门控与事件去重（运行时 / HTTP，FIX-C/H4）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADATTN-02",
+    "ai-desktop",
+    "已有同 title ordinary",
+    "再投递同 title ordinary",
+    "队列中该 title ordinary 仍仅 1 条"
+  ],
+  "raw": "| RT-ADATTN-02 | ai-desktop | 已有同 title ordinary | 再投递同 title ordinary | 队列中该 title ordinary 仍仅 1 条 |",
+  "line": 792,
+  "map_ord": {
+    "ai-desktop": 65
+  }
+}

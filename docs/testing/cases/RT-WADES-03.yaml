@@ -1,0 +1,26 @@
+{
+  "id": "RT-WADES-03",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M1 远程 DES 读取（断言已冻结；M1-1 Red）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WADES-03",
+    "world-adapter",
+    "已 Observe 取得游标",
+    "Subscribe 续读；再注入过期游标",
+    "无漏、无重复事件 ID；过期 → `CURSOR_EXPIRED`（HTTP 409）"
+  ],
+  "raw": "| RT-WADES-03 | world-adapter | 已 Observe 取得游标 | Subscribe 续读；再注入过期游标 | 无漏、无重复事件 ID；过期 → `CURSOR_EXPIRED`（HTTP 409） |",
+  "line": 1014,
+  "map_ord": {
+    "world-adapter": 11
+  }
+}

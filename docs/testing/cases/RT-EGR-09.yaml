@@ -1,0 +1,26 @@
+{
+  "id": "RT-EGR-09",
+  "feature": "egress",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-EGR-09",
+    "egress",
+    "enforce；DLP 未开启恢复",
+    "外发含客户名的消息",
+    "仍发送脱敏内容；映射为空（输出中保留 Token，不影响安全）"
+  ],
+  "raw": "| RT-EGR-09 | egress | enforce；DLP 未开启恢复 | 外发含客户名的消息 | 仍发送脱敏内容；映射为空（输出中保留 Token，不影响安全） |",
+  "line": 76,
+  "map_ord": {
+    "egress": 8
+  }
+}

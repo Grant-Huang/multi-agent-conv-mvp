@@ -1,0 +1,26 @@
+{
+  "id": "E2E-ADHISTORY",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-ADHISTORY",
+    "ai-desktop",
+    "干净浏览器",
+    "打开「历史」；按标题筛选；固定一项后排序变化；打开 SMT-03；关闭后再开历史筛选仍在",
+    "推荐理由可见；固定后该项仍在列表前列；打开任务 ID 正确；筛选值恢复"
+  ],
+  "raw": "| E2E-ADHISTORY | ai-desktop | 干净浏览器 | 打开「历史」；按标题筛选；固定一项后排序变化；打开 SMT-03；关闭后再开历史筛选仍在 | 推荐理由可见；固定后该项仍在列表前列；打开任务 ID 正确；筛选值恢复 |",
+  "line": 676,
+  "map_ord": {
+    "ai-desktop": 7
+  }
+}

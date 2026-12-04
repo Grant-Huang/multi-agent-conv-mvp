@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADXR-07",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADXR-07",
+    "ai-desktop",
+    "alice（`x-desktop-principal` 头）标记 asst-msg-2 已读",
+    "alice 与 bob 各自 `GET /assistant/messages`、`GET .../read`；另无头 `GET`",
+    "alice 见 `read=true`；bob 见 `read=false` 且 `read_ids` 不含该条（M4 跨用户状态泄漏修复）；无头回退 `local` 与 alice/bob 互不可见"
+  ],
+  "raw": "| RT-ADXR-07 | ai-desktop | alice（`x-desktop-principal` 头）标记 asst-msg-2 已读 | alice 与 bob 各自 `GET /assistant/messages`、`GET .../read`；另无头 `GET` | alice 见 `read=true`；bob 见 `read=false` 且 `read_ids` 不含该条（M4 跨用户状态泄漏修复）；无头回退 `local` 与 alice/bob 互不可见 |",
+  "line": 744,
+  "map_ord": {
+    "ai-desktop": 47
+  }
+}

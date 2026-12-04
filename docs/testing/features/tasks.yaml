@@ -1,0 +1,13 @@
+{
+  "id": "tasks",
+  "document": "docs/feature-map/features/tasks.md",
+  "sources": [
+    "web/src/components/TaskPanel.tsx",
+    "web/src/components/TaskTicker.tsx",
+    "web/src/components/ChatView.tsx",
+    "web/src/artifacts.ts",
+    "crates/runtime/src/orchestrator.rs",
+    "crates/agents/src/general.rs"
+  ],
+  "coverage": "browser"
+}

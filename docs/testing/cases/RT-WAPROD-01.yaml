@@ -1,0 +1,26 @@
+{
+  "id": "RT-WAPROD-01",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M3 生产只读（断言已冻结；合同 + 浏览器 Green）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WAPROD-01",
+    "world-adapter",
+    "已登记权威源的生产站点；另测未配置权威源",
+    "Bind",
+    "成功响应含 `world_id`/`provenance=production`/`protocol_version`；未配置 → 明确错误（非 200）"
+  ],
+  "raw": "| RT-WAPROD-01 | world-adapter | 已登记权威源的生产站点；另测未配置权威源 | Bind | 成功响应含 `world_id`/`provenance=production`/`protocol_version`；未配置 → 明确错误（非 200） |",
+  "line": 1060,
+  "map_ord": {
+    "world-adapter": 28
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "RT-BIND-07",
+  "feature": "mom",
+  "kind": "integration",
+  "group": "专家工作流节点绑定与模板晋升（E1-C 方案 B，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-BIND-07",
+    "mom",
+    "质量 agent→质量 agent→人工→质量 agent 的串行链",
+    "分段",
+    "前两个合并为一段（步骤按顺序），人工节点单独成段，之后另起一段；条件边保留为段间路由"
+  ],
+  "raw": "| RT-BIND-07 | mom | 质量 agent→质量 agent→人工→质量 agent 的串行链 | 分段 | 前两个合并为一段（步骤按顺序），人工节点单独成段，之后另起一段；条件边保留为段间路由 |",
+  "line": 158,
+  "map_ord": {
+    "mom": 16
+  }
+}

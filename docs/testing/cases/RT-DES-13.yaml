@@ -1,0 +1,26 @@
+{
+  "id": "RT-DES-13",
+  "feature": "mom-des",
+  "kind": "simulation",
+  "group": "MOM 车间 DES 阶段④：审核层与批量实验（实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DES-13",
+    "mom-des",
+    "P0 案例已执行",
+    "用脚本审核替身分别返回合规结论、报错、超时、引用不存在的证据",
+    "合规时报告 AI 状态为完成，每条结论引用的证据都在输入中；其余三种情况 AI 状态为不可用并写明原因（错误、timeout、invalid_output），规则检查结果照常在报告中；审核不改变案例和仿真状态"
+  ],
+  "raw": "| RT-DES-13 | mom-des | P0 案例已执行 | 用脚本审核替身分别返回合规结论、报错、超时、引用不存在的证据 | 合规时报告 AI 状态为完成，每条结论引用的证据都在输入中；其余三种情况 AI 状态为不可用并写明原因（错误、timeout、invalid_output），规则检查结果照常在报告中；审核不改变案例和仿真状态 |",
+  "line": 500,
+  "map_ord": {
+    "mom-des": 12
+  }
+}

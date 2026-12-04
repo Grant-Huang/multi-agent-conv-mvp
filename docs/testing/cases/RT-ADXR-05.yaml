@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADXR-05",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADXR-05",
+    "ai-desktop",
+    "标记 asst-msg-1 已读后，同库重开服务（新进程）",
+    "`GET /assistant/messages` 与 `GET .../read`",
+    "已读状态保留（T-96：服务端权威，重启不丢）"
+  ],
+  "raw": "| RT-ADXR-05 | ai-desktop | 标记 asst-msg-1 已读后，同库重开服务（新进程） | `GET /assistant/messages` 与 `GET .../read` | 已读状态保留（T-96：服务端权威，重启不丢） |",
+  "line": 742,
+  "map_ord": {
+    "ai-desktop": 45
+  }
+}

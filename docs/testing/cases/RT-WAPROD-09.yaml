@@ -1,0 +1,26 @@
+{
+  "id": "RT-WAPROD-09",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M3 生产只读（断言已冻结；合同 + 浏览器 Green）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WAPROD-09",
+    "world-adapter",
+    "回环夹具源返回非 JSON 响应",
+    "选择该工单读取",
+    "502 `INVALID_SOURCE_RESPONSE`；恰好一次来源调用（零回退零重试）；包络不含源私有字段；联审冻结候选（401/404 独立身份交叉确认属联调宿主探针）"
+  ],
+  "raw": "| RT-WAPROD-09 | world-adapter | 回环夹具源返回非 JSON 响应 | 选择该工单读取 | 502 `INVALID_SOURCE_RESPONSE`；恰好一次来源调用（零回退零重试）；包络不含源私有字段；联审冻结候选（401/404 独立身份交叉确认属联调宿主探针） |",
+  "line": 1068,
+  "map_ord": {
+    "world-adapter": 36
+  }
+}

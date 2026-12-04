@@ -1,0 +1,24 @@
+{
+  "id": "RT-DLP-03",
+  "feature": "dlp-egress",
+  "kind": "integration",
+  "group": "助手排查：诊断包与请其他助手帮忙（AG.5 第 3、4 层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DLP-03",
+    "dlp-egress",
+    "内容里有疑似密钥（BLOCK，`secret_blocked`）",
+    "不生成预览、不发出；大白话说明\"有密钥或凭证，已拦下\"并建议更换"
+  ],
+  "raw": "| RT-DLP-03 | dlp-egress | 内容里有疑似密钥（BLOCK，`secret_blocked`） | 不生成预览、不发出；大白话说明\"有密钥或凭证，已拦下\"并建议更换 |",
+  "line": 411,
+  "map_ord": {
+    "dlp-egress": 2
+  }
+}

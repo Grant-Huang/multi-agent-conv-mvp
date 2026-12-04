@@ -1,0 +1,26 @@
+{
+  "id": "RT-WAPROD-08",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M3 生产只读（断言已冻结；合同 + 浏览器 Green）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WAPROD-08",
+    "world-adapter",
+    "对三个已绑定世界显式注入回环 adapter 夹具",
+    "选择一条工单并覆盖拒绝、不可见和源故障",
+    "公开来源及原始状态对齐，响应标注 fixture，游标为空；拒绝零来源调用，故障零回退"
+  ],
+  "raw": "| RT-WAPROD-08 | world-adapter | 对三个已绑定世界显式注入回环 adapter 夹具 | 选择一条工单并覆盖拒绝、不可见和源故障 | 公开来源及原始状态对齐，响应标注 fixture，游标为空；拒绝零来源调用，故障零回退 |",
+  "line": 1067,
+  "map_ord": {
+    "world-adapter": 35
+  }
+}

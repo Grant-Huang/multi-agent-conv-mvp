@@ -1,0 +1,26 @@
+{
+  "id": "RT-INT-16",
+  "feature": "introspection",
+  "kind": "integration",
+  "group": "业务内省 INT（S3：发送闸门）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-INT-16",
+    "introspection",
+    "定时内省结束；没有任何结论通过发送闸门",
+    "查看闸门结果",
+    "全部不推送；每条都有未推送原因"
+  ],
+  "raw": "| RT-INT-16 | introspection | 定时内省结束；没有任何结论通过发送闸门 | 查看闸门结果 | 全部不推送；每条都有未推送原因 |",
+  "line": 872,
+  "map_ord": {
+    "introspection": 4
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "E2E-AGTOML",
+  "feature": "agent-ui",
+  "kind": "browser-e2e",
+  "group": "助手页签与卡片（AG.3，实现前定义）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-AGTOML",
+    "agent-ui",
+    "查看 hand 一行",
+    "显示\"在 config.toml 中配置\"，没有\"停用\"按钮"
+  ],
+  "raw": "| E2E-AGTOML | agent-ui | 查看 hand 一行 | 显示\"在 config.toml 中配置\"，没有\"停用\"按钮 |",
+  "line": 354,
+  "map_ord": {
+    "agent-ui": 2
+  }
+}

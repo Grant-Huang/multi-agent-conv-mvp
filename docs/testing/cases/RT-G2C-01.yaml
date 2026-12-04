@@ -1,0 +1,26 @@
+{
+  "id": "RT-G2C-01",
+  "feature": "conversation-memory",
+  "kind": "integration",
+  "group": "路由路径会话资料线索 conversation-memory S5-route（2026-11-24 用户确认沿用 S4 拍板：极简清单 / 默认开 / 独立开关 / 先合入后跑 E0 对比）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-G2C-01",
+    "conversation-memory",
+    "风格\"只要结论\"生效 + 回执含\"不可逆\"（CH-G2c，#402）",
+    "handle_message（respond 轮）",
+    "模型回答不含风险词时，最终回答仍含程序补齐的风险提示句（原回答不改）；conversation.risk_restored 事件"
+  ],
+  "raw": "| RT-G2C-01 | conversation-memory | 风格\"只要结论\"生效 + 回执含\"不可逆\"（CH-G2c，#402） | handle_message（respond 轮） | 模型回答不含风险词时，最终回答仍含程序补齐的风险提示句（原回答不改）；conversation.risk_restored 事件 |",
+  "line": 1154,
+  "map_ord": {
+    "conversation-memory": 38
+  }
+}

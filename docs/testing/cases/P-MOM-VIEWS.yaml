@@ -1,0 +1,19 @@
+{
+  "id": "P-MOM-VIEWS",
+  "feature": "mom-workbench-prototype",
+  "kind": "browser-e2e",
+  "group": "MOM 三入口独立原型（非生产集成）",
+  "map": "none",
+  "header": [
+    "Case",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "P-MOM-VIEWS",
+    "查看任务及资源",
+    "已完成任务默认折叠，受阻展开；资源支持全部摘要、六维聚焦及缺口／全貌"
+  ],
+  "raw": "| P-MOM-VIEWS | 查看任务及资源 | 已完成任务默认折叠，受阻展开；资源支持全部摘要、六维聚焦及缺口／全貌 |",
+  "line": 233
+}

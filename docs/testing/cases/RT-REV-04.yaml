@@ -1,0 +1,26 @@
+{
+  "id": "RT-REV-04",
+  "feature": "approval",
+  "kind": "integration",
+  "group": "围栏：审查进待人工的人工判定（WP2 / T-69）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-REV-04",
+    "approval",
+    "已是 COMPLETED",
+    "accept 或 reject",
+    "409，状态不变"
+  ],
+  "raw": "| RT-REV-04 | approval | 已是 COMPLETED | accept 或 reject | 409，状态不变 |",
+  "line": 940,
+  "map_ord": {
+    "approval": 4
+  }
+}

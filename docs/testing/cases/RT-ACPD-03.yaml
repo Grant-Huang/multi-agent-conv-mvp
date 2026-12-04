@@ -1,0 +1,24 @@
+{
+  "id": "RT-ACPD-03",
+  "feature": "acp-discovery",
+  "kind": "integration",
+  "group": "ACP 自动发现预设（AG.0，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ACPD-03",
+    "acp-discovery",
+    "用户在 [[acp.agents]] 写了 id = \"claude\"（不同命令、名称、角色），预设命令也已安装",
+    "只有一张 claude 卡片，名称和角色取用户配置"
+  ],
+  "raw": "| RT-ACPD-03 | acp-discovery | 用户在 [[acp.agents]] 写了 id = \"claude\"（不同命令、名称、角色），预设命令也已安装 | 只有一张 claude 卡片，名称和角色取用户配置 |",
+  "line": 261,
+  "map_ord": {
+    "acp-discovery": 2
+  }
+}

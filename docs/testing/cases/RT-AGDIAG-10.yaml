@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGDIAG-10",
+  "feature": "agent-diagnose",
+  "kind": "integration",
+  "group": "助手排查：诊断包与请其他助手帮忙（AG.5 第 3、4 层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGDIAG-10",
+    "agent-diagnose",
+    "帮手超过时限不回复",
+    "返回大白话的超时说明；帮手进程已结束"
+  ],
+  "raw": "| RT-AGDIAG-10 | agent-diagnose | 帮手超过时限不回复 | 返回大白话的超时说明；帮手进程已结束 |",
+  "line": 406,
+  "map_ord": {
+    "agent-diagnose": 8
+  }
+}

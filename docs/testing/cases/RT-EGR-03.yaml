@@ -1,0 +1,26 @@
+{
+  "id": "RT-EGR-03",
+  "feature": "egress",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-EGR-03",
+    "egress",
+    "enforce",
+    "参数分别含凭证、机密信息",
+    "分别返回 E_EGRESS_BLOCKED、E_EGRESS_REVIEW；错误信息不含原文；工具未被调用"
+  ],
+  "raw": "| RT-EGR-03 | egress | enforce | 参数分别含凭证、机密信息 | 分别返回 E_EGRESS_BLOCKED、E_EGRESS_REVIEW；错误信息不含原文；工具未被调用 |",
+  "line": 70,
+  "map_ord": {
+    "egress": 2
+  }
+}

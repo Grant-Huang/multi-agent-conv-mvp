@@ -1,0 +1,9 @@
+{
+  "id": "cancellation",
+  "document": "docs/feature-map/features/tasks.md",
+  "sources": [
+    "web/src/components/ConfirmButton.tsx",
+    "crates/runtime/src/orchestrator.rs"
+  ],
+  "coverage": "browser"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "feedback",
+  "document": "docs/feature-map/features/observability.md",
+  "sources": [
+    "web/src/misroute.test.tsx",
+    "web/src/components/TaskPanel.tsx",
+    "web/src/App.tsx",
+    "web/e2e/codeflow.spec.ts",
+    "crates/runtime/src/store.rs"
+  ],
+  "coverage": "browser"
+}
