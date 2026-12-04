@@ -7,10 +7,12 @@ export type TaskNotice = { taskId: string; title: string; status: string };
 type Props = {
   taskNotices?: TaskNotice[];
   onOpenNotice?: (taskId: string) => void;
+  /** 未读数变化时上报（首页「为你关注」栏标题的角标用，#596 U-09） */
+  onUnreadChange?: (n: number) => void;
 };
 
 /** 助理消息已读跨端（T-73）：服务夹具权威；双端同未读。 */
-export function AssistantReadPanel({ taskNotices = [], onOpenNotice }: Props) {
+export function AssistantReadPanel({ taskNotices = [], onOpenNotice, onUnreadChange }: Props) {
   const [items, setItems] = useState<DesktopAssistantMessageDto[]>([]);
   const [unread, setUnread] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -20,6 +22,7 @@ export function AssistantReadPanel({ taskNotices = [], onOpenNotice }: Props) {
     const r = await api.desktopAssistantMessagesList();
     setItems(r.items);
     setUnread(r.unread_count);
+    onUnreadChange?.(r.unread_count);
     setErr(null);
   };
 
@@ -46,7 +49,7 @@ export function AssistantReadPanel({ taskNotices = [], onOpenNotice }: Props) {
   return (
     <div className="asst-read-root" data-testid="asst-read-root">
       <div className="asst-read-head">
-        <strong>助理消息</strong>
+        <span className="muted">助理消息</span>
         <span className="muted" data-testid="asst-read-unread">
           未读 {unread}
         </span>

@@ -56,6 +56,8 @@ pre {
 
 /* 三栏布局 */
 .layout { display: grid; grid-template-columns: 230px minmax(0, 1fr) clamp(320px, 28vw, 400px); height: 100%; }
+/* 右栏空闲（非会话页且无打开的面板）时让给主区（#596 U-09） */
+.layout.side-idle { grid-template-columns: 230px minmax(0, 1fr); }
 .sidebar, .side { background: var(--panel); border-color: var(--border); display: flex; flex-direction: column; min-height: 0; }
 .sidebar { border-right: 1px solid var(--border); padding: 14px 10px; gap: 10px; }
 .side { border-left: 1px solid var(--border); }
@@ -285,6 +287,7 @@ details summary { cursor: pointer; font-size: 12.5px; color: var(--muted); margi
   .layout.nav-open .sidebar { transform: none; box-shadow: 0 0 24px rgba(0, 0, 0, 0.25); }
   .nav-backdrop { display: block; position: fixed; inset: 0; z-index: 15; background: rgba(0, 0, 0, 0.35); }
   .mobile-bar { display: flex; }
+  .layout.side-idle { grid-template-columns: 1fr; grid-template-rows: 1fr; }
   .side { border-left: 0; border-top: 1px solid var(--border); }
   @media (prefers-reduced-motion: reduce) { .sidebar { transition: none; } }
 }
