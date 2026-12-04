@@ -1,4 +1,4 @@
-// AgentNexus：组织级 AI 桌面壳（V1.7 A1）；会话/运营为壳内模块。
+// AgentOne：组织级 AI 桌面壳（V1.7 A1）；会话/运营为壳内模块。
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, subscribeEvents, type Health } from "./api";
 import type { TaskEvent } from "./bindings/TaskEvent";
@@ -611,7 +611,7 @@ export default function App() {
 
       <aside className="sidebar" aria-label="会话列表">
         <button type="button" className="brand brand-btn" onClick={() => setMainView("home")}>
-          AgentNexus <span>Desktop</span>
+          AgentOne <span>Desktop</span>
         </button>
         <button
           type="button"

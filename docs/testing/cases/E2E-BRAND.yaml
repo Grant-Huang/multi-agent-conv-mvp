@@ -1,0 +1,22 @@
+{
+  "id": "E2E-BRAND",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "改名 AgentOne（#577，决定 2026-12-04-agentone-single-user）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-BRAND",
+    "ai-desktop",
+    "打开应用首页与会话页；读取仓库根 README.md",
+    "查看页面标题、品牌按钮、页面可见文字与 README 首行",
+    "产品名为 AgentOne：标题与品牌按钮含 AgentOne，页面可见文字与 README 首行不含 AgentNexus；代码标识、目录与配置字段不在断言范围（D-15）"
+  ],
+  "raw": "| E2E-BRAND | ai-desktop | 打开应用首页与会话页；读取仓库根 README.md | 查看页面标题、品牌按钮、页面可见文字与 README 首行 | 产品名为 AgentOne：标题与品牌按钮含 AgentOne，页面可见文字与 README 首行不含 AgentNexus；代码标识、目录与配置字段不在断言范围（D-15） |"
+}
