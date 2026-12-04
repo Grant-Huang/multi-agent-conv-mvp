@@ -1,0 +1,25 @@
+{
+  "id": "RT-SCHV-03",
+  "feature": "http-host",
+  "kind": "integration",
+  "group": "R-20261113-L1 11-15 预审回归（实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-SCHV-03",
+    "runtime-store",
+    "更新版本写过的库（user_version > 本二进制）",
+    "`Store::open`",
+    "成功打开不损坏数据；`newer_schema_version()` 返回库版本（启动横幅据此告知「新数据不可读写」）；不改小版本戳"
+  ],
+  "raw": "| RT-SCHV-03 | runtime-store | 更新版本写过的库（user_version > 本二进制） | `Store::open` | 成功打开不损坏数据；`newer_schema_version()` 返回库版本（启动横幅据此告知「新数据不可读写」）；不改小版本戳 |",
+  "line": 439,
+  "map_ord": {
+    "http-host": 10
+  }
+}

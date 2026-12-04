@@ -1,0 +1,18 @@
+{
+  "id": "mom-des",
+  "document": "docs/mom/DES_CLOSED_LOOP.md",
+  "sources": [
+    "crates/runtime/src/mom/des/mod.rs",
+    "crates/runtime/src/mom/des/engine_link.rs",
+    "crates/runtime/src/mom/des/observe.rs",
+    "crates/runtime/src/mom/des/coordination.rs",
+    "crates/runtime/src/mom/des/review.rs",
+    "crates/runtime/src/mom/des/batch.rs",
+    "crates/runtime/tests/mom_des.rs",
+    "crates/server/src/mom_sim.rs",
+    "crates/server/tests/mom_des.rs",
+    "crates/server/tests/mom_des_budget.rs"
+  ],
+  "coverage": "backend",
+  "note": "阶段①～④与③b 已实现；DES 为仿真，参数为建模假设，不代表真实工厂能力（台账 M27、M28）。RT-DES-22/23 为 engine_link.rs 中的单元测试（重放计数与缓存共享），不计入 runtime 集成测试映射。RT-DES-30 属于 des-factory。"
+}

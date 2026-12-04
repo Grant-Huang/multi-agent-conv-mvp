@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGCFG-11",
+  "feature": "agent-config",
+  "kind": "integration",
+  "group": "托管配置、热注册与撤销（AG.2，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGCFG-11",
+    "agent-config",
+    "把两个不同类型的 agent 设为同一个执行组",
+    "提议被拒绝；注册表执行组不变"
+  ],
+  "raw": "| RT-AGCFG-11 | agent-config | 把两个不同类型的 agent 设为同一个执行组 | 提议被拒绝；注册表执行组不变 |",
+  "line": 341,
+  "map_ord": {
+    "agent-config": 10
+  }
+}

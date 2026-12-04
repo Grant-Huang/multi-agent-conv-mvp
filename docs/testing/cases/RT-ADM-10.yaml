@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADM-10",
+  "feature": "admission",
+  "kind": "integration",
+  "group": "Agent 准入接入编排器（E3 第 2a 步，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADM-10",
+    "admission",
+    "执行组主力与备份都是外部 agent，主力正在执行长任务",
+    "撤销主力",
+    "进行中的任务立即变为 FAILED（E_AGENT_REVOKED），不交付；执行名额归还；后续任务由备份完成"
+  ],
+  "raw": "| RT-ADM-10 | admission | 执行组主力与备份都是外部 agent，主力正在执行长任务 | 撤销主力 | 进行中的任务立即变为 FAILED（E_AGENT_REVOKED），不交付；执行名额归还；后续任务由备份完成 |",
+  "line": 189,
+  "map_ord": {
+    "admission": 9
+  }
+}

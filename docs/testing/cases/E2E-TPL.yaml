@@ -1,0 +1,26 @@
+{
+  "id": "E2E-TPL",
+  "feature": "templates",
+  "kind": "browser-e2e",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-TPL",
+    "templates",
+    "浏览器；受控模型目标含「报价单模板」",
+    "观察任务卡并等待完成",
+    "可见拆分/多路；最终汇合向交付且 parent COMPLETED"
+  ],
+  "raw": "| E2E-TPL | templates | 浏览器；受控模型目标含「报价单模板」 | 观察任务卡并等待完成 | 可见拆分/多路；最终汇合向交付且 parent COMPLETED |",
+  "line": 92,
+  "map_ord": {
+    "templates": 0
+  }
+}

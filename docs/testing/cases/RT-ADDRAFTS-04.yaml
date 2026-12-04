@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADDRAFTS-04",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop T-86 草稿上云（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADDRAFTS-04",
+    "ai-desktop",
+    "草稿含 scope=continue 与 continue_task_id；关闭 Runtime 后同库重开",
+    "`GET` 同路径；另对 kind=other PUT",
+    "重启后草稿仍在（持久）；kind 非法 **400** `invalid_request`"
+  ],
+  "raw": "| RT-ADDRAFTS-04 | ai-desktop | 草稿含 scope=continue 与 continue_task_id；关闭 Runtime 后同库重开 | `GET` 同路径；另对 kind=other PUT | 重启后草稿仍在（持久）；kind 非法 **400** `invalid_request` |",
+  "line": 772,
+  "map_ord": {
+    "ai-desktop": 38
+  }
+}

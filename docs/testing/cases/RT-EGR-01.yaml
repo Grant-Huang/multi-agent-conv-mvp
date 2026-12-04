@@ -1,0 +1,26 @@
+{
+  "id": "RT-EGR-01",
+  "feature": "egress",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-EGR-01",
+    "egress",
+    "`[egress] mode = off`",
+    "General 调用 web_search（参数含客户名与凭证样式串）",
+    "不启动 DLP；工具收到原参数；DLP 无调用记录"
+  ],
+  "raw": "| RT-EGR-01 | egress | `[egress] mode = off` | General 调用 web_search（参数含客户名与凭证样式串） | 不启动 DLP；工具收到原参数；DLP 无调用记录 |",
+  "line": 68,
+  "map_ord": {
+    "egress": 0
+  }
+}

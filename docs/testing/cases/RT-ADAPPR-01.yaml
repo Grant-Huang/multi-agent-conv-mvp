@@ -1,0 +1,25 @@
+{
+  "id": "RT-ADAPPR-01",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop T-95 夹具门控与事件去重（运行时 / HTTP，FIX-C/H4）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADAPPR-01",
+    "ai-desktop",
+    "任务审批夹具 pending",
+    "decide approve + 匹配 revision",
+    "**200**；status=approved；decided_by 非空"
+  ],
+  "raw": "| RT-ADAPPR-01 | ai-desktop | 任务审批夹具 pending | decide approve + 匹配 revision | **200**；status=approved；decided_by 非空 |",
+  "line": 786,
+  "map_ord": {
+    "ai-desktop": 59
+  }
+}

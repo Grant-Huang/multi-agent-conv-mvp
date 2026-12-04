@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADM-12",
+  "feature": "admission",
+  "kind": "integration",
+  "group": "Agent 准入接入编排器（E3 第 2a 步，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADM-12",
+    "admission",
+    "撤权与任务完成同时发生（多轮）",
+    "并发执行",
+    "只有一个终态且不被覆盖；撤权报告中止了该任务 ⇒ FAILED 且无交付；COMPLETED ⇒ 恰好一次交付且不在中止清单中"
+  ],
+  "raw": "| RT-ADM-12 | admission | 撤权与任务完成同时发生（多轮） | 并发执行 | 只有一个终态且不被覆盖；撤权报告中止了该任务 ⇒ FAILED 且无交付；COMPLETED ⇒ 恰好一次交付且不在中止清单中 |",
+  "line": 191,
+  "map_ord": {
+    "admission": 11
+  }
+}

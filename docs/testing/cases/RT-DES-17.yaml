@@ -1,0 +1,26 @@
+{
+  "id": "RT-DES-17",
+  "feature": "mom-des",
+  "kind": "simulation",
+  "group": "MOM 车间 DES 阶段①：内核与场景生成器（开环，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DES-17",
+    "mom-des",
+    "默认工厂与\"默认工厂 + Line-C 上的 CNC-YY\"",
+    "同一 seed、同一机制各运行 8 小时",
+    "Line-B 三台设备的遥测完全相同；新设备出现在遥测中"
+  ],
+  "raw": "| RT-DES-17 | mom-des | 默认工厂与\"默认工厂 + Line-C 上的 CNC-YY\" | 同一 seed、同一机制各运行 8 小时 | Line-B 三台设备的遥测完全相同；新设备出现在遥测中 |",
+  "line": 465,
+  "map_ord": {
+    "mom-des": 16
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "RT-USTY-07",
+  "feature": "conversation-memory",
+  "kind": "integration",
+  "group": "风格/画像预览与下一会话生效 conversation-memory 5.2b（REQ-conversation-memory-02 生效闸门；2026-11-23 用户确认：推导式判定 / 独立风格卡 / fact 不走闸门 / ≤200 token + 护栏）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-USTY-07",
+    "conversation-memory",
+    "种子默认 soul / taste；随后 PATCH 显式设置（#403 / INTENT-034，方案 a）",
+    "两次续问对比",
+    "默认值视作「未设置」不注入；显式设置后视作已确认风格进风格卡（来源 `profile:soul` / `profile:taste`、保存即确认含旧会话）；护栏句仍在"
+  ],
+  "raw": "| RT-USTY-07 | conversation-memory | 种子默认 soul / taste；随后 PATCH 显式设置（#403 / INTENT-034，方案 a） | 两次续问对比 | 默认值视作「未设置」不注入；显式设置后视作已确认风格进风格卡（来源 `profile:soul` / `profile:taste`、保存即确认含旧会话）；护栏句仍在 |",
+  "line": 1115,
+  "map_ord": {
+    "conversation-memory": 22
+  }
+}

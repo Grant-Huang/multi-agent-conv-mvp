@@ -1,0 +1,10 @@
+{
+  "id": "conversation",
+  "document": "docs/feature-map/features/conversation.md",
+  "sources": [
+    "web/src/App.tsx",
+    "web/src/components/ChatView.tsx",
+    "crates/runtime/src/conversation.rs"
+  ],
+  "coverage": "browser"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "RT-HOST-10",
+  "feature": "http-host",
+  "kind": "integration",
+  "group": "子进程就绪身份验证（实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-HOST-10",
+    "http-host",
+    "端口由其他监听者占用，自己的子进程仍活着但没有监听日志",
+    "不得报告自己的服务已就绪；原RT-HOST-03～09断言保持；host_log_limits连续50次0失败"
+  ],
+  "raw": "| RT-HOST-10 | http-host | 端口由其他监听者占用，自己的子进程仍活着但没有监听日志 | 不得报告自己的服务已就绪；原RT-HOST-03～09断言保持；host_log_limits连续50次0失败 |",
+  "line": 446,
+  "map_ord": {
+    "http-host": 12
+  }
+}

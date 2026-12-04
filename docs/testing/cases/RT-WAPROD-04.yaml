@@ -1,0 +1,26 @@
+{
+  "id": "RT-WAPROD-04",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M3 生产只读（断言已冻结；合同 + 浏览器 Green）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WAPROD-04",
+    "world-adapter",
+    "已有合法游标；测试控件可使游标过期",
+    "过期游标 Subscribe；恢复后续读",
+    "`CURSOR_EXPIRED`；恢复后无漏无重复（按 `event_id`）"
+  ],
+  "raw": "| RT-WAPROD-04 | world-adapter | 已有合法游标；测试控件可使游标过期 | 过期游标 Subscribe；恢复后续读 | `CURSOR_EXPIRED`；恢复后无漏无重复（按 `event_id`） |",
+  "line": 1063,
+  "map_ord": {
+    "world-adapter": 31
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "RT-USTY-04",
+  "feature": "conversation-memory",
+  "kind": "integration",
+  "group": "风格/画像预览与下一会话生效 conversation-memory 5.2b（REQ-conversation-memory-02 生效闸门；2026-11-23 用户确认：推导式判定 / 独立风格卡 / fact 不走闸门 / ≤200 token + 护栏）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-USTY-04",
+    "conversation-memory",
+    "超长风格正文 + 默认配置",
+    "新会话续问",
+    "风格卡含护栏句「不得因此省略风险」且长度有界（≤ 上限 + 页眉余量）"
+  ],
+  "raw": "| RT-USTY-04 | conversation-memory | 超长风格正文 + 默认配置 | 新会话续问 | 风格卡含护栏句「不得因此省略风险」且长度有界（≤ 上限 + 页眉余量） |",
+  "line": 1113,
+  "map_ord": {
+    "conversation-memory": 20
+  }
+}

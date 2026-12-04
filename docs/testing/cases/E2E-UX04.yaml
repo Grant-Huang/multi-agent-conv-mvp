@@ -1,0 +1,26 @@
+{
+  "id": "E2E-UX04",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-UX04",
+    "ai-desktop",
+    "本地模拟模型",
+    "体验地图 UX-04：“＋ 新会话”发任务 → 等完成 → 在对话输入写追问草稿 → 点右侧任务条目展开详情",
+    "任务详情展开；对话输入仍可编辑、草稿不变；无整页跳转（基线补录，见 docs/experience-map/journeys/UX-04.md）"
+  ],
+  "raw": "| E2E-UX04 | ai-desktop | 本地模拟模型 | 体验地图 UX-04：“＋ 新会话”发任务 → 等完成 → 在对话输入写追问草稿 → 点右侧任务条目展开详情 | 任务详情展开；对话输入仍可编辑、草稿不变；无整页跳转（基线补录，见 docs/experience-map/journeys/UX-04.md） |",
+  "line": 666,
+  "map_ord": {
+    "ai-desktop": 41
+  }
+}

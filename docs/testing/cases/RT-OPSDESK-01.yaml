@@ -1,0 +1,26 @@
+{
+  "id": "RT-OPSDESK-01",
+  "feature": "ops-desk",
+  "kind": "integration",
+  "group": "运营桌面与运营频道 D0/D1（用例草案，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-OPSDESK-01",
+    "ops-desk",
+    "一组事件种类与案例阶段的组合",
+    "调用分级函数",
+    "安全联锁、超期和“等待人决定”为 P0；纯观测和过程事件为 P2（不因案例阶段变化）；其余状态变化为 P1；同输入恒得同输出，不调用模型"
+  ],
+  "raw": "| RT-OPSDESK-01 | ops-desk | 一组事件种类与案例阶段的组合 | 调用分级函数 | 安全联锁、超期和“等待人决定”为 P0；纯观测和过程事件为 P2（不因案例阶段变化）；其余状态变化为 P1；同输入恒得同输出，不调用模型 |",
+  "line": 828,
+  "map_ord": {
+    "ops-desk": 0
+  }
+}

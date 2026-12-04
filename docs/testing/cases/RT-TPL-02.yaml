@@ -1,0 +1,26 @@
+{
+  "id": "RT-TPL-02",
+  "feature": "templates",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-TPL-02",
+    "templates",
+    "分支能力名分别为 writer 和 general / coding / reviewer",
+    "解析模板",
+    "writer 解析失败；三个角色名均解析成功"
+  ],
+  "raw": "| RT-TPL-02 | templates | 分支能力名分别为 writer 和 general / coding / reviewer | 解析模板 | writer 解析失败；三个角色名均解析成功 |",
+  "line": 51,
+  "map_ord": {
+    "templates": 1
+  }
+}

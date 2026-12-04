@@ -1,0 +1,26 @@
+{
+  "id": "RT-DESF-01",
+  "feature": "des-factory",
+  "kind": "integration",
+  "group": "模拟工厂与 MCP 挂载（阶段⑤a-1）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DESF-01",
+    "des-factory",
+    "工具目录",
+    "读取 `tool_catalog()`",
+    "恰好是上述 13 个工具，类别与设计表一致。工具名唯一、匹配 `^[a-z][a-z0-9_]{0,63}$`，不含 AgentNexus 专有概念（agentnexus、case、mom）。每个工具有说明，输入 schema 是 object 且拒绝未知字段。执行类工具的必填字段包含 `idempotency_key` 与 `approval_ref`"
+  ],
+  "raw": "| RT-DESF-01 | des-factory | 工具目录 | 读取 `tool_catalog()` | 恰好是上述 13 个工具，类别与设计表一致。工具名唯一、匹配 `^[a-z][a-z0-9_]{0,63}$`，不含 AgentNexus 专有概念（agentnexus、case、mom）。每个工具有说明，输入 schema 是 object 且拒绝未知字段。执行类工具的必填字段包含 `idempotency_key` 与 `approval_ref` |",
+  "line": 579,
+  "map_ord": {
+    "des-factory": 0
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "E2E-CONV",
+  "feature": "conversation",
+  "kind": "browser-e2e",
+  "group": "浏览器验收用例（实现前定义）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-CONV",
+    "conversation",
+    "新浏览器上下文与测试会话",
+    "发送问候、刷新、新建另一会话、切回",
+    "回答存在且无 think；消息 ID/内容重读一致；另一会话无串入"
+  ],
+  "raw": "| E2E-CONV | conversation | 新浏览器上下文与测试会话 | 发送问候、刷新、新建另一会话、切回 | 回答存在且无 think；消息 ID/内容重读一致；另一会话无串入 |",
+  "line": 7,
+  "map_ord": {
+    "conversation": 0
+  }
+}

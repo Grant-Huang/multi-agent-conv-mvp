@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGCAT-03",
+  "feature": "agent-catalog",
+  "kind": "integration",
+  "group": "Agent 目录与握手检测（AG.1，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGCAT-03",
+    "agent-catalog",
+    "已注册的假 ACP agent 握手正常",
+    "kind = ok"
+  ],
+  "raw": "| RT-AGCAT-03 | agent-catalog | 已注册的假 ACP agent 握手正常 | kind = ok |",
+  "line": 273,
+  "map_ord": {
+    "agent-catalog": 2
+  }
+}

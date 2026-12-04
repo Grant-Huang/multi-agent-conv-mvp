@@ -1,0 +1,26 @@
+{
+  "id": "RT-EGR-04",
+  "feature": "egress",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-EGR-04",
+    "egress",
+    "enforce，current_time 未绑定",
+    "调用 current_time",
+    "不经 DLP，工具正常调用"
+  ],
+  "raw": "| RT-EGR-04 | egress | enforce，current_time 未绑定 | 调用 current_time | 不经 DLP，工具正常调用 |",
+  "line": 71,
+  "map_ord": {
+    "egress": 3
+  }
+}

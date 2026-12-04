@@ -1,0 +1,26 @@
+{
+  "id": "RT-UMEM-09",
+  "feature": "conversation-memory",
+  "kind": "integration",
+  "group": "个人记忆生命周期与隔离 conversation-memory 5.2a（REQ-conversation-memory-02；2026-11-23 用户确认：POST 端点 + kind 补列 + 夹具头隔离口径）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-UMEM-09",
+    "conversation-memory",
+    "存量非 ASCII 有效期（「长期有效」，文件库 rusqlite 回填模拟遗留数据）（#499 / R-20261127-H3）",
+    "发起对话",
+    "回答正常不 500 不 panic；存量记忆仍按未过期注入"
+  ],
+  "raw": "| RT-UMEM-09 | conversation-memory | 存量非 ASCII 有效期（「长期有效」，文件库 rusqlite 回填模拟遗留数据）（#499 / R-20261127-H3） | 发起对话 | 回答正常不 500 不 panic；存量记忆仍按未过期注入 |",
+  "line": 1102,
+  "map_ord": {
+    "conversation-memory": 14
+  }
+}

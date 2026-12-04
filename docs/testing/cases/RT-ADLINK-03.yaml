@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADLINK-03",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADLINK-03",
+    "ai-desktop",
+    "已有显式关联",
+    "`DELETE .../links/{link_id}` 两次",
+    "**200**；`revoked_at` 置位且幂等；默认列表不含已撤回"
+  ],
+  "raw": "| RT-ADLINK-03 | ai-desktop | 已有显式关联 | `DELETE .../links/{link_id}` 两次 | **200**；`revoked_at` 置位且幂等；默认列表不含已撤回 |",
+  "line": 722,
+  "map_ord": {
+    "ai-desktop": 19
+  }
+}

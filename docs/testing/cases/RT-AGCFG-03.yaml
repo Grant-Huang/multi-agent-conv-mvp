@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGCFG-03",
+  "feature": "agent-config",
+  "kind": "integration",
+  "group": "托管配置、热注册与撤销（AG.2，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGCFG-03",
+    "agent-config",
+    "托管 agent 正在执行任务（持有名额）；停用它",
+    "新分配不再得到它；执行中的名额仍可用并能正常归还"
+  ],
+  "raw": "| RT-AGCFG-03 | agent-config | 托管 agent 正在执行任务（持有名额）；停用它 | 新分配不再得到它；执行中的名额仍可用并能正常归还 |",
+  "line": 333,
+  "map_ord": {
+    "agent-config": 2
+  }
+}

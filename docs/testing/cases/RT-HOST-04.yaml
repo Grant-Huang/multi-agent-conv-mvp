@@ -1,0 +1,24 @@
+{
+  "id": "RT-HOST-04",
+  "feature": "http-host",
+  "kind": "integration",
+  "group": "Host 拒绝事件可观测性（实现前定义，R-20261113-L1）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-HOST-04",
+    "http-host",
+    "独立an-mom收到相同恶意POST",
+    "403，JSON日志有WARN与统一错误码及截断Host；合法本机请求仍可访问且案例未创建"
+  ],
+  "raw": "| RT-HOST-04 | http-host | 独立an-mom收到相同恶意POST | 403，JSON日志有WARN与统一错误码及截断Host；合法本机请求仍可访问且案例未创建 |",
+  "line": 422,
+  "map_ord": {
+    "http-host": 3
+  }
+}

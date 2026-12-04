@@ -1,0 +1,26 @@
+{
+  "id": "RT-OPSDESK-10",
+  "feature": "ops-desk",
+  "kind": "integration",
+  "group": "运营桌面与运营频道 D0/D1（用例草案，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-OPSDESK-10",
+    "ops-desk",
+    "服务端同时挂 MOM 与运营桌面路由，已创建 s1 案例",
+    "`GET /api/mom/desk`；`GET …/cases/{id}`；对同一案例 `POST …/open-in-channel` 两次；对不存在案例 GET/POST",
+    "desk 200 且 rows 案例集合与 `/mom/api/mom/cases` 相同；详情含 `projection_seq`；两次 open 返回同一 `message_id`；不存在案例 404"
+  ],
+  "raw": "| RT-OPSDESK-10 | ops-desk | 服务端同时挂 MOM 与运营桌面路由，已创建 s1 案例 | `GET /api/mom/desk`；`GET …/cases/{id}`；对同一案例 `POST …/open-in-channel` 两次；对不存在案例 GET/POST | desk 200 且 rows 案例集合与 `/mom/api/mom/cases` 相同；详情含 `projection_seq`；两次 open 返回同一 `message_id`；不存在案例 404 |",
+  "line": 838,
+  "map_ord": {
+    "ops-desk": 9
+  }
+}

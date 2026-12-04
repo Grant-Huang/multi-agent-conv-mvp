@@ -1,0 +1,26 @@
+{
+  "id": "RT-REP-08",
+  "feature": "reports",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-REP-08",
+    "reports",
+    "同 RT-REP-03，章节写作阶段人为挂起",
+    "执行中 abort 该次 run",
+    "abort 后不再发出新的模型请求；报告文件不再增长"
+  ],
+  "raw": "| RT-REP-08 | reports | 同 RT-REP-03，章节写作阶段人为挂起 | 执行中 abort 该次 run | abort 后不再发出新的模型请求；报告文件不再增长 |",
+  "line": 66,
+  "map_ord": {
+    "reports": 7
+  }
+}

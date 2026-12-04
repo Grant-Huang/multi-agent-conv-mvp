@@ -1,0 +1,26 @@
+{
+  "id": "RT-DESC-06",
+  "feature": "des-factory",
+  "kind": "simulation",
+  "group": "阶段⑤a-3：an-mom 接入模拟工厂连接器（2026-11-19 用户确认）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DESC-06",
+    "des-factory",
+    "已构建的 `an-mom` 与 `an-des-mcp`",
+    "运行 `an-mom --help`；用不存在的命令启动 `an-mom --des-mcp`；用真实的 `an-des-mcp` 启动并经 HTTP 创建 P0 仿真、读取工具清单",
+    "帮助中有 `--des-mcp`；命令不存在时 15 秒内以非零状态退出，错误输出含 `E_DES_UNAVAILABLE`；真实启动后创建返回 200、`source` 为 `mcp`，工具清单恰好是 6 个观测工具"
+  ],
+  "raw": "| RT-DESC-06 | des-factory | 已构建的 `an-mom` 与 `an-des-mcp` | 运行 `an-mom --help`；用不存在的命令启动 `an-mom --des-mcp`；用真实的 `an-des-mcp` 启动并经 HTTP 创建 P0 仿真、读取工具清单 | 帮助中有 `--des-mcp`；命令不存在时 15 秒内以非零状态退出，错误输出含 `E_DES_UNAVAILABLE`；真实启动后创建返回 200、`source` 为 `mcp`，工具清单恰好是 6 个观测工具 |",
+  "line": 628,
+  "map_ord": {
+    "des-factory": 20
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "RT-FT-02",
+  "feature": "front-thinking",
+  "kind": "integration",
+  "group": "前台提速：先写理由 / 规则判风险 / 可疑时再思考（FT.1，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-FT-02",
+    "front-thinking",
+    "不思考 + front_reason_first",
+    "turn_decision 与 route_decision 的第一个字段都是 reason，最长 40 字，且为必填"
+  ],
+  "raw": "| RT-FT-02 | front-thinking | 不思考 + front_reason_first | turn_decision 与 route_decision 的第一个字段都是 reason，最长 40 字，且为必填 |",
+  "line": 291,
+  "map_ord": {
+    "front-thinking": 1
+  }
+}

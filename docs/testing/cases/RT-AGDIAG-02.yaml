@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGDIAG-02",
+  "feature": "agent-diagnose",
+  "kind": "integration",
+  "group": "助手排查：规则库与本机体检（AG.5 第 1、2 层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGDIAG-02",
+    "agent-diagnose",
+    "服务的 PATH 里找不到 claude-agent-acp，登录 shell 的 PATH 里能找到",
+    "命中\"服务找不到命令、终端能找到\"规则，解释里给出终端里找到的完整路径和修复办法"
+  ],
+  "raw": "| RT-AGDIAG-02 | agent-diagnose | 服务的 PATH 里找不到 claude-agent-acp，登录 shell 的 PATH 里能找到 | 命中\"服务找不到命令、终端能找到\"规则，解释里给出终端里找到的完整路径和修复办法 |",
+  "line": 391,
+  "map_ord": {
+    "agent-diagnose": 1
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "E2E-OPSRECEIPT",
+  "feature": "ops-desk",
+  "kind": "browser-e2e",
+  "group": "运营桌面与运营频道 D0/D1（用例草案，实现前定义）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-OPSRECEIPT",
+    "ops-desk",
+    "开启桥的实例；两个 s1 场景案例",
+    "UXFIX-P（INTENT-2026-026，UX-07-I5）：案例 A 批准不执行 → 卡上「查看执行」；案例 B 等卡发布后批准、经 API 执行并推进关闭 → 「查看执行」与「查看核验证据」",
+    "A 显示「尚未执行」且不出现「已提交」；B 回执分层来自引擎（已提交 → 源系统已受理，含回执编号 `mock-op:*` 与时间，标「模拟」），不出现写死文本「受理 / 已提交」；核验证据来自引擎证据表（`mock-field-verification:*` 等），不出现写死「现场照片与点检记录」"
+  ],
+  "raw": "| E2E-OPSRECEIPT | ops-desk | 开启桥的实例；两个 s1 场景案例 | UXFIX-P（INTENT-2026-026，UX-07-I5）：案例 A 批准不执行 → 卡上「查看执行」；案例 B 等卡发布后批准、经 API 执行并推进关闭 → 「查看执行」与「查看核验证据」 | A 显示「尚未执行」且不出现「已提交」；B 回执分层来自引擎（已提交 → 源系统已受理，含回执编号 `mock-op:*` 与时间，标「模拟」），不出现写死文本「受理 / 已提交」；核验证据来自引擎证据表（`mock-field-verification:*` 等），不出现写死「现场照片与点检记录」 |",
+  "line": 817,
+  "map_ord": {
+    "ops-desk": 5
+  }
+}

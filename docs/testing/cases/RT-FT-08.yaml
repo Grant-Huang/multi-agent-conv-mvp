@@ -1,0 +1,24 @@
+{
+  "id": "RT-FT-08",
+  "feature": "front-thinking",
+  "kind": "integration",
+  "group": "前台提速：先写理由 / 规则判风险 / 可疑时再思考（FT.1，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-FT-08",
+    "front-thinking",
+    "不思考 + 升级；路由第一次选了没有可用 agent 的 coding，思考后选 general",
+    "路由成功，角色 general；第 2 次请求思考"
+  ],
+  "raw": "| RT-FT-08 | front-thinking | 不思考 + 升级；路由第一次选了没有可用 agent 的 coding，思考后选 general | 路由成功，角色 general；第 2 次请求思考 |",
+  "line": 297,
+  "map_ord": {
+    "front-thinking": 7
+  }
+}

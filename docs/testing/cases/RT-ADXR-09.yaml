@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADXR-09",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADXR-09",
+    "ai-desktop",
+    "旧结构表 + 残留 `_new` 表（模拟迁移中断）（#514 / R-20261127-M2）",
+    "`Store::open`",
+    "打开成功不报 \"already exists\"；旧行保留归 user_id=local；迁移完成"
+  ],
+  "raw": "| RT-ADXR-09 | ai-desktop | 旧结构表 + 残留 `_new` 表（模拟迁移中断）（#514 / R-20261127-M2） | `Store::open` | 打开成功不报 \"already exists\"；旧行保留归 user_id=local；迁移完成 |",
+  "line": 746,
+  "map_ord": {
+    "ai-desktop": 49
+  }
+}

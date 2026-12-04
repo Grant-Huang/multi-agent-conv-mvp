@@ -1,0 +1,26 @@
+{
+  "id": "RT-WADES-01",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M1 远程 DES 读取（断言已冻结；M1-1 Red）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WADES-01",
+    "world-adapter",
+    "可启动 `DesConnector` 的测试进程；另测未连接",
+    "创建远程运行并绑定世界；未连接时再绑",
+    "绑定返回 `world_id` 且 `provenance=des`、`protocol_version=1`；未连接明确错误（非 200）"
+  ],
+  "raw": "| RT-WADES-01 | world-adapter | 可启动 `DesConnector` 的测试进程；另测未连接 | 创建远程运行并绑定世界；未连接时再绑 | 绑定返回 `world_id` 且 `provenance=des`、`protocol_version=1`；未连接明确错误（非 200） |",
+  "line": 1012,
+  "map_ord": {
+    "world-adapter": 9
+  }
+}

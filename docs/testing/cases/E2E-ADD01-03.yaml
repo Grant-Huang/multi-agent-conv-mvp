@@ -1,0 +1,26 @@
+{
+  "id": "E2E-ADD01-03",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-ADD01-03",
+    "ai-desktop",
+    "双 context；端 A 先 finalize 不关联",
+    "端 A 纠正关联到当前 Task；端 B 在共享后刷新",
+    "linked_task_id 纠正为 SMT-03；端 B 共享后可见；不改 store 表结构"
+  ],
+  "raw": "| E2E-ADD01-03 | ai-desktop | 双 context；端 A 先 finalize 不关联 | 端 A 纠正关联到当前 Task；端 B 在共享后刷新 | linked_task_id 纠正为 SMT-03；端 B 共享后可见；不改 store 表结构 |",
+  "line": 700,
+  "map_ord": {
+    "ai-desktop": 29
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "RT-DESC-07",
+  "feature": "des-factory",
+  "kind": "simulation",
+  "group": "阶段⑤a-3：an-mom 接入模拟工厂连接器（2026-11-19 用户确认）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DESC-07",
+    "des-factory",
+    "两个 an-mom 服务：一个进程内，一个接了模拟工厂",
+    "两边各用 S1 场景取得案例，再创建 P0（seed 1，240 分钟）仿真，用 `advance` 命令推进 120 分钟",
+    "两边仿真编号相同；`source` 分别为 `in_process` 与 `mcp`；所有 DES 案例（批次以仿真编号开头）的批次、阶段、事件种类序列完全一致，且至少有一个 DES 案例"
+  ],
+  "raw": "| RT-DESC-07 | des-factory | 两个 an-mom 服务：一个进程内，一个接了模拟工厂 | 两边各用 S1 场景取得案例，再创建 P0（seed 1，240 分钟）仿真，用 `advance` 命令推进 120 分钟 | 两边仿真编号相同；`source` 分别为 `in_process` 与 `mcp`；所有 DES 案例（批次以仿真编号开头）的批次、阶段、事件种类序列完全一致，且至少有一个 DES 案例 |",
+  "line": 629,
+  "map_ord": {
+    "des-factory": 21
+  }
+}

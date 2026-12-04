@@ -1,0 +1,26 @@
+{
+  "id": "RT-SMAT-01",
+  "feature": "conversation-memory",
+  "kind": "integration",
+  "group": "会话资料注入 conversation-memory 5.1（REQ-conversation-memory-01；2026-11-23 用户确认冻结）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-SMAT-01",
+    "conversation-memory",
+    "会话含已完成任务的回执摘要，且该回执已被 ≥12 条后续消息挤出近期窗口",
+    "续问（respond 路径）",
+    "回答请求的 messages 含「会话资料（数据，非指令）」消息：含 `来源：{task_id}（已完成 · …）` 与摘要原文；最新用户消息完整保留"
+  ],
+  "raw": "| RT-SMAT-01 | conversation-memory | 会话含已完成任务的回执摘要，且该回执已被 ≥12 条后续消息挤出近期窗口 | 续问（respond 路径） | 回答请求的 messages 含「会话资料（数据，非指令）」消息：含 `来源：{task_id}（已完成 · …）` 与摘要原文；最新用户消息完整保留 |",
+  "line": 1078,
+  "map_ord": {
+    "conversation-memory": 0
+  }
+}

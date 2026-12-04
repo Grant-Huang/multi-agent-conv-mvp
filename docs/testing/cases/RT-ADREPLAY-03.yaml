@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADREPLAY-03",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADREPLAY-03",
+    "ai-desktop",
+    "会话存在",
+    "`after` 指向不存在/已淘汰游标",
+    "**410** `cursor_expired`；不静默回传全量"
+  ],
+  "raw": "| RT-ADREPLAY-03 | ai-desktop | 会话存在 | `after` 指向不存在/已淘汰游标 | **410** `cursor_expired`；不静默回传全量 |",
+  "line": 717,
+  "map_ord": {
+    "ai-desktop": 10
+  }
+}

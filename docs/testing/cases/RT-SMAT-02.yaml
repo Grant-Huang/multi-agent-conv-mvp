@@ -1,0 +1,26 @@
+{
+  "id": "RT-SMAT-02",
+  "feature": "conversation-memory",
+  "kind": "integration",
+  "group": "会话资料注入 conversation-memory 5.1（REQ-conversation-memory-01；2026-11-23 用户确认冻结）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-SMAT-02",
+    "conversation-memory",
+    "同 RT-SMAT-01，随后撤回该任务链接",
+    "同一续问",
+    "提示词不含该资料块；回答仍正常生成"
+  ],
+  "raw": "| RT-SMAT-02 | conversation-memory | 同 RT-SMAT-01，随后撤回该任务链接 | 同一续问 | 提示词不含该资料块；回答仍正常生成 |",
+  "line": 1079,
+  "map_ord": {
+    "conversation-memory": 1
+  }
+}

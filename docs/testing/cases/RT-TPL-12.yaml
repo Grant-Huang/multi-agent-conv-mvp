@@ -1,0 +1,26 @@
+{
+  "id": "RT-TPL-12",
+  "feature": "templates",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-TPL-12",
+    "templates",
+    "同 RT-TPL-11；三路分支均返回合法 ok 信封",
+    "跑完",
+    "join 完成；parent COMPLETED；会话交付含三路字段；汇合 complete"
+  ],
+  "raw": "| RT-TPL-12 | templates | 同 RT-TPL-11；三路分支均返回合法 ok 信封 | 跑完 | join 完成；parent COMPLETED；会话交付含三路字段；汇合 complete |",
+  "line": 86,
+  "map_ord": {
+    "templates": 11
+  }
+}

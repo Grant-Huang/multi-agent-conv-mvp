@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADMEM-02",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADMEM-02",
+    "ai-desktop",
+    "harness",
+    "`GET /api/desktop/v1/memories/mem-1`",
+    "**200**；正文与列表一致"
+  ],
+  "raw": "| RT-ADMEM-02 | ai-desktop | harness | `GET /api/desktop/v1/memories/mem-1` | **200**；正文与列表一致 |",
+  "line": 728,
+  "map_ord": {
+    "ai-desktop": 25
+  }
+}

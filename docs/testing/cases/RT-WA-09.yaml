@@ -1,0 +1,26 @@
+{
+  "id": "RT-WA-09",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M0-1 服务端 Mock HTTP 合同（`crates/server/tests/mom_world_mock.rs`）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WA-09",
+    "world-adapter",
+    "默认 `AppConfig`；未 merge Mock 路由的服务与已挂载 Mock",
+    "读默认 `mom.world_mock`；对未挂载与已挂载分别 POST configs",
+    "默认 `world_mock=false`；未挂载 → 404；挂载 → `protocol_version=1` 且有 `config_version`"
+  ],
+  "raw": "| RT-WA-09 | world-adapter | 默认 `AppConfig`；未 merge Mock 路由的服务与已挂载 Mock | 读默认 `mom.world_mock`；对未挂载与已挂载分别 POST configs | 默认 `world_mock=false`；未挂载 → 404；挂载 → `protocol_version=1` 且有 `config_version` |",
+  "line": 998,
+  "map_ord": {
+    "world-adapter": 8
+  }
+}

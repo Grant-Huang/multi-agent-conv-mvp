@@ -1,0 +1,26 @@
+{
+  "id": "RT-RESTART-10",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "重启语义（WP7 / G08 / GS6 重启分支；用例冻结；实现只改业务代码）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-RESTART-10",
+    "restart",
+    "`resume_queued_on_restart=false`",
+    "QUEUED 任务同库重启",
+    "仍 FAILED 且含「重启中断」原因；无「重新排队」事件（回滚开关）"
+  ],
+  "raw": "| RT-RESTART-10 | restart | `resume_queued_on_restart=false` | QUEUED 任务同库重启 | 仍 FAILED 且含「重启中断」原因；无「重新排队」事件（回滚开关） |",
+  "line": 956,
+  "map_ord": {
+    "ai-desktop": 79
+  }
+}

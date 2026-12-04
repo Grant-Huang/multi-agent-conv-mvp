@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADDRAFTS-02",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop T-86 草稿上云（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADDRAFTS-02",
+    "ai-desktop",
+    "已存 version=2 的草稿",
+    "用 `expected_version=1` 再 PUT",
+    "**409** `version_conflict`；body 含当前草稿；原内容不被覆盖"
+  ],
+  "raw": "| RT-ADDRAFTS-02 | ai-desktop | 已存 version=2 的草稿 | 用 `expected_version=1` 再 PUT | **409** `version_conflict`；body 含当前草稿；原内容不被覆盖 |",
+  "line": 770,
+  "map_ord": {
+    "ai-desktop": 36
+  }
+}

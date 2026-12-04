@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGCFG-07",
+  "feature": "agent-config",
+  "kind": "integration",
+  "group": "托管配置、热注册与撤销（AG.2，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGCFG-07",
+    "agent-config",
+    "config.toml 手写了 agent \"hand\" 和 coding 执行组",
+    "停用 hand、改 coding 默认、托管同 id agent 的提议都被拒绝，并说明要改 config.toml"
+  ],
+  "raw": "| RT-AGCFG-07 | agent-config | config.toml 手写了 agent \"hand\" 和 coding 执行组 | 停用 hand、改 coding 默认、托管同 id agent 的提议都被拒绝，并说明要改 config.toml |",
+  "line": 337,
+  "map_ord": {
+    "agent-config": 6
+  }
+}

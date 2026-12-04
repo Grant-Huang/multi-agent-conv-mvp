@@ -1,0 +1,26 @@
+{
+  "id": "RT-ASSIGN-03",
+  "feature": "assignment",
+  "kind": "integration",
+  "group": "执行者与审批说明（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ASSIGN-03",
+    "assignment",
+    "唯一 agent 并发 1，前一个任务占用 300ms",
+    "再提交一个任务并等完成",
+    "第二个任务 waited_ms ≥ 200；第一个任务 waited_ms < 200"
+  ],
+  "raw": "| RT-ASSIGN-03 | assignment | 唯一 agent 并发 1，前一个任务占用 300ms | 再提交一个任务并等完成 | 第二个任务 waited_ms ≥ 200；第一个任务 waited_ms < 200 |",
+  "line": 118,
+  "map_ord": {
+    "assignment": 2
+  }
+}

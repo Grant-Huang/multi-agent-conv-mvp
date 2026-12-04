@@ -1,0 +1,26 @@
+{
+  "id": "E2E-UX01-I8",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-UX01-I8",
+    "ai-desktop",
+    "首页快照夹具含 SMT-03",
+    "UXFIX-D（INTENT-2026-011）：工作区发送消息 → 出现“已受理（模拟）”回执 → 返回桌面再从卡片进入",
+    "发送记录含已发送正文与受理回执，离开再返回后仍在原位"
+  ],
+  "raw": "| E2E-UX01-I8 | ai-desktop | 首页快照夹具含 SMT-03 | UXFIX-D（INTENT-2026-011）：工作区发送消息 → 出现“已受理（模拟）”回执 → 返回桌面再从卡片进入 | 发送记录含已发送正文与受理回执，离开再返回后仍在原位 |",
+  "line": 655,
+  "map_ord": {
+    "ai-desktop": 38
+  }
+}

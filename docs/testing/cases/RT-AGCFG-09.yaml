@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGCFG-09",
+  "feature": "agent-config",
+  "kind": "integration",
+  "group": "托管配置、热注册与撤销（AG.2，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGCFG-09",
+    "agent-config",
+    "启动前托管文件内容损坏",
+    "启动正常；状态里报 E_AGENT_MANAGED_INVALID；坏文件内容不变；新提议被拒绝并说明原因"
+  ],
+  "raw": "| RT-AGCFG-09 | agent-config | 启动前托管文件内容损坏 | 启动正常；状态里报 E_AGENT_MANAGED_INVALID；坏文件内容不变；新提议被拒绝并说明原因 |",
+  "line": 339,
+  "map_ord": {
+    "agent-config": 8
+  }
+}

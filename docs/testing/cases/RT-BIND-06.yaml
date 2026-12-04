@@ -1,0 +1,26 @@
+{
+  "id": "RT-BIND-06",
+  "feature": "mom",
+  "kind": "integration",
+  "group": "专家工作流节点绑定与模板晋升（E1-C 方案 B，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-BIND-06",
+    "mom",
+    "无角色、无链接、看不出动作；或系统不在工具清单",
+    "绑定",
+    "执行者为 unbound 并给出原因，不猜测（R8）"
+  ],
+  "raw": "| RT-BIND-06 | mom | 无角色、无链接、看不出动作；或系统不在工具清单 | 绑定 | 执行者为 unbound 并给出原因，不猜测（R8） |",
+  "line": 157,
+  "map_ord": {
+    "mom": 15
+  }
+}

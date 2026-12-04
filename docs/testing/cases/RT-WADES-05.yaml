@@ -1,0 +1,26 @@
+{
+  "id": "RT-WADES-05",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M1 远程 DES 读取（断言已冻结；M1-1 Red）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WADES-05",
+    "world-adapter",
+    "已有完整投递边界；测试控件开",
+    "abort-before-publish → step → Observe；再 commit-publish → Observe",
+    "中断期间 `publish_seq`/事件不变；提交后前进且快照对齐"
+  ],
+  "raw": "| RT-WADES-05 | world-adapter | 已有完整投递边界；测试控件开 | abort-before-publish → step → Observe；再 commit-publish → Observe | 中断期间 `publish_seq`/事件不变；提交后前进且快照对齐 |",
+  "line": 1016,
+  "map_ord": {
+    "world-adapter": 13
+  }
+}

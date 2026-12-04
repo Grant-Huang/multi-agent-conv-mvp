@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADREPLAY-02",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADREPLAY-02",
+    "ai-desktop",
+    "任务权威状态已 COMPLETED；流含较早 status 事件",
+    "订阅全量回放；再投递迟到 Running 事件",
+    "流内 `event_id` 去重；`GET` 任务快照 status/`updated_at` 不回退"
+  ],
+  "raw": "| RT-ADREPLAY-02 | ai-desktop | 任务权威状态已 COMPLETED；流含较早 status 事件 | 订阅全量回放；再投递迟到 Running 事件 | 流内 `event_id` 去重；`GET` 任务快照 status/`updated_at` 不回退 |",
+  "line": 716,
+  "map_ord": {
+    "ai-desktop": 9
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "RT-SYMLN-01",
+  "feature": "tools-evals",
+  "kind": "integration",
+  "group": "文件工具工作区边界（RT-SYMLN，#500 安全修复；tools.rs 与任务产物收集共用 resolve_in_workspace）",
+  "map": "runtime",
+  "header": [
+    "Case ID",
+    "特性",
+    "场景",
+    "操作",
+    "期望"
+  ],
+  "cells": [
+    "RT-SYMLN-01",
+    "tools",
+    "工作区内 `link -> 区外目录`",
+    "read_file 访问 `link/secret.txt`",
+    "报「路径越界」，区外文件不可读"
+  ],
+  "raw": "| RT-SYMLN-01 | tools | 工作区内 `link -> 区外目录` | read_file 访问 `link/secret.txt` | 报「路径越界」，区外文件不可读 |",
+  "line": 1169,
+  "map_ord": {
+    "tools-evals": 0
+  }
+}

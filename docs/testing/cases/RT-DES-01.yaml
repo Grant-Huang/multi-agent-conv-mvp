@@ -1,0 +1,26 @@
+{
+  "id": "RT-DES-01",
+  "feature": "mom-des",
+  "kind": "simulation",
+  "group": "MOM 车间 DES 阶段①：内核与场景生成器（开环，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DES-01",
+    "mom-des",
+    "默认工厂，并发簇模式，seed 1/7/42",
+    "同一输入各运行两次；另用不同 seed 运行",
+    "两次的事件流、标准答案和遥测序列化后逐字节一致；事件非空、ID 唯一、时间在仿真窗口内、只含三类事件且来源为 MES/EAM/QMS；不同 seed 的事件流不同"
+  ],
+  "raw": "| RT-DES-01 | mom-des | 默认工厂，并发簇模式，seed 1/7/42 | 同一输入各运行两次；另用不同 seed 运行 | 两次的事件流、标准答案和遥测序列化后逐字节一致；事件非空、ID 唯一、时间在仿真窗口内、只含三类事件且来源为 MES/EAM/QMS；不同 seed 的事件流不同 |",
+  "line": 459,
+  "map_ord": {
+    "mom-des": 0
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "RT-ADLAUD-04",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop T-99 关联审计上云（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADLAUD-04",
+    "ai-desktop",
+    "库 A 审计后同库重开服务；库 B（全新库）",
+    "读库 A 列表（重启持久）；读库 B 列表",
+    "重启后审计保留；全新库为空（用户事件不播种、跨库不泄漏——H4 同族探针）"
+  ],
+  "raw": "| RT-ADLAUD-04 | ai-desktop | 库 A 审计后同库重开服务；库 B（全新库） | 读库 A 列表（重启持久）；读库 B 列表 | 重启后审计保留；全新库为空（用户事件不播种、跨库不泄漏——H4 同族探针） |",
+  "line": 755,
+  "map_ord": {
+    "ai-desktop": 53
+  }
+}

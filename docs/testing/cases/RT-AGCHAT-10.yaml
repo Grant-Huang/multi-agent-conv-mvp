@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGCHAT-10",
+  "feature": "agent-chat",
+  "kind": "integration",
+  "group": "对话里管理助手（AG.4，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGCHAT-10",
+    "agent-chat",
+    "开关打开；模型判\"撤销\"或\"列出\"，但多填了助手名（例如 `cursor`）",
+    "`decide_turn` 返回的管理助手判断里助手名为空：撤销和列出与具体助手无关，由程序直接清空（AG.4 第三轮评测：und-01/04/05 属于这一类）"
+  ],
+  "raw": "| RT-AGCHAT-10 | agent-chat | 开关打开；模型判\"撤销\"或\"列出\"，但多填了助手名（例如 `cursor`）| `decide_turn` 返回的管理助手判断里助手名为空：撤销和列出与具体助手无关，由程序直接清空（AG.4 第三轮评测：und-01/04/05 属于这一类）|",
+  "line": 375,
+  "map_ord": {
+    "agent-chat": 9
+  }
+}

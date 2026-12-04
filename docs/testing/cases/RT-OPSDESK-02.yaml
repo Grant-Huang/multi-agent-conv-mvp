@@ -1,0 +1,26 @@
+{
+  "id": "RT-OPSDESK-02",
+  "feature": "ops-desk",
+  "kind": "integration",
+  "group": "运营桌面与运营频道 D0/D1（用例草案，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-OPSDESK-02",
+    "ops-desk",
+    "文件库里的引擎与发布器，已发出一张卡",
+    "重启后再 tick；随后批准案例再 tick",
+    "重启后没有新事件时不重复发；重启期间的新事件不漏，更新原卡（带批准人），频道仍只有一条消息"
+  ],
+  "raw": "| RT-OPSDESK-02 | ops-desk | 文件库里的引擎与发布器，已发出一张卡 | 重启后再 tick；随后批准案例再 tick | 重启后没有新事件时不重复发；重启期间的新事件不漏，更新原卡（带批准人），频道仍只有一条消息 |",
+  "line": 829,
+  "map_ord": {
+    "ops-desk": 1
+  }
+}

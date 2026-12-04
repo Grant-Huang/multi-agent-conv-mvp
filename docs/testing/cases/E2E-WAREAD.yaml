@@ -1,0 +1,26 @@
+{
+  "id": "E2E-WAREAD",
+  "feature": "world-adapter",
+  "kind": "browser-e2e",
+  "group": "M1 远程 DES 读取（断言已冻结；M1-1 Red）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-WAREAD",
+    "world-adapter",
+    "远程正式运行已有投递游标",
+    "断线或游标过期后点「重新读取」/重连",
+    "同事件 ID 只应用一次；过期与水位单独显示（非正常空态）"
+  ],
+  "raw": "| E2E-WAREAD | world-adapter | 远程正式运行已有投递游标 | 断线或游标过期后点「重新读取」/重连 | 同事件 ID 只应用一次；过期与水位单独显示（非正常空态） |",
+  "line": 1007,
+  "map_ord": {
+    "world-adapter": 9
+  }
+}

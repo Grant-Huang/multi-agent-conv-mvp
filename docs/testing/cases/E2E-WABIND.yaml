@@ -1,0 +1,26 @@
+{
+  "id": "E2E-WABIND",
+  "feature": "world-adapter",
+  "kind": "browser-e2e",
+  "group": "World Adapter / DES 实验与运营（M0；DES-UI 已冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-WABIND",
+    "world-adapter",
+    "桌面可进「MOM 工作台」；有模拟世界与 DES 世界",
+    "「选择世界」→「看板」「任务」「资源」分别打开同一事项；返回后再进；再切另一世界",
+    "同一 world/case；返回保持世界与入口筛选；跨世界列表不泄露上一世界事项"
+  ],
+  "raw": "| E2E-WABIND | world-adapter | 桌面可进「MOM 工作台」；有模拟世界与 DES 世界 | 「选择世界」→「看板」「任务」「资源」分别打开同一事项；返回后再进；再切另一世界 | 同一 world/case；返回保持世界与入口筛选；跨世界列表不泄露上一世界事项 |",
+  "line": 979,
+  "map_ord": {
+    "world-adapter": 6
+  }
+}

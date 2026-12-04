@@ -1,0 +1,26 @@
+{
+  "id": "E2E-UX01-I6",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-UX01-I6",
+    "ai-desktop",
+    "首页快照夹具；视口 390×844",
+    "UXFIX-C（INTENT-2026-005）：窄屏打开 SMT-03 工作区，测量对话输入框几何",
+    "窄屏单栏：输入框完整在首屏内（含高度）、可用宽度 ≥200px、任务信息栏在输入框上方（折叠到顶部）"
+  ],
+  "raw": "| E2E-UX01-I6 | ai-desktop | 首页快照夹具；视口 390×844 | UXFIX-C（INTENT-2026-005）：窄屏打开 SMT-03 工作区，测量对话输入框几何 | 窄屏单栏：输入框完整在首屏内（含高度）、可用宽度 ≥200px、任务信息栏在输入框上方（折叠到顶部） |",
+  "line": 665,
+  "map_ord": {
+    "ai-desktop": 51
+  }
+}

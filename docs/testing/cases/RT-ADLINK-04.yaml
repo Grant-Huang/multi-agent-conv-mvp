@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADLINK-04",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADLINK-04",
+    "ai-desktop",
+    "任务仅有归属 `conversation_id`",
+    "列举 links；重启同库再列",
+    "可见 `projected` 初始关联且会话一致"
+  ],
+  "raw": "| RT-ADLINK-04 | ai-desktop | 任务仅有归属 `conversation_id` | 列举 links；重启同库再列 | 可见 `projected` 初始关联且会话一致 |",
+  "line": 723,
+  "map_ord": {
+    "ai-desktop": 20
+  }
+}

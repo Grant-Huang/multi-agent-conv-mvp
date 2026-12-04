@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGCFG-01",
+  "feature": "agent-config",
+  "kind": "integration",
+  "group": "托管配置、热注册与撤销（AG.2，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGCFG-01",
+    "agent-config",
+    "自动发现关闭，claude-agent-acp 已安装；提议接入预设 claude 并确认",
+    "不重启即出现在注册表；目录状态为 registered；已做过一次握手检测；托管文件含 claude"
+  ],
+  "raw": "| RT-AGCFG-01 | agent-config | 自动发现关闭，claude-agent-acp 已安装；提议接入预设 claude 并确认 | 不重启即出现在注册表；目录状态为 registered；已做过一次握手检测；托管文件含 claude |",
+  "line": 331,
+  "map_ord": {
+    "agent-config": 0
+  }
+}

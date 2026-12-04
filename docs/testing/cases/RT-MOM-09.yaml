@@ -1,0 +1,26 @@
+{
+  "id": "RT-MOM-09",
+  "feature": "mom",
+  "kind": "integration",
+  "group": "MOM × RelOS 关系上下文接入（E1-C，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-MOM-09",
+    "mom",
+    "未启用 RelOS",
+    "正常运行 S1",
+    "诊断输出与原有 Mock 一致（来源 EAM、M03）"
+  ],
+  "raw": "| RT-MOM-09 | mom | 未启用 RelOS | 正常运行 S1 | 诊断输出与原有 Mock 一致（来源 EAM、M03） |",
+  "line": 133,
+  "map_ord": {
+    "mom": 8
+  }
+}

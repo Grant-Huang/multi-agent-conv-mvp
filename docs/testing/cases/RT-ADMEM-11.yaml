@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADMEM-11",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADMEM-11",
+    "ai-desktop",
+    "reset 后（INTENT-032 / #354）",
+    "`GET /api/desktop/v1/memories` 逐条核对",
+    "来源含「用户确认」的条目 `confirmed` 为真；种子条目来源为系统生成的「用户保存 · 日期」"
+  ],
+  "raw": "| RT-ADMEM-11 | ai-desktop | reset 后（INTENT-032 / #354） | `GET /api/desktop/v1/memories` 逐条核对 | 来源含「用户确认」的条目 `confirmed` 为真；种子条目来源为系统生成的「用户保存 · 日期」 |",
+  "line": 737,
+  "map_ord": {
+    "ai-desktop": 34
+  }
+}

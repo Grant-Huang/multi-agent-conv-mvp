@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGCHAT-06",
+  "feature": "agent-chat",
+  "kind": "integration",
+  "group": "对话里管理助手（AG.4，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGCHAT-06",
+    "agent-chat",
+    "用卡片里的凭证确认",
+    "同一会话追加结果卡；原确认卡状态变为 applied；助手已注册"
+  ],
+  "raw": "| RT-AGCHAT-06 | agent-chat | 用卡片里的凭证确认 | 同一会话追加结果卡；原确认卡状态变为 applied；助手已注册 |",
+  "line": 371,
+  "map_ord": {
+    "agent-chat": 5
+  }
+}

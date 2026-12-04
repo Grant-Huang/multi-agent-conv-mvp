@@ -1,0 +1,26 @@
+{
+  "id": "RT-MOM-08",
+  "feature": "mom",
+  "kind": "integration",
+  "group": "MOM × RelOS 关系上下文接入（E1-C，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-MOM-08",
+    "mom",
+    "写入 world.relos",
+    "非对象、未知 status、超过 64KB",
+    "拒绝写入；合法上下文可写入"
+  ],
+  "raw": "| RT-MOM-08 | mom | 写入 world.relos | 非对象、未知 status、超过 64KB | 拒绝写入；合法上下文可写入 |",
+  "line": 132,
+  "map_ord": {
+    "mom": 7
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGDIAG-12",
+  "feature": "agent-diagnose",
+  "kind": "integration",
+  "group": "助手排查：诊断包与请其他助手帮忙（AG.5 第 3、4 层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGDIAG-12",
+    "agent-diagnose",
+    "选出问题的那个助手、未连通的助手、未知助手当帮手",
+    "都被拒绝（409 / 404），不生成预览"
+  ],
+  "raw": "| RT-AGDIAG-12 | agent-diagnose | 选出问题的那个助手、未连通的助手、未知助手当帮手 | 都被拒绝（409 / 404），不生成预览 |",
+  "line": 408,
+  "map_ord": {
+    "agent-diagnose": 10
+  }
+}

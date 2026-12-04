@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADXR-06",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADXR-06",
+    "ai-desktop",
+    "库 A 标记 asst-msg-1 已读；库 B（全新库）",
+    "`GET` 库 B 列表与未读数",
+    "库 B 保持种子态：asst-msg-1 未读、未读数不变（进程级状态不得跨库泄漏）"
+  ],
+  "raw": "| RT-ADXR-06 | ai-desktop | 库 A 标记 asst-msg-1 已读；库 B（全新库） | `GET` 库 B 列表与未读数 | 库 B 保持种子态：asst-msg-1 未读、未读数不变（进程级状态不得跨库泄漏） |",
+  "line": 743,
+  "map_ord": {
+    "ai-desktop": 46
+  }
+}

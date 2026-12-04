@@ -1,0 +1,26 @@
+{
+  "id": "RT-INT-14",
+  "feature": "introspection",
+  "kind": "integration",
+  "group": "业务内省 INT（S4：调度、租约、超时、取消）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-INT-14",
+    "introspection",
+    "分析被拖慢超过超时；另有租约过期的 running 遗留任务",
+    "到达超时；启动清理",
+    "前者 failed 且错误含超时、Finding 保留、水位不推进；后者标 failed"
+  ],
+  "raw": "| RT-INT-14 | introspection | 分析被拖慢超过超时；另有租约过期的 running 遗留任务 | 到达超时；启动清理 | 前者 failed 且错误含超时、Finding 保留、水位不推进；后者标 failed |",
+  "line": 887,
+  "map_ord": {
+    "introspection": 12
+  }
+}

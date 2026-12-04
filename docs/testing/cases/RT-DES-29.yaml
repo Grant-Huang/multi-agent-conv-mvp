@@ -1,0 +1,26 @@
+{
+  "id": "RT-DES-29",
+  "feature": "mom-des",
+  "kind": "simulation",
+  "group": "MOM 车间 DES 阶段③b：按报警触发的模板与产线协同事项（实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DES-29",
+    "mom-des",
+    "P0 案例已执行方案 C 并关闭（基线，来自 2026-11-17 审查）",
+    "同键再到一条质量观测，再推进",
+    "观测进入新案例而不是已关闭的案例；已关闭案例的 `world.des` 不再刷新"
+  ],
+  "raw": "| RT-DES-29 | mom-des | P0 案例已执行方案 C 并关闭（基线，来自 2026-11-17 审查） | 同键再到一条质量观测，再推进 | 观测进入新案例而不是已关闭的案例；已关闭案例的 `world.des` 不再刷新 |",
+  "line": 533,
+  "map_ord": {
+    "mom-des": 26
+  }
+}

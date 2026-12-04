@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADMEM-10",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADMEM-10",
+    "ai-desktop",
+    "reset 后（INTENT-032 / #354）",
+    "`GET /api/desktop/v1/memories`",
+    "**200**；列表不含任何「设置」来源条目；免打扰时段等设置项不作为记忆存储"
+  ],
+  "raw": "| RT-ADMEM-10 | ai-desktop | reset 后（INTENT-032 / #354） | `GET /api/desktop/v1/memories` | **200**；列表不含任何「设置」来源条目；免打扰时段等设置项不作为记忆存储 |",
+  "line": 736,
+  "map_ord": {
+    "ai-desktop": 33
+  }
+}

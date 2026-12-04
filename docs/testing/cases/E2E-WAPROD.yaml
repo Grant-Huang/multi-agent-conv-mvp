@@ -1,0 +1,26 @@
+{
+  "id": "E2E-WAPROD",
+  "feature": "world-adapter",
+  "kind": "browser-e2e",
+  "group": "M3 生产只读（断言已冻结；合同 + 浏览器 Green）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-WAPROD",
+    "world-adapter",
+    "工作台可选生产世界；生产读 stub/适配可用",
+    "选择生产世界 → 看板/观测",
+    "可见正式只读；`provenance=production`；写入口关闭或明确指向隔离 Mock/DES 世界"
+  ],
+  "raw": "| E2E-WAPROD | world-adapter | 工作台可选生产世界；生产读 stub/适配可用 | 选择生产世界 → 看板/观测 | 可见正式只读；`provenance=production`；写入口关闭或明确指向隔离 Mock/DES 世界 |",
+  "line": 1052,
+  "map_ord": {
+    "world-adapter": 15
+  }
+}

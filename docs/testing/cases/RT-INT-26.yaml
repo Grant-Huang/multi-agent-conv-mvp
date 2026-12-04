@@ -1,0 +1,26 @@
+{
+  "id": "RT-INT-26",
+  "feature": "introspection",
+  "kind": "integration",
+  "group": "业务内省 INT（S5：推送、主窗口、未读、权限、context 前缀）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-INT-26",
+    "introspection",
+    "多次推送",
+    "查看主窗口",
+    "始终同一会话 id；尚无删除会话 API 时「不能删除」天然成立"
+  ],
+  "raw": "| RT-INT-26 | introspection | 多次推送 | 查看主窗口 | 始终同一会话 id；尚无删除会话 API 时「不能删除」天然成立 |",
+  "line": 900,
+  "map_ord": {
+    "introspection": 17
+  }
+}

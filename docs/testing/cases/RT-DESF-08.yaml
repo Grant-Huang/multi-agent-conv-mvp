@@ -1,0 +1,26 @@
+{
+  "id": "RT-DESF-08",
+  "feature": "des-factory",
+  "kind": "integration",
+  "group": "模拟工厂与 MCP 挂载（阶段⑤a-1）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DESF-08",
+    "des-factory",
+    "一个服务",
+    "连续创建仿真",
+    "仿真编号形如 `DES-n` 且互不相同；达到上限时报错并说明 capacity"
+  ],
+  "raw": "| RT-DESF-08 | des-factory | 一个服务 | 连续创建仿真 | 仿真编号形如 `DES-n` 且互不相同；达到上限时报错并说明 capacity |",
+  "line": 586,
+  "map_ord": {
+    "des-factory": 7
+  }
+}

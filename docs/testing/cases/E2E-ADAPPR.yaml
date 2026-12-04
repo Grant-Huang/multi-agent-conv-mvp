@@ -1,0 +1,26 @@
+{
+  "id": "E2E-ADAPPR",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-ADAPPR",
+    "ai-desktop",
+    "打开 SMT-03 工作区",
+    "批准 → 改参数升版 → 用旧版意图执行失败；再批准并执行两次；拒绝后不可执行；未知回执可查证",
+    "升版后提示原审批失效；执行次数为 1；拒绝后错误可见；未知回执经查证变为 applied"
+  ],
+  "raw": "| E2E-ADAPPR | ai-desktop | 打开 SMT-03 工作区 | 批准 → 改参数升版 → 用旧版意图执行失败；再批准并执行两次；拒绝后不可执行；未知回执可查证 | 升版后提示原审批失效；执行次数为 1；拒绝后错误可见；未知回执经查证变为 applied |",
+  "line": 688,
+  "map_ord": {
+    "ai-desktop": 17
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "RT-EGR-02",
+  "feature": "egress",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-EGR-02",
+    "egress",
+    "enforce，web_search 已绑定 public-search，任务 task-42",
+    "调用 web_search（含客户名）",
+    "工具只收到脱敏参数；DLP 收到的 task_id、channel、destination_id、purpose 来自任务上下文和配置"
+  ],
+  "raw": "| RT-EGR-02 | egress | enforce，web_search 已绑定 public-search，任务 task-42 | 调用 web_search（含客户名） | 工具只收到脱敏参数；DLP 收到的 task_id、channel、destination_id、purpose 来自任务上下文和配置 |",
+  "line": 69,
+  "map_ord": {
+    "egress": 1
+  }
+}

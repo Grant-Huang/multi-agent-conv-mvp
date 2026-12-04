@@ -1,0 +1,26 @@
+{
+  "id": "E2E-APPROVEINFO",
+  "feature": "approval",
+  "kind": "browser-e2e",
+  "group": "浏览器验收用例（实现前定义）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-APPROVEINFO",
+    "approval",
+    "模型将任务判为 high",
+    "发送后、批准前查看对话区的待批准卡片",
+    "卡片写明将交给 General Agent、预计工具 write_file、触发规则“风险等级 High”，并有“批准执行”按钮"
+  ],
+  "raw": "| E2E-APPROVEINFO | approval | 模型将任务判为 high | 发送后、批准前查看对话区的待批准卡片 | 卡片写明将交给 General Agent、预计工具 write_file、触发规则“风险等级 High”，并有“批准执行”按钮 |",
+  "line": 17,
+  "map_ord": {
+    "approval": 1
+  }
+}

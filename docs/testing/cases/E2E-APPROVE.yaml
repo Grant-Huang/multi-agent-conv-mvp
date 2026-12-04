@@ -1,0 +1,26 @@
+{
+  "id": "E2E-APPROVE",
+  "feature": "approval",
+  "kind": "browser-e2e",
+  "group": "浏览器验收用例（实现前定义）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-APPROVE",
+    "approval",
+    "模型将任务判为 high",
+    "发审批请求，检查待人工，再点击批准执行",
+    "批准前无执行结果/文件；批准后实际执行并交付"
+  ],
+  "raw": "| E2E-APPROVE | approval | 模型将任务判为 high | 发审批请求，检查待人工，再点击批准执行 | 批准前无执行结果/文件；批准后实际执行并交付 |",
+  "line": 9,
+  "map_ord": {
+    "approval": 0
+  }
+}

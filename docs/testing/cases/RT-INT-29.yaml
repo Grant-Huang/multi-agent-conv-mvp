@@ -1,0 +1,26 @@
+{
+  "id": "RT-INT-29",
+  "feature": "introspection",
+  "kind": "integration",
+  "group": "业务内省 INT（S5：推送、主窗口、未读、权限、context 前缀）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-INT-29",
+    "introspection",
+    "另有普通会话",
+    "推送后 list 其他会话",
+    "其他会话无内省消息 / 内省卡"
+  ],
+  "raw": "| RT-INT-29 | introspection | 另有普通会话 | 推送后 list 其他会话 | 其他会话无内省消息 / 内省卡 |",
+  "line": 903,
+  "map_ord": {
+    "introspection": 20
+  }
+}

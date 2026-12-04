@@ -1,0 +1,26 @@
+{
+  "id": "E2E-ADDRAFT",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-ADDRAFT",
+    "ai-desktop",
+    "首页可打开 SMT-03 与产品改进两卡",
+    "两任务分别写草稿并来回切换；SMT-03 点发送（模拟延迟）后立刻改草稿并切到另一任务，再返回",
+    "各任务草稿隔离恢复；发送期间追加的输入保留；迟到回执不覆盖当前输入框正文"
+  ],
+  "raw": "| E2E-ADDRAFT | ai-desktop | 首页可打开 SMT-03 与产品改进两卡 | 两任务分别写草稿并来回切换；SMT-03 点发送（模拟延迟）后立刻改草稿并切到另一任务，再返回 | 各任务草稿隔离恢复；发送期间追加的输入保留；迟到回执不覆盖当前输入框正文 |",
+  "line": 673,
+  "map_ord": {
+    "ai-desktop": 3
+  }
+}

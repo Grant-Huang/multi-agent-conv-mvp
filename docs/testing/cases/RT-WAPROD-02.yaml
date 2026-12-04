@@ -1,0 +1,26 @@
+{
+  "id": "RT-WAPROD-02",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M3 生产只读（断言已冻结；合同 + 浏览器 Green）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WAPROD-02",
+    "world-adapter",
+    "已 Bind",
+    "Observe；Subscribe",
+    "水位对齐；响应含 `source` / `as_of` / `protocol_version`"
+  ],
+  "raw": "| RT-WAPROD-02 | world-adapter | 已 Bind | Observe；Subscribe | 水位对齐；响应含 `source` / `as_of` / `protocol_version` |",
+  "line": 1061,
+  "map_ord": {
+    "world-adapter": 29
+  }
+}

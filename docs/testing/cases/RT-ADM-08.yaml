@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADM-08",
+  "feature": "admission",
+  "kind": "integration",
+  "group": "Agent 准入与持续信任（E3 第 1 步：协议核心与持久化，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADM-08",
+    "admission",
+    "只有旧表的旧数据库",
+    "Store::open",
+    "自动新建准入两张表，旧数据不受影响；重复打开幂等"
+  ],
+  "raw": "| RT-ADM-08 | admission | 只有旧表的旧数据库 | Store::open | 自动新建准入两张表，旧数据不受影响；重复打开幂等 |",
+  "line": 178,
+  "map_ord": {
+    "admission": 7
+  }
+}

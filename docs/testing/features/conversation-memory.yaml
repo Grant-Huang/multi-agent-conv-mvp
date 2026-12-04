@@ -1,0 +1,139 @@
+{
+  "id": "conversation-memory",
+  "document": "docs/features/conversation-memory/README.md",
+  "dossier": "docs/features/conversation-memory/README.md",
+  "status": "开发中",
+  "sources": [
+    "crates/runtime/src/conversation.rs",
+    "crates/runtime/src/session_materials.rs",
+    "crates/llm/src/budget.rs",
+    "web/e2e/session-materials.spec.ts"
+  ],
+  "coverage": "browser",
+  "requirements": [
+    {
+      "id": "REQ-conversation-memory-01",
+      "title": "会话续接与来源可查",
+      "status": "已确认",
+      "cases": [
+        "RT-SMAT-01",
+        "RT-SMAT-02",
+        "RT-SMAT-03",
+        "RT-SMAT-04",
+        "RT-SMAT-05",
+        "E2E-SMAT"
+      ],
+      "since": null
+    },
+    {
+      "id": "REQ-conversation-memory-02",
+      "title": "个人记忆可控",
+      "status": "已确认",
+      "cases": [
+        "RT-UMEM-01",
+        "RT-UMEM-02",
+        "RT-UMEM-03",
+        "RT-UMEM-04",
+        "RT-UMEM-05",
+        "RT-USTY-01",
+        "RT-USTY-02",
+        "RT-USTY-03",
+        "RT-USTY-04",
+        "RT-USTY-05",
+        "RT-USTY-07",
+        "RT-EXEC-06",
+        "RT-UMEM-06",
+        "RT-UMEM-07",
+        "RT-EXEC-10",
+        "RT-UMEM-08",
+        "RT-UMEM-09"
+      ],
+      "since": null
+    },
+    {
+      "id": "REQ-conversation-memory-03",
+      "title": "共享知识和组织判断标准按授权使用",
+      "status": "提出",
+      "cases": [],
+      "since": null
+    },
+    {
+      "id": "REQ-conversation-memory-04",
+      "title": "内省发现按需进入会话",
+      "status": "已确认",
+      "cases": [
+        "RT-UFND-01",
+        "RT-UFND-02",
+        "RT-UFND-03",
+        "RT-UFND-04",
+        "RT-UFND-05",
+        "RT-UFND-06",
+        "RT-JMAT-01",
+        "RT-JMAT-02",
+        "RT-JMAT-03",
+        "RT-JMAT-04",
+        "RT-JMAT-05",
+        "RT-RMAT-01",
+        "RT-RMAT-02",
+        "RT-RMAT-03",
+        "RT-EXEC-01",
+        "RT-EXEC-02",
+        "RT-EXEC-03",
+        "RT-EXEC-04",
+        "RT-RMAT-06",
+        "RT-JMAT-06",
+        "RT-EXEC-07",
+        "RT-EXEC-08",
+        "RT-EXEC-09"
+      ],
+      "since": null
+    },
+    {
+      "id": "REQ-conversation-memory-05",
+      "title": "历史记录可检索（L2）",
+      "status": "已确认",
+      "cases": [
+        "RT-L2H-01",
+        "RT-L2H-02",
+        "RT-L2H-03",
+        "RT-L2H-04",
+        "RT-L2H-05",
+        "RT-L2H-06"
+      ],
+      "since": null
+    },
+    {
+      "id": "REQ-conversation-memory-06",
+      "title": "按场合选材且所用记忆可说明",
+      "status": "已确认",
+      "cases": [
+        "RT-ASEL-01",
+        "RT-ASEL-02",
+        "RT-EXEC-05"
+      ],
+      "since": null
+    },
+    {
+      "id": "REQ-conversation-memory-07",
+      "title": "记忆与检索的注入防线",
+      "status": "已确认",
+      "cases": [
+        "RT-SMAT-06",
+        "RT-SMAT-07",
+        "RT-SMAT-08",
+        "RT-UMEM-06",
+        "RT-UMEM-07"
+      ],
+      "since": null
+    }
+  ],
+  "contracts": [
+    "docs/contracts/identity-and-approval.md",
+    "docs/contracts/events-and-trace.md"
+  ],
+  "decisions": [
+    "docs/decisions/2026-11-22-five-workstreams.md",
+    "docs/decisions/2026-11-26-charter-v1-6-memory.md",
+    "docs/decisions/2026-11-26-memory-layers-and-history.md"
+  ]
+}

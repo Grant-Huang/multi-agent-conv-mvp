@@ -1,0 +1,26 @@
+{
+  "id": "RT-INT-17",
+  "feature": "introspection",
+  "kind": "integration",
+  "group": "业务内省 INT（S3：发送闸门）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-INT-17",
+    "introspection",
+    "一条 Supported+影响面+下一步；一条 Inconclusive",
+    "闸门判定",
+    "前者推送；后者不推送并写明原因"
+  ],
+  "raw": "| RT-INT-17 | introspection | 一条 Supported+影响面+下一步；一条 Inconclusive | 闸门判定 | 前者推送；后者不推送并写明原因 |",
+  "line": 873,
+  "map_ord": {
+    "introspection": 5
+  }
+}

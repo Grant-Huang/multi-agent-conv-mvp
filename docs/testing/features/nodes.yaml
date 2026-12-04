@@ -1,0 +1,9 @@
+{
+  "id": "nodes",
+  "document": "docs/feature-map/features/nodes.md",
+  "sources": [
+    "web/src/components/NodesPanel.tsx",
+    "crates/server/tests/e2e.rs"
+  ],
+  "coverage": "backend"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGCAT-02",
+  "feature": "agent-catalog",
+  "kind": "integration",
+  "group": "Agent 目录与握手检测（AG.1，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGCAT-02",
+    "agent-catalog",
+    "读目录",
+    "每项都有名称、用途、角色、启动命令和至少一条安装步骤"
+  ],
+  "raw": "| RT-AGCAT-02 | agent-catalog | 读目录 | 每项都有名称、用途、角色、启动命令和至少一条安装步骤 |",
+  "line": 272,
+  "map_ord": {
+    "agent-catalog": 1
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "git-evidence",
+  "document": "docs/feature-map/features/git-evidence.md",
+  "sources": [
+    "crates/agents/src/util.rs",
+    "crates/agents/tests/git_evidence.rs",
+    "web/e2e/codeflow.spec.ts",
+    "web/e2e/harness.mjs"
+  ],
+  "coverage": "browser"
+}

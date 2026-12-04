@@ -1,0 +1,26 @@
+{
+  "id": "RT-DES-33",
+  "feature": "mom-des",
+  "kind": "simulation",
+  "group": "审查修复 2026-11-18：R-20261118-H2、M1、L1",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DES-33",
+    "mom-des",
+    "资源竞争模式中一个已执行推荐方案的协同事项（同 RT-DES-27）；一个成员收到同源的 `safety_trip=true` 振动事件，进入 BLOCKED",
+    "直接关闭该成员；推进到全部维修完成后关闭事项",
+    "直接关闭被拒绝；事项可以关闭，该成员仍为 BLOCKED、`safety_trip` 仍为 true，其他成员照常关闭；**事项上**逐个汇总被跳过的成员：一条 `CaseCloseSkipped`，写明成员与原因（含 safety）。H2 的主修复与成员侧记录由 #96 的 RT-DES-31 覆盖，本用例覆盖决策 DES-26 的事项侧汇总（原编号 RT-DES-31，合并 #96 后为避免重号改为 33）"
+  ],
+  "raw": "| RT-DES-33 | mom-des | 资源竞争模式中一个已执行推荐方案的协同事项（同 RT-DES-27）；一个成员收到同源的 `safety_trip=true` 振动事件，进入 BLOCKED | 直接关闭该成员；推进到全部维修完成后关闭事项 | 直接关闭被拒绝；事项可以关闭，该成员仍为 BLOCKED、`safety_trip` 仍为 true，其他成员照常关闭；**事项上**逐个汇总被跳过的成员：一条 `CaseCloseSkipped`，写明成员与原因（含 safety）。H2 的主修复与成员侧记录由 #96 的 RT-DES-31 覆盖，本用例覆盖决策 DES-26 的事项侧汇总（原编号 RT-DES-31，合并 #96 后为避免重号改为 33） |",
+  "line": 541,
+  "map_ord": {
+    "mom-des": 29
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "RT-INT-18",
+  "feature": "introspection",
+  "kind": "integration",
+  "group": "业务内省 INT（S3：发送闸门）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-INT-18",
+    "introspection",
+    "规则分低于阈值、模型 +1；另一条规则已达阈值、模型无理由 −1；第三条有理由 −1 压到阈下",
+    "闸门判定",
+    "模型不能单独越阈；无理由压分忽略仍推；有理由压到阈下则不推且原因含模型理由"
+  ],
+  "raw": "| RT-INT-18 | introspection | 规则分低于阈值、模型 +1；另一条规则已达阈值、模型无理由 −1；第三条有理由 −1 压到阈下 | 闸门判定 | 模型不能单独越阈；无理由压分忽略仍推；有理由压到阈下则不推且原因含模型理由 |",
+  "line": 874,
+  "map_ord": {
+    "introspection": 6
+  }
+}

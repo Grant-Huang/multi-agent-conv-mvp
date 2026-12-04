@@ -1,0 +1,10 @@
+{
+  "id": "dlp-egress",
+  "document": "docs/feature-map/features/egress-dlp.md",
+  "sources": [
+    "crates/agents/src/egress.rs",
+    "crates/runtime/src/config.rs",
+    "crates/server/src/lib.rs"
+  ],
+  "coverage": "backend"
+}

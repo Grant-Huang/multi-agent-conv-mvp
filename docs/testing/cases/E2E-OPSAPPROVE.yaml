@@ -1,0 +1,26 @@
+{
+  "id": "E2E-OPSAPPROVE",
+  "feature": "ops-desk",
+  "kind": "browser-e2e",
+  "group": "运营桌面与运营频道 D0/D1（用例草案，实现前定义）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-OPSAPPROVE",
+    "ops-desk",
+    "开启桥的实例，有待批准案例",
+    "桌面点「在频道中处理」→ 卡上点「批准」",
+    "卡显示 supervisor；桌面无「批准」按钮；引擎 decision_inbox 含批准人"
+  ],
+  "raw": "| E2E-OPSAPPROVE | ops-desk | 开启桥的实例，有待批准案例 | 桌面点「在频道中处理」→ 卡上点「批准」 | 卡显示 supervisor；桌面无「批准」按钮；引擎 decision_inbox 含批准人 |",
+  "line": 813,
+  "map_ord": {
+    "ops-desk": 4
+  }
+}

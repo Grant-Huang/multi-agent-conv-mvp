@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADPREF-01",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop B1 可靠受理（运行时 / HTTP）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADPREF-01",
+    "ai-desktop",
+    "空库",
+    "`GET /api/desktop/v1/preferences`",
+    "**200**；默认字段与 `version=1`"
+  ],
+  "raw": "| RT-ADPREF-01 | ai-desktop | 空库 | `GET /api/desktop/v1/preferences` | **200**；默认字段与 `version=1` |",
+  "line": 724,
+  "map_ord": {
+    "ai-desktop": 21
+  }
+}

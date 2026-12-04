@@ -1,0 +1,26 @@
+{
+  "id": "RT-DESF-09",
+  "feature": "des-factory",
+  "kind": "integration",
+  "group": "审查修复 2026-11-19：R-20261119-M2、M13、M14",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DESF-09",
+    "des-factory",
+    "模拟工厂服务中已有一个 P0 仿真（M2）",
+    "用 `start_minute = u64::MAX-10`、`horizon_minutes = u64::MAX`、维修耗时 `u64::MAX` 的工厂分别创建仿真；用 `start_minute = u64::MAX` 下维修单",
+    "都作为业务错误返回，不 panic；已有仿真的全部观测不变；下一个新仿真编号仍是 `DES-2`（被拒绝的创建不占编号）"
+  ],
+  "raw": "| RT-DESF-09 | des-factory | 模拟工厂服务中已有一个 P0 仿真（M2） | 用 `start_minute = u64::MAX-10`、`horizon_minutes = u64::MAX`、维修耗时 `u64::MAX` 的工厂分别创建仿真；用 `start_minute = u64::MAX` 下维修单 | 都作为业务错误返回，不 panic；已有仿真的全部观测不变；下一个新仿真编号仍是 `DES-2`（被拒绝的创建不占编号） |",
+  "line": 557,
+  "map_ord": {
+    "des-factory": 8
+  }
+}

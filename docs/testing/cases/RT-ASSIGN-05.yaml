@@ -1,0 +1,26 @@
+{
+  "id": "RT-ASSIGN-05",
+  "feature": "approval",
+  "kind": "integration",
+  "group": "执行者与审批说明（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ASSIGN-05",
+    "approval",
+    "执行组 [a, b]，高风险路由",
+    "Policy 裁决",
+    "需审批；candidates 依次为 a、b 的“显示名（接入方式，位置）”；旧格式裁决可读出且 candidates 为空"
+  ],
+  "raw": "| RT-ASSIGN-05 | approval | 执行组 [a, b]，高风险路由 | Policy 裁决 | 需审批；candidates 依次为 a、b 的“显示名（接入方式，位置）”；旧格式裁决可读出且 candidates 为空 |",
+  "line": 120,
+  "map_ord": {
+    "approval": 0
+  }
+}

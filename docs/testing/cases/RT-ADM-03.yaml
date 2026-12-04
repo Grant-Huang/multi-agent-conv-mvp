@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADM-03",
+  "feature": "admission",
+  "kind": "integration",
+  "group": "Agent 准入与持续信任（E3 第 1 步：协议核心与持久化，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADM-03",
+    "admission",
+    "契约已签",
+    "S6/S7 激活",
+    "Trusted 未经人工审批不能激活；Guest 无需审批；Member 默认无需审批、配置要求时必须审批；激活签发凭证代际 epoch=1"
+  ],
+  "raw": "| RT-ADM-03 | admission | 契约已签 | S6/S7 激活 | Trusted 未经人工审批不能激活；Guest 无需审批；Member 默认无需审批、配置要求时必须审批；激活签发凭证代际 epoch=1 |",
+  "line": 173,
+  "map_ord": {
+    "admission": 2
+  }
+}

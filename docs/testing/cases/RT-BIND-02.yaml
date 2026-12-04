@@ -1,0 +1,26 @@
+{
+  "id": "RT-BIND-02",
+  "feature": "mom",
+  "kind": "integration",
+  "group": "专家工作流节点绑定与模板晋升（E1-C 方案 B，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-BIND-02",
+    "mom",
+    "机制为设备，或标签为物理动作（搬、贴、复测、停线…）",
+    "绑定",
+    "执行者为 human 工作项（R2）"
+  ],
+  "raw": "| RT-BIND-02 | mom | 机制为设备，或标签为物理动作（搬、贴、复测、停线…） | 绑定 | 执行者为 human 工作项（R2） |",
+  "line": 153,
+  "map_ord": {
+    "mom": 11
+  }
+}

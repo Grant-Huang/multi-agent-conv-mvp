@@ -1,0 +1,26 @@
+{
+  "id": "RT-WADES-14",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M2 远程 DES 动作（断言已冻结；M2-1 Red）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WADES-14",
+    "world-adapter",
+    "远程动态场景；干预前后可 Observe",
+    "干预（如批准维修）后 Observe；审核员与运营员分别读",
+    "已发生前缀事件集合不变、未来事件集合改变；审核答案与干预一致；运营员/普通会话 Confirm/Observe 无标准答案字段"
+  ],
+  "raw": "| RT-WADES-14 | world-adapter | 远程动态场景；干预前后可 Observe | 干预（如批准维修）后 Observe；审核员与运营员分别读 | 已发生前缀事件集合不变、未来事件集合改变；审核答案与干预一致；运营员/普通会话 Confirm/Observe 无标准答案字段 |",
+  "line": 1039,
+  "map_ord": {
+    "world-adapter": 22
+  }
+}

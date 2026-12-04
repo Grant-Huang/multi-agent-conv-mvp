@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGCFG-13",
+  "feature": "agent-config",
+  "kind": "integration",
+  "group": "托管配置、热注册与撤销（AG.2，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGCFG-13",
+    "agent-config",
+    "对话中派发写代码任务，但没有任何可用的 coding agent",
+    "回复由前台模型生成，请求里带了原因和\"用非专业用户能看懂的话\"的要求；模型不可用时的兜底文字不以错误码开头"
+  ],
+  "raw": "| RT-AGCFG-13 | agent-config | 对话中派发写代码任务，但没有任何可用的 coding agent | 回复由前台模型生成，请求里带了原因和\"用非专业用户能看懂的话\"的要求；模型不可用时的兜底文字不以错误码开头 |",
+  "line": 343,
+  "map_ord": {
+    "agent-config": 12
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGCHAT-11",
+  "feature": "agent-chat",
+  "kind": "integration",
+  "group": "对话里管理助手（AG.4，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGCHAT-11",
+    "agent-chat",
+    "开关打开，发一条消息",
+    "发给模型的\"管理助手\"一节写明四条规则：没点名助手时不反问、助手名留空（由选择卡让用户点选）；让助手干一件具体的活是派任务，不追问细节；问\"有哪些助手 / 默认是谁\"走 list；撤销上一次修改是 undo、不是 enable，接入还没接的助手是 connect，enable 只用于恢复停用的。开关关闭时这一节不出现"
+  ],
+  "raw": "| RT-AGCHAT-11 | agent-chat | 开关打开，发一条消息 | 发给模型的\"管理助手\"一节写明四条规则：没点名助手时不反问、助手名留空（由选择卡让用户点选）；让助手干一件具体的活是派任务，不追问细节；问\"有哪些助手 / 默认是谁\"走 list；撤销上一次修改是 undo、不是 enable，接入还没接的助手是 connect，enable 只用于恢复停用的。开关关闭时这一节不出现 |",
+  "line": 376,
+  "map_ord": {
+    "agent-chat": 10
+  }
+}

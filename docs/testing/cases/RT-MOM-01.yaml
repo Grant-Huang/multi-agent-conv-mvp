@@ -1,0 +1,26 @@
+{
+  "id": "RT-MOM-01",
+  "feature": "mom",
+  "kind": "integration",
+  "group": "每日审查修复验收（实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-MOM-01",
+    "mom",
+    "S1 已触发安全联锁",
+    "patch/refresh/approve/execute/delegate",
+    "全部拒绝，状态、计划、动作及预算不变；HTTP 同样拒绝"
+  ],
+  "raw": "| RT-MOM-01 | mom | S1 已触发安全联锁 | patch/refresh/approve/execute/delegate | 全部拒绝，状态、计划、动作及预算不变；HTTP 同样拒绝 |",
+  "line": 104,
+  "map_ord": {
+    "mom": 0
+  }
+}

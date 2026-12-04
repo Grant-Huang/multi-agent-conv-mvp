@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGMGMT-01",
+  "feature": "agent-chat",
+  "kind": "integration",
+  "group": "对话里管理助手（AG.4，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGMGMT-01",
+    "agent-chat",
+    "任务目标是「管理助手 / 读配置改 agent / 接入助手」类（误从对话委派下来）",
+    "Router **拒绝**该目标（不调用模型选 General + 读文件工具）；错误说明应走对话管理助手或「助手」页签，不要派 General 读配置"
+  ],
+  "raw": "| RT-AGMGMT-01 | agent-chat | 任务目标是「管理助手 / 读配置改 agent / 接入助手」类（误从对话委派下来） | Router **拒绝**该目标（不调用模型选 General + 读文件工具）；错误说明应走对话管理助手或「助手」页签，不要派 General 读配置 |",
+  "line": 380,
+  "map_ord": {
+    "agent-chat": 14
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "E2E-HOMEREJ",
+  "feature": [
+    "approval",
+    "ai-desktop"
+  ],
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-HOMEREJ",
+    "ai-desktop / approval",
+    "同上；默认 `max_review_rounds=1`",
+    "S1 委派 →「判定不通过」→ 返工；再待验收 → 再「判定不通过」",
+    "首次 reject→QUEUED/返工且同 `conversation_id`；二次 reject→FAILED；会话 durable 写入失败交付（`task_id` 绑定）；刷新后仍可断言（GS3 拒绝出口；对齐 RT-REV-02/03）"
+  ],
+  "raw": "| E2E-HOMEREJ | ai-desktop / approval | 同上；默认 `max_review_rounds=1` | S1 委派 →「判定不通过」→ 返工；再待验收 → 再「判定不通过」 | 首次 reject→QUEUED/返工且同 `conversation_id`；二次 reject→FAILED；会话 durable 写入失败交付（`task_id` 绑定）；刷新后仍可断言（GS3 拒绝出口；对齐 RT-REV-02/03） |",
+  "line": 685,
+  "map_ord": {
+    "approval": 4,
+    "ai-desktop": 33
+  }
+}

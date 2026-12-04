@@ -1,0 +1,26 @@
+{
+  "id": "E2E-ADXR",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-ADXR",
+    "ai-desktop",
+    "干净浏览器；夹具 reset；双上下文同服务",
+    "端 A 见未读≥2 并标记 asst-msg-1 已读；端 B 刷新后 asst-msg-1 已读且未读减 1；端 B 再标其余；端 A 刷新未读为 0；重复提交已读",
+    "服务权威跨端一致；重复提交幂等；未读徽标来自 HTTP"
+  ],
+  "raw": "| E2E-ADXR | ai-desktop | 干净浏览器；夹具 reset；双上下文同服务 | 端 A 见未读≥2 并标记 asst-msg-1 已读；端 B 刷新后 asst-msg-1 已读且未读减 1；端 B 再标其余；端 A 刷新未读为 0；重复提交已读 | 服务权威跨端一致；重复提交幂等；未读徽标来自 HTTP |",
+  "line": 680,
+  "map_ord": {
+    "ai-desktop": 11
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGCFG-08",
+  "feature": "agent-config",
+  "kind": "integration",
+  "group": "托管配置、热注册与撤销（AG.2，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGCFG-08",
+    "agent-config",
+    "确认时不带凭证、凭证错误、提议已过期",
+    "分别被拒绝（403、403、410）；托管文件和注册表都不变"
+  ],
+  "raw": "| RT-AGCFG-08 | agent-config | 确认时不带凭证、凭证错误、提议已过期 | 分别被拒绝（403、403、410）；托管文件和注册表都不变 |",
+  "line": 338,
+  "map_ord": {
+    "agent-config": 7
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "RT-DES-04",
+  "feature": "mom-des",
+  "kind": "simulation",
+  "group": "MOM 车间 DES 阶段①：内核与场景生成器（开环，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DES-04",
+    "mom-des",
+    "引擎中创建并发簇模式的 DES 仿真",
+    "推进到仿真结束",
+    "DES 事件进入案例；标准答案可由审核接口读到且含根因；任何案例的 agent 视图、人类视图、仿真列表中都不出现标准答案字段（root_causes、mechanisms、ground_truth、主轴磨损量等）"
+  ],
+  "raw": "| RT-DES-04 | mom-des | 引擎中创建并发簇模式的 DES 仿真 | 推进到仿真结束 | DES 事件进入案例；标准答案可由审核接口读到且含根因；任何案例的 agent 视图、人类视图、仿真列表中都不出现标准答案字段（root_causes、mechanisms、ground_truth、主轴磨损量等） |",
+  "line": 462,
+  "map_ord": {
+    "mom-des": 3
+  }
+}

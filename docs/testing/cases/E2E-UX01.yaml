@@ -1,0 +1,26 @@
+{
+  "id": "E2E-UX01",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-UX01",
+    "ai-desktop",
+    "首页快照夹具含 SMT-03（标“模拟”）",
+    "体验地图 UX-01：卡片进入工作区 → 写草稿 → 打开再关闭证据 → S3 再回 S2 → 打开设置后 Esc → 返回桌面再从卡片进入",
+    "每一步对话输入可用；草稿与任务恢复；关闭证据回到原工作区；全程无整页跳转；探针记录步数与整页跳转（基线补录，见 docs/experience-map/journeys/UX-01.md）；前置清理已随 UXFIX-D 移除"
+  ],
+  "raw": "| E2E-UX01 | ai-desktop | 首页快照夹具含 SMT-03（标“模拟”） | 体验地图 UX-01：卡片进入工作区 → 写草稿 → 打开再关闭证据 → S3 再回 S2 → 打开设置后 Esc → 返回桌面再从卡片进入 | 每一步对话输入可用；草稿与任务恢复；关闭证据回到原工作区；全程无整页跳转；探针记录步数与整页跳转（基线补录，见 docs/experience-map/journeys/UX-01.md）；前置清理已随 UXFIX-D 移除 |",
+  "line": 653,
+  "map_ord": {
+    "ai-desktop": 35
+  }
+}

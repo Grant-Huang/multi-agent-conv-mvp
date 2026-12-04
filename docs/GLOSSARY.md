@@ -24,7 +24,7 @@
 | INTENT-YYYY-NNN | 产品意图审查的一条发现（界面或行为偏离宪章） | `docs/review/product-intent/` 各基线报告 |
 | UX-NN、UX-NN-In | 体验地图的一条用户旅程 / 旅程中的第 n 条约束 | [experience-map](experience-map/README.md) |
 | UXFIX-字母 | 2026-11-25 派给第 1 线的界面修复卡旧称，现以 Issue 编号为准 | [决定 2026-11-25-dispatch-to-workstreams](decisions/2026-11-25-dispatch-to-workstreams.md) |
-| E2E-*、RT-* | 测试用例编号：E2E 浏览器端到端、RT 运行时（Rust）测试 | [testing/CASES.md](testing/CASES.md) |
+| E2E-*、RT-* | 测试用例编号：E2E 浏览器端到端、RT 运行时（Rust）测试。一个编号一个文件 | [testing/cases/](testing/cases/) |
 | REQ-特性-NN | 特性档案里的一条需求 | `docs/features/<特性>/README.md` |
 | R-YYYYMMDD-字母数字 | 夜间评审台账的一条发现（H/M/L 大致对应高/中/低） | `docs/review/findings.jsonl`；[REVIEW.md](../REVIEW.md) |
 | 严重度 P0～P3 | 夜间评审发现的严重程度：P0 安全突破 … P3 文档偏差 | [REVIEW.md](../REVIEW.md) 第 4 节 |

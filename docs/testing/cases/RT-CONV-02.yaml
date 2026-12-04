@@ -1,0 +1,26 @@
+{
+  "id": "RT-CONV-02",
+  "feature": "conversation",
+  "kind": "integration",
+  "group": "R-FIRST-05 补充要求路由（实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-CONV-02",
+    "conversation",
+    "已有待审批任务",
+    "补充要求路由和 Policy 校验成功",
+    "只路由一次，取消旧任务，使用合并目标创建待审批新任务"
+  ],
+  "raw": "| RT-CONV-02 | conversation | 已有待审批任务 | 补充要求路由和 Policy 校验成功 | 只路由一次，取消旧任务，使用合并目标创建待审批新任务 |",
+  "line": 214,
+  "map_ord": {
+    "conversation": 1
+  }
+}

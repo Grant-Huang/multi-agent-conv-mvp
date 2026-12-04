@@ -1,0 +1,24 @@
+{
+  "id": "RT-FT-20",
+  "feature": "front-thinking",
+  "kind": "integration",
+  "group": "FT.5b 类别由工具清单算出（实现前定义，2026-11-19）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-FT-20",
+    "front-thinking",
+    "route_class_from_tools 开与关各路由一次同一任务",
+    "两次发给模型的请求（schema 与提示词）完全相同"
+  ],
+  "raw": "| RT-FT-20 | front-thinking | route_class_from_tools 开与关各路由一次同一任务 | 两次发给模型的请求（schema 与提示词）完全相同 |",
+  "line": 323,
+  "map_ord": {
+    "front-thinking": 19
+  }
+}

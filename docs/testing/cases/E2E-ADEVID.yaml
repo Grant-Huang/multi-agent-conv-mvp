@@ -1,0 +1,26 @@
+{
+  "id": "E2E-ADEVID",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-ADEVID",
+    "ai-desktop",
+    "首页 SMT-03",
+    "点「查看证据」；打开正常证据→来源→逐层返回；打开失败/过期项；切空列表夹具",
+    "进入工作区且侧栏证据面板；预览含对象/时间/版本/任务 ID；来源可见；失败与过期有明确提示；空列表有「暂无证据」；关闭证据后可回首页"
+  ],
+  "raw": "| E2E-ADEVID | ai-desktop | 首页 SMT-03 | 点「查看证据」；打开正常证据→来源→逐层返回；打开失败/过期项；切空列表夹具 | 进入工作区且侧栏证据面板；预览含对象/时间/版本/任务 ID；来源可见；失败与过期有明确提示；空列表有「暂无证据」；关闭证据后可回首页 |",
+  "line": 675,
+  "map_ord": {
+    "ai-desktop": 5
+  }
+}

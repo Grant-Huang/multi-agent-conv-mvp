@@ -1,0 +1,26 @@
+{
+  "id": "RT-REV-03",
+  "feature": "approval",
+  "kind": "integration",
+  "group": "围栏：审查进待人工的人工判定（WP2 / T-69）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-REV-03",
+    "approval",
+    "返工用尽",
+    "reject",
+    "FAILED"
+  ],
+  "raw": "| RT-REV-03 | approval | 返工用尽 | reject | FAILED |",
+  "line": 939,
+  "map_ord": {
+    "approval": 3
+  }
+}

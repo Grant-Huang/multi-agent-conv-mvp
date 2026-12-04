@@ -1,0 +1,23 @@
+{
+  "id": "HTTP-MOM-RELOS-02",
+  "feature": "mom",
+  "kind": "integration",
+  "group": "MOM × RelOS 关系上下文接入（E1-C，实现前定义）",
+  "map": "none",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "HTTP-MOM-RELOS-02",
+    "mom",
+    "RelOS 地址无人监听",
+    "POST /api/mom/scenarios/s1",
+    "10 秒内返回；案例照常创建，诊断 UNKNOWN、relos_status=unavailable，进入人工决策"
+  ],
+  "raw": "| HTTP-MOM-RELOS-02 | mom | RelOS 地址无人监听 | POST /api/mom/scenarios/s1 | 10 秒内返回；案例照常创建，诊断 UNKNOWN、relos_status=unavailable，进入人工决策 |",
+  "line": 135
+}

@@ -1,0 +1,24 @@
+{
+  "id": "RT-ACPD-04",
+  "feature": "acp-discovery",
+  "kind": "integration",
+  "group": "ACP 自动发现预设（AG.0，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ACPD-04",
+    "acp-discovery",
+    "PATH 为空目录、HOME 为空目录（系统固定目录无法隔离）",
+    "构造 Runtime 不报错；4 个新预设的卡片出现与否和\"命令能否被找到\"一致：找不到就不出现"
+  ],
+  "raw": "| RT-ACPD-04 | acp-discovery | PATH 为空目录、HOME 为空目录（系统固定目录无法隔离） | 构造 Runtime 不报错；4 个新预设的卡片出现与否和\"命令能否被找到\"一致：找不到就不出现 |",
+  "line": 262,
+  "map_ord": {
+    "acp-discovery": 3
+  }
+}

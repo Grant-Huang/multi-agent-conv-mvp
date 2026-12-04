@@ -1,0 +1,15 @@
+{
+  "id": "tools-evals",
+  "document": "docs/feature-map/features/research-and-tools.md",
+  "sources": [
+    "tools/dlp-egress/tests/test_review_m5.py",
+    "tools/dlp-egress/tests/test_review_m3.py",
+    "tools/websearch/README.md",
+    "tools/dlp-egress/README.md",
+    "crates/server/src/bin/eval.rs",
+    "tools/dlp-egress/tests/test_review_h1.py",
+    "tools/dlp-egress/tests/test_review_m2.py"
+  ],
+  "coverage": "backend",
+  "note": "R-20261118-M3：PY-DLP-M3为Python evaluate端到端测试；证据见docs/testing/evidence/r-20261118-m3.md，不计入Rust或浏览器用例。 PY-DLP-M2为Python evaluate端到端；证据见docs/testing/evidence/r-20261118-m2.md。 RT-SYMLN-01～05为文件工具工作区边界（#500 符号链接借道修复，Rust 用例）。 RT-MCPINJ-01为MCP工具描述注入防护（#519，Rust 用例）。"
+}

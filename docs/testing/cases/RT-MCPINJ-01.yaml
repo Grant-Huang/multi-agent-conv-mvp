@@ -1,0 +1,26 @@
+{
+  "id": "RT-MCPINJ-01",
+  "feature": "tools-evals",
+  "kind": "integration",
+  "group": "MCP 工具描述注入防护（RT-MCPINJ，#519 安全修复；进提示词的参数提示只保留结构摘要）",
+  "map": "runtime",
+  "header": [
+    "Case ID",
+    "特性",
+    "场景",
+    "操作",
+    "期望"
+  ],
+  "cells": [
+    "RT-MCPINJ-01",
+    "tools",
+    "MCP 服务器 inputSchema 的 description/examples/工具描述含注入串（#519，R-20261127-M9）",
+    "connect 后取 prompt_listing",
+    "提示词只含结构摘要（属性名:类型、必填），注入串 INJECT-XYZ/INJECT-DESC/INJECT-EXAMPLES 均不出现"
+  ],
+  "raw": "| RT-MCPINJ-01 | tools | MCP 服务器 inputSchema 的 description/examples/工具描述含注入串（#519，R-20261127-M9） | connect 后取 prompt_listing | 提示词只含结构摘要（属性名:类型、必填），注入串 INJECT-XYZ/INJECT-DESC/INJECT-EXAMPLES 均不出现 |",
+  "line": 1178,
+  "map_ord": {
+    "tools-evals": 5
+  }
+}

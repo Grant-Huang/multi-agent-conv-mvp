@@ -1,0 +1,26 @@
+{
+  "id": "RT-BIND-10",
+  "feature": "mom",
+  "kind": "integration",
+  "group": "专家工作流节点绑定与模板晋升（E1-C 方案 B，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-BIND-10",
+    "mom",
+    "标签以信息动作开头但含物理词（\"输出保养记录\"）；含\"自动\"的动作；有信息动作但无角色",
+    "绑定",
+    "开头的信息动作优先，判为 agent；系统自动动作判为 system（R4）；无角色的信息工作判为 agent 并要求专家补充领域，而不是 unbound"
+  ],
+  "raw": "| RT-BIND-10 | mom | 标签以信息动作开头但含物理词（\"输出保养记录\"）；含\"自动\"的动作；有信息动作但无角色 | 绑定 | 开头的信息动作优先，判为 agent；系统自动动作判为 system（R4）；无角色的信息工作判为 agent 并要求专家补充领域，而不是 unbound |",
+  "line": 161,
+  "map_ord": {
+    "mom": 19
+  }
+}

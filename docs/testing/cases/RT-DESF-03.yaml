@@ -1,0 +1,26 @@
+{
+  "id": "RT-DESF-03",
+  "feature": "des-factory",
+  "kind": "integration",
+  "group": "模拟工厂与 MCP 挂载（阶段⑤a-1）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DESF-03",
+    "des-factory",
+    "两个服务实例，P0",
+    "一个在推进过程中反复调用全部观测工具，另一个不调用",
+    "观测可重复，且两个服务的最终世界相同（读取不改变世界）。状态标注 `provenance: simulation`，含振动、分区、Cpk、运行状态、刀具在位等可观测字段"
+  ],
+  "raw": "| RT-DESF-03 | des-factory | 两个服务实例，P0 | 一个在推进过程中反复调用全部观测工具，另一个不调用 | 观测可重复，且两个服务的最终世界相同（读取不改变世界）。状态标注 `provenance: simulation`，含振动、分区、Cpk、运行状态、刀具在位等可观测字段 |",
+  "line": 581,
+  "map_ord": {
+    "des-factory": 2
+  }
+}

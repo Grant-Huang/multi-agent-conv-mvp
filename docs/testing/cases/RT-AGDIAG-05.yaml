@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGDIAG-05",
+  "feature": "agent-diagnose",
+  "kind": "integration",
+  "group": "助手排查：诊断包与请其他助手帮忙（AG.5 第 3、4 层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGDIAG-05",
+    "agent-diagnose",
+    "出问题的助手错误输出里含家目录完整路径和本机用户名，配置里有带值的环境变量；分别在没有配置 DLP、配置了 DLP 时排查",
+    "结果里有诊断包：家目录换成 `~`，用户名、主机名、环境变量的值都不出现，环境变量只留名字；没配置 DLP 时注明\"未经外发脱敏检查\"；配置了 DLP 时诊断包是 DLP 返回的脱敏文本（渠道 `clipboard`、目的地 `user:clipboard`），用完即撤销"
+  ],
+  "raw": "| RT-AGDIAG-05 | agent-diagnose | 出问题的助手错误输出里含家目录完整路径和本机用户名，配置里有带值的环境变量；分别在没有配置 DLP、配置了 DLP 时排查 | 结果里有诊断包：家目录换成 `~`，用户名、主机名、环境变量的值都不出现，环境变量只留名字；没配置 DLP 时注明\"未经外发脱敏检查\"；配置了 DLP 时诊断包是 DLP 返回的脱敏文本（渠道 `clipboard`、目的地 `user:clipboard`），用完即撤销 |",
+  "line": 403,
+  "map_ord": {
+    "agent-diagnose": 4
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "RT-ADM-07",
+  "feature": "admission",
+  "kind": "integration",
+  "group": "Agent 准入与持续信任（E3 第 1 步：协议核心与持久化，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADM-07",
+    "admission",
+    "账本有多条记录与审计事件",
+    "重新打开同一数据库",
+    "记录完全恢复；审计事件按发生顺序列出"
+  ],
+  "raw": "| RT-ADM-07 | admission | 账本有多条记录与审计事件 | 重新打开同一数据库 | 记录完全恢复；审计事件按发生顺序列出 |",
+  "line": 177,
+  "map_ord": {
+    "admission": 6
+  }
+}

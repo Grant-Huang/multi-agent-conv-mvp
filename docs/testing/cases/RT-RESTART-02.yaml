@@ -1,0 +1,26 @@
+{
+  "id": "RT-RESTART-02",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "重启语义（WP7 / G08 / GS6 重启分支；用例冻结；实现只改业务代码）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-RESTART-02",
+    "restart",
+    "库中有中断任务",
+    "同库重启",
+    "各会话收到绑定 `task_id` 的助理失败交付，正文含「任务因服务重启中断，可重新委派」"
+  ],
+  "raw": "| RT-RESTART-02 | restart | 库中有中断任务 | 同库重启 | 各会话收到绑定 `task_id` 的助理失败交付，正文含「任务因服务重启中断，可重新委派」 |",
+  "line": 948,
+  "map_ord": {
+    "ai-desktop": 74
+  }
+}

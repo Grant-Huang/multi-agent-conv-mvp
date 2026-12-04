@@ -1,0 +1,26 @@
+{
+  "id": "RT-TPL-14",
+  "feature": "templates",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-TPL-14",
+    "templates",
+    "slots_ok=no，或 template_id 未注册",
+    "委派",
+    "不拆分；仅一条普通任务（无 fanout=root）"
+  ],
+  "raw": "| RT-TPL-14 | templates | slots_ok=no，或 template_id 未注册 | 委派 | 不拆分；仅一条普通任务（无 fanout=root） |",
+  "line": 88,
+  "map_ord": {
+    "templates": 13
+  }
+}

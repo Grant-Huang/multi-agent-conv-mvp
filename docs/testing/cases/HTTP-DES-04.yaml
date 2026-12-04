@@ -1,0 +1,23 @@
+{
+  "id": "HTTP-DES-04",
+  "feature": "mom-des",
+  "kind": "integration",
+  "group": "MOM 车间 DES 阶段④：审核层与批量实验（实现前定义）",
+  "map": "none",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "HTTP-DES-04",
+    "mom-des",
+    "an-mom 服务配置了脚本审核替身，P0 DES 案例进入人工决策",
+    "记录根因假设、读取审核报告、触发 AI 审核、提交人工推翻",
+    "每步返回 200；报告含规则结果、AI 结论与分歧记录；案例的 agent 视图中不出现审核报告与标准答案字段"
+  ],
+  "raw": "| HTTP-DES-04 | mom-des | an-mom 服务配置了脚本审核替身，P0 DES 案例进入人工决策 | 记录根因假设、读取审核报告、触发 AI 审核、提交人工推翻 | 每步返回 200；报告含规则结果、AI 结论与分歧记录；案例的 agent 视图中不出现审核报告与标准答案字段 |",
+  "line": 504
+}

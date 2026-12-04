@@ -1,0 +1,26 @@
+{
+  "id": "RT-EGR-05",
+  "feature": "egress",
+  "kind": "integration",
+  "group": "运行时用例（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-EGR-05",
+    "egress",
+    "audit",
+    "调用含凭证的 web_search",
+    "DLP 有调用记录；工具仍收到原参数（只记录不拦截）"
+  ],
+  "raw": "| RT-EGR-05 | egress | audit | 调用含凭证的 web_search | DLP 有调用记录；工具仍收到原参数（只记录不拦截） |",
+  "line": 72,
+  "map_ord": {
+    "egress": 4
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "E2E-DESPAUSE",
+  "feature": "world-adapter",
+  "kind": "browser-e2e",
+  "group": "World Adapter / DES 实验与运营（M0；DES-UI 已冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-DESPAUSE",
+    "world-adapter",
+    "正式运行中；已有下发等待仿真推进的动作",
+    "实验员「暂停」→ 运营员见等待 →「单步推进」→ 运营员重连",
+    "等待状态区别于失败；推进后回执正确；重复及迟到事件不复制或回退卡片"
+  ],
+  "raw": "| E2E-DESPAUSE | world-adapter | 正式运行中；已有下发等待仿真推进的动作 | 实验员「暂停」→ 运营员见等待 →「单步推进」→ 运营员重连 | 等待状态区别于失败；推进后回执正确；重复及迟到事件不复制或回退卡片 |",
+  "line": 971,
+  "map_ord": {
+    "world-adapter": 3
+  }
+}

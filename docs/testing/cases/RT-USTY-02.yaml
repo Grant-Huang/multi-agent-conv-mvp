@@ -1,0 +1,26 @@
+{
+  "id": "RT-USTY-02",
+  "feature": "conversation-memory",
+  "kind": "integration",
+  "group": "风格/画像预览与下一会话生效 conversation-memory 5.2b（REQ-conversation-memory-02 生效闸门；2026-11-23 用户确认：推导式判定 / 独立风格卡 / fact 不走闸门 / ≤200 token + 护栏）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-USTY-02",
+    "conversation-memory",
+    "旧会话先建；confirm；新会话后建",
+    "两会话分别续问",
+    "旧会话无风格卡；新会话风格卡含该条"
+  ],
+  "raw": "| RT-USTY-02 | conversation-memory | 旧会话先建；confirm；新会话后建 | 两会话分别续问 | 旧会话无风格卡；新会话风格卡含该条 |",
+  "line": 1111,
+  "map_ord": {
+    "conversation-memory": 18
+  }
+}

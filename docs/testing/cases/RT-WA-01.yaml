@@ -1,0 +1,26 @@
+{
+  "id": "RT-WA-01",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "M0-1 服务端 Mock HTTP 合同（`crates/server/tests/mom_world_mock.rs`）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WA-01",
+    "world-adapter",
+    "实验员；合法配置",
+    "保存配置（非法时长应失败）并试跑",
+    "非法参数 `INVALID_ARGUMENT`；试跑返回 `trial_run_id`；该运行 `delivery_count=0`、`mode=trial`"
+  ],
+  "raw": "| RT-WA-01 | world-adapter | 实验员；合法配置 | 保存配置（非法时长应失败）并试跑 | 非法参数 `INVALID_ARGUMENT`；试跑返回 `trial_run_id`；该运行 `delivery_count=0`、`mode=trial` |",
+  "line": 990,
+  "map_ord": {
+    "world-adapter": 0
+  }
+}

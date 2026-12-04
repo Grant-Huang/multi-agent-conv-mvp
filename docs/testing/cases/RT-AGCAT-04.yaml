@@ -1,0 +1,24 @@
+{
+  "id": "RT-AGCAT-04",
+  "feature": "agent-catalog",
+  "kind": "integration",
+  "group": "Agent 目录与握手检测（AG.1，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-AGCAT-04",
+    "agent-catalog",
+    "假 ACP agent 在新建会话时返回 -32000（auth_required）",
+    "kind = needs_login，并给出下一步说明"
+  ],
+  "raw": "| RT-AGCAT-04 | agent-catalog | 假 ACP agent 在新建会话时返回 -32000（auth_required） | kind = needs_login，并给出下一步说明 |",
+  "line": 274,
+  "map_ord": {
+    "agent-catalog": 3
+  }
+}

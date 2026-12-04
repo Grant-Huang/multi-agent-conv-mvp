@@ -1,0 +1,26 @@
+{
+  "id": "E2E-MOBILE",
+  "feature": "conversation",
+  "kind": "browser-e2e",
+  "group": "浏览器验收用例（实现前定义）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-MOBILE",
+    "navigation",
+    "窄屏与多个测试会话",
+    "打开会话抽屉、新建/选择会话",
+    "抽屉可操作、选择后关闭，发送框可用，内容不串会话"
+  ],
+  "raw": "| E2E-MOBILE | navigation | 窄屏与多个测试会话 | 打开会话抽屉、新建/选择会话 | 抽屉可操作、选择后关闭，发送框可用，内容不串会话 |",
+  "line": 12,
+  "map_ord": {
+    "conversation": 1
+  }
+}

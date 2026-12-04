@@ -1,0 +1,26 @@
+{
+  "id": "E2E-ADMEM",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-ADMEM",
+    "ai-desktop",
+    "打开 SMT-03 工作区",
+    "调整助理 → 查看记忆；列表可见服务端条目；打开 mem-1 看正文；返回列表再回助理",
+    "列表标题含「质量报告偏好摘要格式」；详情正文与来源/有效期来自 HTTP；返回路径不丢草稿"
+  ],
+  "raw": "| E2E-ADMEM | ai-desktop | 打开 SMT-03 工作区 | 调整助理 → 查看记忆；列表可见服务端条目；打开 mem-1 看正文；返回列表再回助理 | 列表标题含「质量报告偏好摘要格式」；详情正文与来源/有效期来自 HTTP；返回路径不丢草稿 |",
+  "line": 678,
+  "map_ord": {
+    "ai-desktop": 9
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "RT-ADACL-03",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "AI Desktop T-95 夹具门控与事件去重（运行时 / HTTP，FIX-C/H4）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ADACL-03",
+    "ai-desktop",
+    "撤权 alice",
+    "读各视图 + 列表 + 搜索",
+    "全拒或列表/搜索不含该条；撤权幂等"
+  ],
+  "raw": "| RT-ADACL-03 | ai-desktop | 撤权 alice | 读各视图 + 列表 + 搜索 | 全拒或列表/搜索不含该条；撤权幂等 |",
+  "line": 782,
+  "map_ord": {
+    "ai-desktop": 56
+  }
+}

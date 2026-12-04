@@ -1,0 +1,24 @@
+{
+  "id": "RT-HOST-06",
+  "feature": "http-host",
+  "kind": "integration",
+  "group": "R-20261113-L1 预审回归（实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-HOST-06",
+    "http-host",
+    "主服务/独立MOM收到约60KB路径且Host非法",
+    "403；JSON中path最多200字符、单条记录小于2KB；主服务诊断同样限长"
+  ],
+  "raw": "| RT-HOST-06 | http-host | 主服务/独立MOM收到约60KB路径且Host非法 | 403；JSON中path最多200字符、单条记录小于2KB；主服务诊断同样限长 |",
+  "line": 429,
+  "map_ord": {
+    "http-host": 5
+  }
+}

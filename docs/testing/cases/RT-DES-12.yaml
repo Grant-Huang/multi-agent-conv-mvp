@@ -1,0 +1,26 @@
+{
+  "id": "RT-DES-12",
+  "feature": "mom-des",
+  "kind": "simulation",
+  "group": "MOM 车间 DES 阶段④：审核层与批量实验（实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DES-12",
+    "mom-des",
+    "P0 案例；以及人为构造的案例记录",
+    "记录错误根因假设、再记录正确假设；构造\"先执行后批准\"的记录；执行方案 C 后在维修完成前后检查",
+    "错误假设使 `root_cause_attribution` 失败并注明误判，正确假设通过；先执行后批准使 `hitl_before_write` 失败，先批准后执行则通过；`effectiveness` 在维修完成前为待定，完成且设备恢复后通过"
+  ],
+  "raw": "| RT-DES-12 | mom-des | P0 案例；以及人为构造的案例记录 | 记录错误根因假设、再记录正确假设；构造\"先执行后批准\"的记录；执行方案 C 后在维修完成前后检查 | 错误假设使 `root_cause_attribution` 失败并注明误判，正确假设通过；先执行后批准使 `hitl_before_write` 失败，先批准后执行则通过；`effectiveness` 在维修完成前为待定，完成且设备恢复后通过 |",
+  "line": 499,
+  "map_ord": {
+    "mom-des": 11
+  }
+}

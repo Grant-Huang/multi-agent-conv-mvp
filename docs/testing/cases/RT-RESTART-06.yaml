@@ -1,0 +1,26 @@
+{
+  "id": "RT-RESTART-06",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "重启语义（WP7 / G08 / GS6 重启分支；用例冻结；实现只改业务代码）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-RESTART-06",
+    "restart",
+    "库中有 COMPLETED/FAILED/CANCELLED 任务",
+    "同库重启",
+    "状态与 `updated_at` 不变；无新增重启事件"
+  ],
+  "raw": "| RT-RESTART-06 | restart | 库中有 COMPLETED/FAILED/CANCELLED 任务 | 同库重启 | 状态与 `updated_at` 不变；无新增重启事件 |",
+  "line": 952,
+  "map_ord": {
+    "ai-desktop": 75
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "E2E-UX03-I7",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "AI Desktop A1（壳层与导航；断言冻结）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-UX03-I7",
+    "ai-desktop",
+    "首页快照夹具",
+    "UXFIX-I（INTENT-2026-016）：S1 输入为空 → 「委派任务」状态与点击结果 → 填写目标后恢复",
+    "输入为空时按钮禁用并提示「先说说要做什么」；点击不产生受理提示/任务 chip；填写后按钮恢复可用"
+  ],
+  "raw": "| E2E-UX03-I7 | ai-desktop | 首页快照夹具 | UXFIX-I（INTENT-2026-016）：S1 输入为空 → 「委派任务」状态与点击结果 → 填写目标后恢复 | 输入为空时按钮禁用并提示「先说说要做什么」；点击不产生受理提示/任务 chip；填写后按钮恢复可用 |",
+  "line": 664,
+  "map_ord": {
+    "ai-desktop": 49
+  }
+}

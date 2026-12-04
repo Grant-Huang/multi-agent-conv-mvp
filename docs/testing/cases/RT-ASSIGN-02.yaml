@@ -1,0 +1,26 @@
+{
+  "id": "RT-ASSIGN-02",
+  "feature": "assignment",
+  "kind": "integration",
+  "group": "执行者与审批说明（Runtime 集成层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ASSIGN-02",
+    "assignment",
+    "执行组 [a, b]，各并发 1",
+    "同时提交两个任务，等两者都 RUNNING",
+    "进入 RUNNING 时已有 assignment；一个是 a（0/2），一个是 b（1/2）"
+  ],
+  "raw": "| RT-ASSIGN-02 | assignment | 执行组 [a, b]，各并发 1 | 同时提交两个任务，等两者都 RUNNING | 进入 RUNNING 时已有 assignment；一个是 a（0/2），一个是 b（1/2） |",
+  "line": 117,
+  "map_ord": {
+    "assignment": 1
+  }
+}

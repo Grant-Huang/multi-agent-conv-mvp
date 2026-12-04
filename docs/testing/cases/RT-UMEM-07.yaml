@@ -1,0 +1,26 @@
+{
+  "id": "RT-UMEM-07",
+  "feature": "conversation-memory",
+  "kind": "integration",
+  "group": "个人记忆生命周期与隔离 conversation-memory 5.2a（REQ-conversation-memory-02；2026-11-23 用户确认：POST 端点 + kind 补列 + 夹具头隔离口径）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-UMEM-07",
+    "conversation-memory",
+    "记忆注入发生后撤回（#346 片5，REQ-07 §7.6 / CH-G3）",
+    "查 `GET /memories/{id}/impact`",
+    "注入轮次留痕（conv_id / section / at）；已撤回记忆仍可追溯；未注入过的影响为空；未知记忆 404"
+  ],
+  "raw": "| RT-UMEM-07 | conversation-memory | 记忆注入发生后撤回（#346 片5，REQ-07 §7.6 / CH-G3） | 查 `GET /memories/{id}/impact` | 注入轮次留痕（conv_id / section / at）；已撤回记忆仍可追溯；未注入过的影响为空；未知记忆 404 |",
+  "line": 1100,
+  "map_ord": {
+    "conversation-memory": 13
+  }
+}

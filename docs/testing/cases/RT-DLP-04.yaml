@@ -1,0 +1,24 @@
+{
+  "id": "RT-DLP-04",
+  "feature": "dlp-egress",
+  "kind": "integration",
+  "group": "助手排查：诊断包与请其他助手帮忙（AG.5 第 3、4 层，实现前定义）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given / When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DLP-04",
+    "dlp-egress",
+    "DLP 返回 REVIEW",
+    "不生成预览、不发送；说明需要人工判断"
+  ],
+  "raw": "| RT-DLP-04 | dlp-egress | DLP 返回 REVIEW | 不生成预览、不发送；说明需要人工判断 |",
+  "line": 412,
+  "map_ord": {
+    "dlp-egress": 3
+  }
+}

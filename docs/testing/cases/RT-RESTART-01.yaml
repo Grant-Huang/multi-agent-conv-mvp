@@ -1,0 +1,26 @@
+{
+  "id": "RT-RESTART-01",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "重启语义（WP7 / G08 / GS6 重启分支；用例冻结；实现只改业务代码）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-RESTART-01",
+    "restart",
+    "库中有 RUNNING/VERIFYING 任务",
+    "关闭 Runtime 后同库重启",
+    "两类任务均 FAILED；每任务新增含「重启中断」原因的 StatusChanged 事件"
+  ],
+  "raw": "| RT-RESTART-01 | restart | 库中有 RUNNING/VERIFYING 任务 | 关闭 Runtime 后同库重启 | 两类任务均 FAILED；每任务新增含「重启中断」原因的 StatusChanged 事件 |",
+  "line": 947,
+  "map_ord": {
+    "ai-desktop": 73
+  }
+}
