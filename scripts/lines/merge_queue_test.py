@@ -127,4 +127,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    result = main()
+    if result:
+        raise RuntimeError("分类测试没有通过")
