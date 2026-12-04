@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# 研发线推送前检查（决定 2026-12-04-branch-per-issue，D-65·3）。
+#
+# 只在设置了 LINE_N 时生效：line-tick.sh 启动各线的无人值守会话前会 export LINE_N=<线号>。
+# 用户自己手动推送（没有 LINE_N）一律放行，不受影响。
+#
+# 安装（每条线的工作目录执行一次，见 scripts/lines/README.md 第 2 节）：
+#   git config core.hooksPath scripts/lines/hooks
+#
+# 规则：
+#   1. 不推 master / main；
+#   2. 只推分支名含 line<本线号> 加分隔符的分支：line3/684-x、cursor/line3-684-x；
+#   3. 远端分支已存在、且它的最新提交已经在 origin/master 里（PR 已合并），拒绝追加——
+#      推上去不会产生新 PR，改动会悄悄丢失（#663 → #692 的情形）。本仓库用合并提交合 PR，
+#      所以只用本地 git 判断，不调用 GitHub 接口；
+#   4. 删除远端分支放行。
+# 本检查只读 git 状态、不写任何东西，无子进程常驻，无需超时与清理。
+set -uo pipefail
+
+[ -n "${LINE_N:-}" ] || exit 0
+[[ "$LINE_N" =~ ^[0-9]+$ ]] || exit 0
+
+REMOTE="${1:-origin}"
+ZERO="0000000000000000000000000000000000000000"
+rc=0
+
+deny() {
+  echo "推送前检查（第${LINE_N}线）：$1" >&2
+  echo "  正确做法：一张单一个分支，从最新 origin/master 新建，命名 line${LINE_N}/<单号>-<短名>" >&2
+  echo "  （平台强制前缀时写成 <前缀>/line${LINE_N}-<单号>-<短名>）。见 AGENTS.md「跨线分工」。" >&2
+  rc=1
+}
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ -n "${remote_ref:-}" ] || continue
+  # 删除远端分支：放行
+  [ "$local_sha" = "$ZERO" ] && continue
+  branch="${remote_ref#refs/heads/}"
+
+  case "$branch" in
+    master|main)
+      deny "不往 $branch 推送。"; continue ;;
+  esac
+
+  # 分支名需含 line<N> 后跟 / 或 -（line30 不算第 3 线）
+  if ! [[ "$branch" =~ (^|/)line${LINE_N}[/-] ]]; then
+    deny "分支 $branch 不是第${LINE_N}线的分支。"; continue
+  fi
+
+  # 远端分支已存在，且其最新提交已在 origin/master 中：PR 已合并，禁止复用
+  if [ "$remote_sha" != "$ZERO" ]; then
+    base="$(git rev-parse --verify -q "refs/remotes/$REMOTE/master" 2>/dev/null || true)"
+    if [ -n "$base" ] && git cat-file -e "$remote_sha^{commit}" 2>/dev/null \
+       && git merge-base --is-ancestor "$remote_sha" "$base" 2>/dev/null; then
+      deny "分支 $branch 已合并进 master，推上去不会产生新 PR。请从 origin/master 新建分支后再推。"
+      continue
+    fi
+  fi
+done
+
+exit "$rc"

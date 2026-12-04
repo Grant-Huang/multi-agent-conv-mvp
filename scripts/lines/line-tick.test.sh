@@ -20,7 +20,7 @@ check() { # check <说明> <命令...>
 mkdir -p "$WORK/bin" "$WORK/line3"
 cat > "$WORK/bin/claude" <<'FAKE'
 #!/usr/bin/env bash
-{ echo "cwd=$PWD"; for a in "$@"; do echo "arg=$a"; done; } > "$FAKE_OUT"
+{ echo "cwd=$PWD"; echo "env_LINE_N=${LINE_N:-}"; for a in "$@"; do echo "arg=$a"; done; } > "$FAKE_OUT"
 sleep "${FAKE_SLEEP:-0}"
 FAKE
 chmod +x "$WORK/bin/claude"
@@ -35,6 +35,10 @@ check "接着该目录最近的会话 --continue" grep -qx "arg=--continue" "$WO
 check "无人值守时拒绝所有弹窗" grep -qx "arg=none" "$WORK/out1"
 check "提示词包含本线标签 line:3" grep -q "line:3" "$WORK/out1"
 check "提示词要求 8 小时内认领" grep -q "8 小时内" "$WORK/out1"
+check "把线号传给 claude（LINE_N=3，供推送前检查用）" grep -qx "env_LINE_N=3" "$WORK/out1"
+check "提示词要求一张单一个分支 line3/<单号>-<短名>" grep -q "line3/<单号>-<短名>" "$WORK/out1"
+check "提示词要求动手前先确认当前分支" grep -q "先确认当前分支" "$WORK/out1"
+check "提示词要求已合并的分支不再复用" grep -q "已合并或关闭的，新建分支" "$WORK/out1"
 check "写入本线日志" bash -c "ls '$WORK/state/logs/' | grep -q '^line-3-'"
 check "运行结束后释放锁" test ! -e "$WORK/state/line-3.lock"
 

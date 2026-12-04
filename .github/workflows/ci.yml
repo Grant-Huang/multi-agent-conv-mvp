@@ -313,6 +313,13 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BODY: ${{ github.event.pull_request.body }}
         run: python3 tools/ci/pr_readability.py --glossary docs/GLOSSARY.md --risk-from risk.json --json-out readability.json
+      # 分支名的线号与标题“[第N线]”不一致时只警告（决定 2026-12-04-branch-per-issue，D-65·3）。
+      - name: 分支与线号核对（只警告）
+        continue-on-error: true
+        env:
+          PR_HEAD_REF: ${{ github.head_ref }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: python3 tools/ci/branch_line_check.py
       - name: 变更规模
         env:
           GITHUB_BASE_REF: ${{ github.base_ref }}
