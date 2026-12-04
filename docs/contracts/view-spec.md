@@ -3,14 +3,25 @@
 | 项目 | 内容 |
 |---|---|
 | 层级 | D1（见 [DEV_STANDARD.md](../../DEV_STANDARD.md) 第 2、3 节） |
-| 状态 | **用户已按推荐批准（2026-12-04，见[决定 2026-12-04-chart-engine-vega-lite](../decisions/2026-12-04-chart-engine-vega-lite.md)），待第 4 线会签后生效**；会签前不约束第 4 线的改动。本文件是 [#603](https://github.com/Grant-Huang/multi-agent-conv-mvp/issues/603) G0 的交付物之一 |
+| 状态 | **用户已按推荐批准（2026-12-04，见[决定 2026-12-04-generative-ui-g0-choices](../decisions/2026-12-04-generative-ui-g0-choices.md)），待第 4 线会签后生效**；会签前不约束第 4 线的改动。本文件是 [#603](https://github.com/Grant-Huang/multi-agent-conv-mvp/issues/603) G0 的交付物之一 |
 | 服务宪章 | CH-U6（AI 决定展示什么，固定组件决定怎么展示）、CH-P8（真实/仿真/模拟可辨）、CH-G3（选择可复盘） |
 | 负责线 | 第 1 线（契约与前端渲染）；展示决策与结构化输出由第 4 线配合（[#604](https://github.com/Grant-Huang/multi-agent-conv-mvp/issues/604)） |
 | 来源 | [特性设计 generative-ui](../features/generative-ui/README.md)；[决定 2026-12-04-generative-ui](../decisions/2026-12-04-generative-ui.md)（D-17～D-24，用户 2026-12-04 回复“全部按建议”） |
 
 ## 1. 范围
 
-对话里“图表卡”的数据描述：模型（或规则）只输出这份描述，前端用唯一的图表引擎渲染。**不适用于**桌面栏目布局（见 [layout-spec.md](layout-spec.md)）、也不是外部 agent 的界面协议（D-17：本期不引入 A2UI）。
+对话里“图表卡”的数据描述：模型（或规则）只输出这份描述，前端用唯一的图表引擎渲染。**不适用于**桌面栏目布局（见 [layout-spec.md](layout-spec.md)）、也不是外部 agent 的界面协议。
+
+### 1.1 渲染层：编译到 A2UI（D-45，只读）
+
+[决定 2026-12-04-a2ui-render-layer](../decisions/2026-12-04-a2ui-render-layer.md)（部分取代 D-17）：
+
+- 模型仍只输出本契约的 ViewSpec，**不直接输出 A2UI**；
+- 服务端校验 ViewSpec、附上数据快照（V11），再编译成 A2UI 消息；前端用 `@a2ui/react` 渲染；
+- 图表是注册的自定义组件，内部用 Vega-Lite；
+- 本期只读：不做表单、输入框、按钮和动作回传；
+- 版本锁精确版本；不认识的组件或更高协议版本，降级为“表格 + 提示”（D-45·4）；
+- 编译发生在服务端哪一层、快照如何进入 A2UI 数据模型，随 `ChatCard::View` 的方案写清（D-44·5）。
 
 ## 2. 现状
 

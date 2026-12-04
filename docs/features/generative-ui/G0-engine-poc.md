@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 |---|---|
 | 日期 | 2026-12-04 |
-| 状态 | 结果；用户 2026-12-04 已按推荐批准选 Vega-Lite（[决定](../../decisions/2026-12-04-chart-engine-vega-lite.md)） |
+| 状态 | 结果；用户 2026-12-04 已按推荐批准选 Vega-Lite（[决定](../../decisions/2026-12-04-generative-ui-g0-choices.md)） |
 | 测试环境 | 容器内 Chromium（Playwright 自带）；候选版本 `@antv/gpt-vis` 1.4.1、`vega` 6.4.0 / `vega-lite` 6.5.0 / `vega-embed` 7.4.0 |
 | 数据 | 原始方案第 10.1 节的 SMT 示例数据，**模拟数据**（3 条产线 × OEE / 产量 / FPY） |
 | 源码 | [poc/](poc/README.md)（可复现，不进产品构建） |

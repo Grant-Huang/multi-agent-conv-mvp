@@ -100,6 +100,13 @@
       "status": "已确认",
       "cases": [],
       "since": null
+    },
+    {
+      "id": "REQ-generative-ui-14",
+      "title": "未知组件或更高协议版本降级（D-45·4）",
+      "status": "已确认",
+      "cases": [],
+      "since": null
     }
   ],
   "contracts": [
@@ -109,6 +116,7 @@
   ],
   "decisions": [
     "docs/decisions/2026-12-04-generative-ui.md",
-    "docs/decisions/2026-12-04-chart-engine-vega-lite.md"
+    "docs/decisions/2026-12-04-generative-ui-g0-choices.md",
+    "docs/decisions/2026-12-04-a2ui-render-layer.md"
   ]
 }
