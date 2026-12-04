@@ -1,5 +1,6 @@
 // 后端 API 封装。类型来自 Rust 自动生成的 bindings（cargo test -p an-core 生成）。
 import type { AgentCard } from "./bindings/AgentCard";
+import type { AnswerMaterialsView } from "./bindings/AnswerMaterialsView";
 import type { Conversation } from "./bindings/Conversation";
 import type { Message } from "./bindings/Message";
 import type { RouteLog } from "./bindings/RouteLog";
@@ -291,7 +292,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     headers: { "Content-Type": "application/json", ...extra },
   });
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.message ?? body.error ?? `HTTP ${res.status}`);
+  if (!res.ok) {
+    // 错误带上 HTTP 状态码，调用方可按状态码区分（如 404＝不存在），不必解析文字
+    throw Object.assign(new Error(body.message ?? body.error ?? `HTTP ${res.status}`), { status: res.status });
+  }
   return body as T;
 }
 
@@ -887,6 +891,9 @@ export const api = {
       `/api/desktop/v1/messages/${encodeURIComponent(id)}/correction`,
       { method: "POST", body: JSON.stringify({ note }) },
     ),
+  /** 「本次参考了」：这条助手回答用到了哪些记忆与资料（只读，只含元信息；#534） */
+  answerMaterials: (id: string) =>
+    request<AnswerMaterialsView>(`/api/desktop/v1/messages/${encodeURIComponent(id)}/materials`),
   desktopMemoryRestore: (id: string) =>
     request<DesktopMemoryDto>(
       `/api/desktop/v1/memories/${encodeURIComponent(id)}/restore`,
