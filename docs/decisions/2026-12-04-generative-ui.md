@@ -4,7 +4,7 @@
 |---|---|
 | 日期 | 2026-12-04 |
 | 来源 | 用户采纳（2026-12-04，助手提出 D-17～D-24 及分期，用户回复“全部按建议”） |
-| 状态 | 有效 |
+| 状态 | 部分生效（D-17“不引入 A2UI”被[决定 2026-12-04-a2ui-render-layer](2026-12-04-a2ui-render-layer.md) 取代；其余有效） |
 | 影响范围 | AI 桌面外壳（首页、对话卡片）；对话前台的展示决策；共享契约（新增 ViewSpec、LayoutSpec） |
 | 相关设计 | [features/generative-ui](../features/generative-ui/README.md)（权威设计）；[原始方案 V0.1](../briefs/2026-12-03-generative-ui-v0.1.md)；`docs/PRODUCT.md` CH-U1、CH-U6、CH-U7、CH-P8；[决定 2026-12-04-agentone-single-user](2026-12-04-agentone-single-user.md) |
 
@@ -97,3 +97,4 @@
 ## 变更记录
 
 - 2026-12-04：新建。
+- 2026-12-04：D-17 中“本期不引入 A2UI”被[决定 2026-12-04-a2ui-render-layer](2026-12-04-a2ui-render-layer.md)（D-45）取代：A2UI 作渲染层，模型仍只输出 ViewSpec；“用自有的视图描述”仍有效。
