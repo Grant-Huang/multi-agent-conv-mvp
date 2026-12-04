@@ -46,3 +46,24 @@ GPT-Vis 的长处（样式更现成、中文流式语法、28 种分析标注）
 - **只测了 Chromium**，没测 Safari / Firefox。
 - **性能**：只用了 3 个数据点，没测大数据量；REQ-generative-ui-01 规定少于 3 个数不画图，常见规模是几十个点，G1 再做压测。
 - 没有使用 AntV chart-visualization Skill 的远程渲染（`antv-studio.alipay.com`），符合 D-18 的禁令。
+
+## A2UI 实测（D-45，2026-12-04）
+
+依据：[决定 2026-12-04-a2ui-render-layer](../../decisions/2026-12-04-a2ui-render-layer.md) 要求进 G1 前补测。方法同上：页面在 `poc-a2ui/`，Playwright 只放行 `127.0.0.1`，其余请求拦截并记录。版本：`@a2ui/react` 0.17.0、`@a2ui/web_core` 0.17.0、React 19.3.1（与 `web/package.json` 一致）、vega 6.4.0、vega-lite 6.5.0、zod 3.25.x、Vite 8.4.0。
+
+| 项 | 结果 | 说明 |
+|---|---|---|
+| `@a2ui/react` 0.17.0 与 React 19.3.1 实装可用 | **通过** | 自定义目录 5 个组件（Column / Text / Metric / Table / VegaChart）经 `createComponentImplementation` 注册，A2UI v1.0 消息（`createSurface` / `updateComponents` / `updateDataModel`）渲染成功；`@path` 数据绑定生效；控制台无错误 |
+| 断网渲染外部请求 | **0** | 全页（文字、指标、表格、图表）加载与渲染期间被拦截的外部请求为 0 |
+| Vega-Lite 注册为自定义组件，收到选中事件 | **通过** | 点击第一根柱子，`addSignalListener('pick')` 收到 `{"line":["SMT-1"], …}` |
+| 未知组件降级 | **渲染器自己不降级，要我们预检** | 消息里放 `HologramChart`（目录里没有）时，`processMessagesWithErrors` **不返回错误**，`A2uiSurface` 什么都不画（与该包 0.15.0 更新日志“unknown type renders nothing”一致）。在编译层（或前端喂给处理器之前）对照目录核对组件名，不在目录里就走“表格 + 提示”，实测降级生效 |
+| 更高协议版本降级 | **通过（有报错可接）** | 消息 `version: "9.9"` 时 `processMessagesWithErrors` 返回 `VALIDATION_FAILED`，写明支持 1.0、v0.8、v0.9、v0.9.1；据此走“表格 + 提示” |
+| 页面实际加载 JS（含图表） | 原始 **1,414 KB**，gzip **443 KB** | 两个文件：主包（React + A2UI 渲染器 + web_core + zod + 5 个组件）625 KB / 174 KB；VegaView 分块（vega-lite + vega）789 KB / 269 KB，出现图表卡时才加载 |
+| A2UI 自身的增量 | 约 **+406 KB 原始 / +106 KB gzip** | 主包减去“只有 React 19 渲染一个 div”的基线（219 KB / 68 KB）。现有前端全部 JS 原始 566 KB、gzip 164 KB（`web/dist`，2026-12-04 master），所以 A2UI 渲染器也必须按需加载（出现会话 UI 卡时才 `import()`），不进首屏 |
+
+需要你知道的：
+
+- **目录协议版本**：`new Catalog(id, components, functions)` 默认协议版本是 0.9，与 1.0 消息不匹配，所有消息都会报 `CATALOG_NOT_FOUND`；必须用带版本的构造 `new Catalog(id, '1.0', components, functions)`。这是接入时容易踩的点。
+- **基础目录没有表格和指标卡**：`@a2ui/web_core/catalogs/basic/v1` 只有 Text、Row、Column、List、Card、Tabs、Button、Image 等 18 个组件；本期要的指标卡、表格、图表都得自己注册为自定义组件。官方 `@a2ui/catalog-vegachart` 在 npm 注册表上查不到（审查会话与本次 `npm view` 均 404），本次用自己的 VegaChart。
+- **只读边界要自己守**：包里自带 Button、TextField 等可交互组件；本期目录里**不注册**它们即可（目录之外的组件会被预检降级）。
+- **还没测**：Safari / Firefox；大数据量；A2UI 的无障碍属性（包会把 `accessibility` 映射到 ARIA，没验证）；严格 CSP 下的行为（Vega 仍需 `vega-interpreter`，同上节）；0.x 版本的升级兼容（包更新日志显示 0.13～0.16 连续有 BREAKING CHANGE，所以要锁精确版本）。
