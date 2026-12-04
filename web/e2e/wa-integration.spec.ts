@@ -33,11 +33,13 @@ test.afterEach(async ({ page }, info) => {
 test('E2E-WACHANNEL: 工作台事项前往运营频道', async ({ page }) => {
   if (!server) throw new Error('mock server not started');
   await page.goto(server.base + '/');
-  await page.getByTestId('ops-entry-workbench').click();
-  await expect(page.getByTestId('mom-workbench')).toBeVisible();
+  await page.getByTestId('ops-entry-channel').click();
+  // #664：U-06 后工作台并入频道——经左栏「运营频道」进入，页头切「看板」视图
+  await expect(page.getByTestId('chat-messages')).toBeVisible();
+  await page.getByRole('tablist', { name: '运营频道视图' }).getByRole('button', { name: '看板' }).click();
   await expect(page.getByTestId('mom-workbench')).toBeVisible();
   await page.getByLabel('工厂 / 数据来源').selectOption({ label: '华东精加工 · 模拟' });
-  await page.getByRole('button', { name: '看板', exact: true }).click();
+  await page.getByRole('navigation', { name: '工作台入口' }).getByRole('button', { name: '看板', exact: true }).click();
   await page.getByRole('button', { name: '事项 插单 A · CNC-XX 振动' }).click();
   const detail = page.getByTestId('mom-case-page');
   await expect(detail).toHaveAttribute('data-case-id', 'case-insert-a');

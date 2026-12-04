@@ -49,8 +49,10 @@ test('E2E-WADES: 远程 DES 世界绑定与跨世界隔离', async ({ page, requ
 
   await page.goto(base() + '/');
   await expect(page.getByTestId('desktop-home')).toBeVisible();
-  await page.getByTestId('ops-entry-workbench').click();
-  await expect(page.getByTestId('mom-workbench')).toBeVisible();
+  await page.getByTestId('ops-entry-channel').click();
+  // #664：U-06 后工作台并入频道——经左栏「运营频道」进入，页头切「看板」视图
+  await expect(page.getByTestId('chat-messages')).toBeVisible();
+  await page.getByRole('tablist', { name: '运营频道视图' }).getByRole('button', { name: '看板' }).click();
   await expect(page.getByTestId('mom-workbench')).toBeVisible();
   const worldSelect = page.getByLabel('工厂 / 数据来源');
   await worldSelect.selectOption({ label: '刀具磨损演练 · 仿真' });
@@ -60,7 +62,7 @@ test('E2E-WADES: 远程 DES 世界绑定与跨世界隔离', async ({ page, requ
     'des',
   );
 
-  await page.getByRole('button', { name: '看板', exact: true }).click();
+  await page.getByRole('navigation', { name: '工作台入口' }).getByRole('button', { name: '看板', exact: true }).click();
   const firstCase = page.getByRole('button', { name: /^事项 / }).first();
   await firstCase.click();
   const detail = page.getByTestId('mom-case-page');
@@ -82,10 +84,13 @@ test('E2E-WADES: 远程 DES 世界绑定与跨世界隔离', async ({ page, requ
 test('E2E-WAREAD: 断线后续读不重复且水位可辨', async ({ page }) => {
   await page.goto(base() + '/');
   await expect(page.getByTestId('desktop-home')).toBeVisible();
-  await page.getByTestId('ops-entry-workbench').click();
+  await page.getByTestId('ops-entry-channel').click();
+  // #664：U-06 后工作台并入频道——经左栏「运营频道」进入，页头切「看板」视图
+  await expect(page.getByTestId('chat-messages')).toBeVisible();
+  await page.getByRole('tablist', { name: '运营频道视图' }).getByRole('button', { name: '看板' }).click();
   await expect(page.getByTestId('mom-workbench')).toBeVisible();
   await page.getByLabel('工厂 / 数据来源').selectOption({ label: '刀具磨损演练 · 仿真' });
-  await page.getByRole('button', { name: '看板', exact: true }).click();
+  await page.getByRole('navigation', { name: '工作台入口' }).getByRole('button', { name: '看板', exact: true }).click();
   await expect(page.getByTestId('event-watermark')).toBeVisible();
   const before = await page.getByTestId('applied-event-ids').innerText();
 
@@ -113,10 +118,13 @@ test('E2E-WAOBS: 远程推进后可见正式观测且无标准答案', async ({ 
   // #415 图标化后按钮名=「返回桌面」（箭头为 SVG，不入 accessible name）
   await page.getByRole('button', { name: '返回桌面' }).click();
   await expect(page.getByTestId('desktop-home')).toBeVisible();
-  await page.getByTestId('ops-entry-workbench').click();
+  await page.getByTestId('ops-entry-channel').click();
+  // #664：U-06 后工作台并入频道——经左栏「运营频道」进入，页头切「看板」视图
+  await expect(page.getByTestId('chat-messages')).toBeVisible();
+  await page.getByRole('tablist', { name: '运营频道视图' }).getByRole('button', { name: '看板' }).click();
   await expect(page.getByTestId('mom-workbench')).toBeVisible();
   await page.getByLabel('工厂 / 数据来源').selectOption({ label: '刀具磨损演练 · 仿真' });
-  await page.getByRole('button', { name: '看板', exact: true }).click();
+  await page.getByRole('navigation', { name: '工作台入口' }).getByRole('button', { name: '看板', exact: true }).click();
   await page.getByRole('button', { name: /^事项 / }).first().click();
   const detail = page.getByTestId('mom-case-page');
   await expect(detail.getByTestId('formal-observation')).toBeVisible();
