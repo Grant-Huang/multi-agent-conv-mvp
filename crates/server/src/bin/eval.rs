@@ -3,8 +3,10 @@
 //! 用法：
 //! ```text
 //! cargo run --release --bin an-eval -- [config.toml] [evals/routing.jsonl] [选项]
+//! cargo run --bin an-eval -- --compare 左侧.jsonl 右侧.jsonl
 //! cargo run --bin an-eval -- --export-feedback data/agentnexus.db .tmp/feedback-draft.jsonl
 //! cargo run --bin an-eval -- --dream [logs 目录] [日期]
+//! 同一评测集跑两套配置：evals/compare.sh 左.toml 右.toml [评测集]
 //!   --review-mode reviewer|direct|auto   覆盖配置中的审查模式
 //!   --tag 标签                           只跑带这个标签的样本（可重复）
 //!   --limit N                            只跑前 N 条
@@ -411,6 +413,332 @@ fn export_feedback_draft() -> Result<bool> {
     Ok(true)
 }
 
+/// 一次评测结果里对比用得到的字段。其余字段忽略，旧结果文件也能比。
+#[derive(Debug, Deserialize, Clone)]
+struct CompareRow {
+    id: String,
+    #[serde(default)]
+    pass: bool,
+    #[serde(default)]
+    got_action: Option<String>,
+}
+
+#[derive(Clone)]
+struct CompareMeta {
+    dataset_version: String,
+    left_sha: String,
+    right_sha: String,
+    left_model: String,
+    right_model: String,
+    left_prompt: String,
+    right_prompt: String,
+}
+
+struct SampleDiff {
+    id: String,
+    left_pass: bool,
+    right_pass: bool,
+    left_action: Option<String>,
+    right_action: Option<String>,
+}
+
+struct CompareReport {
+    meta: CompareMeta,
+    left_accuracy: f64,
+    right_accuracy: f64,
+    samples: Vec<SampleDiff>,
+    /// 左侧通过、右侧不通过（或右侧缺这条）。人为改坏的规则应出现在这里。
+    regressions: Vec<String>,
+    /// 左侧不通过、右侧通过。
+    fixes: Vec<String>,
+}
+
+fn accuracy(rows: &[CompareRow]) -> f64 {
+    if rows.is_empty() {
+        return 0.0;
+    }
+    rows.iter().filter(|r| r.pass).count() as f64 / rows.len() as f64
+}
+
+fn compare_runs(left: &[CompareRow], right: &[CompareRow], meta: &CompareMeta) -> CompareReport {
+    let right_by: BTreeMap<&str, &CompareRow> = right.iter().map(|r| (r.id.as_str(), r)).collect();
+    let mut seen = std::collections::BTreeSet::new();
+    let mut samples = Vec::new();
+    let mut regressions = Vec::new();
+    let mut fixes = Vec::new();
+    for l in left {
+        seen.insert(l.id.as_str());
+        match right_by.get(l.id.as_str()) {
+            Some(r) => {
+                if l.pass && !r.pass {
+                    regressions.push(l.id.clone());
+                } else if !l.pass && r.pass {
+                    fixes.push(l.id.clone());
+                }
+                samples.push(SampleDiff {
+                    id: l.id.clone(),
+                    left_pass: l.pass,
+                    right_pass: r.pass,
+                    left_action: l.got_action.clone(),
+                    right_action: r.got_action.clone(),
+                });
+            }
+            None => {
+                if l.pass {
+                    regressions.push(l.id.clone());
+                }
+                samples.push(SampleDiff {
+                    id: l.id.clone(),
+                    left_pass: l.pass,
+                    right_pass: false,
+                    left_action: l.got_action.clone(),
+                    right_action: None,
+                });
+            }
+        }
+    }
+    for r in right {
+        if seen.contains(r.id.as_str()) {
+            continue;
+        }
+        if !r.pass {
+            regressions.push(r.id.clone());
+        }
+        samples.push(SampleDiff {
+            id: r.id.clone(),
+            left_pass: false,
+            right_pass: r.pass,
+            left_action: None,
+            right_action: r.got_action.clone(),
+        });
+    }
+    CompareReport {
+        meta: meta.clone(),
+        left_accuracy: accuracy(left),
+        right_accuracy: accuracy(right),
+        samples,
+        regressions,
+        fixes,
+    }
+}
+
+fn render_compare(report: &CompareReport) -> String {
+    let m = &report.meta;
+    let mut lines = vec![
+        "# 评测对比".to_string(),
+        format!("数据集版本：{}", m.dataset_version),
+        format!("左侧提交：{}", m.left_sha),
+        format!("右侧提交：{}", m.right_sha),
+        format!("左侧模型：{}", m.left_model),
+        format!("右侧模型：{}", m.right_model),
+        format!("左侧提示词版本：{}", m.left_prompt),
+        format!("右侧提示词版本：{}", m.right_prompt),
+        format!("左侧准确率：{:.1}%", report.left_accuracy * 100.0),
+        format!("右侧准确率：{:.1}%", report.right_accuracy * 100.0),
+        String::new(),
+        "## 逐条差异".to_string(),
+    ];
+    let mut diffs = 0;
+    for s in &report.samples {
+        if s.left_pass == s.right_pass && s.left_action == s.right_action {
+            continue;
+        }
+        diffs += 1;
+        lines.push(format!(
+            "- {}：左侧 {}（{}）→ 右侧 {}（{}）",
+            s.id,
+            if s.left_pass { "通过" } else { "失败" },
+            s.left_action.as_deref().unwrap_or("无"),
+            if s.right_pass { "通过" } else { "失败" },
+            s.right_action.as_deref().unwrap_or("无"),
+        ));
+    }
+    if diffs == 0 {
+        lines.push("（无）".to_string());
+    }
+    lines.push(String::new());
+    lines.push("## 新增错误".to_string());
+    if report.regressions.is_empty() {
+        lines.push("（无）".to_string());
+    } else {
+        for id in &report.regressions {
+            lines.push(format!("- {id}"));
+        }
+    }
+    lines.push(String::new());
+    lines.push("## 已修复".to_string());
+    if report.fixes.is_empty() {
+        lines.push("（无）".to_string());
+    } else {
+        for id in &report.fixes {
+            lines.push(format!("- {id}"));
+        }
+    }
+    lines.push(String::new());
+    lines.join("\n")
+}
+
+fn parse_compare_rows(text: &str) -> Result<Vec<CompareRow>> {
+    let mut rows = Vec::new();
+    for (i, line) in text.lines().enumerate() {
+        let line = line.trim();
+        if line.is_empty() || line.starts_with("//") {
+            continue;
+        }
+        rows.push(
+            serde_json::from_str(line).with_context(|| format!("第 {} 行不是评测结果", i + 1))?,
+        );
+    }
+    Ok(rows)
+}
+
+fn dataset_version_from_text(text: &str, fallback: &str) -> String {
+    text.lines()
+        .map(str::trim)
+        .find(|l| l.starts_with("//") && l.contains("评测集"))
+        .map(|l| l.trim_start_matches('/').trim().to_string())
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| fallback.to_string())
+}
+
+fn dataset_version_of(path: &std::path::Path) -> String {
+    match std::fs::read_to_string(path) {
+        Ok(text) => dataset_version_from_text(&text, &path.display().to_string()),
+        Err(_) => path.display().to_string(),
+    }
+}
+
+fn git_head() -> String {
+    std::process::Command::new("git")
+        .args(["rev-parse", "HEAD"])
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .and_then(|o| String::from_utf8(o.stdout).ok())
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| "未知".into())
+}
+
+fn summary_sidecar(jsonl: &str) -> PathBuf {
+    let p = PathBuf::from(jsonl);
+    let stem = p.file_stem().and_then(|s| s.to_str()).unwrap_or("result");
+    let name = format!("{stem}.summary.json");
+    match p.parent() {
+        Some(dir) if !dir.as_os_str().is_empty() => dir.join(name),
+        _ => PathBuf::from(name),
+    }
+}
+
+fn summary_string(path: &std::path::Path, key: &str) -> Option<String> {
+    let text = std::fs::read_to_string(path).ok()?;
+    let v: Value = serde_json::from_str(&text).ok()?;
+    match v.get(key)? {
+        Value::String(s) if !s.is_empty() => Some(s.clone()),
+        _ => None,
+    }
+}
+
+fn prompt_label(summary: Option<&std::path::Path>, sha: &str) -> String {
+    if let Some(path) = summary {
+        if let Some(v) = summary_string(path, "prompt_version") {
+            return v;
+        }
+    }
+    if sha != "未提供" && sha != "未知" {
+        return format!("prompts.rs@{sha}");
+    }
+    "未暴露（提示词没有单独版本号，随该侧提交）".into()
+}
+
+fn take_flag(args: &mut impl Iterator<Item = String>, flag: &str) -> Result<String> {
+    args.next().with_context(|| format!("{flag} 需要一个值"))
+}
+
+/// `an-eval --compare 左.jsonl 右.jsonl`。不调用模型。
+/// 提交、模型、提示词版本优先用参数，否则读旁边的 `.summary.json`。
+fn compare_saved_runs() -> Result<bool> {
+    let mut args = std::env::args().skip(1);
+    if args.next().as_deref() != Some("--compare") {
+        return Ok(false);
+    }
+    let left_path = args
+        .next()
+        .context("--compare 需要左侧结果 jsonl 和右侧结果 jsonl")?;
+    let right_path = args.next().context("--compare 需要右侧结果 jsonl")?;
+    let mut dataset_version = None;
+    let mut left_sha = None;
+    let mut right_sha = None;
+    let mut left_model = None;
+    let mut right_model = None;
+    let mut left_prompt = None;
+    let mut right_prompt = None;
+    let mut out = None;
+    while let Some(x) = args.next() {
+        match x.as_str() {
+            "--dataset-version" => dataset_version = Some(take_flag(&mut args, &x)?),
+            "--left-sha" => left_sha = Some(take_flag(&mut args, &x)?),
+            "--right-sha" => right_sha = Some(take_flag(&mut args, &x)?),
+            "--left-model" => left_model = Some(take_flag(&mut args, &x)?),
+            "--right-model" => right_model = Some(take_flag(&mut args, &x)?),
+            "--left-prompt" => left_prompt = Some(take_flag(&mut args, &x)?),
+            "--right-prompt" => right_prompt = Some(take_flag(&mut args, &x)?),
+            "--out" => out = Some(take_flag(&mut args, &x)?),
+            other => bail!("无法识别的参数 {other}"),
+        }
+    }
+    let left_rows = parse_compare_rows(&std::fs::read_to_string(&left_path)?)?;
+    let right_rows = parse_compare_rows(&std::fs::read_to_string(&right_path)?)?;
+    let left_sum = summary_sidecar(&left_path);
+    let right_sum = summary_sidecar(&right_path);
+    let left_sum_ref = left_sum.exists().then_some(left_sum.as_path());
+    let right_sum_ref = right_sum.exists().then_some(right_sum.as_path());
+    let left_sha = left_sha
+        .or_else(|| left_sum_ref.and_then(|p| summary_string(p, "git_sha")))
+        .unwrap_or_else(|| "未提供".into());
+    let right_sha = right_sha
+        .or_else(|| right_sum_ref.and_then(|p| summary_string(p, "git_sha")))
+        .unwrap_or_else(|| "未提供".into());
+    let dataset_version = dataset_version
+        .or_else(|| {
+            left_sum_ref
+                .and_then(|p| summary_string(p, "dataset_version"))
+                .or_else(|| right_sum_ref.and_then(|p| summary_string(p, "dataset_version")))
+        })
+        .or_else(|| {
+            left_sum_ref
+                .and_then(|p| summary_string(p, "dataset"))
+                .map(|path| dataset_version_of(std::path::Path::new(&path)))
+        })
+        .unwrap_or_else(|| "未提供".into());
+    let meta = CompareMeta {
+        dataset_version,
+        left_model: left_model
+            .or_else(|| left_sum_ref.and_then(|p| summary_string(p, "model")))
+            .unwrap_or_else(|| "未提供".into()),
+        right_model: right_model
+            .or_else(|| right_sum_ref.and_then(|p| summary_string(p, "model")))
+            .unwrap_or_else(|| "未提供".into()),
+        left_prompt: left_prompt.unwrap_or_else(|| prompt_label(left_sum_ref, &left_sha)),
+        right_prompt: right_prompt.unwrap_or_else(|| prompt_label(right_sum_ref, &right_sha)),
+        left_sha,
+        right_sha,
+    };
+    let text = render_compare(&compare_runs(&left_rows, &right_rows, &meta));
+    println!("{text}");
+    if let Some(path) = out {
+        let path = PathBuf::from(path);
+        if let Some(dir) = path.parent() {
+            if !dir.as_os_str().is_empty() {
+                std::fs::create_dir_all(dir)?;
+            }
+        }
+        std::fs::write(&path, &text)?;
+        println!("\n已写入 {}", path.display());
+    }
+    Ok(true)
+}
+
 fn parse_args() -> Result<Args> {
     let mut pos = vec![];
     let mut a = Args {
@@ -462,6 +790,9 @@ async fn main() -> Result<()> {
         return Ok(());
     }
     if dream_once()? {
+        return Ok(());
+    }
+    if compare_saved_runs()? {
         return Ok(());
     }
     let args = parse_args()?;
@@ -880,6 +1211,7 @@ async fn main() -> Result<()> {
     for r in &results {
         writeln!(f, "{}", serde_json::to_string(r)?)?;
     }
+    let sha = git_head();
     let summary = serde_json::json!({
         "time": an_core::now(),
         "model": model,
@@ -887,6 +1219,9 @@ async fn main() -> Result<()> {
         "review_mode": mode.as_str(),
         "variant": args.variant,
         "dataset": args.dataset,
+        "dataset_version": dataset_version_of(&args.dataset),
+        "git_sha": sha,
+        "prompt_version": format!("prompts.rs@{sha}"),
         "cases": n,
         "pass": rate(passed, n),
         "action": check_rate("action"),
@@ -1040,5 +1375,108 @@ mod tests {
         e.overlay(&c.by_review_mode["direct"]);
         assert_eq!(e.expect_action.as_deref(), Some("respond"));
         assert_eq!(e.expect_role, Some(None));
+    }
+
+    fn row(id: &str, pass: bool, action: &str) -> CompareRow {
+        CompareRow {
+            id: id.into(),
+            pass,
+            got_action: Some(action.into()),
+        }
+    }
+
+    fn meta() -> CompareMeta {
+        CompareMeta {
+            dataset_version: "routing-v2".into(),
+            left_sha: "aaa111".into(),
+            right_sha: "bbb222".into(),
+            left_model: "model-a".into(),
+            right_model: "model-b".into(),
+            left_prompt: "prompts.rs@aaa111".into(),
+            right_prompt: "prompts.rs@bbb222".into(),
+        }
+    }
+
+    /// 人为把「闲聊应直接回答」改成一律转后台。对比必须把这条标成新增错误，并写出准确率下降。
+    #[test]
+    fn broken_routing_rule_is_reported_as_regression() {
+        let report = compare_runs(
+            &[row("chat-01", true, "respond")],
+            &[row("chat-01", false, "delegate")],
+            &meta(),
+        );
+        assert_eq!(report.regressions, vec!["chat-01".to_string()]);
+        assert!(report.fixes.is_empty());
+        assert!(
+            report.right_accuracy < report.left_accuracy,
+            "改坏一条通过的样本后，右侧准确率应低于左侧"
+        );
+        let sample = report
+            .samples
+            .iter()
+            .find(|s| s.id == "chat-01")
+            .expect("逐条差异里应有 chat-01");
+        assert_eq!(sample.left_action.as_deref(), Some("respond"));
+        assert_eq!(sample.right_action.as_deref(), Some("delegate"));
+        let text = render_compare(&report);
+        for needle in [
+            "routing-v2",
+            "aaa111",
+            "bbb222",
+            "model-a",
+            "model-b",
+            "prompts.rs@aaa111",
+            "prompts.rs@bbb222",
+            "chat-01",
+            "新增错误",
+        ] {
+            assert!(text.contains(needle), "报告缺少 {needle}，实际：{text}");
+        }
+    }
+
+    /// 一侧失败、另一侧通过的样本进「已修复」，不要和新增错误混在一起。
+    #[test]
+    fn fixed_sample_is_not_counted_as_regression() {
+        let report = compare_runs(
+            &[
+                row("chat-01", true, "respond"),
+                row("tool-01", false, "respond"),
+            ],
+            &[
+                row("chat-01", false, "delegate"),
+                row("tool-01", true, "delegate"),
+            ],
+            &meta(),
+        );
+        assert_eq!(report.regressions, vec!["chat-01".to_string()]);
+        assert_eq!(report.fixes, vec!["tool-01".to_string()]);
+        let text = render_compare(&report);
+        assert!(text.contains("已修复"));
+        assert!(text.contains("tool-01"));
+    }
+
+    /// 真实结果文件还有 checks 等字段。对比只读 id、pass、got_action。
+    #[test]
+    fn compare_ignores_extra_result_fields() {
+        let left =
+            r#"{"id":"chat-01","pass":true,"got_action":"respond","checks":{"action":true}}"#;
+        let right =
+            r#"{"id":"chat-01","pass":false,"got_action":"delegate","error_type":"over_delegate"}"#;
+        let report = compare_runs(
+            &parse_compare_rows(left).unwrap(),
+            &parse_compare_rows(right).unwrap(),
+            &meta(),
+        );
+        assert_eq!(report.regressions, vec!["chat-01".to_string()]);
+    }
+
+    #[test]
+    fn dataset_comment_is_the_version() {
+        let v = dataset_version_from_text(
+            "// 路由评测集 v2（由脚本生成）\n{\"id\":\"a\"}\n",
+            "fallback",
+        );
+        assert!(v.contains("v2"), "{v}");
+        assert!(!v.starts_with('/'));
     }
 }
