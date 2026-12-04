@@ -1736,7 +1736,13 @@ struct AggregateQuery {
     ids: Option<String>,
 }
 
-async fn aggregate_tasks(State(rt): State<AppState>, Query(q): Query<AggregateQuery>) -> Response {
+async fn aggregate_tasks(
+    State(rt): State<AppState>,
+    Extension(principal): Extension<Principal>,
+    Query(q): Query<AggregateQuery>,
+) -> Response {
+    // #397 P2/S2b：聚合只投影调用者可见任务；他人任务与不存在任务同进 missing（不泄漏内容）。
+    // （S1 落地时此处留有的「identity 方案 S2 落地时统一过滤」注记由本闸兑现。）
     let Some(raw) = q.ids.as_deref() else {
         return (
             StatusCode::BAD_REQUEST,
@@ -1766,9 +1772,19 @@ async fn aggregate_tasks(State(rt): State<AppState>, Query(q): Query<AggregateQu
         )
             .into_response();
     }
+    let scope = principal.memory_scope();
     let mut items = Vec::with_capacity(ids.len());
     let mut missing = Vec::new();
     for id in &ids {
+        // 归属闸：他人任务折入 missing（store.task_owner 已把孤儿折算 local）
+        match rt.store.task_owner(id) {
+            Ok(Some(owner)) if owner == scope => {}
+            Ok(Some(_)) | Ok(None) => {
+                missing.push(id.clone());
+                continue;
+            }
+            Err(e) => return aggregate_internal_err(e),
+        }
         match rt.store.get_task(id) {
             Ok(Some(t)) => {
                 let (summary, artifacts, evidence_count) = match &t.result {

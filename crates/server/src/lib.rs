@@ -447,9 +447,14 @@ struct TaskQuery {
 
 async fn list_tasks(
     State(rt): State<AppState>,
+    Extension(principal): Extension<identity::Principal>,
     Query(q): Query<TaskQuery>,
 ) -> ApiResult<Vec<TaskRecord>> {
-    Ok(Json(rt.store.list_tasks(q.conversation_id.as_deref())?))
+    // #397 P2/S2b：任务随会话派生归属，列表只返回调用者可见任务
+    Ok(Json(rt.store.list_tasks_for(
+        &principal.memory_scope(),
+        q.conversation_id.as_deref(),
+    )?))
 }
 
 #[derive(Serialize)]
@@ -466,10 +471,13 @@ struct AfterQuery {
 
 async fn get_task(
     State(rt): State<AppState>,
+    Extension(principal): Extension<identity::Principal>,
     Path(id): Path<String>,
     Query(q): Query<AfterQuery>,
 ) -> ApiResult<TaskDetail> {
     let task = rt.store.get_task(&id)?.ok_or_else(|| not_found("任务"))?;
+    // #397 P2/S2b：任务随会话派生归属；他人任务与不存在任务同形 404（不泄漏存在性）
+    require_task_owner(rt.store.as_ref(), &principal, &id)?;
     // 状态行已经落库，对应的事件可能还在写队列里。先等队列写完，详情里的时间线才完整。
     rt.store.flush_events();
     Ok(Json(TaskDetail {
@@ -480,9 +488,12 @@ async fn get_task(
 
 async fn cancel_task(
     State(rt): State<AppState>,
+    Extension(principal): Extension<identity::Principal>,
     Path(id): Path<String>,
 ) -> ApiResult<serde_json::Value> {
     rt.store.get_task(&id)?.ok_or_else(|| not_found("任务"))?;
+    // #397 P2/S2b：他人任务与不存在任务同形 404（不泄漏存在性）
+    require_task_owner(rt.store.as_ref(), &principal, &id)?;
     let cancelled = rt.orchestrator.cancel(&id)?;
     Ok(Json(json!({ "cancelled": cancelled })))
 }
@@ -550,9 +561,21 @@ async fn post_feedback(State(rt): State<AppState>, Json(body): Json<FeedbackBody
 
 async fn approve_task(
     State(rt): State<AppState>,
+    Extension(principal): Extension<identity::Principal>,
     Path(id): Path<String>,
 ) -> ApiResult<serde_json::Value> {
     rt.store.get_task(&id)?.ok_or_else(|| not_found("任务"))?;
+    // #397 P2/S2b：归属闸（他人任务 404 同形）+ approve 范围闸（夹具默认全量，行为兼容）
+    require_task_owner(rt.store.as_ref(), &principal, &id)?;
+    if authz::authorize(
+        &principal,
+        identity::Scope::Approve,
+        &authz::Resource::Task(id.clone()),
+        rt.store.as_ref(),
+    ) == authz::Decision::Deny
+    {
+        return Err(AppError(StatusCode::FORBIDDEN, "无 approve 授权".into()));
+    }
     rt.orchestrator
         .approve(&id)
         .map_err(|e| AppError(StatusCode::CONFLICT, format!("{e:#}")))?;
@@ -570,10 +593,13 @@ struct ReviewVerdictBody {
 /// 审查后人工验收（WP2）：仅 `NEEDS_HUMAN` 且有 result 可调用。
 async fn review_verdict(
     State(rt): State<AppState>,
+    Extension(principal): Extension<identity::Principal>,
     Path(id): Path<String>,
     Json(body): Json<ReviewVerdictBody>,
 ) -> ApiResult<serde_json::Value> {
     rt.store.get_task(&id)?.ok_or_else(|| not_found("任务"))?;
+    // #397 P2/S2b：他人任务与不存在任务同形 404（不泄漏存在性）
+    require_task_owner(rt.store.as_ref(), &principal, &id)?;
     let accept = match body.verdict.as_str() {
         "accept" => true,
         "reject" => false,
@@ -611,13 +637,51 @@ struct EventQuery {
 }
 
 /// SSE：推送任务事件；可按会话过滤
+/// #397 P2/S2b：任务归属闸——他人任务与不存在任务同形 404（不泄漏存在性）。
+/// 归属随会话派生；孤儿任务折算 local（store.task_owner 已处理）。
+fn require_task_owner(
+    store: &an_runtime::store::Store,
+    principal: &identity::Principal,
+    task_id: &str,
+) -> Result<(), AppError> {
+    let owner = store
+        .task_owner(task_id)
+        .map_err(|e| AppError(StatusCode::INTERNAL_SERVER_ERROR, format!("{e:#}")))?
+        .unwrap_or_else(|| an_runtime::session_materials::LOCAL_USER.to_string());
+    if owner != principal.memory_scope() {
+        return Err(not_found("任务"));
+    }
+    Ok(())
+}
+
 async fn events(
     State(rt): State<AppState>,
+    Extension(principal): Extension<identity::Principal>,
     Query(q): Query<EventQuery>,
 ) -> Sse<impl Stream<Item = Result<Event, Infallible>>> {
+    // #397 P2/S2b：事件流按会话归属过滤（订阅时快照归属映射；孤儿会话事件按 local）。
+    // 快照后新建的会话不在映射内——桌面 UI 按会话订阅，属可接受限制。
+    let scope = principal.memory_scope();
+    // fail-closed：归属映射读取失败按空映射处理（任何事件都不放行），记 warn
+    let owner_map: std::collections::HashMap<String, String> = match rt.store.conversation_owners()
+    {
+        Ok(rows) => rows.into_iter().collect(),
+        Err(e) => {
+            tracing::warn!("事件流归属映射读取失败，按空处理（fail-closed）：{e:#}");
+            std::collections::HashMap::new()
+        }
+    };
+    let local = an_runtime::session_materials::LOCAL_USER.to_string();
     let stream = BroadcastStream::new(rt.bus.subscribe()).filter_map(move |item| {
         // 订阅者落后太多时 broadcast 会返回 Lagged 错误，这里直接跳过
         let ev = item.ok()?;
+        let owner = owner_map
+            .get(&ev.conversation_id)
+            .cloned()
+            .unwrap_or_else(|| local.clone());
+        if owner != scope {
+            return None;
+        }
         if q.conversation_id
             .as_ref()
             .is_some_and(|c| *c != ev.conversation_id)

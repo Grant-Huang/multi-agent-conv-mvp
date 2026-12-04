@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { toggleDevMode } from './helpers/devMode';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { SMT03_TASK_ID } from '../src/desktop/mockData';
@@ -490,7 +491,7 @@ test('E2E-UX04-I4: 普通模式无内省/节点页签与原始参数，开发者
   await page.locator('.ticker-line').first().click(); // 收起
 
   // 开发者模式：页签恢复、原文可见
-  await page.getByRole('button', { name: /开发者模式/ }).click();
+  await toggleDevMode(page);
   await expect(page.getByRole('tab', { name: /内省/ })).toBeVisible();
   await expect(page.getByRole('tab', { name: /节点/ })).toBeVisible();
   await expect(async () => {
@@ -498,7 +499,7 @@ test('E2E-UX04-I4: 普通模式无内省/节点页签与原始参数，开发者
     await expect(history).toContainText('调用工具 write_file', { timeout: 1_000 });
   }).toPass({ timeout: 15_000 });
   // 收尾：关掉开发者模式，避免影响同服务上的其他用例
-  await page.getByRole('button', { name: /开发者模式/ }).click();
+  await toggleDevMode(page);
 });
 
 test('E2E-UX06-I5: 捷径一次返回回原工作；设置首页进入分类一次返回回首页', async ({ page }) => {

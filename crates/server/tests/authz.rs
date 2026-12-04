@@ -32,6 +32,11 @@ impl AuthorizeStore for StubGrants {
             .iter()
             .any(|(e, p)| e == evidence_id && p == principal_id))
     }
+
+    fn task_owner(&self, _id: &str) -> anyhow::Result<Option<String>> {
+        // RT-IDEN-03 只覆盖证据资源闸门；任务归属闸门由 RT-IDEN-10~14 另测
+        Ok(None)
+    }
 }
 
 fn fixture_principal(id: &str) -> Principal {

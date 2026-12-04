@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { toggleDevMode } from './helpers/devMode';
 import { readFile } from 'node:fs/promises';
 
 async function send(page: Page, text: string) {
@@ -72,7 +73,7 @@ test('E2E-CANCEL: 两步确认取消', async ({ page }) => {
 test('E2E-DIAG: 开发者模式中的诊断与路由日志', async ({ page }) => {
   await send(page, '你好诊断验证');
   await expect(page.getByRole('tab', { name: '诊断', exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: '开发者模式：关', exact: true }).click();
+  await toggleDevMode(page);
   await page.getByRole('tab', { name: '诊断', exact: true }).click();
   await expect(page.getByRole('heading', { name: '后端', exact: true })).toBeVisible();
   await page.getByRole('tab', { name: '路由日志', exact: true }).click();
@@ -94,7 +95,7 @@ test('E2E-MOBILE: 窄屏会话抽屉', async ({ page }) => {
 
 test('E2E-TICKER: 简短回复后接走马灯，历史从旧到新且不带步骤编号，正文在最后，运行中有指示', async ({ page }) => {
   // #315：普通模式进度行改用户语言；本用例断言「界面 = 事件原文」，须在开发者模式下运行（断言不变）
-  await page.getByRole('button', { name: '开发者模式：关', exact: true }).click();
+  await toggleDevMode(page);
   const out = await send(page, '写验证报告');
   await complete(page, out.task.id);
   // 期望的进度文字：按时间顺序取非助手事件，相邻重复只保留一条（与界面的进度列表规则一致）
@@ -320,4 +321,30 @@ test('E2E-CONNDETAIL-SET: 左栏只留一句状态，详情在设置里', async 
   await page.getByTestId('open-settings').click();
   await page.getByTestId('settings-cat-connect').click();
   await expect(page.getByTestId('connection-details')).toContainText('结构化');
+});
+
+// #596 U-05：「开发者模式」开关从会话页右栏移进「设置与管理 → 连接与能力」，正式界面默认看不到入口。
+test('E2E-DEVMODE-SET: 开发者模式开关在设置里，会话页没有', async ({ page }) => {
+  // beforeEach 已进入一个空会话：右栏页签可见，但没有开关按钮，也没有开发者页签
+  await expect(page.getByRole('tab', { name: '任务', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /开发者模式/ })).toHaveCount(0);
+  for (const name of ['内省', '节点', '诊断', '路由日志']) await expect(page.getByRole('tab', { name })).toHaveCount(0);
+
+  await page.getByTestId('open-settings').click();
+  await page.getByTestId('settings-cat-connect').click();
+  const toggle = page.getByTestId('dev-mode-toggle');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  for (const name of ['内省', '节点', '诊断', '路由日志']) await expect(page.getByRole('tab', { name })).toBeVisible();
+
+  await page.getByTestId('open-settings').click();
+  await page.getByTestId('settings-cat-connect').click();
+  await page.getByTestId('dev-mode-toggle').click();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  for (const name of ['内省', '节点', '诊断', '路由日志']) await expect(page.getByRole('tab', { name })).toHaveCount(0);
 });

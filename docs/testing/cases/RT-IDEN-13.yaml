@@ -1,0 +1,10 @@
+{
+  "id": "RT-IDEN-13",
+  "feature": "tasks",
+  "kind": "integration",
+  "group": "任务面与事件面按身份过滤（RT-IDEN，#397 P2/S2b：归属随会话派生）",
+  "map": "runtime",
+  "given": "聚合投影 ids 混入本人、他人与不存在的任务",
+  "when": "`GET /api/desktop/v1/tasks/aggregate?ids=自己,他人,不存在`",
+  "then": "200；items 只含本人任务；missing 含他人与不存在 id；响应体不含他人任务 goal（零内容泄漏）"
+}
