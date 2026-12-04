@@ -393,7 +393,12 @@ mod tests {
         std::fs::write(dir.join("tracked.txt"), "v2\n").unwrap();
 
         let (evidence, artifacts) = collect_git_changes(&dir, baseline.as_deref()).await;
-        let diff = &artifacts[0].content;
+        // diff 只在文本非空时才写入，后面还可能有 kind=file。不能靠下标 0。
+        let diff = &artifacts
+            .iter()
+            .find(|a| a.kind == "diff")
+            .expect("有改动时应有 kind=diff 的产物")
+            .content;
         assert!(
             diff.contains("new_file.py") && diff.contains("tracked.txt"),
             "{diff}"
