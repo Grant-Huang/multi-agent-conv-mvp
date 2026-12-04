@@ -1,0 +1,22 @@
+{
+  "id": "E2E-NOFAKE-CUSTOMFORM",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "界面减法（#596，第一批：假数据与开发说明）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-NOFAKE-CUSTOMFORM",
+    "ai-desktop",
+    "正式配置（test_fixtures=false，开发者模式关）",
+    "打开设置 → 连接，点「添加自定义助手」展开表单",
+    "表单说明文字及 title / aria-label / placeholder 不含「ACP」（#673 验收 1）"
+  ],
+  "raw": "| E2E-NOFAKE-CUSTOMFORM | ai-desktop | 正式配置（test_fixtures=false，开发者模式关） | 打开设置 → 连接，点「添加自定义助手」展开表单 | 表单说明文字及 title / aria-label / placeholder 不含「ACP」（#673 验收 1） |"
+}

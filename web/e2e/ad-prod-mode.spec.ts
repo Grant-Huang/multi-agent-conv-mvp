@@ -163,3 +163,24 @@ test('E2E-HOMEEMPTY: 正式配置下首页空栏有引导，栏名用户能懂',
   }
   await expect(page.getByText('Agent 工作', { exact: true })).toHaveCount(0);
 });
+
+// #673 验收 1：连接页的「添加自定义助手」表单点开后，说明文字里也不得出现开发用词「ACP」。
+test('E2E-NOFAKE-CUSTOMFORM: 正式配置下展开「添加自定义助手」后不出现 ACP', async ({ page }) => {
+  await page.goto(on + '/');
+  await expect(page.getByTestId('desktop-home')).toBeVisible();
+  await page.getByTestId('open-settings').click();
+  await expect(page.getByTestId('settings-panel')).toBeVisible();
+  await page.getByTestId('settings-cat-connect').click();
+  await page.getByRole('button', { name: '添加自定义助手' }).click();
+  const form = page.getByRole('form', { name: '添加自定义助手' });
+  await expect(form).toBeVisible();
+  // 与 NOFAKE-WORDS 同样的口径：可见文字 + title / aria-label / placeholder
+  const text = await page.evaluate(() => {
+    const parts: string[] = [document.body.innerText];
+    document.querySelectorAll('[aria-label],[title],[placeholder]').forEach(e => {
+      for (const a of ['aria-label', 'title', 'placeholder']) { const v = e.getAttribute(a); if (v) parts.push(v); }
+    });
+    return parts.join('\n');
+  });
+  expect(text, '展开自定义助手表单后出现了开发用词 ACP').not.toMatch(/\bACP\b/);
+});

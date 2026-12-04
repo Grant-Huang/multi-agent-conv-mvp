@@ -1,0 +1,22 @@
+{
+  "id": "UT-CONNDEV",
+  "feature": "ai-desktop",
+  "kind": "unit",
+  "group": "界面减法（#596，第一批：假数据与开发说明）",
+  "map": "none",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "UT-CONNDEV",
+    "ai-desktop",
+    "一个 kind 为 acp 的助手",
+    "分别以正式界面和开发者模式渲染连接详情",
+    "正式界面只有名称与角色、不出现「ACP」；开发者模式仍显示接入方式「ACP」（#673 验收 3）"
+  ],
+  "raw": "| UT-CONNDEV | ai-desktop | 一个 kind 为 acp 的助手 | 分别以正式界面和开发者模式渲染连接详情 | 正式界面只有名称与角色、不出现「ACP」；开发者模式仍显示接入方式「ACP」（#673 验收 3） |"
+}
