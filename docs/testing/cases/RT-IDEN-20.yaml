@@ -1,0 +1,10 @@
+{
+  "id": "RT-IDEN-20",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "服务端身份层（RT-IDEN，#397 P2/S3：撤回后预览与缓存失效，契约 A7 下半）",
+  "map": "runtime",
+  "given": "alice 撤回自己对某证据的授权（幂等撤权端点）",
+  "when": "撤回后立即 `GET /api/desktop/v1/evidence/{id}?view=source`、列表端点，并订阅 `/api/events` 观测总线",
+  "then": "预览立即 403 且正文零泄漏；列表不再含该证据；总线出现可观测的撤回事件（含证据 id 与「撤回」，读模型/界面据此失效缓存）；重复撤回幂等"
+}

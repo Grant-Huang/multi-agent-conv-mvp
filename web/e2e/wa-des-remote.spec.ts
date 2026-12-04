@@ -52,9 +52,9 @@ test('E2E-WADES: 远程 DES 世界绑定与跨世界隔离', async ({ page, requ
   await page.getByTestId('ops-entry-workbench').click();
   await expect(page.getByTestId('mom-workbench')).toBeVisible();
   await expect(page.getByTestId('mom-workbench')).toBeVisible();
-  const worldSelect = page.getByLabel('选择世界');
-  await worldSelect.selectOption({ label: '刀具磨损演练 · DES' });
-  await expect(page.getByLabel('数据来源')).toHaveText(/DES/);
+  const worldSelect = page.getByLabel('工厂 / 数据来源');
+  await worldSelect.selectOption({ label: '刀具磨损演练 · 仿真' });
+  await expect(page.getByLabel('来源类型')).toHaveText(/仿真/);
   await expect(page.getByTestId('mom-workbench')).toHaveAttribute(
     'data-provenance',
     'des',
@@ -84,7 +84,7 @@ test('E2E-WAREAD: 断线后续读不重复且水位可辨', async ({ page }) => 
   await expect(page.getByTestId('desktop-home')).toBeVisible();
   await page.getByTestId('ops-entry-workbench').click();
   await expect(page.getByTestId('mom-workbench')).toBeVisible();
-  await page.getByLabel('选择世界').selectOption({ label: '刀具磨损演练 · DES' });
+  await page.getByLabel('工厂 / 数据来源').selectOption({ label: '刀具磨损演练 · 仿真' });
   await page.getByRole('button', { name: '看板', exact: true }).click();
   await expect(page.getByTestId('event-watermark')).toBeVisible();
   const before = await page.getByTestId('applied-event-ids').innerText();
@@ -115,7 +115,7 @@ test('E2E-WAOBS: 远程推进后可见正式观测且无标准答案', async ({ 
   await expect(page.getByTestId('desktop-home')).toBeVisible();
   await page.getByTestId('ops-entry-workbench').click();
   await expect(page.getByTestId('mom-workbench')).toBeVisible();
-  await page.getByLabel('选择世界').selectOption({ label: '刀具磨损演练 · DES' });
+  await page.getByLabel('工厂 / 数据来源').selectOption({ label: '刀具磨损演练 · 仿真' });
   await page.getByRole('button', { name: '看板', exact: true }).click();
   await page.getByRole('button', { name: /^事项 / }).first().click();
   const detail = page.getByTestId('mom-case-page');
