@@ -1100,6 +1100,12 @@ export type DesktopAssistantMessageDto = {
   kind: string;
   title: string;
   body: string;
+  /** 消息来源（#577）；旧消息为空串 */
+  source?: string;
+  /** 创建时间 RFC3339（#577）；旧消息为空串 */
+  created_at?: string;
+  /** 关联任务（#577）；无则为 null */
+  task_id?: string | null;
   read: boolean;
 };
 

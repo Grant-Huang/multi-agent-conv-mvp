@@ -1,0 +1,22 @@
+{
+  "id": "RT-ASSTMSG-02",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "助理消息元数据（#577 第三个 PR）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ASSTMSG-02",
+    "ai-desktop",
+    "空库",
+    "同一 id 调用 `insert_desktop_assistant_message` 两次",
+    "首次 true、再次 false；只有一行，不覆盖已有内容，created_at 由服务端生成，默认未读"
+  ],
+  "raw": "| RT-ASSTMSG-02 | ai-desktop | 空库 | 同一 id 调用 `insert_desktop_assistant_message` 两次 | 首次 true、再次 false；只有一行，不覆盖已有内容，created_at 由服务端生成，默认未读 |"
+}

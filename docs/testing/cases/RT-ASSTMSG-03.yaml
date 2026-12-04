@@ -1,0 +1,22 @@
+{
+  "id": "RT-ASSTMSG-03",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "助理消息元数据（#577 第三个 PR）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ASSTMSG-03",
+    "ai-desktop",
+    "两条消息，created_at 先后不同，其中一条被 local 标记已读",
+    "列表查询",
+    "新的在前；已读按用户隔离不变"
+  ],
+  "raw": "| RT-ASSTMSG-03 | ai-desktop | 两条消息，created_at 先后不同，其中一条被 local 标记已读 | 列表查询 | 新的在前；已读按用户隔离不变 |"
+}

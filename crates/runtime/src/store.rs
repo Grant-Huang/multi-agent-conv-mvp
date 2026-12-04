@@ -275,6 +275,12 @@ pub struct DesktopAssistantMessageRow {
     pub kind: String,
     pub title: String,
     pub body: String,
+    /// 消息来源（如 `agent:xxx`）；旧行为空串
+    pub source: String,
+    /// 服务端生成的创建时间（RFC3339）；旧行为空串
+    pub created_at: String,
+    /// 关联任务；旧行与无关联为 None
+    pub task_id: Option<String>,
     pub read: bool,
 }
 
@@ -920,6 +926,23 @@ impl Store {
         )?;
         if has_assignment == 0 {
             conn.execute_batch("ALTER TABLE tasks ADD COLUMN assignment_json TEXT")?;
+        }
+        // #577：助理消息补 source / created_at / task_id 三列（旧行取默认值，可重复打开）
+        for (col, ddl) in [
+            ("source", "TEXT NOT NULL DEFAULT ''"),
+            ("created_at", "TEXT NOT NULL DEFAULT ''"),
+            ("task_id", "TEXT"),
+        ] {
+            let n: i64 = conn.query_row(
+                "SELECT COUNT(*) FROM pragma_table_info('desktop_assistant_messages') WHERE name = ?1",
+                [col],
+                |r| r.get(0),
+            )?;
+            if n == 0 {
+                conn.execute_batch(&format!(
+                    "ALTER TABLE desktop_assistant_messages ADD COLUMN {col} {ddl}"
+                ))?;
+            }
         }
         // WP4：父子拆分列（可空；旧行为 NULL = 单任务）
         for col in ["parent_id", "fanout_kind", "branch_id", "template_id"] {
@@ -3250,12 +3273,15 @@ impl Store {
     }
 
     fn map_desktop_assistant_message(r: &Row<'_>) -> rusqlite::Result<DesktopAssistantMessageRow> {
-        let read: i64 = r.get(4)?;
+        let read: i64 = r.get(7)?;
         Ok(DesktopAssistantMessageRow {
             id: r.get(0)?,
             kind: r.get(1)?,
             title: r.get(2)?,
             body: r.get(3)?,
+            source: r.get(4)?,
+            created_at: r.get(5)?,
+            task_id: r.get(6)?,
             read: read != 0,
         })
     }
@@ -3271,13 +3297,35 @@ impl Store {
         }
         let conn = self.read();
         let mut st = conn.prepare(
-            "SELECT m.id, m.kind, m.title, m.body, (r.id IS NOT NULL)
+            "SELECT m.id, m.kind, m.title, m.body, m.source, m.created_at, m.task_id,
+                    (r.id IS NOT NULL)
              FROM desktop_assistant_messages m
              LEFT JOIN desktop_assistant_read_ids r ON r.id = m.id AND r.user_id = ?1
-             ORDER BY m.id",
+             ORDER BY m.created_at DESC, m.id",
         )?;
         let rows = st.query_map(params![user_id], Self::map_desktop_assistant_message)?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// 幂等写入一条助理消息（#577）：同一 id 已存在则不覆盖、返回 false；
+    /// `created_at` 由服务端生成。本方法暂无生产调用方（生产方归第 4 线 #590/#604）。
+    pub fn insert_desktop_assistant_message(
+        &self,
+        id: &str,
+        kind: &str,
+        title: &str,
+        body: &str,
+        source: &str,
+        task_id: Option<&str>,
+    ) -> Result<bool> {
+        let conn = self.write();
+        let n = conn.execute(
+            "INSERT OR IGNORE INTO desktop_assistant_messages
+                 (id, kind, title, body, source, created_at, task_id)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+            params![id, kind, title, body, source, now(), task_id],
+        )?;
+        Ok(n > 0)
     }
 
     /// 已读集合（排序后返回，按 `user_id` 隔离）。
