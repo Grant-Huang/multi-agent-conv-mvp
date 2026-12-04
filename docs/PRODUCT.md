@@ -56,7 +56,7 @@
 
 | # | 我们要成为 | 不要变成 | 来源 |
 |---|---|---|---|
-| CH-N1 | 单人的 AI 工作桌面：能委派、取证、受控执行 | “带聊天框的看板”，或只会问答的聊天机器人 | [ai-desktop 设计决策清单](ai-desktop/agentnexus_ai_desktop_design_checklist-2.md) 第 1 节；用户确认 2026-11-25（[2026-11-25-charter-v1-4-experience-growth](decisions/2026-11-25-charter-v1-4-experience-growth.md)） |
+| CH-N1 | 单人的 AI 工作桌面：能委派、取证、受控执行 | “带聊天框的看板”，或只会问答的聊天机器人 | [ai-desktop 设计决策清单](ai-desktop/agentnexus_ai_desktop_design_checklist-2.md) 第 1 节；用户确认 2026-11-25（[2026-11-25-charter-v1-4-experience-growth](decisions/2026-11-25-charter-v1-4-experience-growth.md)）；2026-12-04 改为单人（[2026-12-04-agentone-single-user](decisions/2026-12-04-agentone-single-user.md)） |
 | CH-N2 | 任务与上下文连续的工作区 | 每个功能一个独立页面的传统菜单集合 | 用户确认 2026-11-25（[2026-11-25-charter-v1-4-experience-growth](decisions/2026-11-25-charter-v1-4-experience-growth.md)） |
 | CH-N3 | 克制地呈现重要信息 | 不停弹通知的消息中心 | 同上；清单第 17 节 |
 | CH-N4 | 开箱即用、可以定制 | 要大量配置才能用的平台 | 同上；清单第 18 节 |
