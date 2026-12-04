@@ -1382,6 +1382,7 @@ mod context_text_tests {
                 verification: "supported".into(),
             }),
             correction: None,
+            answered_by: None,
         };
         let text = ConversationRuntime::context_text_for_test(&[view]);
         assert!(text.contains(INTROSPECTION_PREFIX), "{text}");

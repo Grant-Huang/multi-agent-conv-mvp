@@ -1299,12 +1299,28 @@ impl Store {
         let limit = last.map(|n| n as i64).unwrap_or(-1);
         let mut st = conn.prepare(
             "SELECT m.id, m.conversation_id, m.role, m.content, m.task_id, m.created_at, m.card_json,
-                    c.note
+                    c.note, t.assignment_json
              FROM messages m LEFT JOIN message_corrections c ON c.message_id = m.id
+             LEFT JOIN tasks t ON t.id = m.task_id
              WHERE m.conversation_id = ?1 ORDER BY m.created_at DESC, m.rowid DESC LIMIT ?2",
         )?;
         let rows = st.query_map(params![conversation_id, limit], |r| {
             let card: Option<String> = r.get(6)?;
+            // #590 M2 / CH-P2：assistant 消息由 agent 执行产出时按任务 Assignment 署名
+            let answered_by: Option<an_core::AgentSignature> =
+                if r.get::<_, String>(2)?.as_str() != "assistant" {
+                    None
+                } else {
+                    match r.get::<_, Option<String>>(8)? {
+                        Some(j) => serde_json::from_str::<an_core::Assignment>(&j)
+                            .ok()
+                            .map(|a| an_core::AgentSignature {
+                                agent_id: a.agent_id,
+                                agent_name: a.agent_name,
+                            }),
+                        None => None,
+                    }
+                };
             Ok(an_core::MessageView {
                 message: Message {
                     id: r.get(0)?,
@@ -1316,6 +1332,7 @@ impl Store {
                 },
                 card: card.and_then(|j| serde_json::from_str(&j).ok()),
                 correction: r.get(7)?,
+                answered_by,
             })
         })?;
         let mut v: Vec<an_core::MessageView> = rows.collect::<rusqlite::Result<_>>()?;
