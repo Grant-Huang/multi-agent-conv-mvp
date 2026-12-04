@@ -69,7 +69,7 @@ S2 任务栏展示标题、状态、ID、业务对象、来源、负责 Agent �
 | `GET /api/conversations`、`POST /api/conversations` | 列表和新建。新建可传 `title`，响应为 `Conversation` | 复用历史及独立话题创建；首版沿用现有 ID |
 | `GET /api/conversations/{id}/messages` | `MessageView[]`，包含消息的卡片字段，目前无游标参数 | 复用真实会话历史及确认卡。保留返回卡片和现有消息 ID |
 | `POST /api/conversations/{id}/messages` | 请求 `{"text":"..."}`，返回 `TurnOutcome { reply, decision, task }`。HTTP 等待回合结果。服务端将回合放在独立 Tokio 任务，派发后 Task 由编排器推进 | A 保留现有请求和响应。客户端可在等待中切换界面。收到带 Task 的响应后才显示已经关联，失败或超时时先回读 |
-| `GET /api/tasks?conversation_id=…` | 返回 `TaskRecord[]`。按当前归属会话筛选，可省略该过滤条件 | 用于当前会话任务列表。本地模式可直接使用；组织级桌面接入用户与对象 ACL 后才聚合 |
+| `GET /api/tasks?conversation_id=…` | 返回 `TaskRecord[]`。按当前归属会话筛选，可省略该过滤条件 | 用于当前会话任务列表。单人应用，只返回本人的任务；不做多用户与对象 ACL 的聚合 |
 | `GET /api/tasks/{id}?after=…` | 返回 `{task,events}`。刷新前冲刷事件写队列；`after` 是任务事件 ID，找不到时回传当前可用历史 | 任务头部读取 `task`；执行卡按事件 ID 合并并去重。重连或回到详情时补读 |
 | `POST /api/tasks/{id}/cancel`、`POST /api/tasks/{id}/approve` | 分别返回 `{cancelled}`、`{approved}`。常规批准路由按任务 ID 调用 Orchestrator，冲突返回 `409` | 当前运行时任务审批与取消沿用原协议。生产业务写入选用动作级审批 |
 | `GET /api/events?conversation_id=…` | SSE 事件名 `task_event`，数据为 `TaskEvent`。源自运行时 broadcast；落后帧跳过，未实现 SSE 游标重放 | 作为刷新信号。打开或重新连通时补读消息及任务，展开执行卡时按任务事件 ID 补齐。流式片段只临时展示，最终以落库消息为准 |
