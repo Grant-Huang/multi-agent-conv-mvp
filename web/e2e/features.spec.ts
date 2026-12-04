@@ -323,6 +323,22 @@ test('E2E-CONNDETAIL-SET: 左栏只留一句状态，详情在设置里', async 
   await expect(page.getByTestId('connection-details')).toContainText('结构化');
 });
 
+// #596 U-07：和助理说话的入口 4 → 2。「我的助理」只放设置（不再有对话输入），
+// 会话页右栏没有「助手」页签（助手管理只在「设置与管理 → 连接与能力」）。
+test('E2E-NAVASSIST: 我的助理只放设置，右栏无「助手」页签', async ({ page }) => {
+  // beforeEach 已进入一个空会话：右栏没有「助手」页签
+  await expect(page.getByRole('tab', { name: '助手', exact: true })).toHaveCount(0);
+  await page.getByTestId('assistant-chip').click();
+  await expect(page.getByTestId('settings-panel')).toBeVisible();
+  await expect(page.getByTestId('assistant-panel')).toHaveCount(0);
+  // 直接落在「我的 AI 助理」分组
+  await expect(page.getByTestId('settings-assistant')).toBeVisible();
+  // 助手管理仍在设置的「连接与能力」里
+  await page.getByTestId('settings-back').click();
+  await page.getByTestId('settings-cat-connect').click();
+  await expect(page.getByRole('region', { name: '助手列表' })).toBeVisible();
+});
+
 // #596 U-05：「开发者模式」开关从会话页右栏移进「设置与管理 → 连接与能力」，正式界面默认看不到入口。
 test('E2E-DEVMODE-SET: 开发者模式开关在设置里，会话页没有', async ({ page }) => {
   // beforeEach 已进入一个空会话：右栏页签可见，但没有开关按钮，也没有开发者页签

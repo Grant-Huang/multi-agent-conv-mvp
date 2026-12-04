@@ -188,10 +188,10 @@ test('E2E-UX02: 任务中切到独立话题临时提问再切回，不离开工�
   expect(p.snapshot().full_page_navigations).toBe(0);
 });
 
-// UX-02-I4（CH-U1、CH-U5，INTENT-2026-012）：左栏“我的助理”打开可直接对话的助理面板
-// （顶部对话输入 + 最近消息），“调整助理”进设置；面板不出现内部术语 Soul / Taste；
+// UX-02-I4（CH-U1、CH-U5，INTENT-2026-012；#596 U-07 改）：左栏“我的助理”直接打开设置里的助理分组，
+// 和助理说话只剩首页输入框与会话页；设置不出现内部术语 Soul / Taste；
 // 关闭恢复下层界面，工作区任务与草稿不变。
-test('E2E-UX02-I4: 我的助理打开可对话面板，关闭后草稿与任务不变且无内部术语', async ({ page }) => {
+test('E2E-UX02-I4: 我的助理直接打开设置，关闭后草稿与任务不变且无内部术语', async ({ page }) => {
   const p = probe(page);
   const draft = '调查草稿：对比首件检验记录';
   await page.goto('/');
@@ -199,19 +199,12 @@ test('E2E-UX02-I4: 我的助理打开可对话面板，关闭后草稿与任务�
   const input = page.getByRole('textbox', { name: '工作区输入' });
   await input.fill(draft); p.step();
 
-  // 打开助理面板：有可编辑的对话输入与最近消息区
+  // #596 U-07：「我的助理」直接打开设置里的「我的 AI 助理」分组（一处配置），不再有带对话输入的弹窗
   await page.getByTestId('assistant-chip').click(); p.step();
-  const panelInput = page.getByTestId('assistant-panel-input');
-  await expect(panelInput).toBeVisible();
-  await panelInput.fill('帮我把这份调查草稿整理成三个要点'); p.step();
-  await expect(panelInput).toBeEditable();
-  // 不暴露内部术语
-  await expect(page.getByTestId('assistant-panel')).not.toContainText('Soul');
-  await expect(page.getByTestId('assistant-panel')).not.toContainText('Taste');
-
-  // “调整助理”进设置中心对应分类（Soul/Taste 的表单在设置里也用用户语言）
-  await page.getByTestId('assistant-panel-settings').click(); p.step();
+  await expect(page.getByTestId('assistant-panel')).toHaveCount(0);
+  await expect(page.getByTestId('assistant-panel-input')).toHaveCount(0);
   await expect(page.getByTestId('settings-panel')).toBeVisible();
+  // 不暴露内部术语（Soul/Taste 的表单在设置里也用用户语言）
   await expect(page.getByTestId('settings-panel')).not.toContainText('Soul');
   await expect(page.getByTestId('settings-panel')).not.toContainText('Taste');
   await page.keyboard.press('Escape'); p.step();
