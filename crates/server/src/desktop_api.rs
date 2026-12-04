@@ -1900,6 +1900,9 @@ async fn list_assistant_messages(
                         "kind": m.kind,
                         "title": m.title,
                         "body": m.body,
+                        "source": m.source,
+                        "created_at": m.created_at,
+                        "task_id": m.task_id,
                         "read": m.read,
                     })
                 })

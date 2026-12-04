@@ -1,10 +1,11 @@
 import { test, expect } from '@playwright/test';
+import { resetDesktopState } from './helpers/desktopState';
 import { SMT03_TASK_ID } from '../src/desktop/mockData';
 
 // T-82：首页卡片来自真实快照；每个用例先播种 fixture（SMT-03/产品改进/关注卡），
 // 断言本身与 A 阶段一致（不放松）。
 test.beforeEach(async ({ page }) => {
-  await page.request.post('/api/desktop/v1/snapshot/fixture/reset');
+  await resetDesktopState(page.request);
 });
 
 test.afterEach(async ({ page }, info) => {
@@ -1220,4 +1221,27 @@ test('E2E-ASSTCHIP: 助理名带未读角标，点击回首页并定位到「为
     if (await mark.count()) await mark.click();
   }
   await expect(chipBadge).toHaveCount(0, { timeout: 10_000 });
+});
+
+// #366：恢复 #349/#350 重构时从 E2E-ADREAD 删掉的断言——工作区收起执行后离开再打开，执行区保持收起。
+// 放在能播种 SMT-03 卡的 desktop 套件。断言口径与原断言一致，不为迎合现状放宽。
+test('E2E-ADEXEC-KEEP: 收起执行区后离开再打开仍保持收起', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('card-smt-03').click();
+  const toggle = page.getByTestId('workspace-exec-toggle');
+  // 默认展开，先收起
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByTestId('workspace-exec')).toHaveCount(0);
+
+  // 离开再打开同一任务
+  await page.getByRole('button', { name: '返回桌面', exact: true }).click();
+  await expect(page.getByTestId('desktop-home')).toBeVisible();
+  await page.getByTestId('card-smt-03').click();
+  await expect(page.getByTestId('workspace-task-id')).toHaveText(SMT03_TASK_ID);
+
+  // 仍然收起
+  await expect(page.getByTestId('workspace-exec')).toHaveCount(0);
+  await expect(page.getByTestId('workspace-exec-toggle')).toHaveAttribute('aria-expanded', 'false');
 });

@@ -1,0 +1,22 @@
+{
+  "id": "RT-ASSTMSG-01",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "助理消息元数据（#577 第三个 PR）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ASSTMSG-01",
+    "ai-desktop",
+    "旧库：助理消息表只有 id/kind/title/body 四列，含一行已读消息",
+    "重复打开两次",
+    "补出 source/created_at/task_id 三列，旧行保留且仍为已读，新列取默认值"
+  ],
+  "raw": "| RT-ASSTMSG-01 | ai-desktop | 旧库：助理消息表只有 id/kind/title/body 四列，含一行已读消息 | 重复打开两次 | 补出 source/created_at/task_id 三列，旧行保留且仍为已读，新列取默认值 |"
+}

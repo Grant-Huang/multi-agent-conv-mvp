@@ -1,0 +1,22 @@
+{
+  "id": "E2E-ADEXEC-KEEP",
+  "feature": "ai-desktop",
+  "kind": "browser-e2e",
+  "group": "回归保护（#366）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-ADEXEC-KEEP",
+    "ai-desktop",
+    "首页夹具含 SMT-03 卡（test_fixtures=true）",
+    "打开 SMT-03 工作区；收起执行区；返回桌面；再次打开同一任务",
+    "执行区仍保持收起：workspace-exec 计数为 0，workspace-exec-toggle 的 aria-expanded=false（恢复 #349/#350 重构时被删的 E2E-ADREAD 断言，#366）"
+  ],
+  "raw": "| E2E-ADEXEC-KEEP | ai-desktop | 首页夹具含 SMT-03 卡（test_fixtures=true） | 打开 SMT-03 工作区；收起执行区；返回桌面；再次打开同一任务 | 执行区仍保持收起：workspace-exec 计数为 0，workspace-exec-toggle 的 aria-expanded=false（恢复 #349/#350 重构时被删的 E2E-ADREAD 断言，#366） |"
+}

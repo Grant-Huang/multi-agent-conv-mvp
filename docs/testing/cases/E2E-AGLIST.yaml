@@ -13,10 +13,10 @@
   "cells": [
     "E2E-AGLIST",
     "agent-ui",
-    "打开「助手」页签",
+    "打开「设置 → 连接与能力」的助手列表",
     "显示 Claude Code（已安装、未接入）、ZCode（未安装）、hand（在 config.toml 中配置）、内置的通用执行，每项有用途说明"
   ],
-  "raw": "| E2E-AGLIST | agent-ui | 打开「助手」页签 | 显示 Claude Code（已安装、未接入）、ZCode（未安装）、hand（在 config.toml 中配置）、内置的通用执行，每项有用途说明 |",
+  "raw": "| E2E-AGLIST | agent-ui | 打开「设置 → 连接与能力」的助手列表 | 显示 Claude Code（已安装、未接入）、ZCode（未安装）、hand（在 config.toml 中配置）、内置的通用执行，每项有用途说明 |",
   "line": 353,
   "map_ord": {
     "agent-ui": 1

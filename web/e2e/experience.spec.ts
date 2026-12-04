@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { resetDesktopState } from './helpers/desktopState';
 import { toggleDevMode } from './helpers/devMode';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +11,7 @@ import { SMT03_TASK_ID } from '../src/desktop/mockData';
 // 体验探针：统计本旅程的操作步数与整页跳转次数，作为附件输出，只记录趋势，不设门槛。
 
 test.beforeEach(async ({ page }) => {
-  await page.request.post('/api/desktop/v1/snapshot/fixture/reset');
+  await resetDesktopState(page.request);
 });
 
 function probe(page: Page) {
@@ -211,6 +212,7 @@ test('E2E-UX02-I4: 我的助理直达「为你关注」，回到任务后草稿�
   // 助理自身设置在「设置与管理」里（Soul/Taste 的表单也用用户语言）
   await page.getByTestId('open-settings').click(); p.step();
   await expect(page.getByTestId('settings-panel')).toBeVisible();
+  // 不暴露内部术语（Soul/Taste 的表单在设置里也用用户语言）
   await expect(page.getByTestId('settings-panel')).not.toContainText('Soul');
   await expect(page.getByTestId('settings-panel')).not.toContainText('Taste');
   await page.keyboard.press('Escape'); p.step();
@@ -299,6 +301,34 @@ test('E2E-UX03-I5: 任务完成后助理消息告知并可查看结果，受理�
   await notice.getByTestId('task-notice-open').click();
   await expect(page.getByTestId('workspace-task-id')).toBeVisible();
   await expect(page.getByTestId('workspace-task-id')).not.toHaveText(SMT03_TASK_ID);
+});
+
+// #596 U-04：非夹具任务的工作区输入必须真发送（进该任务所在会话），不得回「已受理（模拟）」装作受理。
+test('E2E-WSREAL: 真实任务的工作区输入真发送到任务会话，回执不带「模拟」', async ({ page }) => {
+  test.setTimeout(150_000);
+  const goal = `汇总本周 Line-A 质量异常并起草 8D 初稿 ${Date.now()}`;
+  await page.goto('/');
+  await page.getByRole('textbox', { name: 'S1 输入' }).fill(goal);
+  await page.getByRole('button', { name: '委派任务' }).click();
+  await expect(page.getByRole('status').filter({ hasText: '已受理' })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('s1-bg-status')).not.toContainText('后台处理中', { timeout: 90_000 });
+  const notice = page.getByTestId('task-notice').filter({ hasText: goal });
+  await expect(notice).toBeVisible({ timeout: 30_000 });
+  await notice.getByTestId('task-notice-open').click();
+  await expect(page.getByTestId('workspace-task-id')).toBeVisible();
+  const taskId = (await page.getByTestId('workspace-task-id').innerText()).trim();
+
+  const text = `补充一点：重点看 Line-A 的夜班数据 ${Date.now()}`;
+  await page.getByRole('textbox', { name: '工作区输入' }).fill(text);
+  await page.getByTestId('workspace-send').click();
+  // 回执是真实结果：不出现「模拟」，草稿已清空
+  await expect(page.getByTestId('workspace-reply')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('workspace-reply')).not.toContainText('模拟');
+  await expect(page.getByRole('textbox', { name: '工作区输入' })).toHaveValue('');
+  // 这条话确实进了该任务所在的会话
+  const detail = (await (await page.request.get(`/api/tasks/${taskId}`)).json()) as { task: { conversation_id: string } };
+  const msgs = (await (await page.request.get(`/api/conversations/${detail.task.conversation_id}/messages`)).json()) as Array<{ content: string }>;
+  expect(msgs.some((m) => m.content.includes(text))).toBeTruthy();
 });
 
 // 体验地图 UX-04（docs/experience-map/journeys/UX-04.md）：在对话里处理任务，查看任务详情时不丢对话现场。

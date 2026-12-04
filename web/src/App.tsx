@@ -11,7 +11,6 @@ import { RouteLogPanel } from "./components/RouteLogPanel";
 import { TaskPanel, taskMessageIds } from "./components/TaskPanel";
 import { NodesPanel } from "./components/NodesPanel";
 import { DiagnosticsPanel } from "./components/DiagnosticsPanel";
-import { AgentsPanel } from "./components/AgentsPanel";
 import { OpsDesk } from "./components/OpsDesk";
 import { IntrospectionPanel } from "./components/IntrospectionPanel";
 import { DesktopHome } from "./desktop/DesktopHome";
@@ -24,7 +23,6 @@ import { IconAssistant, IconMenu } from "./components/icons";
 const LEGACY_AVATAR_MARK = String.fromCodePoint(0x25c7);
 
 import { userTaskLine } from "./desktop/taskLineText";
-import { AssistantChatPanel } from "./desktop/AssistantChatPanel";
 import { EvidencePanel, type EvidenceLayer } from "./desktop/EvidencePanel";
 import { HistoryPanel } from "./desktop/HistoryPanel";
 import { SettingsPanel, type SettingsLayer } from "./desktop/SettingsPanel";
@@ -59,7 +57,7 @@ const MAX_PROGRESS_LINES = 30;
 /** 开发者模式的本地开关键（只是界面偏好，不影响数据） */
 const DEV_MODE_KEY = "agentnexus.devMode";
 
-type SideTab = "tasks" | "agents" | "nodes" | "diag" | "logs" | "intro";
+type SideTab = "tasks" | "nodes" | "diag" | "logs" | "intro";
 
 /** 追加一条进度：与上一条相同则忽略，超出上限丢弃最早的 */
 function appendLine(list: string[], msg: string): string[] {
@@ -360,7 +358,6 @@ export default function App() {
   const [taskNotices, setTaskNotices] = useState<Array<{ taskId: string; title: string; status: string }>>([]);
   const [s1Reply, setS1Reply] = useState<string | null>(null);
   // UXFIX-G（INTENT-012）：「我的助理」打开可对话的个人助理面板（不再是设置表单）
-  const [assistantPanelOpen, setAssistantPanelOpen] = useState(false);
   /** UXFIX-A（INTENT-001）：首页问答走真实会话；同一次驻留内沿用同一会话（DESIGN §2「下一轮沿用会话」） */
   const s1AskConvRef = useRef<string | null>(null);
   const [composingInput, setComposingInput] = useState(false);
@@ -615,6 +612,19 @@ export default function App() {
     if (!next) setSideTab("tasks");
   };
   const currentTitle = conversations.find((c) => c.id === current)?.title ?? "新会话";
+  // #596 U-22：手机端顶栏标题跟所在页面走；只有会话页才显示会话标题
+  const mobileTitle =
+    mainView === "chat"
+      ? currentTitle
+      : mainView === "home"
+        ? "我的桌面"
+        : mainView === "workspace"
+          ? "工作区"
+          : mainView === "desk"
+            ? "运营桌面"
+            : mainView === "des-experiment"
+              ? "仿真实验"
+              : "运营工作台";
 
   // #596 U-09：非会话页且没打开证据/历史/设置/任务列表时，右栏无内容可放，让给主区
   const sideIdle = mainView !== "chat" && !desktopSide;
@@ -748,7 +758,7 @@ export default function App() {
           <button type="button" className="btn small" aria-expanded={navOpen} onClick={() => setNavOpen((v) => !v)}>
             <IconMenu size={14} /> 会话
           </button>
-          <span className="mobile-title">{currentTitle}</span>
+          <span className="mobile-title">{mobileTitle}</span>
         </header>
         {error && (
           <div className="error-bar" role="alert" onClick={() => setError(null)}>
@@ -850,22 +860,6 @@ export default function App() {
               setAttnMuted(muted);
               setAttnRevision((v) => v + 1);
             }}
-          />
-        )}
-        {assistantPanelOpen && (
-          <AssistantChatPanel
-            name={assistantProfile.name}
-            avatar={assistantProfile.avatar}
-            reply={s1Reply}
-            onAsk={(text) => {
-              // 与首页 S1 问答同一条链路（#304 接真后此处同步为真实回答）
-              setS1Reply(`问答（模拟，留在桌面）：${text.slice(0, 80)}`);
-            }}
-            onOpenSettings={() => {
-              setAssistantPanelOpen(false);
-              openSettings("assistant", "assistant");
-            }}
-            onClose={() => setAssistantPanelOpen(false)}
           />
         )}
         {mainView === "mom-workbench" && (
@@ -999,7 +993,6 @@ export default function App() {
               {devMode && <TabButton id="intro" label="内省" active={activeTab} onSelect={setSideTab}>
                 {introUnread !== null && introUnread > 0 && <span className="count" data-testid="intro-tab-unread">{introUnread}</span>}
               </TabButton>}
-              <TabButton id="agents" label="助手" active={activeTab} onSelect={setSideTab} />
               {devMode && <TabButton id="nodes" label="节点" active={activeTab} onSelect={setSideTab} />}
               {devMode && <TabButton id="diag" label="诊断" active={activeTab} onSelect={setSideTab} />}
               {devMode && <TabButton id="logs" label="路由日志" active={activeTab} onSelect={setSideTab} />}
@@ -1014,7 +1007,6 @@ export default function App() {
               />
             )}
             {activeTab === "intro" && <IntrospectionPanel />}
-            {activeTab === "agents" && <AgentsPanel />}
             {activeTab === "nodes" && <NodesPanel />}
             {activeTab === "diag" && <DiagnosticsPanel refreshTick={panelTick} />}
             {activeTab === "logs" && <RouteLogPanel refreshTick={panelTick} />}

@@ -1,0 +1,23 @@
+{
+  "id": "RT-EXPIRY-02",
+  "feature": "conversation-memory",
+  "kind": "integration",
+  "group": "记忆有效期日期边界（R-20261201-M4）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-EXPIRY-02",
+    "conversation-memory",
+    "today 为短串、非 ASCII 或非法日期前缀；兼容旧长期 expires",
+    "调用 memory_expired",
+    "不 panic，无法判断日期时保留记忆"
+  ],
+  "raw": "| RT-EXPIRY-02 | conversation-memory | today 为短串、非 ASCII 或非法日期前缀；兼容旧长期 expires | 调用 memory_expired | 不 panic，无法判断日期时保留记忆 |",
+  "line": 0
+}

@@ -1,0 +1,22 @@
+{
+  "id": "RT-ASSTSEED-02",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "界面减法（#596，第一批：假数据与开发说明）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-ASSTSEED-02",
+    "ai-desktop",
+    "`test_fixtures=true`，同一库连续启动两次",
+    "`GET /api/desktop/v1/assistant/messages`",
+    "始终恰为 `asst-msg-1/2/3`，不重复播种"
+  ],
+  "raw": "| RT-ASSTSEED-02 | ai-desktop | `test_fixtures=true`，同一库连续启动两次 | `GET /api/desktop/v1/assistant/messages` | 始终恰为 `asst-msg-1/2/3`，不重复播种 |"
+}
