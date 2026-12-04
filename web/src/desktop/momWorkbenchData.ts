@@ -6,6 +6,20 @@ export type MomWorld = {
   provenance: "mock" | "des" | "production";
 };
 
+/** 资源缺口单字代号 → 白话（#597 U-13：看板与详情不再显示单字标签）。 */
+export function gapLabel(gap: string): string {
+  const LABELS: Record<string, string> = {
+    机: "设备",
+    料: "物料",
+    测: "检测",
+    人: "人员",
+    法: "方法",
+    环: "环境",
+  };
+  return LABELS[gap] ?? gap;
+}
+
+
 export type MomCase = {
   case_id: string;
   world_id: string;
@@ -23,7 +37,7 @@ export type MomCase = {
 
 export const MOM_WORLDS: MomWorld[] = [
   { world_id: "world-demo-east", label: "华东精加工 · 模拟", provenance: "mock" },
-  { world_id: "world-des-toolwear", label: "刀具磨损演练 · DES", provenance: "des" },
+  { world_id: "world-des-toolwear", label: "刀具磨损演练 · 仿真", provenance: "des" },
   {
     world_id: "world-prod-east",
     label: "华东精加工 · 生产",
@@ -37,7 +51,7 @@ export const MOM_CASES: MomCase[] = [
     world_id: "world-demo-east",
     title: "插单 A · CNC-XX 振动",
     stage: "WAITING_HUMAN",
-    owner: "调度 · 张明",
+    owner: "调度",
     impact: "交期 / 质量",
     next_step: "批准改排与维护方案",
     task_group: "mine",
@@ -49,7 +63,7 @@ export const MOM_CASES: MomCase[] = [
     world_id: "world-demo-east",
     title: "客诉 C101",
     stage: "INVESTIGATING",
-    owner: "质量 · 李华",
+    owner: "质量",
     impact: "客户承诺",
     next_step: "补充 8D 证据",
     task_group: "running",
@@ -71,14 +85,14 @@ export const MOM_CASES: MomCase[] = [
   {
     case_id: "case-des-tool",
     world_id: "world-des-toolwear",
-    title: "DES 刀具磨损演练事项",
+    title: "刀具磨损演练事项",
     stage: "WAITING_HUMAN",
     owner: "调度",
     impact: "仿真",
     next_step: "在运营频道批准",
     task_group: "mine",
     resource_gaps: ["机"],
-    summary: "与正式运行/运营频道共用 case_id / world_id 约定。",
+    summary: "与正式运行/运营频道共用同一案例标识约定。",
   },
   {
     case_id: "case-prod-east-1",

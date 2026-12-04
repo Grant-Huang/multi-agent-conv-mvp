@@ -91,3 +91,16 @@ test('E2E-NOFAKE-ASSIST: 正式配置下首页不出现编造的「产线联锁�
   await expect(page.getByRole('complementary', { name: '会话列表' })).toBeVisible();
   await expect(page.locator('body')).not.toContainText('产线联锁');
 });
+
+// #596 U-21：首页三栏没有数据时各给一句引导；“Agent 工作”改成用户能懂的名字。
+test('E2E-HOMEEMPTY: 正式配置下首页空栏有引导，栏名用户能懂', async ({ page }) => {
+  await page.goto(on + '/');
+  await expect(page.getByTestId('desktop-home')).toBeVisible();
+  for (const name of ['我的工作', '交给助理的工作', '为你关注']) {
+    const zone = page.getByRole('region', { name, exact: true });
+    await expect(zone).toBeVisible();
+    // 没有卡片时，除了标题还要有一句引导
+    await expect(zone.getByTestId('zone-empty')).toBeVisible();
+  }
+  await expect(page.getByText('Agent 工作', { exact: true })).toHaveCount(0);
+});

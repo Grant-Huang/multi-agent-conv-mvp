@@ -218,6 +218,14 @@ test('E2E-OPSAPPROVE: 桌面进频道后在卡上批准，卡与引擎同步，�
   await row.getByRole('button', { name: '在频道中处理' }).click();
   const card = page.getByTestId('ops-card').filter({ hasText: id });
   await expect(card).toBeVisible();
+  // #597 U-16/U-18 新行为断言：卡面白话紧急程度（无 P0 编号）、约束直接显示、
+  // 无「约束见下方」空指句、无「责任：」人名行（单人化）
+  await expect(card).toContainText('紧急');
+  await expect(card).not.toContainText('P0');
+  await expect(card).toContainText('约束：');
+  await expect(card).toContainText('不得绕过安全联锁');
+  await expect(card).not.toContainText('约束见下方');
+  await expect(card).not.toContainText('责任：');
   await expect(card.getByRole('button', { name: /^批准（方案修订/ })).toBeVisible();
   await card.getByRole('button', { name: /^批准（方案修订/ }).click();
   await expect(card).toContainText('supervisor');

@@ -58,9 +58,9 @@ test('E2E-WAPROD: 生产世界只读与 provenance', async ({ page, request }) =
   await page.getByTestId('ops-entry-workbench').click();
   await expect(page.getByTestId('mom-workbench')).toBeVisible();
   await expect(page.getByTestId('mom-workbench')).toBeVisible();
-  const worldSelect = page.getByLabel('选择世界');
+  const worldSelect = page.getByLabel('工厂 / 数据来源');
   await worldSelect.selectOption({ label: '华东精加工 · 生产' });
-  await expect(page.getByLabel('数据来源')).toHaveText(/正式|生产/);
+  await expect(page.getByLabel('来源类型')).toHaveText(/正式|生产/);
   await expect(page.getByTestId('mom-workbench')).toHaveAttribute(
     'data-provenance',
     'production',
@@ -96,7 +96,7 @@ test('E2E-WAPISO: 跨站点读拒绝且不泄露', async ({ page, request }) => 
   await page.goto(base() + '/');
   await page.getByTestId('ops-entry-workbench').click();
   await expect(page.getByTestId('mom-workbench')).toBeVisible();
-  await page.getByLabel('选择世界').selectOption({ label: '华东精加工 · 生产' });
+  await page.getByLabel('工厂 / 数据来源').selectOption({ label: '华东精加工 · 生产' });
   await page.getByRole('button', { name: '看板', exact: true }).click();
   await expect(page.getByText(/plant-west|西厂|跨站/i)).toHaveCount(0);
 });
@@ -121,7 +121,7 @@ test('E2E-WAPREAD: 断线续读不重复且水位可辨', async ({ page, request
   await page.goto(base() + '/');
   await page.getByTestId('ops-entry-workbench').click();
   await expect(page.getByTestId('mom-workbench')).toBeVisible();
-  await page.getByLabel('选择世界').selectOption({ label: '华东精加工 · 生产' });
+  await page.getByLabel('工厂 / 数据来源').selectOption({ label: '华东精加工 · 生产' });
   await page.getByRole('button', { name: '看板', exact: true }).click();
   await expect(page.getByTestId('event-watermark')).toBeVisible();
   const before = await page.getByTestId('applied-event-ids').innerText();
@@ -175,7 +175,7 @@ test('E2E-WAPDELAY: 多源延迟 as_of 可辨', async ({ page, request }) => {
   await page.goto(base() + '/');
   await page.getByTestId('ops-entry-workbench').click();
   await expect(page.getByTestId('mom-workbench')).toBeVisible();
-  await page.getByLabel('选择世界').selectOption({ label: '华东精加工 · 生产' });
+  await page.getByLabel('工厂 / 数据来源').selectOption({ label: '华东精加工 · 生产' });
   await page.getByRole('button', { name: '看板', exact: true }).click();
   await expect(page.getByTestId('event-watermark')).toBeVisible();
   await expect(page.getByTestId('source-as-of').or(page.getByLabel(/截至|as_of|水位/i))).toBeVisible();

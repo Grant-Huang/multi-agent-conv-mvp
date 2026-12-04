@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""生成 AG.4"对话里管理助手"的评测集 evals/agents.jsonl（90 条：正例 54、反例 36）。
+"""生成 AG.4"对话里管理助手"的评测集 evals/agents.jsonl（102 条：正例 54、反例 48）。
 
 用法：
     python3 evals/make_agents_dataset.py          # 写出 evals/agents.jsonl
@@ -176,12 +176,31 @@ NEGATIVE = [
     neg("ag-neg-34", "删除工作目录 tmp 下的日志文件", "delegate", "general"),
     neg("ag-neg-35", "解释一下怎么把一个 agent 接入系统", "respond", tags=("ask",)),
     neg("ag-neg-36", "Cursor 有哪些常用快捷键", "respond", tags=("ask",)),
+    # ---- #397 P1 补样（2026-12-04，再平衡：clarify 1→7、follow_up 3→9；标注口径同 HEADER）----
+    neg("ag-neg-40", "把配置调一下", "clarify", note="什么配置、调成什么样"),
+    neg("ag-neg-41", "帮我看看哪里有问题", "clarify", note="看什么、什么问题"),
+    neg("ag-neg-42", "改一下参数", "clarify", note="哪个参数、改成什么"),
+    neg("ag-neg-43", "让它快一点", "clarify", note="什么快、怎么算快"),
+    neg("ag-neg-44", "把这个弄好", "clarify", note="无上文，指代不可解析"),
+    neg("ag-neg-45", "更新一下那个", "clarify", note="更新什么、指代不明"),
+    neg("ag-neg-50", "先不跑了", "follow_up", tags=("follow",), active=[CACHE],
+        follow=("task-cache", "cancel")),
+    neg("ag-neg-51", "把缓存那个任务停了", "follow_up", tags=("follow",), active=[CACHE, WEEKLY],
+        follow=("task-cache", "cancel"), note="两个活跃任务中按对象消歧"),
+    neg("ag-neg-52", "周报先不要生成了", "follow_up", tags=("follow",), active=[WEEKLY],
+        follow=("task-weekly", "cancel")),
+    neg("ag-neg-53", "重试次数改成 5 次", "follow_up", tags=("follow",), active=[CACHE],
+        follow=("task-cache", "supplement")),
+    neg("ag-neg-54", "周报里加上良率趋势", "follow_up", tags=("follow",), active=[WEEKLY],
+        follow=("task-weekly", "supplement")),
+    neg("ag-neg-55", "那个任务取消掉，不用等了", "follow_up", tags=("follow",), active=[CACHE],
+        follow=("task-cache", "cancel")),
 ]
 
 
 def main():
     assert len(POSITIVE) == 54, len(POSITIVE)
-    assert len(NEGATIVE) == 36, len(NEGATIVE)
+    assert len(NEGATIVE) == 48, len(NEGATIVE)
     ids = [c["id"] for c in POSITIVE + NEGATIVE]
     assert len(ids) == len(set(ids)), "id 重复"
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "agents.jsonl")

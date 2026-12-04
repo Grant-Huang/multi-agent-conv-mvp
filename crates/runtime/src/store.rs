@@ -1830,6 +1830,19 @@ impl Store {
     /// 该 principal 对该证据是否有未撤回的授权（#397 P2/S2a：authz 资源闸门的数据源）。
     /// 与既有 `*_for` 读路径同口径：先确保证据夹具已播种（授权表随夹具写入）；
     /// 读模型过滤仍在 SQL 侧保持纵深防御。
+    /// 证据行所属任务（原始查找，不走授权判断——供撤回后发撤回事件用；#397 P2/S3）。
+    pub fn desktop_evidence_task(&self, evidence_id: &str) -> Result<Option<String>> {
+        let conn = self.read();
+        let row: Option<String> = conn
+            .query_row(
+                "SELECT task_id FROM desktop_evidence WHERE id = ?1",
+                params![evidence_id],
+                |r| r.get(0),
+            )
+            .optional()?;
+        Ok(row)
+    }
+
     pub fn has_active_evidence_grant(&self, evidence_id: &str, principal: &str) -> Result<bool> {
         self.ensure_desktop_evidence_fixtures()?;
         let conn = self.read();
