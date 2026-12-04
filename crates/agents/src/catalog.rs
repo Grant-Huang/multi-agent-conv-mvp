@@ -13,6 +13,8 @@
 use an_core::{InstallStep, Role};
 
 use crate::acp::{presets, AcpConfig};
+use crate::util::{expand_tilde_in, is_executable};
+use std::path::PathBuf;
 
 /// 一个预设的说明（不含本机状态）
 #[derive(Debug, Clone)]
@@ -28,6 +30,10 @@ pub struct CatalogMeta {
     pub node_min_major: Option<u32>,
     /// 登录凭证文件（只检查是否存在，不读取内容；AG.5 体检）
     pub credential_files: Vec<&'static str>,
+    /// 显式命令候选路径（K5 统一定位，迁移清单②）：支持 `~`，按序探测，命中即用。
+    /// 目录的声明式知识，取代散在 util.rs 的全局 EXTRA_DIRS 猜测；
+    /// 迁移期宿主 PATH 仍是 `resolve_command` 的兜底（先告警，契约 §7② 同构）。
+    pub command_candidates: Vec<&'static str>,
 }
 
 /// 目录中的一项：预设配置 + 说明
@@ -52,6 +58,32 @@ impl CatalogEntry {
     }
 }
 
+/// K5（迁移清单②）：按命令名在目录候选里定位显式路径（支持 `~`；**不查宿主
+/// PATH**——PATH 兜底在 `util::resolve_command` 且带迁移期告警）。候选按
+/// `CatalogMeta.command_candidates` 声明顺序探测，命中即返回。
+pub fn resolve_in_catalog(command: &str) -> Option<PathBuf> {
+    let home = std::env::var("HOME").ok();
+    resolve_in_catalog_in(command, home.as_deref())
+}
+
+/// 同 [`resolve_in_catalog`]，home 显式传入（测试零环境变量改动）
+pub fn resolve_in_catalog_in(command: &str, home: Option<&str>) -> Option<PathBuf> {
+    let candidates = presets()
+        .into_iter()
+        .find(|p| p.command == command)
+        .and_then(|p| meta(&p.id))
+        .map(|m| m.command_candidates)?;
+    candidates
+        .iter()
+        .map(|c| {
+            PathBuf::from(match home {
+                Some(h) => expand_tilde_in(c, h),
+                None => c.to_string(),
+            })
+        })
+        .find(|p| is_executable(p))
+}
+
 /// 一条安装步骤：`command` 为空表示纯说明
 fn step(platform: &str, text: &str, command: Option<&str>) -> InstallStep {
     InstallStep {
@@ -73,6 +105,14 @@ fn meta(id: &str) -> Option<CatalogMeta> {
             docs_url: Some("https://opencode.ai/docs/acp"),
             node_min_major: None,
             credential_files: vec![],
+            command_candidates: vec![
+                "~/.opencode/bin/opencode",
+                "~/.npm-global/bin/opencode",
+                "~/.bun/bin/opencode",
+                "~/.local/bin/opencode",
+                "/opt/homebrew/bin/opencode",
+                "/usr/local/bin/opencode",
+            ],
         },
         "hermes" => CatalogMeta {
             id: "hermes",
@@ -87,6 +127,12 @@ fn meta(id: &str) -> Option<CatalogMeta> {
             docs_url: Some("https://hermes-agent.nousresearch.com/docs/user-guide/features/acp"),
             node_min_major: None,
             credential_files: vec![],
+            command_candidates: vec![
+                "~/.hermes/bin/hermes",
+                "~/.local/bin/hermes",
+                "/opt/homebrew/bin/hermes",
+                "/usr/local/bin/hermes",
+            ],
         },
         "pi" => CatalogMeta {
             id: "pi",
@@ -100,6 +146,12 @@ fn meta(id: &str) -> Option<CatalogMeta> {
             docs_url: None,
             node_min_major: None,
             credential_files: vec![],
+            command_candidates: vec![
+                "~/.local/bin/pi-acp",
+                "~/.npm-global/bin/pi-acp",
+                "/opt/homebrew/bin/pi-acp",
+                "/usr/local/bin/pi-acp",
+            ],
         },
         "claude" => CatalogMeta {
             id: "claude",
@@ -121,6 +173,12 @@ fn meta(id: &str) -> Option<CatalogMeta> {
             docs_url: Some("https://www.npmjs.com/package/@agentclientprotocol/claude-agent-acp"),
             node_min_major: Some(0),
             credential_files: vec![],
+            command_candidates: vec![
+                "~/.local/bin/claude",
+                "~/.npm-global/bin/claude",
+                "/opt/homebrew/bin/claude",
+                "/usr/local/bin/claude",
+            ],
         },
         "codex-acp" => CatalogMeta {
             id: "codex-acp",
@@ -138,6 +196,12 @@ fn meta(id: &str) -> Option<CatalogMeta> {
             docs_url: Some("https://www.npmjs.com/package/@agentclientprotocol/codex-acp"),
             node_min_major: Some(0),
             credential_files: vec![],
+            command_candidates: vec![
+                "~/.npm-global/bin/codex-acp",
+                "~/.local/bin/codex-acp",
+                "/opt/homebrew/bin/codex-acp",
+                "/usr/local/bin/codex-acp",
+            ],
         },
         "cursor" => CatalogMeta {
             id: "cursor",
@@ -151,6 +215,12 @@ fn meta(id: &str) -> Option<CatalogMeta> {
             docs_url: Some("https://cursor.com/docs/cli/acp"),
             node_min_major: None,
             credential_files: vec![],
+            command_candidates: vec![
+                "~/.local/bin/cursor",
+                "~/.npm-global/bin/cursor",
+                "/opt/homebrew/bin/cursor",
+                "/usr/local/bin/cursor",
+            ],
         },
         "zcode" => CatalogMeta {
             id: "zcode",
@@ -169,6 +239,12 @@ fn meta(id: &str) -> Option<CatalogMeta> {
             docs_url: Some("https://www.npmjs.com/package/zcode-acp-server"),
             node_min_major: Some(22),
             credential_files: vec!["~/.zcode/v2/config.json"],
+            command_candidates: vec![
+                "~/.local/bin/zcode",
+                "~/.npm-global/bin/zcode",
+                "/opt/homebrew/bin/zcode",
+                "/usr/local/bin/zcode",
+            ],
         },
         _ => return None,
     };
@@ -186,6 +262,49 @@ pub fn catalog() -> Vec<CatalogEntry> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// K5（迁移清单②）：每个预设都声明了显式命令候选（目录定位的知识来源）
+    #[test]
+    fn every_preset_has_command_candidates() {
+        for p in presets() {
+            let m = meta(&p.id).expect("每预设都有 meta");
+            assert!(
+                !m.command_candidates.is_empty(),
+                "预设 {} 的 command_candidates 不能为空",
+                p.id
+            );
+            for c in &m.command_candidates {
+                assert!(c.contains('/') || c.starts_with('~'), "候选应是路径：{c}");
+            }
+        }
+    }
+
+    fn put_exec(path: &std::path::Path) {
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, "#!/bin/sh\nexit 0\n").unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755)).unwrap();
+        }
+    }
+
+    /// RT-AGCAT-10（K5 / 迁移清单②）：目录候选定位**不依赖宿主 PATH**——
+    /// home 显式注入（不读环境变量，不与并行测试互踩），PATH 无从参与
+    #[test]
+    fn resolve_in_catalog_hits_without_host_path() {
+        let root = std::env::temp_dir().join(an_core::new_id("k5cat"));
+        let home = root.join("home");
+        let hit = home.join(".opencode/bin/opencode");
+        put_exec(&hit);
+        let got = resolve_in_catalog_in("opencode", Some(&home.to_string_lossy()));
+        assert_eq!(got, Some(hit), "目录候选应命中（与宿主 PATH 无关）");
+        assert!(
+            resolve_in_catalog_in("不存在的命令", Some(&home.to_string_lossy())).is_none(),
+            "未知命令返回 None"
+        );
+        let _ = std::fs::remove_dir_all(&root);
+    }
 
     /// 每个预设都有说明，且至少一条安装步骤
     #[test]
