@@ -1,0 +1,126 @@
+# AgentOne 与 MOM-MCP 两仓对齐设计
+
+| 项目 | 内容 |
+|---|---|
+| 状态 | 有效（方向已由项目方确认，见 [决定 2026-12-04-mom-mcp-alignment](../decisions/2026-12-04-mom-mcp-alignment.md)）；各子项按第 6 节分单落地 |
+| 总单 | [#677](https://github.com/Grant-Huang/multi-agent-conv-mvp/issues/677) |
+| 核对基线 | 本仓 `64ecb9a1`；MOM-MCP [`12d445e`](https://github.com/Grant-Huang/MOM-MCP/tree/12d445e6e492447da107fb10986aecc71c2cfc1a) |
+| 服务的宪章条款 | 第 3 节第 2 条（工业能力在桌面内、读写世界只经 World Adapter）、CH-P6（业务事实归源系统）、CH-P8（真实与模拟始终可辨）、CH-G4（外部系统只经标准连接器） |
+| 负责 | 本文由宪章与设计线维护；两仓各项工作的主责见第 2 节 |
+
+本文只回答“两仓怎么分工、怎么连、按什么顺序准出”。各项契约细节以第 3 节列出的权威位置为准，本文不复述。
+
+## 1. 对齐项与结论
+
+编号沿用 #677 认领留言中的 MX 编号。
+
+| 编号 | 对齐项 | 结论 | 决策 |
+|---|---|---|---|
+| MX-01 | 两套 DES（本仓 `crates/des` 与 MOM-MCP `mom-des`） | MOM-MCP `mom-des` 为演进方向；本仓 `crates/des` 冻结为 M2 回归基线，不再加新能力。退役另行评审，前提是 MOM-MCP 经 World Adapter 接入并通过同一套 M2 轨迹对比 | D-53 |
+| MX-02 | Agent 直接挂业务 MCP、可直接写 | 产品路径只经 World Adapter：读走 Observe，写走“方案 → 案例卡批准 → Execute”。直接挂 MCP 只用于测试与评测配置，正式配置不开写工具 | D-54 |
+| MX-03 | “MOM”撞名 | 本仓 **MOM** 指案例、方案、审批与动作记录的权威；MOM-MCP 的 **Mock MES** 是“模拟的源系统”，与真实 MES 一样位于 World Adapter 之后 | D-54 |
+| MX-04 | MOM-MCP 浏览器验收台 | 开发与测试工具，不进 AgentOne 产品导航，不作为用户入口 | D-56 |
+| MX-05 | 命名与单人语义 | MOM-MCP 文档按宪章 v1.7 改称 AgentOne（可注“旧名 AgentNexus”）。`tenant_id` 等字段属于已有接口，保留；单人部署时取固定值，不引入多租户语义 | 宪章 v1.7（已有） |
+| MX-06 | 契约写在两处 | 按第 3 节一处权威、另一处引用 | D-55 |
+| MX-07 | 连接器标准仍是草案 | `mom-external-adapter` 按“业务系统连接器”对待，由第 3 线在 World Adapter 宿主侧接入；[连接器契约](../contracts/connector.md) 获批后按其要求补齐，不在本次改契约 | D-55 |
+| MX-08 | 阶段顺序 | 见第 5 节；Odoo 首站审批单另由项目方批准 | D-57 |
+| MX-09 | 模拟路径缺串联证据 | 列为阶段 S1 的准出证据（第 5 节） | D-57 |
+| MX-10 | 已绑定来源失效 | 两仓已一致：显式报错、不回退模拟。落到同一组契约用例（第 4 节） | 宪章 CH-P8（已有） |
+
+## 2. 两仓职责
+
+| 范围 | 主责 | 配合 | 说明 |
+|---|---|---|---|
+| 产品界面、会话、案例卡、运营频道 | 本仓第 1、3 线 | — | MOM-MCP 不提供产品界面 |
+| MOM（案例、方案、审批、动作记录） | 本仓第 3 线 | — | CH-P6 |
+| World Adapter 宿主侧：绑定、身份、能力发现、公开响应与错误映射、审批入口 | 本仓第 3 线 | 第 4 线（身份与审批契约） | 权威契约见第 3 节 |
+| Mock MES 业务工具、场景与 run、Mock 台账 | 第 7 线（MOM-MCP） | 第 3 线 | 角色是模拟源系统 |
+| DES 内核与模型包（演进方向） | 第 7 线 | 第 3 线（本仓 DES 基线与对比） | D-53 |
+| 外部连接器（Odoo、OpenMES、Carbon）实现与源字段映射、工单本体 | 第 7 线 | 第 3 线（宿主接线）、第 5 线（连接器标准） | CH-G4 |
+| 两仓串联复跑与准出判定 | 本仓第 2 线 | 第 3、7 线 | 问题归属仍归第 2 线 |
+| 真实站点部署、凭据、出站 | 项目方批准后由部署方执行 | 第 3、6、7 线 | 高风险，逐站审批 |
+
+研发线职责的唯一权威仍是 [INTEGRATION_PLAN.md](../INTEGRATION_PLAN.md)「研发线与近期汇合」；本表只说明本对齐涉及的分工。
+
+## 3. 权威落点（一事一处）
+
+| 约定 | 权威位置 | 另一仓 |
+|---|---|---|
+| 世界绑定、能力声明（含 `access_mode`）、Observe / Execute 公开数据结构、公开错误码 | 本仓 [WORLD_ADAPTER.md](WORLD_ADAPTER.md) | MOM-MCP 引用，不另写一份；MOM-MCP 的“M3 Observe 候选契约 v1”冻结时迁入本仓该文 |
+| 宿主身份、授权、撤权 | 本仓 [multi-agent-roles-identity-plan.md](../multi-agent-roles-identity-plan.md) 与 WORLD_ADAPTER 第 3 节 | 引用 |
+| 连接器内部实现、源字段映射、源错误分类 | MOM-MCP [EXTERNAL_ADAPTER_DESIGN](https://github.com/Grant-Huang/MOM-MCP/blob/12d445e6e492447da107fb10986aecc71c2cfc1a/docs/EXTERNAL_ADAPTER_DESIGN.md) | 本仓引用 |
+| 工单观测本体 | MOM-MCP [WORK_ORDER_ONTOLOGY](https://github.com/Grant-Huang/MOM-MCP/blob/12d445e6e492447da107fb10986aecc71c2cfc1a/docs/WORK_ORDER_ONTOLOGY.md) | 本仓引用 |
+| Mock MES 业务工具、DES 场景与模型包 | MOM-MCP [DESIGN](https://github.com/Grant-Huang/MOM-MCP/blob/12d445e6e492447da107fb10986aecc71c2cfc1a/docs/DESIGN.md) | 本仓引用 |
+| 三源只读验收台账 | MOM-MCP [ADAPTER_READ](https://github.com/Grant-Huang/MOM-MCP/blob/12d445e6e492447da107fb10986aecc71c2cfc1a/docs/acceptance/ADAPTER_READ.md) | 本仓 WA_M3 任务表引用 |
+| 首站部署审批 | 本仓 [WA_M3_ODOO_PILOT_REVIEW.md](WA_M3_ODOO_PILOT_REVIEW.md) | 引用 |
+
+跨仓依赖一律按固定提交引用（现做法：本仓按 Git SHA 依赖 `mom-external-adapter`）。升级依赖的 PR 写明新旧 SHA 与对方仓的变更说明。
+
+## 4. 两条调用链
+
+### 4.1 模拟运行（未指定外部系统）
+
+```mermaid
+flowchart LR
+  U[用户 · AgentOne 桌面] --> C[会话 / 运营频道]
+  C --> M[MOM · 案例与审批]
+  M --> W[World Adapter · 模式 des_dynamic]
+  W -->|Observe / Execute| X[MOM-MCP 业务 MCP · Mock MES]
+  X --> D[mom-des · run 时钟与事件]
+  D -->|按游标交付事件| X
+```
+
+- 读：Agent 经 World Adapter 的 Observe 读取 Mock MES 投影，结果标注为模拟（CH-P8）。
+- 写：Agent 只能提出方案；人在案例卡批准后，由可信服务经 World Adapter 的 Execute 调用 Mock MES 写工具，回执写回 MOM 动作记录。
+- 场景注册、时间推进、故障注入、标准答案只在 MOM-MCP 受信控制面，不进 Agent 工具面。
+
+### 4.2 正式来源只读
+
+```mermaid
+flowchart LR
+  U[用户 · AgentOne 桌面] --> C[会话]
+  C --> W[World Adapter · 模式 production]
+  W -->|身份校验、绑定解析| B[服务端绑定]
+  W -->|Observe| A[mom-external-adapter]
+  A --> S[(源系统 · Odoo / OpenMES / Carbon)]
+```
+
+- 身份或撤权状态无法验证时，在调用来源前拒绝，来源调用数为零。
+- 已绑定来源失效时返回可诊断错误（503 / 502），**不回退到模拟**（MX-10）。
+- 写入不在本链路，按 M4 另行评审。
+
+### 4.3 两条链共用的契约用例
+
+1. 未绑定或跨世界引用：403，来源调用为零。
+2. 凭据缺失、失效或撤销：401，来源调用为零。
+3. 已绑定来源故障：503，且只有该来源收到调用；不出现模拟数据。
+4. 响应错配：502。
+5. 返回结果带模式标识，界面能区分真实与模拟。
+
+用例编号在第 3 线补录时登记到 `docs/testing/cases/` 与 feature map。
+
+## 5. 阶段与准出
+
+| 阶段 | 内容 | 准出证据 | 回滚边界 |
+|---|---|---|---|
+| S0 对齐 | 本文与决策合入；第 7 线在 MOM-MCP 改引用、改名，删除重复契约 | 两仓文档互链；MOM-MCP 不再自持 M3 公开契约 | 文档回退 |
+| S1 模拟路径串联 | Mock MES 经 World Adapter `des_dynamic` 接入；写只经案例卡批准 | 一条串联证据：未指定外部系统 → DES 发事件 → AgentOne 观察、出方案、批准、执行 → 复查回执（MX-09）；正式配置下 Agent 工具面无 Mock 写工具 | 停用该世界绑定，退回本仓 DES 基线 |
+| S2 DES 对比 | 同一 M2 场景在本仓 DES 与 `mom-des` 上跑轨迹对比 | M2 归一化轨迹一致或差异有说明并获签收 | 保持本仓 DES 为运行基线 |
+| S3 Odoo 首站只读 | 按首站审批单执行（需项目方另批） | 审批单“验收顺序”第 1～2 步证据；正式来源计 Odoo 1/3 | 按审批单回退：停用绑定、撤凭据、撤出站 |
+| S4 OpenMES、Carbon 单站 | 逐站审批、逐站验收 | 三源 3/3；同一工单读取意图在三源返回可追溯结果 | 逐站停用 |
+| S5 写入 | M4 共同评审首个写动作 | 授权、幂等、审计、部分成功、回执查证、恢复契约获批 | 未获批不排期 |
+
+S1、S2 可与 S3 并行；S4 依赖 S3；S5 依赖 S4。本仓 `crates/des` 是否退役在 S2 之后另行评审。
+
+## 6. 拆单计划
+
+本文合入后，宪章与设计线逐项开派工 Issue，回链 #677：
+
+| 单 | 主责 | 配合 | 依赖 | 验收 |
+|---|---|---|---|---|
+| S0 文档改引用、改名、删重复契约 | 第 7 线 | — | 本文合入 | MOM-MCP 文档引用第 3 节权威位置；无 AgentNexus 单称 |
+| S1-a World Adapter 接入 Mock MES（`des_dynamic`） | 第 3 线 | 第 7 线 | S0 | 4.3 节用例通过；正式配置不暴露 Mock 写工具 |
+| S1-b Mock MES 写工具只经受信 Execute 调用 | 第 7 线 | 第 3 线 | S0 | 正式配置下 Agent 侧 `call_tool` 写入被拒 |
+| S1-c 模拟路径串联复跑 | 第 2 线 | 第 3、7 线 | S1-a、S1-b | MX-09 证据 |
+| S2 DES 轨迹对比 | 第 3 线 | 第 7 线 | S1-a | M2 轨迹对比报告 |
+| S3 Odoo 首站只读 | 第 3 线 | 第 6、7 线 | 项目方批准审批单 | 审批单证据 |

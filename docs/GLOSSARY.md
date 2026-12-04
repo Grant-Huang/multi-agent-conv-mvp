@@ -17,7 +17,7 @@
 
 | 前缀 / 写法 | 是什么 | 权威位置 |
 |---|---|---|
-| 第 N 线、`line:N` | 研发线编号（当前 7 条：第 1～6 线与第 10 线） | [INTEGRATION_PLAN.md](INTEGRATION_PLAN.md)「研发线与近期汇合」 |
+| 第 N 线、`line:N` | 研发线编号（当前 8 条：第 1～7 线与第 10 线；第 7 线代码在 MOM-MCP 仓库） | [INTEGRATION_PLAN.md](INTEGRATION_PLAN.md)「研发线与近期汇合」 |
 | 风险 L0～L3 | 改动风险等级：L0 文档、L1 普通业务代码、L2 核心状态与公共接口、L3 治理与 CI | `config/risk-policy.toml`；[DEV_STANDARD.md](../DEV_STANDARD.md) 第 6 节 |
 | `severity:high/medium/low` | 派工 Issue 的紧急程度 | [决定 2026-11-25-dispatch-to-workstreams](decisions/2026-11-25-dispatch-to-workstreams.md) |
 | CH-N / CH-P / CH-U / CH-G + 数字 | 产品宪章条款：N 方向、P 原则、U 体验、G 成长与边界（如 CH-G2c = G2 第 c 款） | [PRODUCT.md](PRODUCT.md) |
@@ -56,6 +56,8 @@
 | DES | 仿真工厂（离散事件仿真） | [mom/DES_CLOSED_LOOP.md](mom/DES_CLOSED_LOOP.md) |
 | MOM | 制造运营管理：案例、方案、审批与动作记录 | [mom/DESIGN.md](mom/DESIGN.md) |
 | World Adapter | 统一访问“世界”（仿真工厂或真实工厂）的接口层 | [mom/WORLD_ADAPTER.md](mom/WORLD_ADAPTER.md) |
+| MOM-MCP | 第 7 线维护的外部仓库：Mock MES、DES 模型包与外部系统连接器 | [mom/MOM_MCP_ALIGNMENT.md](mom/MOM_MCP_ALIGNMENT.md) |
+| Mock MES | MOM-MCP 提供的“模拟的源系统”（工单、库存、质量等），只经 World Adapter 读写；不是 MOM | [mom/MOM_MCP_ALIGNMENT.md](mom/MOM_MCP_ALIGNMENT.md) 第 1 节 |
 | NexusOps | 业务执行网关：经批准后把动作写到真实系统 | [ai-desktop/NEXUSOPS_REAL_WRITE_PLAN.md](ai-desktop/NEXUSOPS_REAL_WRITE_PLAN.md) |
 | RelOS | 组织知识与关系库（设计中） | [DESIGN.md](DESIGN.md) 第 0.3 节 |
 | DLP、外发脱敏 | 数据发往外部模型或工具前的敏感信息检查与脱敏 | [dlp/CONTRACT.md](dlp/CONTRACT.md) |
