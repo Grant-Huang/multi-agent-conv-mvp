@@ -15,7 +15,7 @@
 //!   Origin 校验，B1），夹具身份迁移方案届时另定。
 //!
 //! 兼容口径：既有端点的响应投影不变（[`Principal::memory_scope`] 无头回退 `local`；
-//! [`Principal::acl_principal`] 无头回退 `alice`），既有 ACL / 记忆作用域用例不放松。
+//! 既有 ACL / 记忆作用域用例不放松；#658 起 ACL 端点无头/Real 身份统一按 `local` 判断。）
 
 use axum::extract::Request;
 use axum::http::HeaderMap;
@@ -27,9 +27,6 @@ pub const FIXTURE_HEADER: &str = "x-desktop-principal";
 
 /// 本机默认身份 id（与 `session_materials::LOCAL_USER` 同值；语义：桌面本机所有者）。
 pub const LOCAL_ID: &str = "local";
-
-/// 证据 ACL 端点的历史无头默认（`principal_from` 的旧行为，兼容保留）。
-pub const LEGACY_ACL_DEFAULT: &str = "alice";
 
 /// 身份来源类别。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -101,9 +98,11 @@ impl Principal {
         self.legacy_id(an_runtime::session_materials::LOCAL_USER)
     }
 
-    /// 证据 ACL 端点的调用者 id（历史口径：无头回退 `alice`）。
+    /// 证据 ACL 端点的调用者 id。#658 起 Real 身份统一按本机默认（`local`）判断——
+    /// 历史上的无头回退 `alice` 在 #656 清理种子授权后会把正式环境引向不存在的主体
+    /// （单人应用决定 2026-12-04-agentone-single-user：默认身份统一 local）。
     pub fn acl_principal(&self) -> String {
-        self.legacy_id(LEGACY_ACL_DEFAULT)
+        self.legacy_id(an_runtime::session_materials::LOCAL_USER)
     }
 
     pub fn is_fixture(&self) -> bool {
@@ -168,9 +167,9 @@ mod tests {
         let p = resolve(&HeaderMap::new(), true);
         assert_eq!(p.id, LOCAL_ID);
         assert_eq!(p.kind, PrincipalKind::Real);
-        // 兼容投影：记忆回退 local；ACL 端点历史默认 alice
+        // 兼容投影：#658 起两类端点的无头回退统一 local
         assert_eq!(p.memory_scope(), "local");
-        assert_eq!(p.acl_principal(), LEGACY_ACL_DEFAULT);
+        assert_eq!(p.acl_principal(), "local");
     }
 
     #[test]

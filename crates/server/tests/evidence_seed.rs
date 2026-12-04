@@ -106,15 +106,15 @@ async fn rt_evseed_03_prod_restart_purges_only_fixed_seed_ids() {
     let db = tmp_db("ev-seed-03");
     let _ = boot_at(&db, true).await;
     {
-        // 证据 ACL 端点无身份头时的历史默认主体是 `alice`（identity::LEGACY_ACL_DEFAULT），
-        // 所以自定义证据授权给 alice，搜索才看得到
+        // #658 起 ACL 端点无身份头统一按本机默认身份 local 判断——
+        // 自定义证据授权给 local，正式环境才看得到
         let conn = rusqlite::Connection::open(&db).unwrap();
         conn.execute_batch(
             "INSERT INTO desktop_evidence
                (id, task_id, title, object_label, collected_at, source_type, version, status, summary, source_body, error_message)
              VALUES ('real-ev-1','TASK-REAL','真实证据','对象','2026-12-01T00:00:00Z','手工','v1','ok','摘要','正文','');
              INSERT INTO desktop_evidence_grants (evidence_id, principal_id, revoked_at)
-             VALUES ('real-ev-1','alice',NULL);",
+             VALUES ('real-ev-1','local',NULL);",
         )
         .unwrap();
     }

@@ -62,5 +62,6 @@
 | 2026-11-27 | 方案稿新建（#397 第 2 交付物，待批准） | #397、identity-and-approval 契约 |
 | 2026-12-03 | 用户批准；S1 落地（`identity.rs` + 中间件 + 取身份收敛，RT-IDEN-01/02）；「拒绝夹具头」落地口径定为**不采信**（UI 正常模式也发该头，403 会打断正常使用），见决定 [2026-12-03-identity-s1-fixture-header-untrusted](decisions/2026-12-03-identity-s1-fixture-header-untrusted.md)；依赖夹具头的既有测试显式开启 `test_fixtures`（断言不变） | #397、决定 2026-12-03-identity-s1-fixture-header-untrusted |
 | 2026-12-04 | S1 随 PR #564 合并；S2 方案细化经用户批准（两片：S2a 基建兼容 / S2b 过滤语义；任务归属随会话派生、孤儿按 local、未授权读 404 不泄漏、approve 接 approve scope）；会话/历史面已被 #573（REQ-05）按同一口径先行覆盖，S2b 聚焦任务面与事件面 | #397、#564、#573 |
+| 2026-12-05 | S2 兼容投影收口提前兑现：#656（#596 U-01）清种子后，ACL 端点 legacy 无头回退 `alice` 使正式环境看不到 local 授权的真实证据（#658）。修复：`acl_principal` Real 身份统一按 `local` 判断（`LEGACY_ACL_DEFAULT` 删除），与单人应用决定一致；RT-IDEN-03 Red→Green、EVSEED-03 授权主体随语义更新。原定 S2 收口项据此关闭 | #397、#656、#658 |
 | 2026-12-04 | S2a 随 PR #591 交付（scopes 契约化 + authorize 入口 + 证据接闸，RT-IDEN-03）；S2b 落地（任务面 list/get/cancel/approve/review-verdict/aggregate 随会话派生归属 + events SSE 按会话归属过滤，RT-IDEN-10～14 Red→Green；事件流归属映射订阅时快照、fail-closed） | #397、#591 |
 | 2026-12-04 | S2a/S2b 已合并（#591/#601）；S3 落地（撤回信号上事件总线 + `identity.evidence_revoked` 等三个埋点入 DESIGN 10.3「身份与授权」行，RT-IDEN-20：撤回后预览 403/列表消失/总线事件可观测；Red→Green 实录=摘除发事件后事件断言超时失败）。S3 合并后 #397 分期内仅剩 S4（真实登录，契约「待决定 1」解除后另立项） | #397、#591、#601 |
