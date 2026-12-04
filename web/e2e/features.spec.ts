@@ -340,15 +340,18 @@ test('E2E-CONNDETAIL-SET: 左栏只留一句状态，详情在设置里', async 
   await expect(page.getByTestId('connection-details')).toContainText('结构化');
 });
 
-// #596 U-07：和助理说话的入口 4 → 2。「我的助理」只放设置（不再有对话输入），
-// 会话页右栏没有「助手」页签（助手管理只在「设置与管理 → 连接与能力」）。
-test('E2E-NAVASSIST: 我的助理只放设置，右栏无「助手」页签', async ({ page }) => {
+// #596 U-07 / D2：和助理说话的入口 4 → 2，「我的助理」不再有带对话输入的弹窗（点名字回首页并定位到「为你关注」，
+// 见 E2E-ASSTCHIP）；会话页右栏没有「助手」页签，助手管理与助理自身设置都在「设置与管理」里。
+test('E2E-NAVASSIST: 助理名不再弹对话面板，右栏无「助手」页签，设置里仍可管理', async ({ page }) => {
   // beforeEach 已进入一个空会话：右栏没有「助手」页签
   await expect(page.getByRole('tab', { name: '助手', exact: true })).toHaveCount(0);
   await page.getByTestId('assistant-chip').click();
-  await expect(page.getByTestId('settings-panel')).toBeVisible();
   await expect(page.getByTestId('assistant-panel')).toHaveCount(0);
-  // 直接落在「我的 AI 助理」分组
+  await expect(page.getByTestId('assistant-panel-input')).toHaveCount(0);
+  await expect(page.getByTestId('desktop-home')).toBeVisible();
+  // 助理自身设置在「设置与管理 → 我的 AI 助理」
+  await page.getByTestId('open-settings').click();
+  await page.getByTestId('settings-cat-assistant').click();
   await expect(page.getByTestId('settings-assistant')).toBeVisible();
   // 助手管理仍在设置的「连接与能力」里
   await page.getByTestId('settings-back').click();

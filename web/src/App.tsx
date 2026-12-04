@@ -28,7 +28,6 @@ import { HistoryPanel } from "./desktop/HistoryPanel";
 import { SettingsPanel, type SettingsLayer } from "./desktop/SettingsPanel";
 import { fetchProfile, loadProfile, type AssistantProfile, type SettingsCategoryId } from "./desktop/profileStore";
 import { AttentionToast, type AttentionItem } from "./desktop/AttentionToast";
-import { AssistantReadPanel } from "./desktop/AssistantReadPanel";
 import type { S1BgJob } from "./desktop/S1AskBar";
 import { durableHomeAccept, waitForConversationTask } from "./desktop/homeDelegate";
 import {
@@ -365,6 +364,19 @@ export default function App() {
   const [attnItems, setAttnItems] = useState<AttentionItem[]>([]);
   // UXFIX-N（INTENT-023）：注意力列表每次同步递增，驱动首页“为你关注”实时刷新
   const [attnRevision, setAttnRevision] = useState(0);
+  // #596 U-09 / D2：助理名按钮的未读角标（服务端 unread_count 权威，轻量轮询）与「直达为你关注」序号
+  const [assistantUnread, setAssistantUnread] = useState(0);
+  const [focusWatchTick, setFocusWatchTick] = useState(0);
+  useEffect(() => {
+    const load = () =>
+      api
+        .desktopAssistantMessagesList()
+        .then((r) => setAssistantUnread(r.unread_count))
+        .catch(() => {});
+    load();
+    const t = setInterval(load, 5_000);
+    return () => clearInterval(t);
+  }, []);
   const [attnMuted, setAttnMuted] = useState(false);
   // UXFIX-B（INTENT-003）：测试模式由服务端告知（snapshot.test_fixtures）；正常界面不渲染测试控件
   const [testFixtures, setTestFixtures] = useState(false);
@@ -614,8 +626,11 @@ export default function App() {
               ? "仿真实验"
               : "运营工作台";
 
+  // #596 U-09：非会话页且没打开证据/历史/设置/任务列表时，右栏无内容可放，让给主区
+  const sideIdle = mainView !== "chat" && !desktopSide;
+
   return (
-    <div className={`layout ${navOpen ? "nav-open" : ""}`}>
+    <div className={`layout ${navOpen ? "nav-open" : ""} ${sideIdle ? "side-idle" : ""}`}>
       {navOpen && <div className="nav-backdrop" onClick={() => setNavOpen(false)} aria-hidden="true" />}
 
       <aside className="sidebar" aria-label="会话列表">
@@ -626,9 +641,19 @@ export default function App() {
           type="button"
           className="btn assistant-chip"
           data-testid="assistant-chip"
-          onClick={() => openSettings("assistant", "assistant")}
+          onClick={() => {
+            // D2：回首页并定位到「为你关注」栏（助理消息已并入该栏）
+            setDesktopSide(null);
+            setMainView("home");
+            setFocusWatchTick((v) => v + 1);
+          }}
         >
           {assistantProfile.avatar && assistantProfile.avatar !== LEGACY_AVATAR_MARK ? assistantProfile.avatar : <IconAssistant size={14} />} {assistantProfile.name}
+          {assistantUnread > 0 && (
+            <span className="count" data-testid="assistant-chip-badge" aria-label={`${assistantUnread} 条未读`}>
+              {assistantUnread}
+            </span>
+          )}
         </button>
         <button className="btn primary" onClick={newConversation}>＋ 新会话</button>
         <button
@@ -741,6 +766,10 @@ export default function App() {
             attentionRevision={attnRevision}
             s1BgJob={s1BgJob}
             s1Reply={s1Reply}
+            taskNotices={taskNotices}
+            onOpenNotice={(taskId) => openWorkspace(taskId)}
+            focusWatchTick={focusWatchTick}
+            onWatchFocused={() => setFocusWatchTick(0)}
             onS1Ask={(text) => {
               void (async () => {
                 setS1Reply("正在思考…");
@@ -883,6 +912,7 @@ export default function App() {
         )}
       </main>
 
+      {!sideIdle && (
       <aside className="side" aria-label="任务与状态">
         {desktopSide?.kind === "evidence" ? (
           <EvidencePanel
@@ -944,15 +974,8 @@ export default function App() {
             }}
             onClose={() => setDesktopSide(null)}
           />
-        ) : mainView !== "chat" ? (
-          <AssistantReadPanel
-            taskNotices={taskNotices}
-            onOpenNotice={(taskId) => {
-              openWorkspace(taskId);
-              setDesktopSide(null);
-            }}
-          />
         ) : (
+          // 走到这里只会是会话页（非会话页无右栏内容时 sideIdle 为真，整列不渲染）
           <>
             {/* #596 U-08：「任务」总览只留左栏；会话页右栏默认直接显示本会话任务进度。
                 页签行只在开发者模式出现（要在进度与内省/节点/诊断/路由日志间切换时才需要） */}
@@ -987,6 +1010,7 @@ export default function App() {
           </>
         )}
       </aside>
+      )}
     </div>
   );
 }

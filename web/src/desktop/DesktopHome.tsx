@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { api, type DesktopSnapshotCardDto } from "../api";
 import { SMT03_TASK_ID, type DesktopCard } from "./mockData";
 import { S1AskBar, type S1BgJob } from "./S1AskBar";
+import { AssistantReadPanel, type TaskNotice } from "./AssistantReadPanel";
 
 type Props = {
   onOpenTask: (taskId: string, source: string) => void;
@@ -14,6 +15,13 @@ type Props = {
   onS1Delegate?: (text: string) => void;
   onOpenBgTask?: (job: S1BgJob) => void;
   s1Reply?: string | null;
+  /** 委派任务终结通知（并入「为你关注」，#596 U-09） */
+  taskNotices?: TaskNotice[];
+  onOpenNotice?: (taskId: string) => void;
+  /** 每次递增一次：滚动到「为你关注」栏并聚焦其标题（助理名按钮直达，#596 D2） */
+  focusWatchTick?: number;
+  /** 已完成定位后回调（App 据此清零，避免之后再次进入首页时重复滚动） */
+  onWatchFocused?: () => void;
 };
 
 function toCard(d: DesktopSnapshotCardDto): DesktopCard {
@@ -34,6 +42,11 @@ function Zone({
   cards,
   onOpen,
   onEvidence,
+  badge,
+  children,
+  focusTick = 0,
+  onFocused,
+  hasExtra = false,
 }: {
   title: string;
   /** #596 U-21：这一栏没有卡片时显示的一句引导 */
@@ -41,11 +54,35 @@ function Zone({
   cards: DesktopCard[];
   onOpen: (c: DesktopCard) => void;
   onEvidence: (taskId: string) => void;
+  /** 栏标题上的角标（如未读数）；0/空不显示 */
+  badge?: number;
+  /** 卡片列表之后的附加内容（如并入的助理消息） */
+  children?: ReactNode;
+  /** 变化时滚动到本栏并聚焦标题 */
+  focusTick?: number;
+  onFocused?: () => void;
+  /** 栏内已有附加内容（如并入的助理消息）时，不再显示“现在没有”的空状态引导 */
+  hasExtra?: boolean;
 }) {
+  const headRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (focusTick > 0) {
+      headRef.current?.scrollIntoView({ block: "start" });
+      headRef.current?.focus({ preventScroll: true });
+      onFocused?.();
+    }
+  }, [focusTick, onFocused]);
   return (
     <section className="desktop-zone" aria-label={title}>
-      <h2 className="desktop-zone-title">{title}</h2>
-      {cards.length === 0 && (
+      <h2 className="desktop-zone-title" ref={headRef} tabIndex={-1}>
+        {title}
+        {!!badge && (
+          <span className="count" data-testid="watch-unread-badge" aria-label={`${badge} 条未读`}>
+            {badge}
+          </span>
+        )}
+      </h2>
+      {cards.length === 0 && !hasExtra && (
         <p className="muted desktop-zone-empty" data-testid="zone-empty">
           {empty}
         </p>
@@ -79,6 +116,7 @@ function Zone({
           </li>
         ))}
       </ul>
+      {children}
     </section>
   );
 }
@@ -95,7 +133,14 @@ export function DesktopHome({
   onS1Delegate,
   onOpenBgTask,
   s1Reply = null,
+  taskNotices,
+  onOpenNotice,
+  focusWatchTick = 0,
+  onWatchFocused,
 }: Props) {
+  const [watchUnread, setWatchUnread] = useState(0);
+  // 并入「为你关注」的助理消息/任务通知条数（有则不显示空状态引导）
+  const [watchExtra, setWatchExtra] = useState(0);
   const [cards, setCards] = useState<DesktopCard[] | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -156,7 +201,25 @@ export function DesktopHome({
           <div className="desktop-zones">
             <Zone title="我的工作" empty="需要你亲自处理的事会放在这里，现在没有。" cards={cards.filter((c) => c.zone === "mine")} onOpen={open} onEvidence={onOpenEvidence} />
             <Zone title="交给助理的工作" empty="你交给助理去做的事会显示在这里，现在没有。" cards={cards.filter((c) => c.zone === "agent")} onOpen={open} onEvidence={onOpenEvidence} />
-            <Zone title="为你关注" empty="助理觉得值得你留意的提醒会出现在这里，现在没有。" cards={cards.filter((c) => c.zone === "watch")} onOpen={open} onEvidence={onOpenEvidence} />
+            {/* #596 U-09：助理消息（建议关注/紧急提醒/今日摘要/任务完成通知）与「为你关注」同一类，并成一栏 */}
+            <Zone
+              title="为你关注"
+              empty="助理觉得值得你留意的提醒会出现在这里，现在没有。"
+              cards={cards.filter((c) => c.zone === "watch")}
+              onOpen={open}
+              onEvidence={onOpenEvidence}
+              badge={watchUnread}
+              focusTick={focusWatchTick}
+              onFocused={onWatchFocused}
+              hasExtra={watchExtra > 0}
+            >
+              <AssistantReadPanel
+                taskNotices={taskNotices}
+                onOpenNotice={onOpenNotice}
+                onUnreadChange={setWatchUnread}
+                onCountChange={setWatchExtra}
+              />
+            </Zone>
           </div>
         )}
       </div>
