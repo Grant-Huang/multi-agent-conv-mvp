@@ -49,6 +49,8 @@
 | C-Agent / O-Agent / S-Agent | 会话前台（接话的那个）/ 编排执行（派活的）/ 结果整合（汇总的） | [ai-desktop/DESIGN.md](ai-desktop/DESIGN.md) 第 6 节 |
 | Decision Harness | 判断用户意图、关联任务、选路由的规则层 | [DESIGN.md](DESIGN.md) 第 5、9 节 |
 | 执行组 | 一个任务分给多个 agent 执行时的分组与回退 | [DESIGN.md](DESIGN.md) 第 7 节 |
+| 动作影响四级 | MOM 动作分级只用白话：只读 / 系统内部 / 写正式记录 · 需批准 / 生产变更请求；内部枚举 `action_impact`。**不用 W0～W3 编号**（D-10），且生产变更请求不设自动执行（D-09） | [mom/DESIGN.md](mom/DESIGN.md) §9.1 |
+| 证据来源四档 | 每条证据的来源强弱：系统记录 · 精确关联 / 系统记录 · 只到批次或时间窗 / 文档 / 陈述或推断；内部枚举 `source_strength`。**不用 A～D 字母**（D-11）；与结论状态（已验证/有支撑/假设/未知）并存；与 RelOS 四词对齐 | [mom/DESIGN.md](mom/DESIGN.md) §8.1 |
 | ACP / A2A / MCP | 接入外部 agent 的协议 / agent 之间委派的协议 / 给模型提供工具的协议 | [DESIGN.md](DESIGN.md) 第 8 节；[mcp/DESIGN.md](mcp/DESIGN.md) |
 | DES | 仿真工厂（离散事件仿真） | [mom/DES_CLOSED_LOOP.md](mom/DES_CLOSED_LOOP.md) |
 | MOM | 制造运营管理：案例、方案、审批与动作记录 | [mom/DESIGN.md](mom/DESIGN.md) |
