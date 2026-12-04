@@ -81,3 +81,13 @@ test('E2E-NOFAKE-NAV: 正式配置下左栏不出现写死的 SMT-03 / TASK-2026
   await expect(nav).not.toContainText('TASK-2026-018');
   await expect(page.locator('body')).not.toContainText('TASK-2026-018');
 });
+
+// #596 U-01：正式配置下助理消息为空，首页任何位置都不得出现编造的「产线联锁」提醒。
+test('E2E-NOFAKE-ASSIST: 正式配置下首页不出现编造的「产线联锁」助理消息', async ({ page, request }) => {
+  const msgs = (await getJson(request, '/api/desktop/v1/assistant/messages')) as { items: unknown[]; unread_count: number };
+  expect(msgs.items).toHaveLength(0);
+  expect(msgs.unread_count).toBe(0);
+  await page.goto(on + '/');
+  await expect(page.getByRole('complementary', { name: '会话列表' })).toBeVisible();
+  await expect(page.locator('body')).not.toContainText('产线联锁');
+});
