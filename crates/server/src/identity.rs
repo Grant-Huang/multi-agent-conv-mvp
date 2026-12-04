@@ -123,6 +123,7 @@ pub fn resolve(headers: &HeaderMap, test_fixtures: bool) -> Principal {
         Some(id) if test_fixtures => Principal::fixture(id),
         Some(_) => {
             tracing::warn!(
+                event = "identity.fixture_dropped",
                 "生产模式不采信 {} 夹具头，按本机默认身份处理",
                 FIXTURE_HEADER
             );
