@@ -983,7 +983,18 @@ async fn busy_backend_fails_with_busy_code_and_sends_nothing() {
     let b = llama_backend(&m.url, &[0], &[1], Some(0));
     let holder = on(&m.url, &b, "conversation", Priority::Interactive);
     let first = tokio::spawn(async move { holder.chat(&[ChatMessage::user("x")]).await });
-    tokio::time::sleep(ms(150)).await;
+    // 槽位在请求到达假服务之前就会被占住。全并行时固定等 150ms，假服务计数仍可能是 0，
+    // 第二下已经返回 Busy，断言会把「占位请求还没记上」误看成失败。先等到占位请求出现。
+    let ready = tokio::time::timeout(ms(2000), async {
+        while m.count() == 0 {
+            tokio::time::sleep(ms(20)).await;
+        }
+    })
+    .await;
+    assert!(
+        ready.is_ok(),
+        "占位请求在 2 秒内没有到达假服务，不能开始测忙后端"
+    );
     let err = on(&m.url, &b, "router", Priority::Interactive)
         .chat(&msgs())
         .await
