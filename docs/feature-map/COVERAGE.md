@@ -2,7 +2,7 @@
 
 本文件是各功能的**覆盖范围与证据状态权威表**（原 `docs/testing/FEATURE_MAP.md`，已并入功能地图目录）。每个功能的入口、驱动方法、判据和坑见 [README](README.md) 索引中对应的功能文件；用户场景说明见 [docs/manual](../manual/README.md)。
 
-基于远端 929301a；此图同时描述用户路径和可观测判据，机器索引见 features.json。浏览器覆盖由实际测试结果证明，不能只凭 manifest 的 coverage 字段宣称通过。
+基于远端 929301a；此图同时描述用户路径和可观测判据，机器索引见 [docs/testing/features/](../testing/features/)（一个特性一个 `<id>.yaml`）。浏览器覆盖由实际测试结果证明，不能只凭 manifest 的 coverage 字段宣称通过。
 
 | Feature | 用户目标与真实入口 | 驱动方法/判据 | 测试与边界 |
 |---|---|---|---|
@@ -39,7 +39,7 @@
 
 优先使用 role/name、aria-label、placeholder，并在 main、会话列表、任务与状态区域限定作用域；重复的下载/取消按钮不要全局盲点。开发者模式默认为关，切换状态保存在浏览器 localStorage，测试使用全新 context。
 
-每次变更功能，先更新 CASES.md 与可执行 E2E，再实现；同步 features.json 的源文件和测试引用。浏览器测试不 mock 应用 API；新增功能应先见到业务断言 Red，既有功能基线不可追称测试先行。节点、搜索、模型真实质量不能由本次六条用例推定通过。
+每次变更功能，先更新 CASES.md 与可执行 E2E，再实现；同步 `docs/testing/features/<特性>.yaml` 的源文件，用例写进 `docs/testing/cases/<用例编号>.yaml`。浏览器测试不 mock 应用 API；新增功能应先见到业务断言 Red，既有功能基线不可追称测试先行。节点、搜索、模型真实质量不能由本次六条用例推定通过。
 
 ## MOM 模拟功能
 

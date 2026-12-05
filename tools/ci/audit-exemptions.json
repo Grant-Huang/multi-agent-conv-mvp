@@ -1,0 +1,10 @@
+{
+  "exemptions": [
+    {
+      "id": "GHSA-mrhx-c7xc-m3w5",
+      "until": "2026-12-31",
+      "reason": "zod <4.6.6 的高危公告覆盖全部 zod 3.x；@a2ui/react 0.17.0 要求 zod 3.x，升到 zod 4 会让图表卡渲染失败（#722 已实测）。",
+      "remove_when": "@a2ui/react 支持 zod 4，且 web/e2e/view-card.spec.ts 在 zod 4 下通过；最晚 2026-12-31 复查，到期自动失效。"
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # AI Desktop V1.7 对照现状：缺口与计划调整
 
+> **单人化说明（2026-12-05）**：产品已改为单人应用（[决定 2026-12-04-agentone-single-user](../decisions/2026-12-04-agentone-single-user.md)）；本文中的“组织级”是 2026-11-20 差距分析时的定位，正文不再改。
+
 状态：缺口分析有效；**§5–§6 产品方向已于 2026-11-20 用户确认**（决定 61）。对照 [DESIGN.md](DESIGN.md) / [PLAN.md](PLAN.md) / [FEATURE_MAP.md](FEATURE_MAP.md) / [MOCK_REGISTRY.md](MOCK_REGISTRY.md) 与主分支代码。  
 基线：设计规格所校订的协议基线 + 当前主分支已落地能力（运营桌面 D0–D2、业务内省 S0–S7、WP1 部分）。
 

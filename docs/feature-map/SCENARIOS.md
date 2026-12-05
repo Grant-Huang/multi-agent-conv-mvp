@@ -66,4 +66,4 @@
 - 数据准备走受控模型触发词（见 [README](README.md#驱动工具速查harness)）；新增触发词要写进 harness 并在 CASES 注明。
 - 断言必须带**业务判据**（状态、产物字节、事件序列），不能只断言“按钮存在”；环境失败不算 Red。
 - 一个场景一个测试文件段落，用例名 `E2E-<大写字母>`（`check-map.mjs` 用 `E2E-[A-Z]+` 匹配，**含数字或连字符的名字不会被识别**，如 `E2E-MOBILEFLOW` 应写成 `E2E-MOBILEFLOW`）。
-- 新用例同步 `CASES.md`、`features.json` 的 `cases` 和 `docs/feature-map/COVERAGE.md`。
+- 新用例在 `docs/testing/cases/<用例编号>.yaml` 登记（`feature` 字段指向 `docs/testing/features/<特性>.yaml`），并同步 `docs/feature-map/COVERAGE.md`；`CASES.md` 汇总与 `features.json` 由 `node web/verification/build-registry.mjs` 生成，不入库、不手改。
