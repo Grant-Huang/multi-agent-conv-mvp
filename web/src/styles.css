@@ -213,7 +213,15 @@ pre {
 }
 .examples button:hover { border-color: var(--accent); }
 .empty h2 { font-size: 15px; color: var(--text); }
-.composer { display: flex; gap: 10px; padding: 12px 24px 18px; border-top: 1px solid var(--border); background: var(--panel); }
+.composer { display: flex; position: relative; gap: 10px; padding: 12px 24px 18px; border-top: 1px solid var(--border); background: var(--panel); }
+/* #577 M3：输入框上方的 @ 候选列表与指名失败提示（贴着输入区、向上展开） */
+.mention-list, .mention-fail { position: absolute; left: 24px; right: 24px; bottom: 100%; margin: 0 0 4px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12); z-index: 5; }
+.mention-list { list-style: none; padding: 4px; max-height: 220px; overflow: auto; }
+.mention-item { padding: 6px 10px; border-radius: 6px; cursor: pointer; }
+.mention-item.active, .mention-item:hover { background: var(--accent-soft, rgba(80, 120, 255, 0.12)); }
+.mention-fail { padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; }
+.mention-fail-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.answered-by { margin-top: 6px; font-size: 12px; }
 .composer textarea {
   flex: 1; resize: none; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
   font: inherit; background: var(--bg); color: var(--text);

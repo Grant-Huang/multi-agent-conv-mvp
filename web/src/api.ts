@@ -268,7 +268,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
     // 错误带上 HTTP 状态码，调用方可按状态码区分（如 404＝不存在），不必解析文字
-    throw Object.assign(new Error(body.message ?? body.error ?? `HTTP ${res.status}`), { status: res.status });
+    // 指名失败（@ 不存在 / 歧义）时 400 响应带 candidates：可指名的助手，形如「id（名称）」
+    throw Object.assign(new Error(body.message ?? body.error ?? `HTTP ${res.status}`), {
+      status: res.status,
+      candidates: Array.isArray(body.candidates) ? (body.candidates as string[]) : undefined,
+    });
   }
   return body as T;
 }
