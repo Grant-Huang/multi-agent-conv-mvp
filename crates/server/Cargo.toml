@@ -38,8 +38,12 @@ reqwest.workspace = true
 # 阶段⑤a-2：模拟工厂连接器（经 stdio 调用 an-des-mcp；工具目录与类别来自 an-des）
 an-des.workspace = true
 rmcp = { version = "=3.12.0", default-features = false, features = ["client", "transport-async-rw"] }
+# S1-a（#684）：MOM-MCP Mock MES 来源错误分类
+thiserror.workspace = true
 
 [dev-dependencies]
+# RT-WAMCPMES-03～07：测试内内存直连的假 MOM-MCP 读端（rmcp server 角色；仅测试构建）
+rmcp = { version = "=3.12.0", default-features = false, features = ["server"] }
 mom-external-adapter = { git = "https://github.com/Grant-Huang/MOM-MCP.git", rev = "5aa312939df2110ff3dda401b9021a0c1ad5a67f" }
 an-node.workspace = true
 # E3 撤权实测示例直接构造外部 agent 适配器

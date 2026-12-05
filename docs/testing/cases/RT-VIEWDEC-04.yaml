@@ -1,0 +1,10 @@
+{
+  "id": "RT-VIEWDEC-04",
+  "feature": "generative-ui",
+  "kind": "integration",
+  "group": "展示决策（RT-VIEWDEC，#604 G1；第 4 线）",
+  "map": "runtime",
+  "given": "带来源的 5 行分类数据，模型引用了快照里不存在的列",
+  "when": "调用 decide_view",
+  "then": "拒绝生成图表卡（V13），降级为文字并记录拒绝原因"
+}

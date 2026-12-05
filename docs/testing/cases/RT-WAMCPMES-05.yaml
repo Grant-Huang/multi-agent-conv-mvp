@@ -1,0 +1,22 @@
+{
+  "id": "RT-WAMCPMES-05",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "S1-a MOM-MCP Mock MES 接入（#684；P2 Observe 读路径）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WAMCPMES-05",
+    "world-adapter",
+    "mcpmes 世界已绑定 run，Mock MES 投影中存在多张工单",
+    "Observe selection=work_orders",
+    "`objects[]` 覆盖投影内全部工单（每个元素 ref.type=work_order 且 state 带 §7.1 切片字段）；空游标语义 `cursor=null`、`publish_seq=null`、`events=[]`；`provenance=mcpmes`（模拟标识，CH-P8）"
+  ],
+  "raw": "| RT-WAMCPMES-05 | world-adapter | mcpmes 世界已绑定 run，Mock MES 投影中存在多张工单 | Observe selection=work_orders | `objects[]` 覆盖投影内全部工单（每个元素 ref.type=work_order 且 state 带 §7.1 切片字段）；空游标语义 `cursor=null`、`publish_seq=null`、`events=[]`；`provenance=mcpmes`（模拟标识，CH-P8） |"
+}

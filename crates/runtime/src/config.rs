@@ -82,6 +82,9 @@ pub struct MomSection {
     /// MOM-MCP Mock MES 接入（S1-a，#684）：`mom-mcp` stdio 命令路径。空 = 不挂 mcpmes 世界；
     /// 非空则主应用挂 `/api/world/mcpmes`（模式 `des_dynamic`，MOM_MCP_ALIGNMENT §4.1）。
     pub mcpmes_mcp: String,
+    /// MOM-MCP 运行库（SQLite）路径（S1-a/P2，#684）：读端以 `stdio --db <path> --world-read-only`
+    /// 打开；空 = 世界可绑定但 Observe 报告世界不可用（不拉起来源进程）。
+    pub mcpmes_db: String,
 }
 impl Default for MomSection {
     fn default() -> Self {
@@ -92,6 +95,7 @@ impl Default for MomSection {
             world_mock: false,
             des_mcp: String::new(),
             mcpmes_mcp: String::new(),
+            mcpmes_db: String::new(),
         }
     }
 }

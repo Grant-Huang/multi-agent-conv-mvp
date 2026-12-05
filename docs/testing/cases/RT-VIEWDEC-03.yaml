@@ -1,0 +1,10 @@
+{
+  "id": "RT-VIEWDEC-03",
+  "feature": "generative-ui",
+  "kind": "integration",
+  "group": "展示决策（RT-VIEWDEC，#604 G1；第 4 线）",
+  "map": "runtime",
+  "given": "带来源但只有 2 行（少于 3 个数）",
+  "when": "调用 decide_view",
+  "then": "候选只含 text（不出现 bar/line，V3），只回文字；留痕记录规则、候选与结果，可复盘（REQ-generative-ui-13）"
+}

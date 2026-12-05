@@ -210,6 +210,26 @@ pub fn reply_system_prompt(info: &TurnPromptInfo) -> String {
     )
 }
 
+/// 展示决策（#604 G1）：规则已从工具结果里筛出候选，模型只在候选里选类型和列引用。
+/// 数据数值不进提示词（D-19：模型没有数字可复述，输出 schema 也没有放数字的字段）。
+pub fn view_choice_system_prompt(shape: &str) -> String {
+    format!(
+        "你是 AgentNexus 的展示决策器。系统已经从工具结果里按规则筛出可选的展示类型，\
+你从中选一个最合适的，并指定引用哪些列。\n\
+\n\
+要求：\n\
+1. kind 必须从枚举里选；选 text 表示这类数据用文字说明更清楚；\n\
+2. title 用一句不超过 20 字的中文标题；\n\
+3. category 填横轴 / 分类列的列名（柱图、折线必填，其余填空字符串）；\n\
+4. values 填要展示数值的列名，从下面的列清单里选；\n\
+5. 只引用列名，不要输出任何数字：数字由系统从工具结果快照里取，你输出的数字不会被使用；\n\
+6. reason 用一句中文说明为什么这么选。\n\
+\n\
+数据形状（来自工具结果，只给形状不给数值）：\n\
+{shape}"
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
