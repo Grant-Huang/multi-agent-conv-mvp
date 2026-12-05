@@ -34,7 +34,7 @@
    git config extensions.worktreeConfig true && git config --worktree core.hooksPath scripts/lines/hooks && git config --worktree agentnexus.line 3
    ```
 
-   - **不要**执行不带 `--worktree` 的 `git config core.hooksPath ...`：那会写进所有工作目录共用的 `.git/config`，替换掉 Cursor 在仓库级装的钩子（第 2、10 线在用）。按工作目录的设置优先于仓库级设置，只影响本线目录。
+   - **不要**执行不带 `--worktree` 的 `git config core.hooksPath ...`：那会写进所有工作目录共用的 `.git/config`，替换掉 Cursor 在仓库级装的钩子（第 2 线在用）。按工作目录的设置优先于仓库级设置，只影响本线目录。
    - 第一条开启“按工作目录分开的 git 设置”（[git-worktree 文档](https://git-scm.com/docs/git-worktree) CONFIGURATION FILE 一节）。开启前 `core.bare` 必须是 `false`，否则会作用到所有工作目录。
    - 检查只在知道线号时生效：先看环境变量 `LINE_N`（定时任务由 `line-tick.sh` 设置），没有再读上面的 `agentnexus.line`。主目录没有线号，你在主目录手动推送不受影响。
 
@@ -52,7 +52,7 @@
 
    应输出“推送前检查（第3线）：不往 master 推送……”且“退出码=1”。
 
-   **第 2、10 线（Cursor）** 在仓库级用 Cursor 的钩子，暂不装本检查，靠 CI 警告与派工巡检兜底；第 7 线在 MOM-MCP 仓库，不适用（D-70～D-73）。
+   **第 2 线（Cursor，含原第 10 线）** 用 Cursor 的钩子，暂不装本检查，靠 CI 警告与派工巡检兜底；第 7 线在 MOM-MCP 仓库，不适用（D-70～D-73）。
 
 2. **在该目录里交互地跑一次 `claude`**，确认 GitHub 命令行 `gh` 已登录、能正常查单。之后定时任务会接着这次的会话。
 
