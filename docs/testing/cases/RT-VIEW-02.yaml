@@ -1,0 +1,10 @@
+{
+  "id": "RT-VIEW-02",
+  "feature": "generative-ui",
+  "kind": "integration",
+  "group": "图表卡（RT-VIEW，#603 G1；契约 view-spec）",
+  "map": "runtime",
+  "given": "数据引用缺失；或有引用但没有数据行",
+  "when": "调用 `build_view_card`",
+  "then": "拒绝（NoDataSource / NoRows），不出图（V2）"
+}

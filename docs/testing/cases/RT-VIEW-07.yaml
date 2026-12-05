@@ -1,0 +1,10 @@
+{
+  "id": "RT-VIEW-07",
+  "feature": "generative-ui",
+  "kind": "integration",
+  "group": "图表卡（RT-VIEW，#603 G1；契约 view-spec）",
+  "map": "runtime",
+  "given": "来源强弱分别为文档、陈述、系统精确、系统时间窗",
+  "when": "调用 `build_view_card` 并检查组件文字",
+  "then": "文档 / 陈述类带“尚无系统数据核验”文字组件，系统记录类不带（V12）"
+}
