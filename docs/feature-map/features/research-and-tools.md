@@ -1,6 +1,6 @@
 # research-and-tools：研究报告、工具与 MCP、模板
 
-覆盖 features.json 的 reports、tools-evals、templates，以及 MCP 配置式接入。
+覆盖 `docs/testing/features/` 里的 reports、tools-evals、templates，以及 MCP 配置式接入。
 
 ## Sub-features
 

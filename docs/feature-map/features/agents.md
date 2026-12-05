@@ -1,6 +1,6 @@
 # agents：助手（agent）的发现、接入、状态与排查
 
-覆盖 features.json 的 agent-links、acp-discovery、agent-catalog、agent-config、agent-ui、agent-chat、agent-diagnose。
+覆盖 `docs/testing/features/` 里的 agent-links、acp-discovery、agent-catalog、agent-config、agent-ui、agent-chat、agent-diagnose。
 
 ## Sub-features
 

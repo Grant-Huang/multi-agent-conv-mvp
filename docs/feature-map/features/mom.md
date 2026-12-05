@@ -1,6 +1,6 @@
 # mom：MOM 运营沙盘、车间 DES 与模拟工厂（全部为模拟）
 
-覆盖 features.json 的 mom、mom-des、des-factory、mom-workbench-prototype。**所有业务系统、主 Agent、审批身份、DES 参数都是替代件**，清单见 [MOCK_REGISTER](../../mom/MOCK_REGISTER.md)；通过只证明控制链行为，不证明真实工厂的诊断/排产正确。
+覆盖 `docs/testing/features/` 里的 mom、mom-des、des-factory、mom-workbench-prototype。**所有业务系统、主 Agent、审批身份、DES 参数都是替代件**，清单见 [MOCK_REGISTER](../../mom/MOCK_REGISTER.md)；通过只证明控制链行为，不证明真实工厂的诊断/排产正确。
 
 ## Sub-features
 

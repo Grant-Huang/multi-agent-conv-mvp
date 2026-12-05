@@ -63,7 +63,7 @@ flowchart LR
 
 ## 三、Feature Map 本身对端到端测试的审查结论
 
-1. **覆盖不均衡**：`features.json` 28 个功能里只有 8 个 `coverage: browser`（conversation、tasks、approval、assignment、cancellation、observability、mom、agent-ui）。`nodes`、`feedback`、`agent-links`、`reports`、`admission`、`http-host` 等有用户可见或可操作的面，却没有浏览器用例。
+1. **覆盖不均衡**（以下数字是当时的快照，取自旧版 `features.json`；该文件已拆成 `docs/testing/features/<id>.yaml`，现行登记以那个目录为准）：28 个功能里只有 8 个 `coverage: browser`（conversation、tasks、approval、assignment、cancellation、observability、mom、agent-ui）。`nodes`、`feedback`、`agent-links`、`reports`、`admission`、`http-host` 等有用户可见或可操作的面，却没有浏览器用例。
 2. **单功能视角，缺跨功能旅程**：CASES 按功能定义，没有“接入助手 → 真正改代码 → diff → 审查”这类串联用例。本次新增 [SCENARIOS.md](SCENARIOS.md) 补这一层。
 3. **受控模型决定了 E2E 的边界**：路由/审批/审查结论都由触发词决定（`harness.mjs`），所以 E2E 证明的是“系统在给定决策下的行为”，**不能证明路由质量、回答质量、真实 ACP 握手、真实搜索**。这些必须另有真实环境验收，COVERAGE 里已多处标注，但没有一份汇总清单。
 4. **COVERAGE.md 混有变更日记**（R-2026… 修复条目与功能表混排），做 E2E 选型时难以一眼找到“某功能现在能测什么”。建议后续把修复证据条目移到 `docs/testing/evidence/` 索引，COVERAGE 只保留功能状态表（本次未改，避免大范围重排）。
