@@ -2,7 +2,7 @@
   "id": "generative-ui",
   "document": "docs/features/generative-ui/README.md",
   "dossier": "docs/features/generative-ui/README.md",
-  "status": "设计中",
+  "status": "G1 图表卡已落地；展示决策调用方、对话改图、定制桌面未做",
   "sources": [
     "docs/contracts/view-spec.md",
     "docs/contracts/layout-spec.md",
@@ -28,14 +28,14 @@
       "id": "REQ-generative-ui-03",
       "title": "图表卡显示数据身份",
       "status": "已确认",
-      "cases": [],
+      "cases": ["E2E-VIEW-RENDER", "E2E-VIEW-RENDER-DOC"],
       "since": null
     },
     {
       "id": "REQ-generative-ui-04",
       "title": "图表本地交互",
       "status": "已确认",
-      "cases": [],
+      "cases": ["E2E-VIEW-LOCAL"],
       "since": null
     },
     {
@@ -49,7 +49,7 @@
       "id": "REQ-generative-ui-06",
       "title": "渲染只在本机",
       "status": "已确认",
-      "cases": [],
+      "cases": ["E2E-VIEW-OFFLINE"],
       "since": null
     },
     {
@@ -105,7 +105,7 @@
       "id": "REQ-generative-ui-14",
       "title": "未知组件或更高协议版本降级（D-45·4）",
       "status": "已确认",
-      "cases": [],
+      "cases": ["E2E-VIEW-FALLBACK", "E2E-VIEW-FALLBACK-NOA2UI", "E2E-VIEW-FALLBACK-PROTO", "E2E-VIEW-FALLBACK-SCHEMA", "UT-VIEW-PRECHECK"],
       "since": null
     }
   ],
