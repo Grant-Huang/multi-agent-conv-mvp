@@ -433,6 +433,35 @@ export const api = {
         body: "{}",
       }),
   },
+  /**
+   * 模拟运行控制（WORLD_ADAPTER 4.6.3，#749 提供；#755 演示时钟条用）。
+   * 接口未上线时 GET 返回 404，界面按“没有演示运行”处理（不显示时钟条）。
+   */
+  worldRun: {
+    get: (backend: string, worldId: string) =>
+      request<import("./desktop/demoClock").RunState>(
+        `/api/world/${backend}/run?world_id=${encodeURIComponent(worldId)}`,
+        { headers: WA_OPERATOR },
+      ),
+    play: (
+      backend: string,
+      body: { world_id: string; expected_minute: number; request_id: string; ratio: number },
+    ) =>
+      request<import("./desktop/demoClock").RunState>(`/api/world/${backend}/run/play`, {
+        method: "POST",
+        headers: WA_OPERATOR,
+        body: JSON.stringify(body),
+      }),
+    pause: (
+      backend: string,
+      body: { world_id: string; expected_minute: number; request_id: string },
+    ) =>
+      request<import("./desktop/demoClock").RunState>(`/api/world/${backend}/run/pause`, {
+        method: "POST",
+        headers: WA_OPERATOR,
+        body: JSON.stringify(body),
+      }),
+  },
   /** World Adapter M1 远程 DES 读；未开 world_mock / DES 门控时 404 */
   worldDes: {
     bind: (body: {
