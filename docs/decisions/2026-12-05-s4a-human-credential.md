@@ -35,10 +35,10 @@
 | 改 acp.rs / util.rs 阻断子进程 | 隔离靠"凭证不进入 agent 可达面"（不进环境变量、不进工作区、不进日志），高风险文件零改动 |
 | 每个批准端点各自调检查函数 | 靠人记得必然漏；单一中间件 + 源码守卫是结构性防漏 |
 
-## 验证边界（2026-12-05 提交时）
+## 验证边界
 
-- RT-IDAPPR-10～14 全 Green（含 Red 先行：闸不强制 / 登录不校验 / 守卫失效三桩各自产生业务断言失败）；模块单测（配对码格式、持久门换码、匹配）Green。
-- 7 个既有测试目标补夹具开关后**尚未重跑**（提交会话失去 cargo 执行面）；全量自检（fmt / clippy / cargo test workspace / web 四项 / risk_classify / size / injection）须在 push 与开 PR 前由持审批面的会话补跑，未跑完不得声称完成。
+- RT-IDAPPR-10～14 全 Green（含 Red 先行：闸不强制 / 登录不校验 / 守卫失效三桩各自产生业务断言失败，4/5 失败——RT-IDAPPR-14 夹具守卫闸前后都应通过）；模块单测（配对码格式、持久门换码、匹配）Green。
+- 7 个既有测试目标（admission / agent_chat / agent_config / desktop_c2 / e2e / restart_semantics / review_verdict）补夹具开关后重跑全绿；全量自检（fmt / clippy / cargo test workspace 128 套件 / web 四项 / risk_classify / size / injection）已于 2026-12-05 在合并最新 master 后补跑通过，见 PR 验证证据。
 
 ## 影响与后续
 
@@ -49,3 +49,4 @@
 ## 变更记录
 
 - 2026-12-05：首版（方案批准与实现同日；RT-IDAPPR-10～14 Green）。
+- 2026-12-05：合并最新 master 后补跑全量自检并修正两处 clippy（Result 大错误变体改 Option、let-else 改 `?`）；本记录补验证结论。

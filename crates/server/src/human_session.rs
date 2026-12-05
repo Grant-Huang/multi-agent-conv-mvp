@@ -224,9 +224,7 @@ impl HumanGate {
             Some(p) => read_hash_file(p).ok().map(|(_, h)| h),
             None => inner.hash.clone(),
         };
-        let ok = phc
-            .as_deref()
-            .is_some_and(|phc| verify_code(phc, code));
+        let ok = phc.as_deref().is_some_and(|phc| verify_code(phc, code));
         if !ok {
             inner.failures += 1;
             if inner.failures >= MAX_FAILURES {
@@ -251,10 +249,11 @@ impl HumanGate {
         Ok(token)
     }
 
-    /// 上闸请求的会话检查：cookie 有效、未过期、代号与当前一致；顺带滑动过期
-    fn check_session(&self, req: &Request) -> Result<(), Response> {
+    /// 上闸请求的会话检查：cookie 有效、未过期、代号与当前一致；顺带滑动过期。
+    /// `Some(resp)` = 拒绝（直接返回给调用方）；`None` = 放行。
+    fn check_session(&self, req: &Request) -> Option<Response> {
         let Some(token) = cookie_token(req) else {
-            return Err(reject(
+            return Some(reject(
                 StatusCode::UNAUTHORIZED,
                 "需要人凭证：请在浏览器里解锁批准操作",
             ));
@@ -267,22 +266,33 @@ impl HumanGate {
         match inner.sessions.get_mut(&token) {
             Some((entry_gen, exp)) if *entry_gen == gen && *exp > now => {
                 *exp = now + SESSION_TTL; // 滑动过期
-                Ok(())
+                None
             }
-            _ => Err(reject(StatusCode::UNAUTHORIZED, "会话无效或已失效：请重新解锁")),
+            _ => Some(reject(
+                StatusCode::UNAUTHORIZED,
+                "会话无效或已失效：请重新解锁",
+            )),
         }
     }
 
     /// Origin 同源校验：Origin 必须存在，且 host[:port] 与请求 Host 一致（或配置白名单内）
     fn origin_allowed(&self, req: &Request) -> bool {
-        let Some(origin) = req.headers().get(header::ORIGIN).and_then(|v| v.to_str().ok()) else {
+        let Some(origin) = req
+            .headers()
+            .get(header::ORIGIN)
+            .and_then(|v| v.to_str().ok())
+        else {
             return false;
         };
         let Some(host) = origin.split("://").nth(1) else {
             return false;
         };
         let host = host.trim_end_matches('/');
-        if let Some(req_host) = req.headers().get(header::HOST).and_then(|v| v.to_str().ok()) {
+        if let Some(req_host) = req
+            .headers()
+            .get(header::HOST)
+            .and_then(|v| v.to_str().ok())
+        {
             if host.eq_ignore_ascii_case(req_host) {
                 return true;
             }
@@ -311,7 +321,7 @@ pub async fn gate(req: Request, next: Next, gate: Arc<HumanGate>) -> Response {
     if is_login {
         return next.run(req).await;
     }
-    if let Err(resp) = gate.check_session(&req) {
+    if let Some(resp) = gate.check_session(&req) {
         return resp;
     }
     next.run(req).await
@@ -346,8 +356,7 @@ pub async fn login(
                 StatusCode::OK,
                 [(
                     header::SET_COOKIE,
-                    HeaderValue::from_str(&cookie)
-                        .unwrap_or(HeaderValue::from_static("")),
+                    HeaderValue::from_str(&cookie).unwrap_or(HeaderValue::from_static("")),
                 )],
                 axum::Json(json!({ "token": token, "ok": true })),
             )
@@ -429,7 +438,10 @@ fn verify_code(phc: &str, code: &str) -> bool {
 }
 
 fn new_token() -> String {
-    random_bytes(32).iter().map(|x| format!("{x:02x}")).collect()
+    random_bytes(32)
+        .iter()
+        .map(|x| format!("{x:02x}"))
+        .collect()
 }
 
 fn read_hash_file(p: &Path) -> anyhow::Result<(u64, String)> {
@@ -468,7 +480,10 @@ fn cookie_token(req: &Request) -> Option<String> {
     let raw = req.headers().get(header::COOKIE)?.to_str().ok()?;
     for pair in raw.split(';') {
         let pair = pair.trim();
-        if let Some(v) = pair.strip_prefix(COOKIE_NAME).and_then(|r| r.strip_prefix('=')) {
+        if let Some(v) = pair
+            .strip_prefix(COOKIE_NAME)
+            .and_then(|r| r.strip_prefix('='))
+        {
             return Some(v.to_string());
         }
     }
@@ -539,9 +554,11 @@ pub fn route_guard_verdict(src_dir: &Path) -> GuardVerdict {
                 continue;
             }
             scanned += 1;
-            let hit = path
-                .split('/')
-                .any(|seg| SENSITIVE_KEYWORDS.iter().any(|k| seg.to_lowercase().starts_with(k)));
+            let hit = path.split('/').any(|seg| {
+                SENSITIVE_KEYWORDS
+                    .iter()
+                    .any(|k| seg.to_lowercase().starts_with(k))
+            });
             if !hit {
                 continue;
             }
@@ -567,9 +584,7 @@ fn extract_route_path(chunk: &str) -> Option<String> {
     let mut rest = chunk;
     while let Some(start) = rest.find('"') {
         let after = &rest[start + 1..];
-        let Some(end) = after.find('"') else {
-            return None;
-        };
+        let end = after.find('"')?;
         let lit = &after[..end];
         if lit.contains("/api") {
             return Some(lit.to_string());
@@ -620,7 +635,10 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("an-hsgate-{}", Uuid::new_v4().simple()));
         let gate = HumanGate::open(Some(&dir)).unwrap();
         let code = gate.take_fresh_code().unwrap();
-        assert!(verify_code(&read_hash_file(&dir.join(HASH_FILE)).unwrap().1, &code));
+        assert!(verify_code(
+            &read_hash_file(&dir.join(HASH_FILE)).unwrap().1,
+            &code
+        ));
         gate.reset_code().unwrap();
         let (gen2, phc2) = read_hash_file(&dir.join(HASH_FILE)).unwrap();
         assert_eq!(gen2, 2);

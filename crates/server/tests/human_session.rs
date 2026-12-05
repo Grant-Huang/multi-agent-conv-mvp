@@ -101,9 +101,7 @@ async fn boot(test_fixtures: bool) -> (Api, Arc<an_server::human_session::HumanG
     let dir = std::env::temp_dir().join(an_core::new_id("an-idappr"));
     std::fs::create_dir_all(&dir).unwrap();
     let db = dir.join("an.db");
-    let rt = Arc::new(
-        Runtime::new(config(test_fixtures, &db), Store::open(&db).unwrap()).unwrap(),
-    );
+    let rt = Arc::new(Runtime::new(config(test_fixtures, &db), Store::open(&db).unwrap()).unwrap());
     let (app, gate) = an_server::api_with_gate(rt.clone());
     (
         Api {

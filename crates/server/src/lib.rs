@@ -133,10 +133,7 @@ pub fn api_with_gate(rt: AppState) -> (Router, Arc<human_session::HumanGate>) {
     };
     let router = Router::new()
         .route("/api/health", get(health))
-        .route(
-            human_session::LOGIN_PATH,
-            post(human_session::login),
-        )
+        .route(human_session::LOGIN_PATH, post(human_session::login))
         .route(
             human_session::UNLOCK_PAGE_PATH,
             get(human_session::unlock_page),

@@ -25,9 +25,7 @@ async fn main() -> Result<()> {
             .context("server.db_path 没有父目录，无法放置人凭证哈希文件")?;
         let gate = an_server::human_session::HumanGate::open(Some(dir))?;
         gate.reset_code()?;
-        let code = gate
-            .take_fresh_code()
-            .context("重置后没有生成新配对码")?;
+        let code = gate.take_fresh_code().context("重置后没有生成新配对码")?;
         println!("已重置人凭证。新配对码（仅显示一次）：{code}");
         println!("正在运行的服务里的旧浏览器会话已全部失效；输入新码即可解锁批准操作。");
         return Ok(());
@@ -238,7 +236,9 @@ async fn main() -> Result<()> {
     // S4a（#742）：MOM / World Adapter 路由在 api() 之外合并到 app，外层再上一道人凭证闸
     //（与 api() 内同一门实例、同一规则，重复检查幂等）。
     app = app
-        .layer(axum::middleware::from_fn(an_server::human_session::gate_layer))
+        .layer(axum::middleware::from_fn(
+            an_server::human_session::gate_layer,
+        ))
         .layer(axum::Extension(gate.clone()));
 
     let listener = tokio::net::TcpListener::bind(&config.server.bind)
