@@ -17,7 +17,7 @@
 
 | 前缀 / 写法 | 是什么 | 权威位置 |
 |---|---|---|
-| 第 N 线、`line:N` | 研发线编号（当前 9 条：第 0 线（宪章与设计）、第 1～7 线与第 10 线；第 7 线代码在 MOM-MCP 仓库） | [INTEGRATION_PLAN.md](INTEGRATION_PLAN.md)「研发线与近期汇合」 |
+| 第 N 线、`line:N` | 研发线编号（当前 8 条：第 0 线（宪章与设计）、第 1～7 线；原第 10 线 2026-12-05 并入第 2 线；第 7 线代码在 MOM-MCP 仓库） | [INTEGRATION_PLAN.md](INTEGRATION_PLAN.md)「研发线与近期汇合」 |
 | 风险 L0～L3 | 改动风险等级：L0 文档、L1 普通业务代码、L2 核心状态与公共接口、L3 治理与 CI | `config/risk-policy.toml`；[DEV_STANDARD.md](../DEV_STANDARD.md) 第 6 节 |
 | `severity:high/medium/low` | 派工 Issue 的紧急程度 | [决定 2026-11-25-dispatch-to-workstreams](decisions/2026-11-25-dispatch-to-workstreams.md) |
 | CH-N / CH-P / CH-U / CH-G + 数字 | 产品宪章条款：N 方向、P 原则、U 体验、G 成长与边界（如 CH-G2c = G2 第 c 款） | [PRODUCT.md](PRODUCT.md) |
