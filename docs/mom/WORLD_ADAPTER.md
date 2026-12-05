@@ -232,7 +232,7 @@ DES 执行可包含维修、调拨与排产子动作。写入接受回执证明�
 | `play` | `ratio`：`1`、`5`、`15`、`30`、`60`，实验另可取 `max`；`until_minute`（可空，实验用：到点自动暂停）。演示运行第一次 `play` 即开始演示段，记下 `delivery_from_minute` |
 | `rerun` | `from`：首期只支持 `start`（从头）；`apply_recorded_decisions`：默认 `true` |
 
-运行状态字段：`world_id`、`run_id`、`profile`、`provenance`（固定 `simulated`）、`phase`（`setup`、`warmup`、`live`）、`status`、`ratio`、`start_minute`、`committed_minute`、`horizon_minute`、`until_minute`、`delivery_from_minute`（演示段起点；之前的事件不投递）、`stop_reason`、`last_error`、`expiring_approvals`（4.6.5）、`rerun_of`（重跑来源运行，可空）。界面把 `start_minute + committed_minute` 换算成“第 N 天 HH:MM”。
+运行状态字段：`world_id`、`run_id`、`profile`、`provenance`（固定 `simulated`）、`phase`（`setup`、`warmup`、`live`）、`status`、`ratio`、`start_minute`、`committed_minute`、`horizon_minute`、`until_minute`、`delivery_from_minute`（演示段起点；之前的事件不投递）、`stop_reason`、`last_error`、`pending_approvals`（全部待批准卡）、`expiring_approvals`（4.6.5a）、`rerun_of`（重跑来源运行，可空）。两个待批准卡列表每项为 `case_id`、`title`、`expires_in_minutes`（剩余虚拟分钟）。所有 `*_minute` 字段都是内核绝对虚拟分钟，第 0 分钟 = 第 1 天 00:00；界面直接把 `committed_minute` 换算成“第 N 天 HH:MM”（[SIM_WORLD_FRAMEWORK.md](SIM_WORLD_FRAMEWORK.md) 第 5 节 C-01、C-10；回答 #757）。
 
 #### 4.6.4 状态机
 
@@ -274,7 +274,7 @@ DES 执行可包含维修、调拨与排产子动作。写入接受回执证明�
 
 - 按当前速度比，某张待批准卡离过期不足现实 60 秒时，`expiring_approvals` 列出它；演示时钟条与该事项行同时提醒，并给“暂停”按钮。
 - 不自动暂停（人可能有意让它过期）；卡按契约 B7 正常过期，过期后批准返回 409 `APPROVAL_INVALID`。
-- 调高速度比时，若会让某张卡在现实 60 秒内过期，调速前先让人确认。
+- 调高速度比时，若会让某张卡在现实 60 秒内过期，调速前先让人确认：界面按运行状态的 `pending_approvals` 与目标速度比计算（剩余现实秒数 = `expires_in_minutes × 60 / ratio`），服务端不拦截（#757 第 2 问选方案 A）。
 
 #### 4.6.6 回放（D-110、D-111）
 
