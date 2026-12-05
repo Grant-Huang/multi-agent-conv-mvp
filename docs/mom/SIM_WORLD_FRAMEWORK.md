@@ -180,7 +180,7 @@ sequenceDiagram
 | SW-03 | 推进接口与确定性重跑（C-04、DQ-08） | 7 | 3 | — | MOM-MCP | #750 |
 | SW-04 | 本体 v0.1 联审并扩到事件与设备状态（D-121、D-128） | 7 | 0 会签 | — | MOM-MCP 本体文档 | #760 |
 | SW-05 | 设置流程扩到工厂结构、物料、BOM、工艺路线，表格导入格式（Agent 建厂的来源侧） | 7 | 3 | SW-04 | MOM-MCP `MOCK_MES_SETTINGS_DESIGN.md` | #761（排队） |
-| SW-06 | Odoo 模拟来源方案 | 7 | 3、0 会签 | F2 | MOM-MCP | #751（排队） |
+| SW-06 | Odoo 模拟来源方案 | 8 | 7、3、0 会签 | F2 | MOM-MCP | #751（排队） |
 | SW-07 | 宿主运行控制、续读与时间线 | 3 | 7 | SW-03 | 本仓实现文档；接口按 WORLD_ADAPTER 4.6 | #749 |
 | SW-08 | 宿主侧工厂模型对齐、指纹记录、预热快照与重置接口、时间线版本留痕（C-02、C-03、C-05、C-09） | 3 | 7、1 | SW-02 | 同上 | #762 |
 | SW-09 | 宿主侧 Agent 辅助建厂：受信配置通道、建厂 Agent 工具面（只起草、校验、预览）、启用只认人 | 3 | 7、4、5 | SW-05 | 同上 | #763（排队） |
@@ -202,3 +202,4 @@ sequenceDiagram
 | 2026-12-05 | 第 9 节填入派工单号 #758～#768 | 派工 |
 | 2026-12-05 | 四个车间（D-144～D-151，取代 D-142）：改 DQ-01、DQ-03、第 6 节顺序、第 8 节 F2/F3、新增 SW-15～SW-18 | [决定 2026-12-05-four-sim-workshops](../decisions/2026-12-05-four-sim-workshops.md) |
 | 2026-12-05 | 设备损坏模型：DQ-05 加预防维修对比项；SW-01 范围加入 | [决定 2026-12-05-equipment-damage-model](../decisions/2026-12-05-equipment-damage-model.md) |
+| 2026-12-05 | SW-06 改由第 8 线负责 | [决定 2026-12-05-line8-industrial-adapters](../decisions/2026-12-05-line8-industrial-adapters.md) |

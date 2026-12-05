@@ -81,7 +81,7 @@ flowchart TB
     end
     subgraph World["MOM 的世界"]
         DES["DES 仿真工厂<br/>an-des-mcp"]
-        MOCK["MOM-MCP（第 7 线）<br/>Mock MES · 外部系统连接器"]
+        MOCK["MOM-MCP（第 7、8 线）<br/>Mock MES · 外部系统连接器"]
         PRD["生产系统<br/>MES · ERP · 设备（未接）"]
     end
     GH["GitHub（只读）"]
