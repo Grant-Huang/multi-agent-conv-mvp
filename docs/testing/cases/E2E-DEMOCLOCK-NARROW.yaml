@@ -1,0 +1,22 @@
+{
+  "id": "E2E-DEMOCLOCK-NARROW",
+  "feature": "world-adapter",
+  "kind": "browser-e2e",
+  "group": "演示时钟条（#755 S1-f；OPS_DESK 3.3）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-DEMOCLOCK-NARROW",
+    "world-adapter",
+    "时钟条显示且有快过期提醒",
+    "把窗口缩到 375 宽",
+    "时钟条折行，页面没有横向滚动（CH-U7）"
+  ],
+  "raw": "| E2E-DEMOCLOCK-NARROW | world-adapter | 时钟条显示且有快过期提醒 | 把窗口缩到 375 宽 | 时钟条折行，页面没有横向滚动（CH-U7） |"
+}

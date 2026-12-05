@@ -134,7 +134,7 @@ export function DemoClockBar({ backend, worldId, onOpenCase }: Props) {
         <div className="demo-clock-expiring" data-testid="demo-clock-expiring" role="alert">
           {soon.map((a) => (
             <p key={a.case_id}>
-              ⚠ 待批准“{a.title}”约 {Math.max(1, Math.round(realSeconds(a, run.ratio)))} 秒后过期
+              提醒：待批准“{a.title}”约 {Math.max(1, Math.round(realSeconds(a, run.ratio)))} 秒后过期
               {playing && (
                 <button type="button" className="ghost" onClick={() => void pause()}>
                   暂停
