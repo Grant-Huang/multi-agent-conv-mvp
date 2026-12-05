@@ -122,7 +122,7 @@ MOM 在普通会话选定工厂或从运营入口进入案例时解析服务端�
 
 运营看板的“工厂／数据来源”下拉与事项列表，正式模式下只从本节接口读取；前端写死的世界与事项只用于测试与离线预览（D-116、#766）。
 
-**接口草案**（字段由第 3 线实现时开会签小单给第 0 线冻结）：
+**接口**（字段已冻结，会签见 [#799](https://github.com/Grant-Huang/multi-agent-conv-mvp/issues/799)，第 3 线在 #792 实现）：
 
 | 接口 | 返回 |
 |---|---|
@@ -130,6 +130,11 @@ MOM 在普通会话选定工厂或从运营入口进入案例时解析服务端�
 | `GET /api/world/{backend}/cases?world_id=…` | 该世界的事项卡摘要，每项：`case_id`、`world_id`、`title`、`stage`、`owner`、`impact`、`next_step`、`resource_gaps`、`expires_in_minutes`（没有批准时限时为空）；按授权分区过滤，与第 3 节绑定规则一致 |
 
 - 只读；不返回来源地址、凭证、内部实例代号。
+- 首期为空的字段（#799）：
+  - `run` 只带 `run_id`，`status`、`committed_minute` 为 null；#749 运行控制（第 4.6.3 节）落地后由同一口径填充。
+  - `impact`、`next_step` 为 null，`resource_gaps` 为 `[]`：MOM 事项模型还没有这些业务字段，界面显示空态，不从方案或 8D 文本抽词；事项模型扩展后另派单补来源。
+- `access_mode` 由服务端按后端声明：mcpmes、mock、des 为 `writable`，prod 为 `read_only`。
+- `expires_in_minutes` 取最近期限与批准到期中更早的剩余分钟。
 - 列表为空时界面显示“尚未接入世界”的空状态，不回退到写死数据。
 - 事项摘要与运行状态的 `pending_approvals`（第 4.6.3 节）用同一 `case_id`；看板以本接口为准，运行状态只用于调速提醒。
 - 日志事件沿用 `world.*` 前缀，随实现补登记到 DESIGN 第 10 节。
