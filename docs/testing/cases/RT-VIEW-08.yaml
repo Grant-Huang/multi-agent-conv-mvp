@@ -1,0 +1,10 @@
+{
+  "id": "RT-VIEW-08",
+  "feature": "generative-ui",
+  "kind": "integration",
+  "group": "图表卡（RT-VIEW，#603 G1；契约 view-spec V11）",
+  "map": "runtime",
+  "given": "一张带数据快照的图表卡（`ChatCard::View`，rows 含整数、小数、空值，带编译好的 a2ui）",
+  "when": "写入消息（`add_message_with_card`）→ 读消息列表（`list_message_views`）→ 重新打开数据库再读",
+  "then": "两次读回的卡片与原卡完全一致；快照里 85.5 仍是小数、78 仍是整数、空值仍为空（V11 历史稳定，断网可渲染的前提）。Red→Green：Red=master 上没有 `ChatCard::View`，测试无法编译"
+}

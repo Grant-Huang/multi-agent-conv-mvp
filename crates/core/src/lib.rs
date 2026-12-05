@@ -547,6 +547,105 @@ pub enum ChatCard {
         gate_reason: String,
         verification: String,
     },
+    /// 图表卡（生成式界面 G1，#603；契约 docs/contracts/view-spec.md）：
+    /// 数字只来自服务端拷进来的数据快照，由 `build_view_card` 校验并编译后写入。
+    View { view: ViewCard },
+}
+
+/// 图表卡的展示类型（V1 白名单；不在名单里的拒绝生成）
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum ViewKind {
+    Metric,
+    Bar,
+    Line,
+    Table,
+    Text,
+}
+
+/// 数据来源强弱四档（V10；界面用白话，不显示英文值）
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum SourceStrength {
+    /// 系统记录且精确关联
+    SystemExact,
+    /// 系统记录，但只到批次或时间窗
+    SystemWindow,
+    /// 文档（V12：卡上必须显示“尚无系统数据核验”）
+    Document,
+    /// 陈述或推断（V12 同上）
+    Statement,
+}
+
+/// 数据模式（V4、CH-P8）：真实 / 仿真 / 模拟，卡上必须标出
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum ViewDataMode {
+    Real,
+    Simulated,
+    Mock,
+}
+
+/// 数据溯源（V2）：数字来自哪次查询；只作溯源，渲染用快照
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ViewDataRef {
+    pub source_id: String,
+    pub query_id: String,
+}
+
+/// 快照里的一列：key 对应 `rows` 的键，label 是白话名
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ViewColumn {
+    pub key: String,
+    pub label: String,
+    /// 单位的白话（如“%”“件”）；无单位为空
+    pub unit: Option<String>,
+}
+
+/// 展示决策留痕（V8）：按哪条规则、有哪些候选、选了哪个
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ViewDecision {
+    pub rule: String,
+    pub candidates: Vec<ViewKind>,
+    pub chosen: ViewKind,
+}
+
+/// 图表卡数据（view-spec 第 4 节；上限见决定 2026-12-04-view-card-g1-design：
+/// 快照最多 200 行、单卡 JSON ≤ 64 KB）。
+/// `ViewCard` 是事实来源；`a2ui` 是写入时一次编译好的 A2UI v1.0 消息（只读渲染，D-45）。
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ViewCard {
+    /// 契约版本（前端遇更高版本降级为“表格 + 提示”，V14）
+    pub schema_version: String,
+    /// 同一卡片的所有版本共用（V6）
+    pub view_id: String,
+    /// 每次对话修改 +1；撤销=回到旧 revision，不删历史
+    #[ts(type = "number")]
+    pub revision: u32,
+    pub kind: ViewKind,
+    pub title: String,
+    /// 截至时间（V4，ISO 8601）
+    pub as_of: String,
+    /// 口径（V4，白话）
+    pub caliber: String,
+    pub source_strength: SourceStrength,
+    pub data_mode: ViewDataMode,
+    pub data_ref: ViewDataRef,
+    pub columns: Vec<ViewColumn>,
+    /// 数据快照（V11）：服务端从工具结果原样拷贝，不经过模型
+    #[ts(type = "Array<Record<string, string | number | boolean | null>>")]
+    pub rows: Vec<serde_json::Map<String, serde_json::Value>>,
+    pub decision: ViewDecision,
+    /// 编译好的 A2UI v1.0 消息数组（渲染用；不含数字字面量）
+    #[ts(type = "unknown[]")]
+    pub a2ui: Vec<serde_json::Value>,
 }
 
 /// 消息 + 卡片（消息列表接口返回它；`Message` 本身不变）
