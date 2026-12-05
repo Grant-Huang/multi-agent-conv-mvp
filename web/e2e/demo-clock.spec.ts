@@ -151,8 +151,9 @@ test('E2E-DEMOCLOCK-ERROR: 出错时标“截至……”，不把旧数据当�
 test('E2E-DEMOCLOCK-NARROW: 窄屏折行，不出现横向滚动', async ({ page }) => {
   const run = fakeRun({ expiring_approvals: [{ case_id: 'c', title: '缺刀具插单', expires_in_minutes: 10 }] });
   await mockRun(page, run);
+  await openDesBoard(page); // 窄屏下左栏入口收起，先在桌面宽度进入再缩窄
+  await expect(page.getByTestId('demo-clock-bar')).toBeVisible();
   await page.setViewportSize({ width: 375, height: 800 });
-  await openDesBoard(page);
   await expect(page.getByTestId('demo-clock-bar')).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
