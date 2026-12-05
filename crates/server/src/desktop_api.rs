@@ -253,6 +253,11 @@ pub fn routes(test_fixtures: bool) -> Router<AppState> {
                 "/api/desktop/v1/assistant/messages/fixture/reset",
                 post(reset_assistant_read_fixture),
             )
+            // #577：私聊投递的测试夹具入口（生产没有；真实调用方是统一提醒管道）
+            .route(
+                "/api/desktop/v1/assistant/messages/fixture/deliver",
+                post(deliver_private_chat_fixture),
+            )
             .route(
                 "/api/desktop/v1/snapshot/fixture/reset",
                 post(snapshot_fixture_reset),
@@ -1973,6 +1978,38 @@ async fn mark_assistant_reads(
             })),
         )
             .into_response(),
+        Err(e) => assistant_internal_err(e),
+    }
+}
+
+/// 夹具投递请求体：与 `an_runtime::private_chat::Candidate` 同字段。
+#[derive(Deserialize)]
+struct DeliverPrivateChatBody {
+    id: String,
+    title: String,
+    reason: String,
+    agent_id: String,
+    task_id: Option<String>,
+    priority: u8,
+    unverified: bool,
+}
+
+/// 测试夹具：把一条候选投递到私聊（助理消息流）。仅 `test_fixtures` 时挂载。
+async fn deliver_private_chat_fixture(
+    State(rt): State<AppState>,
+    Json(b): Json<DeliverPrivateChatBody>,
+) -> Response {
+    let c = an_runtime::private_chat::Candidate {
+        id: b.id,
+        reason: b.reason,
+        title: b.title,
+        agent_id: b.agent_id,
+        task_id: b.task_id,
+        priority: b.priority,
+        unverified: b.unverified,
+    };
+    match an_runtime::private_chat::deliver(&rt.store, &c) {
+        Ok(created) => (StatusCode::OK, Json(json!({ "created": created }))).into_response(),
         Err(e) => assistant_internal_err(e),
     }
 }

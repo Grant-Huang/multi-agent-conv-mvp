@@ -1251,6 +1251,43 @@ test('E2E-ASSTCHIP: 助理名带未读角标，点击回首页并定位到「为
   await expect(chipBadge).toHaveCount(0, { timeout: 10_000 });
 });
 
+// #577 / 决定 2026-12-04-private-chat-delivery：专业 Agent 的主动意见经提醒管道投递到私聊
+// （助理消息流 = 首页「为你关注」）。不插进用户当前会话；带署名、「待核实」和未读角标。
+test('E2E-PCHAT-DELIVER: 专业 Agent 主动意见投递到「为你关注」，不进当前会话', async ({ page, request }) => {
+  const reset = await request.post('/api/desktop/v1/assistant/messages/fixture/reset', { data: {} });
+  expect(reset.ok()).toBeTruthy();
+  // 用户正停在 SMT-03 工作区（当前会话）
+  await page.goto('/');
+  await page.getByTestId('card-smt-03').click();
+  await expect(page.getByTestId('workspace-task-id')).toBeVisible();
+  const chipBadge = page.getByTestId('assistant-chip-badge');
+  await expect(chipBadge).toHaveText(/^[1-9]\d*$/);
+  const before = Number(await chipBadge.innerText());
+  // 管道投递一条内省候选（测试夹具入口，生产没有）
+  const res = await request.post('/api/desktop/v1/assistant/messages/fixture/deliver', {
+    data: {
+      id: 'pchat-e2e-1',
+      title: '工艺 Agent 的一条主动意见',
+      reason: '近 7 天 SMT-03 贴片偏移持续上升',
+      agent_id: 'process',
+      task_id: null,
+      priority: 2,
+      unverified: true,
+    },
+  });
+  expect(res.ok()).toBeTruthy();
+  // 当前会话（工作区）里没有这条意见，不打断
+  await expect(page.getByTestId('workspace')).not.toContainText('贴片偏移持续上升');
+  // 回首页：「为你关注」里出现，带署名与待核实；角标 +1
+  await page.reload();
+  await expect(chipBadge).toHaveText(String(before + 1));
+  await page.getByTestId('assistant-chip').click();
+  const item = page.getByTestId('asst-read-item-pchat-e2e-1');
+  await expect(item).toContainText('待核实');
+  await expect(item).toContainText('贴片偏移持续上升');
+  await expect(page.getByTestId('asst-read-source-pchat-e2e-1')).toContainText('process');
+});
+
 // #366：恢复 #349/#350 重构时从 E2E-ADREAD 删掉的断言——工作区收起执行后离开再打开，执行区保持收起。
 // 放在能播种 SMT-03 卡的 desktop 套件。断言口径与原断言一致，不为迎合现状放宽。
 test('E2E-ADEXEC-KEEP: 收起执行区后离开再打开仍保持收起', async ({ page }) => {

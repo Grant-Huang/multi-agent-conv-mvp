@@ -1,0 +1,10 @@
+{
+  "id": "RT-PCHAT-03",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "私聊投递（#577；决定 2026-12-04-private-chat-delivery）",
+  "map": "runtime",
+  "given": "投递前后会话列表",
+  "when": "投递一条候选",
+  "then": "会话数不变（不插进任何会话）"
+}

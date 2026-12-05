@@ -31,6 +31,7 @@ pub mod mom;
 pub mod nodes;
 pub mod orchestrator;
 pub mod policy;
+pub mod private_chat;
 pub mod prompts;
 pub mod registry;
 pub mod router;

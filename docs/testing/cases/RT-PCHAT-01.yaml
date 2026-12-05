@@ -1,0 +1,10 @@
+{
+  "id": "RT-PCHAT-01",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "私聊投递（#577；决定 2026-12-04-private-chat-delivery）",
+  "map": "runtime",
+  "given": "一条带署名、关联任务、待核实标记的提醒候选",
+  "when": "投递到私聊（助理消息流）",
+  "then": "助理消息流多一条：来源 `agent:<id>`、关联任务、正文是原因、标题带「待核实」、未读。Red→Green：Red=投递函数是空桩，写入返回 false"
+}

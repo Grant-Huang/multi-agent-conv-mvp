@@ -49,6 +49,8 @@
     "crates/server/tests/desktop_c2.rs",
     "crates/server/tests/desktop_d.rs",
     "crates/runtime/src/store.rs",
+    "crates/runtime/src/private_chat.rs",
+    "crates/runtime/tests/private_chat.rs",
     "crates/runtime/src/conversation.rs",
     "docs/ai-desktop/DESIGN.md",
     "docs/ai-desktop/TRACEABILITY.md",
