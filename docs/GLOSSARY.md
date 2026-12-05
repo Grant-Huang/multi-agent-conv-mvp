@@ -63,7 +63,7 @@
 | MOM | 制造运营管理：案例、方案、审批与动作记录 | [mom/DESIGN.md](mom/DESIGN.md) |
 | SMT | 表面贴装（电路板贴片）生产；模拟车间 W-D | [mom/SIM_SCENARIOS.md](mom/SIM_SCENARIOS.md) |
 | World Adapter | 统一访问“世界”（仿真工厂或真实工厂）的接口层 | [mom/WORLD_ADAPTER.md](mom/WORLD_ADAPTER.md) |
-| MOM-MCP | 第 7 线维护的外部仓库：Mock MES、DES 模型包与外部系统连接器 | [mom/MOM_MCP_ALIGNMENT.md](mom/MOM_MCP_ALIGNMENT.md) |
+| MOM-MCP | 第 7、8 线维护的外部仓库：Mock MES、DES 模型包（第 7 线）与外部系统连接器（第 8 线） | [mom/MOM_MCP_ALIGNMENT.md](mom/MOM_MCP_ALIGNMENT.md) |
 | Mock MES | MOM-MCP 提供的“模拟的源系统”（工单、库存、质量等），只经 World Adapter 读写；不是 MOM | [mom/MOM_MCP_ALIGNMENT.md](mom/MOM_MCP_ALIGNMENT.md) 第 1 节 |
 | NexusOps | （已撤销，2026-12-05 D-101）原指“业务执行网关”；业务写入统一走案例卡 → World Adapter 执行，见[决定 2026-12-05-design-followups-d94-d99](decisions/2026-12-05-design-followups-d94-d99.md) | [ai-desktop/NEXUSOPS_REAL_WRITE_PLAN.md](ai-desktop/NEXUSOPS_REAL_WRITE_PLAN.md) |
 | RelOS | 组织知识与关系库（设计中） | [DESIGN.md](DESIGN.md) 第 0.3 节 |
