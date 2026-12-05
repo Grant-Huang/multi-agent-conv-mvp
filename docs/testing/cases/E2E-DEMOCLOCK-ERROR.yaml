@@ -1,0 +1,22 @@
+{
+  "id": "E2E-DEMOCLOCK-ERROR",
+  "feature": "world-adapter",
+  "kind": "browser-e2e",
+  "group": "演示时钟条（#755 S1-f；OPS_DESK 3.3）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-DEMOCLOCK-ERROR",
+    "world-adapter",
+    "运行状态为出错",
+    "打开看板",
+    "状态“出错 · 来源超时”，并标“截至第 3 天 08:42”，不把旧数据当最新"
+  ],
+  "raw": "| E2E-DEMOCLOCK-ERROR | world-adapter | 运行状态为出错 | 打开看板 | 状态“出错 · 来源超时”，并标“截至第 3 天 08:42”，不把旧数据当最新 |"
+}
