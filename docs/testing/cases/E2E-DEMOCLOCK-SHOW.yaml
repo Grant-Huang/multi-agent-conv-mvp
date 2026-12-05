@@ -1,0 +1,22 @@
+{
+  "id": "E2E-DEMOCLOCK-SHOW",
+  "feature": "world-adapter",
+  "kind": "browser-e2e",
+  "group": "演示时钟条（#755 S1-f；OPS_DESK 3.3）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-DEMOCLOCK-SHOW",
+    "world-adapter",
+    "运营看板选仿真世界，运行为演示运行（接口用 page.route 模拟）",
+    "打开看板；再把运行改成实验运行",
+    "时钟条带“模拟 · 演示”，显示“第 3 天 08:42”“演示中 · 1:15”和五档速度比，没有“最快”；实验运行时时钟条消失。Red→Green：Red=没有时钟条，5 个用例全败"
+  ],
+  "raw": "| E2E-DEMOCLOCK-SHOW | world-adapter | 运营看板选仿真世界，运行为演示运行（接口用 page.route 模拟） | 打开看板；再把运行改成实验运行 | 时钟条带“模拟 · 演示”，显示“第 3 天 08:42”“演示中 · 1:15”和五档速度比，没有“最快”；实验运行时时钟条消失。Red→Green：Red=没有时钟条，5 个用例全败 |"
+}
