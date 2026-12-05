@@ -57,9 +57,10 @@ cargo run -p an-server --example admission_revoke_bench   # 撤权实测
 - 判据来自账本与事件：等级、凭证代际、审计事件与注册卡片一致。
 - **没有身份认证、没有 endpoint 网络白名单**；S2/S3 的大模型澄清与评分由实验脚本完成，不是线上闭环。
 - 准入的审批与普通任务审批（[approval.md](approval.md)）是两套机制。
+- 审批人取请求身份（夹具头或本机默认），请求体 `approver` 仅兼容保留、不一致记 `admission.approver_mismatch` 警告（#732，契约 B5/B8）。
 
 ## Backed by
 
 源码：`crates/runtime/src/admission.rs`、`policy.rs`、`crates/server/src/admission_api.rs`
-用例：RT-FT-01～20、RT-ADM-01～18、`server/tests/admission.rs`
+用例：RT-FT-01～20、RT-ADM-01～19、`server/tests/admission.rs`
 验证状态：运行时自动化覆盖；浏览器无。

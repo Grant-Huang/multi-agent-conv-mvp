@@ -8,7 +8,7 @@
 //! | POST | /api/admission/agents/{id}/clarify | S2 回答澄清问题 `{"answers": [...]}` |
 //! | POST | /api/admission/agents/{id}/score | S3/S4 三项分数（0–1），返回总分与推荐等级 |
 //! | POST | /api/admission/agents/{id}/contract | S5 协作契约 |
-//! | POST | /api/admission/agents/{id}/approve | S6 人工审批 `{"approver"}` |
+//! | POST | /api/admission/agents/{id}/approve | S6 人工审批：审批人取请求身份（夹具头或本机默认），请求体 `approver` 仅兼容保留、与身份不一致记警告 `admission.approver_mismatch`（#732，契约 B5/B8） |
 //! | POST | /api/admission/agents/{id}/activate | S7 登记接入信息并激活，注册为外部 agent |
 //! | POST | /api/admission/agents/{id}/checks | 回写试用期抽检 `{"task_id", "passed"}` |
 //! | POST | /api/admission/agents/{id}/revoke | 撤权 `{"reason"}`，中止其进行中的任务 |
@@ -23,13 +23,14 @@ use an_runtime::admission::{
     A2aBinding, AdmissionLedger, AgentClaim, CheckOutcome, Contract, Scores,
 };
 use an_runtime::Runtime;
-use axum::extract::{Path, State};
+use axum::extract::{Extension, Path, State};
 use axum::http::StatusCode;
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use serde::Deserialize;
 use serde_json::{json, Value};
 
+use crate::identity::Principal;
 use crate::AppError;
 
 type AppState = Arc<Runtime>;
@@ -129,17 +130,31 @@ async fn contract(
 
 #[derive(Deserialize)]
 struct Approver {
-    approver: String,
+    /// 兼容保留：老调用方仍会带。不作为审批人（#732，契约 B5/B8：
+    /// 批准人只能是请求身份）；与解析出的身份不一致时记警告，不报错。
+    #[serde(default)]
+    approver: Option<String>,
 }
 
 async fn approve(
     State(rt): State<AppState>,
     Path(id): Path<String>,
+    Extension(principal): Extension<Principal>,
     Json(b): Json<Approver>,
 ) -> ApiResult {
-    known(&rt, &id)?
-        .approve(&id, &b.approver)
-        .map_err(map_err)?;
+    let approver = principal.id;
+    if let Some(claimed) = b.approver.as_deref().map(str::trim) {
+        if !claimed.is_empty() && claimed != approver {
+            tracing::warn!(
+                event = "admission.approver_mismatch",
+                agent_id = %id,
+                claimed = %claimed,
+                approver = %approver,
+                "approve 请求体 approver 与请求身份不一致，按请求身份记录",
+            );
+        }
+    }
+    known(&rt, &id)?.approve(&id, &approver).map_err(map_err)?;
     Ok(Json(json!({ "ok": true })))
 }
 
