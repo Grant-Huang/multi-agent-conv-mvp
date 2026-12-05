@@ -14,7 +14,7 @@ fn run_json(seed: u64, pattern: an_des::Pattern, start: u64, horizon: u64) -> se
         horizon_minutes: horizon,
         mechanisms: None,
     };
-    let run = an_des::run_open_loop(&an_des::FactoryConfig::default(), &scenario).unwrap();
+    let run = an_des::run_open_loop(&an_des::FactoryConfig::line_b_default(), &scenario).unwrap();
     let events: Vec<serde_json::Value> = run
         .events
         .iter()

@@ -27,7 +27,7 @@ fn main() -> anyhow::Result<()> {
         horizon_minutes: horizon,
         mechanisms: None,
     };
-    let factory = an_des::FactoryConfig::default();
+    let factory = an_des::FactoryConfig::line_b_default();
     let run = an_des::run_open_loop(&factory, &scenario)?;
     let events: Vec<serde_json::Value> = run
         .events
