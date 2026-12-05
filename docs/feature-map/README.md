@@ -22,7 +22,7 @@
 
 “覆盖”列：**浏览器** = 已有 Playwright 用例走过真实页面；**HTTP/运行时** = 只有后端测试；**无** = 仅设计或需真实外部依赖。
 
-| 功能文件 | 包含的功能（与 features.json 的 id 对应） | 用户入口 | 覆盖 |
+| 功能文件 | 包含的功能（与 `docs/testing/features/<id>.yaml` 的 id 对应） | 用户入口 | 覆盖 |
 |---|---|---|---|
 | [ai-desktop.md](features/ai-desktop.md) | ai-desktop | 打开 `/` 默认进入桌面首页 | 浏览器 |
 | [conversation.md](features/conversation.md) | conversation, navigation | 左栏“＋ 新会话”；输入框“输入消息” | 浏览器 |
@@ -136,6 +136,6 @@ CARGO_TARGET_DIR=target cargo test --locked -p an-server --test <名称>
 
 ## 维护
 
-- 改功能：先更新 `docs/testing/CASES.md` 与可执行 E2E，再改实现，同步 `features.json`，最后更新这里对应的功能文件。
+- 改功能：先更新 `docs/testing/CASES.md` 与可执行 E2E，再改实现，同步 `docs/testing/features/<id>.yaml`，最后更新这里对应的功能文件。
 - 页面文案、入口或定位方式改了，必须同步“How to get to it”和“Driving it”。
 - 草稿 → 已验证：用本目录的步骤实际驱动一次并保留证据后，在该功能文件的“验证状态”里写明日期与证据路径；不要在没运行过的情况下写“已验证”。
