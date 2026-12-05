@@ -82,7 +82,11 @@
     "docs/decisions/2026-11-21-wa-m2-1-green-service-layer.md",
     "docs/decisions/2026-11-22-wa-m3-1-prod-read-service-layer.md",
     "crates/server/src/mom_world_descriptors.rs",
-    "web/e2e/world-descriptors.spec.ts"
+    "web/e2e/world-descriptors.spec.ts",
+    "web/e2e/demo-clock.spec.ts",
+    "web/src/desktop/demoClock.ts",
+    "web/src/desktop/demoClock.test.ts",
+    "web/src/desktop/DemoClockBar.tsx"
   ],
   "coverage": "browser"
 }

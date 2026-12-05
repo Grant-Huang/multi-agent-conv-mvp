@@ -103,6 +103,21 @@ MOM 在普通会话选定工厂或从运营入口进入案例时解析服务端�
 - `read_only` / `evented` / `writable` 的差异只在写路径与事件流，读取语义一致。
 - **与连接器标准的关系**：连接器标准与模型服务接入是第 5 线职责（宪章 CH-G4）；未来 `docs/contracts/connector.md`（连接器契约）创建时须引用本节字段名与枚举，不得另起一套叫法。契约改动仍按约定先出方案、经用户批准。
 
+### 3.2 工厂模型与语义版本（D-112～D-114、D-119～D-124，[决定 2026-12-05-factory-model-and-semantics](../decisions/2026-12-05-factory-model-and-semantics.md)）
+
+模拟世界（`des_dynamic`）的绑定结果额外记录：
+
+| 字段 | 内容 |
+|---|---|
+| `factory_model` | 场景编号、场景版本、模型包 ID 与版本、设置版本（工作中心、班次）、内容指纹。指纹由 MOM-MCP 在打开运行时给出，字段名待第 7 线答 #753 Q11 后定稿 |
+| `ontology_version` | 所用本体版本（MOM-MCP 本体文档，D-121） |
+| `mapping_version` | 每个来源的映射版本（已有，见第 7.1 节） |
+
+- 工厂模型只在 MOM-MCP 场景版本里定义（D-112），本仓不另存一份；桌面显示当前场景版本。
+- 观测对象引用了指纹中没有的设备、工作中心等，记为引用不一致错误，不生成事项卡（D-114）；重新绑定时指纹变化，旧运行只读。
+- 程序判断用本体概念；桌面显示客户叫法（别名表，D-124）；本体没有的客户概念只展示、只读（D-126）。
+- 来源状态无证据映射时保留原值并标 `unmapped`；未映射比例超阈值时桌面提示“语义覆盖不足”（D-122）。
+
 ## 4. 公共契约
 
 V1 先在服务层实现共享 Rust 请求、响应和错误类型。下列 JSON 约定用于类型序列化和契约测试。新 HTTP 或 Agent 工具入口按产品实施阶段接入。已有路由继续按原合同服务原调用方。响应附 `protocol_version: 1`、`request_id` 和 `world_id`。输入 schema 拒绝未知字段。兼容扩展采用可选响应字段。
@@ -175,6 +190,133 @@ DES 执行可包含维修、调拨与排产子动作。写入接受回执证明�
   ]
 }
 ```
+
+### 4.6 运行控制与回放（只用于模拟世界，D-103、D-107～D-111）
+
+本节定义模拟世界（`mode` 为 `des_dynamic`，以及以后由 DES 驱动的开源 MES 模拟来源）的运行控制与回放。真实来源（`production`）不提供本节任何接口，调用返回 `UNSUPPORTED_CAPABILITY`。决策与依据见[决定 2026-12-05-sim-run-advance-design](../decisions/2026-12-05-sim-run-advance-design.md)；界面见 [DES 实验与运营入口拆分](DES_EXPERIMENT_OPS_SPLIT.md) 第 2.1 节（实验入口）与 [OPS_DESK.md](OPS_DESK.md) 第 3.3 节（演示时钟条）。
+
+#### 4.6.1 两种用法
+
+| | 实验分析（`profile=experiment`） | 演示（`profile=demo`） |
+|---|---|---|
+| 目的 | 快速验证一个设想，收集数据看过程、结果与趋势 | AgentDeck 与 MES MCP 联动演示，人边看边处理事件、做决策 |
+| 时间怎么走 | 速度比可调（1:1、1:5、1:15、1:30、1:60、最快），可设“运行到第 T 分钟停” | 先**预热**：以最快速度跑到第 T 分钟，生成基础数据；再**演示段**：按 1:1～1:60 持续运行，运行中可调速、暂停、继续 |
+| 往 MOM 投递事项 | 不投递（与“试跑”一致，投递计数为零） | 预热段不投递，只写进来源系统作为历史与基础数据（D-109）；演示段开始那一刻起才投递 |
+| 从哪里控制 | “DES 仿真实验”入口 | 预热在实验入口发起；演示段在运营桌面的演示时钟条（D-107） |
+| 回放 | 要（4.6.6） | 要（4.6.6），含桌面一侧（D-111） |
+
+速度比 `1:N` 指现实 1 分钟对应仿真 N 分钟（D-108）。1:60 即现实每秒推进 1 个虚拟分钟（现有 MOM 时钟的节拍）；1:1 即现实每分钟推进 1 个虚拟分钟。“最快”表示不等墙钟，只用于实验与预热。
+
+#### 4.6.2 谁能控制
+
+- 只有人能控制：接口只接受人的浏览器会话凭证（DESIGN 第 13.2 节 S4a），或宿主内部调用（测试夹具、复跑脚本经显式开启的夹具身份）。
+- Agent 工具面没有预热、运行、调速、暂停、重跑、改种子、注入故障的能力；Agent 只能在回答里建议，由人决定。
+- 场景、种子、故障注入、标准答案仍只在评测控制面（第 7 线）。
+
+#### 4.6.3 接口
+
+| 方法与路径 | 用途 |
+|---|---|
+| `GET /api/world/{backend}/run?world_id=…` | 读运行状态 |
+| `POST /api/world/{backend}/run/warmup` | 演示预热：最快速度跑到 `until_minute`，不往 MOM 投递 |
+| `POST /api/world/{backend}/run/play` | 按速度比持续运行；运行中再次调用即调速 |
+| `POST /api/world/{backend}/run/pause` | 暂停（当前这一分钟提交完后生效） |
+| `GET /api/world/{backend}/runs/{run_id}/timeline?from_minute&to_minute&kinds` | 回放：只读读取已记录的时间线 |
+| `POST /api/world/{backend}/runs/{run_id}/rerun` | 确定性重跑：同场景、同种子、同一组已执行的人工决策，生成新运行 |
+
+公共请求字段：`world_id`、`expected_minute`（发起时看到的已提交虚拟分钟，不一致返回 `PRECONDITION_FAILED`，防两个窗口互相覆盖）、`request_id`（幂等键；同键异载荷返回 `IDEMPOTENCY_CONFLICT`）。
+
+| 接口 | 其他字段 |
+|---|---|
+| `warmup` | `until_minute`（不超过场景终点；只能在演示运行、且尚未开始演示段时调用） |
+| `play` | `ratio`：`1`、`5`、`15`、`30`、`60`，实验另可取 `max`；`until_minute`（可空，实验用：到点自动暂停）。演示运行第一次 `play` 即开始演示段，记下 `delivery_from_minute` |
+| `rerun` | `from`：首期只支持 `start`（从头）；`apply_recorded_decisions`：默认 `true` |
+
+运行状态字段：`world_id`、`run_id`、`profile`、`provenance`（固定 `simulated`）、`phase`（`setup`、`warmup`、`live`）、`status`、`ratio`、`start_minute`、`committed_minute`、`horizon_minute`、`until_minute`、`delivery_from_minute`（演示段起点；之前的事件不投递）、`stop_reason`、`last_error`、`pending_approvals`（全部待批准卡）、`expiring_approvals`（4.6.5a）、`rerun_of`（重跑来源运行，可空）。两个待批准卡列表每项为 `case_id`、`title`、`expires_in_minutes`（剩余虚拟分钟）。所有 `*_minute` 字段都是内核绝对虚拟分钟，第 0 分钟 = 第 1 天 00:00；界面直接把 `committed_minute` 换算成“第 N 天 HH:MM”（[SIM_WORLD_FRAMEWORK.md](SIM_WORLD_FRAMEWORK.md) 第 5 节 C-01、C-10；回答 #757）。
+
+#### 4.6.4 状态机
+
+| 状态 | 含义 |
+|---|---|
+| `idle` | 已建立运行，未在走 |
+| `warming` | 演示预热中（最快速度，不投递） |
+| `playing` | 按速度比运行中 |
+| `paused` | 暂停 |
+| `finished` | 到达场景终点 |
+| `error` | 来源出错已停止；不回退到旧数据或别的模拟（MX-10） |
+
+- 演示：`idle →(warmup) warming →(到 until_minute) idle →(play) playing ⇄(pause/play) paused → finished`。预热可跳过（直接 `play` 即从当前分钟开始演示段）。
+- 实验：`idle →(play) playing ⇄ paused → finished`；`until_minute` 到点转 `paused`。
+- `stop_reason`：`until_reached`、`user_paused`、`horizon_reached`、`source_error`、`host_restart`、`model_mismatch`。
+- 预热中可以 `pause`（停在已提交分钟，再 `warmup` 继续）。
+- 宿主重启：`warming`、`playing` 一律转为 `paused`，`stop_reason=host_restart`，不自动继续。
+- 同一世界同时只有一个控制者生效：靠 `expected_minute` 与 `request_id` 判定。
+- 运行前对齐工厂模型（D-119）：从 `idle` 进入 `warming` 或 `playing` 前，比对 DES 与 Mock MES 一方、来源系统（如 Odoo，S6）、本绑定记录的工厂模型指纹（第 3.2 节）；不一致则停在 `idle`，返回差异清单，`stop_reason=model_mismatch`。实验运行同样检查。
+
+#### 4.6.5 每一分钟的提交单元与节拍
+
+运行按虚拟分钟逐个提交，每一分钟是一个不可分割的单元：
+
+1. 目标分钟 `t = committed_minute + 1`。调用来源的**按绝对分钟推进** `advance_to(run_id, t)`，幂等键 `run_id:t`；来源已到达 `t` 时直接返回成功（第 7 线 #750）。
+2. 从已提交的事件游标续读事件，直到空页（第 4.2 节）。
+3. 在宿主的一个持久事务里：按 `event_id` 去重**记录**事件（回放的来源，4.6.6）；`t ≥ delivery_from_minute` 且为演示运行时交给 MOM 投递，否则只记录；写入新的 `committed_minute` 与事件游标。事件游标与 MOM 投递位置分开存放（第 6.1 节）。
+4. 事务提交后才发布快照与公开水位（第 6.1 节）；界面只显示已提交的分钟。
+5. 第 1～3 步任何一步失败：本分钟不提交，状态转 `error`；再次 `play`/`warmup` 从同一 `t` 重试，靠幂等与去重不重不漏。
+
+节拍：速度比 `1:N` 时，相邻两分钟提交的墙钟间隔为 `60/N` 秒（1:60 为 1 秒，1:1 为 60 秒）；上一分钟提交耗时超过间隔时不补跑、不累积，界面显示“跟不上设定速度”。`max` 与预热不等墙钟，每提交 10 分钟检查一次暂停请求。暂停与调速在当前分钟提交后生效。
+
+- 运行与执行共用宿主现有的串行锁（`crates/server/src/mom_des_connector.rs` 的 `ops` 锁）；人批准后的执行发生在当前已提交分钟。
+- 每次调用来源的超时沿用连接器现有的 30 秒；超时按失败处理（第 5 步）。
+
+#### 4.6.5a 待批准卡快过期时（演示段）
+
+批准卡有效期按虚拟分钟计算（`crates/runtime/src/mom/engine.rs` 的 `approval_ttl_minutes`）。演示段持续运行，所以不拦截推进，改为**提前提醒**：
+
+- 按当前速度比，某张待批准卡离过期不足现实 60 秒时，`expiring_approvals` 列出它；演示时钟条与该事项行同时提醒，并给“暂停”按钮。
+- 不自动暂停（人可能有意让它过期）；卡按契约 B7 正常过期，过期后批准返回 409 `APPROVAL_INVALID`。
+- 调高速度比时，若会让某张卡在现实 60 秒内过期，调速前先让人确认：界面按运行状态的 `pending_approvals` 与目标速度比计算（剩余现实秒数 = `expires_in_minutes × 60 / ratio`），服务端不拦截（#757 第 2 问选方案 A）。
+
+#### 4.6.6 回放（D-110、D-111）
+
+两种回放都只读，界面整页标“回放”，不出现任何批准、执行、推进按钮。
+
+1. **重看**（`timeline`）：读 4.6.5 第 3 步记录下的事件，加上 MOM 动作记录里的事项、方案修订、批准人与批准时间、执行与回执，按虚拟时间排成一条时间线；可拖动、可按 1:1～1:60 或最快播放。演示运行的时间线标出预热段与演示段的分界。
+   - 首期不包括会话里 AI 的原话，只包括事项与会话的引用（助手建议，用户可改）。
+   - 实验运行的时间线同时提供趋势数据（设备状态、在制、产出、延误等按分钟的序列），供实验入口画趋势图。
+   - 时间线头部记录本次运行用到的全部版本：场景与工厂模型指纹、模型包、设置、本体、各来源映射版本，回放按当时版本解释（D-128）。
+   - 实验结果标出 DES 参数来源（示例值、历史数据拟合、专家估计）；未校准时提示“参数未校准”（D-129）。
+2. **重跑**（`rerun`）：同场景、同种子，把原运行中**已执行**的人工决策按原虚拟分钟重新施加，生成新的 `run_id`（`rerun_of` 指向原运行），结果应与原运行一致；改某个决策再跑属于新实验，首期不做“从中途分叉”。重跑一律按实验运行处理，不往 MOM 投递。
+   - 前提：MOM-MCP 的 DES 能确定性重跑（第 7 线 #750 确认）；不能时本项推迟，只做重看。
+
+记录保留：运行结束后时间线保留，直到人删除该运行（删除属“先停下来问人”的数据删除，界面二次确认）。
+
+#### 4.6.7 日志与审计
+
+按 DESIGN 第 10 节记录 `world.run.warmup`、`world.run.play`（含调速：`ratio`、`until_minute`）、`world.run.pause`、`world.run.stopped`（`to_minute`、`stop_reason`、出错时 `code`）、`world.run.rerun`（`rerun_of`）；都带 `world_id`、`run_id`、`profile`、发起人、`from_minute`；`world.run.warmup`、`world.run.play` 另带工厂模型指纹与对齐结果（D-119）。每分钟提交不单独记日志，出错时记一条。
+
+#### 4.6.8 用例草案（第 3 线登记编号，先 Red 后 Green）
+
+1. 实验：`play` 速度比 1:60 与 `max`，`until_minute` 到点暂停；MOM 投递计数为零。
+2. 演示预热：最快跑到 T；预热段事件已记录、MOM 投递计数为零、来源系统里有对应数据。
+3. 演示段：`play` 后 `delivery_from_minute = T`，此后的事件生成事项；1:1 时两次提交间隔约 60 秒（用可控时钟测）。
+4. 运行中调速、暂停、继续；暂停在当前分钟提交后生效。
+5. Agent 工具面调用任何运行控制被拒，状态不变；无人凭证或 Origin 不符被拒（随 S4a）。
+6. 第 2 步续读失败后重试：事件不重不漏、事项不重复。
+7. 宿主在运行中重启：恢复为 `paused`、`host_restart`，已提交分钟与游标不丢。
+8. 演示段卡快过期：提醒出现、不自动暂停；调高速度会使卡过期时先确认。
+9. 回放重看：时间线含事件与桌面侧记录，界面无任何操作按钮；预热与演示分界可见。
+10. 重跑：结果与原运行一致（待 #750 确认确定性后启用）。
+11. 来源不可用：`error`，界面显示错误、不把旧数据当最新。
+12. 真实来源世界调用任一接口：`UNSUPPORTED_CAPABILITY`。
+
+#### 4.6.9 预热快照、接着跑与重置（D-133～D-136，[决定 2026-12-05-factory-model-and-semantics](../decisions/2026-12-05-factory-model-and-semantics.md)）
+
+- **两层数据**：基础数据（工厂模型与主数据，带版本）重置不动；预热数据与运行数据属于某次运行，可重置。
+- **预热快照**：预热到 `until_minute` 后自动保存，记录 `snapshot_id`、场景指纹、种子、预热时长；包含来源系统的业务数据与 DES 自身状态（待发生事件队列、各随机流位置、已提交游标）。同种子同时长生成的快照内容相同。
+- **复用与接着跑**：从快照开新运行（`rerun_of` 之外新增 `from_snapshot`），可继续预热或直接开始演示段；原快照不变，可再次使用。
+- **两档重置**：回到预热快照（快）；回到基础数据（之后重新预热，可换种子或时长）。运行转为 `idle`。
+- **谁能做**：只有人，在“DES 仿真实验”入口发起，界面二次确认；Agent 工具面没有重置。被重置运行的时间线默认保留；删除属“先停下来问人”的数据删除。
+- **候选接口**（字段名待第 7 线答 #750、#753 后定稿）：`POST /api/world/{backend}/run/reset`（`to`：`warmup_snapshot` 或 `base_data`）、`POST /api/world/{backend}/run/from_snapshot`（`snapshot_id`）；公共字段同第 4.6.3 节。日志事件 `world.run.reset`、`world.run.from_snapshot`（DESIGN 第 10 节，随实现补登记）。
 
 ## 5. 状态机与错误
 

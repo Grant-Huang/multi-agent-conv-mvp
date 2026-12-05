@@ -1,0 +1,22 @@
+{
+  "id": "UT-HARDFACTORY",
+  "feature": "ai-desktop",
+  "kind": "unit",
+  "group": "模拟世界·前端写死数据（#766 SW-10）",
+  "map": "none",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "UT-HARDFACTORY",
+    "ai-desktop",
+    "`web/src` 下的非测试源码",
+    "扫描写死的设备与工厂标识（CNC-、SMT-0、plant-）",
+    "只出现在登记过的文件里；整份都是夹具的文件，文件头注明“测试与离线预览专用”；混合文件逐个写明理由。Red→Green：Red=夹具文件缺文件头，用例失败"
+  ],
+  "raw": "| UT-HARDFACTORY | ai-desktop | `web/src` 下的非测试源码 | 扫描写死的设备与工厂标识（CNC-、SMT-0、plant-） | 只出现在登记过的文件里；整份都是夹具的文件，文件头注明“测试与离线预览专用”；混合文件逐个写明理由。Red→Green：Red=夹具文件缺文件头，用例失败 |"
+}

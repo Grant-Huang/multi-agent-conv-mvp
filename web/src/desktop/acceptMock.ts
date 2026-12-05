@@ -1,3 +1,4 @@
+// 【测试与离线预览专用】本文件写死了工厂/设备数据；正式运营桌面的工厂对象一律从模拟世界读取（#766 SW-10）。新增代码不要依赖它。
 /** 受理 Mock（A5.4 / AD-ACCEPT / M1）；模拟丢回执、回读与操作 ID 幂等。 */
 
 export type AcceptMode = "legacy" | "reliable";

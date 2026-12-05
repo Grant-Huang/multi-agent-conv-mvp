@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { DemoClockBar } from "./DemoClockBar";
 import { IconArrowLeft } from "../components/icons";
 import { opsStageText } from "./opsStageText";
 import { api } from "../api";
@@ -122,6 +123,8 @@ export function MomWorkbench({
   const [cursorExpired, setCursorExpired] = useState(false);
   const [forceExpiredCursor, setForceExpiredCursor] = useState(false);
   const [desReadReady, setDesReadReady] = useState(false);
+  /** 仿真世界绑定后的真实 world_id（演示时钟条用） */
+  const [desBoundWorldId, setDesBoundWorldId] = useState<string | null>(null);
   const [prodReadReady, setProdReadReady] = useState(false);
   const desWorldIdRef = useRef<string | null>(null);
   const desCursorRef = useRef<string | null>(null);
@@ -160,6 +163,7 @@ export function MomWorkbench({
         });
         if (cancelled || gen !== desSyncGen.current) return;
         desWorldIdRef.current = bound.world_id;
+        setDesBoundWorldId(bound.world_id);
         await api.worldDes.step({
           world_id: bound.world_id,
           minutes: 1,
@@ -360,6 +364,16 @@ export function MomWorkbench({
           {provenanceLabel(world)}
         </span>
       </header>
+
+      {world.provenance === "des" && desBoundWorldId && (
+        <DemoClockBar
+          backend="des"
+          worldId={desBoundWorldId}
+          onOpenCase={(id) => {
+            setCaseId(id);
+          }}
+        />
+      )}
 
       <div className="mom-wb-toolbar">
         <label>
