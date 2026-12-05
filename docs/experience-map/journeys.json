@@ -618,5 +618,48 @@
       "INTENT-2026-033",
       "INTENT-2026-034"
     ]
+  },
+  {
+    "id": "UX-16",
+    "title": "内容再多，页面也不滚动，对话输入框始终可用",
+    "document": "docs/experience-map/journeys/UX-16.md",
+    "persona": "docs/experience-map/personas/P-SUP-NEW.md",
+    "charter": [
+      "CH-U7",
+      "CH-U1"
+    ],
+    "features": [
+      "ai-desktop"
+    ],
+    "baseline": {
+      "date": "2026-12-05",
+      "steps": 0,
+      "full_page_navigations": 0
+    },
+    "budget": {
+      "steps_max": 0,
+      "full_page_navigations_max": 0
+    },
+    "invariants": [
+      {
+        "id": "UX-16-I1",
+        "charter": "CH-U7",
+        "case": "E2E-ADLAYOUT-CHU7",
+        "text": "首页、工作区、会话页在四种宽度下都没有页面级滚动，内容超出时由栏目自己滚动"
+      },
+      {
+        "id": "UX-16-I2",
+        "charter": "CH-U1",
+        "case": "E2E-ADLAYOUT-CHU7",
+        "text": "内容区或消息区滚到底再滚回顶，对话输入框位置不变且一直在视口内"
+      },
+      {
+        "id": "UX-16-I3",
+        "charter": "CH-U7",
+        "debt": true,
+        "text": "定制桌面栏目后，浮动会话框位置不变、仍可直接输入（定制桌面落地后补用例）"
+      }
+    ],
+    "known_deviations": []
   }
 ]

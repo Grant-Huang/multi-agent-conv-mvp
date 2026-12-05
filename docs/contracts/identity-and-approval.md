@@ -3,9 +3,9 @@
 | 项目 | 内容 |
 |---|---|
 | 状态 | **有效**（A1–A7、B1–B9）。B3 改写与 B5～B8 经第 1、3、4 线会签（#715、#716、#717，2026-12-05 完成）生效；B9 与 B7、B8 的细化 2026-12-05 用户确认。现有实现尚未满足的部分按第 6 节“落地顺序”补齐；人凭证与 agent 隔离的最小版（S4a）2026-12-05 排为核心能力、在桌面模式 M0 之前（D-93）；完整真实登录仍待定（第 5 节第 1 项） |
-| 核对基线 | 远端 `master` 的 `43014db`（2026-11-22）；B3、B5–B8 按 `74fea5d1`（2026-12-05）；B9、第 6、7 节按 `59ceb834`（2026-12-05） |
+| 核对基线 | 远端 `master` 的 `43014db`（2026-11-22）；B3、B5–B8 按 `74fea5d1`（2026-12-05）；B9、第 6、7 节按 `59ceb834`（2026-12-05）；第 7 节“引擎任务批准”一行按 `bb73deb1`（2026-12-05，D-97） |
 | 适用特性 | 任务审批、助手配置确认、Agent 准入、MOM 案例批准、运营频道批准、AI 桌面审批与证据权限、World Adapter 执行、业务内省权限 |
-| 确认决策 | [2026-11-22-c2-m2-minimal-contracts](../decisions/2026-11-22-c2-m2-minimal-contracts.md)；[2026-12-05-desk-modes-design-and-approval](../decisions/2026-12-05-desk-modes-design-and-approval.md)（D-77；会签结论与 D-88、D-91、D-92） |
+| 确认决策 | [2026-11-22-c2-m2-minimal-contracts](../decisions/2026-11-22-c2-m2-minimal-contracts.md)；[2026-12-05-desk-modes-design-and-approval](../decisions/2026-12-05-desk-modes-design-and-approval.md)（D-77；会签结论与 D-88、D-91、D-92）；[2026-12-05-design-followups-d94-d99](../decisions/2026-12-05-design-followups-d94-d99.md)（D-97：第 7 节引擎任务批准） |
 
 ## 1. 范围
 
@@ -87,6 +87,7 @@
 |---|---|---|---|---|---|
 | MOM | 运营频道案例卡（业务写） | `plan_revision` | 四类，任一出现都回 409 `APPROVAL_INVALID`：批准过期；方案修订变化；资源版本（`resource_version`）变化；证据快照超时（`snapshot_ttl_minutes`，提示刷新方案）。代码：`crates/runtime/src/mom/engine.rs` `dispatch_approved`、`crates/runtime/src/mom/external.rs` `external_write_approved` | 动作记录 / `execution_id` / `authorization_ref`；批准记录缺批准时间字段，补 `granted_at`（第 3 线） | 已实现（`granted_at` 待补） |
 | MOM | Desktop 审批网关（任务级动作） | `revision` | 沿用现状（拒绝、过期、升版后不可执行） | 任务与 `decided_by` 记录；缺批准时间与结果去向，补列需改 `store.rs`（第 1 线先出方案） | 已实现（字段待补） |
+| 共用核心（各模式都有） | 引擎任务批准（规则判定需人批准的任务停在 `NEEDS_HUMAN`，人点批准后排队执行） | **缺**：只按任务 id 批准，不绑定任务参数或修订 | 无期限；只有状态仍为 `NEEDS_HUMAN` 且还没有执行结果时才生效，否则回 409。代码：`crates/server/src/lib.rs` `approve_task`、`crates/runtime/src/store.rs` `approve_task` | 只改任务状态；**缺**批准人、批准时间与结果去向的记录 | 已实现（版本与追溯字段缺；D-97：随 S4a 补，第 4 线 [#742](https://github.com/Grant-Huang/multi-agent-conv-mvp/issues/742) 方案一并给出） |
 | 开发流水线 | 决定草稿批准卡 | 草稿全文摘要 + 草稿依据的 master 提交 | 无固定期限；master 上草稿引用的权威文件有改动时失效，需重新确认 | 决定文件路径与 PR 号 | 未实现 |
 
-登记表的每一行就是一种卡类型，并属于左列的桌面模式；批准记录按 B8 不必重复存这两项。配置确认（B9）不在本表。
+登记表的每一行就是一种卡类型，并属于左列的桌面模式（“共用核心”一行属于所有模式）；批准记录按 B8 不必重复存这两项。配置确认（B9）不在本表。
