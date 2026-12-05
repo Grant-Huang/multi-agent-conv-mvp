@@ -64,7 +64,7 @@
 
 - 本 PR：DESIGN 第 0.2、0.3、0.6、7.8、9.6.1、9.7、13.2 节；PLAN；删除四个文件；改链接：代码注释 5 处（`crates/runtime/src/mention.rs`、`crates/server/tests/mention.rs`、`crates/runtime/tests/template_sourcing.rs`、`web/e2e/mention.spec.ts`、`web/src/components/ChatView.tsx`）、用例 7 个、证据 1 份、决定 4 份、`docs/mom/MOM_MCP_ALIGNMENT.md`。
 - `docs/review/` 下的历史评审报告保留原文件名（历史记录，不改）。
-- 第 4 线：这几节仍由第 4 线负责内容；改动直接改 DESIGN 对应节。已开知会单（见变更记录）。
+- 第 4 线：这几节仍由第 4 线负责内容；改动直接改 DESIGN 对应节。已开知会单 #725。
 
 ## 出问题先看
 
@@ -75,4 +75,4 @@
 
 | 日期 | 变化 |
 |---|---|
-| 2026-12-05 | 新建 |
+| 2026-12-05 | 新建；随 PR #724 合入；第 4 线知会单 #725 |
