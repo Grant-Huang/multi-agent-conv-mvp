@@ -1,0 +1,10 @@
+{
+  "id": "RT-G2C-04",
+  "feature": "conversation-memory",
+  "kind": "integration",
+  "group": "风险提示补齐（RT-G2C，CH-G2c；#402 落地、#801 收窄）",
+  "map": "runtime",
+  "given": "问题本身含风险标记词（如「待核实」），资料与问题相关性不足",
+  "when": "handle_message（respond 轮）",
+  "then": "回答缺标记词时仍由程序补齐提示（宁可多补：问题本身涉险则全量检查）"
+}

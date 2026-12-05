@@ -260,3 +260,64 @@ async fn rt_g2c_02_reply_already_covers_risk_not_duplicated() {
         "模型回答已含风险标记时不应重复补齐：{reply}"
     );
 }
+
+/// RT-G2C-03（#801）：资料含「待核实」但与问题无关 → 不追加风险提示（误报收窄）
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn rt_g2c_03_unrelated_material_does_not_trigger_hint() {
+    let llm = MockLlm::start().await;
+    let rt = runtime(&llm.base);
+    let conv = rt.store.create_conversation("t").unwrap();
+    // 与本轮问题无关的资料：审计摘要含「待核实」
+    seed_linked_task(
+        &rt,
+        &conv.id,
+        "task-g2c-03",
+        "季度库存盘点完成；两笔差异记录待核实，明细见附表。",
+    );
+    for i in 0..12 {
+        rt.store
+            .add_message(&conv.id, "user", &format!("历史填充{i}"), None)
+            .unwrap();
+    }
+
+    rt.conversation
+        .handle_message(&conv.id, "只回答一个词：就绪")
+        .await
+        .unwrap();
+
+    let reply = last_assistant(&rt, &conv.id);
+    assert_eq!(
+        reply, "结论：3 号产线抽检合格。",
+        "无关资料不得触发风险提示，原回答不应被改动：{reply}"
+    );
+}
+
+/// RT-G2C-04（#801）：问题本身含风险标记词 → 即使资料相关性不足仍补齐（宁可多补）
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn rt_g2c_04_risky_question_still_gets_hint() {
+    let llm = MockLlm::start().await;
+    let rt = runtime(&llm.base);
+    let conv = rt.store.create_conversation("t").unwrap();
+    seed_linked_task(
+        &rt,
+        &conv.id,
+        "task-g2c-04",
+        "季度库存盘点完成；两笔差异记录待核实，明细见附表。",
+    );
+    for i in 0..12 {
+        rt.store
+            .add_message(&conv.id, "user", &format!("历史填充{i}"), None)
+            .unwrap();
+    }
+
+    rt.conversation
+        .handle_message(&conv.id, "那两条待核实的差异后来查清了吗？")
+        .await
+        .unwrap();
+
+    let reply = last_assistant(&rt, &conv.id);
+    assert!(
+        reply.contains("待核实"),
+        "问题本身涉险时回答缺标记词应补齐提示：{reply}"
+    );
+}
