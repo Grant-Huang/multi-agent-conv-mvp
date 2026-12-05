@@ -31,6 +31,7 @@
     "web/src/desktop/AcceptMockPanel.tsx",
     "web/src/desktop/evidenceMock.ts",
     "web/src/desktop/mockData.ts",
+    "web/src/hardcodedFactory.test.ts",
     "web/src/components/ChatView.tsx",
     "web/src/desktop/voiceMedia.ts",
     "web/src/desktop/voiceAsr.ts",
