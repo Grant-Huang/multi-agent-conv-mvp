@@ -1,0 +1,10 @@
+{
+  "id": "RT-VIEW-03",
+  "feature": "generative-ui",
+  "kind": "integration",
+  "group": "图表卡（RT-VIEW，#603 G1；契约 view-spec）",
+  "map": "runtime",
+  "given": "柱 / 折线图只有 2 个数据点；3 个点；单指标卡 1 行",
+  "when": "调用 `build_view_card`",
+  "then": "2 个点拒绝（TooFewPoints，只出文字）；3 个点与单指标卡 1 行通过（V3，程序判定）"
+}

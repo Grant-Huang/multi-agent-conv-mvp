@@ -1,0 +1,10 @@
+{
+  "id": "RT-VIEW-01",
+  "feature": "generative-ui",
+  "kind": "integration",
+  "group": "图表卡（RT-VIEW，#603 G1；契约 view-spec）",
+  "map": "runtime",
+  "given": "模型选了不在白名单的展示类型（pie、HTML、脚本、空串等）",
+  "when": "调用 `build_view_card`",
+  "then": "拒绝（UnknownKind），不生成卡片（V1）。Red→Green：Red=桩函数不校验类型"
+}

@@ -1,0 +1,10 @@
+{
+  "id": "RT-VIEW-06",
+  "feature": "generative-ui",
+  "kind": "integration",
+  "group": "图表卡（RT-VIEW，#603 G1；契约 view-spec）",
+  "map": "runtime",
+  "given": "合格输入，类型分别为 metric / bar / line / table",
+  "when": "调用 `build_view_card` 并检查 a2ui 消息",
+  "then": "协议版本 1.0、目录 agentone/view/v1；组件只来自 Column/Text/Metric/Table/Chart，无 Button/TextField；组件树里没有数字字面量；updateDataModel 里的 rows 与输入逐行一致（数字只来自快照）"
+}
