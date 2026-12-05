@@ -33,6 +33,55 @@ ts_to_epoch() {
   fi
 }
 
+# 主检出根目录：worktree 下取公共 .git 的上一级；LINE_HEALTH_MAIN_DIR 可覆盖（自测用）
+MAIN_DIR="${LINE_HEALTH_MAIN_DIR:-}"
+main_dir() {
+  if [ -n "$MAIN_DIR" ]; then printf '%s' "$MAIN_DIR"; return 0; fi
+  local repo gd
+  repo="$(cd "$(dirname "$0")/.." && pwd)"
+  gd="$(git -C "$repo" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" || return 0
+  [ -n "$gd" ] && printf '%s' "$(dirname "$gd")"
+  return 0
+}
+
+# 主目录线号残留（D-73：线号只允许设在各线自己的目录；主目录残留即异常）
+main_dir_line() {
+  local md; md="$(main_dir)"
+  [ -n "$md" ] && [ -d "$md" ] || return 0
+  git -C "$md" config --get agentnexus.line 2>/dev/null || true
+}
+
+# 同因 24h 去重；返回 0=应告警。$1=状态键 $2=原因 $3=now_epoch
+dedup_ok() {
+  local key="$1" reason="$2" now_e="$3" pr pe
+  [ -e "$key" ] || return 0
+  pr="$(cut -d'|' -f1 "$key")"; pe="$(cut -d'|' -f2 "$key")"
+  if [ "$pr" = "$reason" ] && [ -n "$pe" ] && [ $(( now_e - pe )) -lt 86400 ]; then return 1; fi
+  return 0
+}
+
+# 告警体投递（沿用 HEALTH_CAPTURE / ALERT_CMD=CAPTURE / 命令串约定）；失败返回 1
+deliver_body() { # $1=body 文件路径
+  local body="$1"
+  if [ -n "${HEALTH_CAPTURE:-}" ]; then
+    mkdir -p "$(dirname "$HEALTH_CAPTURE")"
+    cat "$body" >> "$HEALTH_CAPTURE"
+    return 0
+  fi
+  if [ "$ALERT_CMD" = "CAPTURE" ]; then
+    mkdir -p "$(dirname /tmp/health-alerts.txt)"
+    cat "$body" >> /tmp/health-alerts.txt
+    return 0
+  fi
+  local -a acmd
+  read -r -a acmd <<< "$ALERT_CMD"
+  if ! "${acmd[@]}" "$body"; then
+    echo "告警发送失败（ALERT_CMD 退出码 $?）: $ALERT_CMD" >&2
+    return 1
+  fi
+  return 0
+}
+
 # 某线最后成功（结束，退出码 0）的时间戳与文件；stdout: "epoch|时间串|日志文件"，失败输出空
 last_success() {
   local n="$1" log_dir="$STATE_HOME/logs" f best_f="" best_ts="" line ts
@@ -91,6 +140,13 @@ do_status() {
     lr_s="$(printf '%s' "$lr" | cut -d'|' -f1)"; [ -z "$lr_s" ] && lr_s="无日志"
     printf '%-4s %-6s %-12s %-22s %-28s %s\n' "$n" "$ci_s" "$ps" "$ls_t" "${lr_s:0:26}" "$(basename "$ls_f")"
   done
+  local ml
+  ml="$(main_dir_line)"
+  if [ -n "$ml" ]; then
+    printf '%s\n' "主目录线号: ${ml}（异常——主目录不应设线号；删除：git config --worktree --unset agentnexus.line）"
+  else
+    printf '%s\n' "主目录线号: （空，正常）"
+  fi
 }
 
 alert() { # $1=线号 $2=原因 $3=最后成功描述
@@ -114,15 +170,22 @@ EOF
   else
     # ALERT_CMD 是带参数的命令串（默认 `gh issue comment <单号> --body-file`），
     # 必须按词拆分执行；整串当命令名会 "command not found"（2026-12-05 实测修复）。
-    local -a acmd
-    read -r -a acmd <<< "$ALERT_CMD"
-    if ! "${acmd[@]}" "$body"; then
-      echo "告警发送失败（ALERT_CMD 退出码 $?）: $ALERT_CMD" >&2
-      rm -f "$body"
-      return 1
-    fi
+    deliver_body "$body" || { rm -f "$body"; return 1; }
   fi
   rm -f "$body"
+}
+
+alert_maindir() { # $1=线号残留值 $2=原因
+  local body; body="$(mktemp)"
+  cat > "$body" <<EOF
+**⏰ 主目录线号残留告警（本机健康检查，#794）** — $(date '+%F %T')
+
+- 主检出配置里残留 \`agentnexus.line=$1\`（$2）。
+- 危害：主目录钩子或脚本一旦读取线号，会把主目录误认成第 $1 线（D-73：线号只设各线目录）。
+- 删除：主目录运行 \`git config --worktree --unset agentnexus.line\`。
+- 本机健康检查输出见 \`scripts/local/line_health.sh --status\`（同因 24 小时内只告警一次）。
+EOF
+  if deliver_body "$body"; then rm -f "$body"; return 0; else rm -f "$body"; return 1; fi
 }
 
 do_check() {
@@ -147,12 +210,8 @@ do_check() {
     fi
     # 同因 24h 去重：原因前缀 + 线号为键
     local key="$HEALTH_DIR/line-$n-last-alert"; local now_dedup="$(ts_to_epoch "$now")"
-    if [ -e "$key" ]; then
-      local prev_reason prev_e
-      prev_reason="$(cut -d'|' -f1 "$key")"; prev_e="$(cut -d'|' -f2 "$key")"
-      if [ "$prev_reason" = "$reason" ] && [ -n "$prev_e" ] && [ $(( now_dedup - prev_e )) -lt 86400 ]; then
-        continue
-      fi
+    if ! dedup_ok "$key" "$reason" "$now_dedup"; then
+      continue
     fi
     if alert "$n" "$reason" "$lastdesc"; then
       # 发送成功才记去重键；失败下轮重试
@@ -162,6 +221,20 @@ do_check() {
       failed=$((failed + 1))
     fi
   done
+  # 主目录线号残留（#794）：残留即告警，文案带删除命令；同因 24h 去重
+  local mline mreason
+  mline="$(main_dir_line)"
+  if [ -n "$mline" ]; then
+    mreason="主目录残留线号 agentnexus.line=${mline}（D-73：线号只设各线目录）"
+    if dedup_ok "$HEALTH_DIR/maindir-last-alert" "$mreason" "$now_e"; then
+      if alert_maindir "$mline" "$mreason"; then
+        printf '%s|%s\n' "$mreason" "$now_e" > "$HEALTH_DIR/maindir-last-alert"
+        alerted=$((alerted + 1))
+      else
+        failed=$((failed + 1))
+      fi
+    fi
+  fi
   if [ "$failed" -gt 0 ]; then
     echo "检查完成：$alerted 条告警，$failed 条发送失败"
   else
@@ -212,6 +285,22 @@ do_self_test() {
     echo "自测失败：发送失败被静默吞掉"; rc=1
   fi
   rm -rf "$tmp3"
+  # 5) 主目录线号残留：假主目录设线号 → 告警；未设 → 不新增告警（#794）
+  local tmp4; tmp4="$(mktemp -d)"
+  git -C "$tmp4" init -q 2>/dev/null || true
+  git -C "$tmp4" config agentnexus.line 4
+  local cap4="$tmp4/alerts.txt"; : > "$cap4"
+  LINE_TICK_HOME="$tmp" HEALTH_LINES="1" LINE_HEALTH_MAIN_DIR="$tmp4" HEALTH_CAPTURE="$cap4" "$0" --check >/dev/null 2>&1
+  local a4; a4=$(grep -c "残留" "$cap4" 2>/dev/null || true); a4="${a4:-0}"
+  git -C "$tmp4" config --unset agentnexus.line 2>/dev/null || true
+  LINE_TICK_HOME="$tmp" HEALTH_LINES="1" LINE_HEALTH_MAIN_DIR="$tmp4" HEALTH_CAPTURE="$cap4" "$0" --check >/dev/null 2>&1
+  local a4b; a4b=$(grep -c "残留" "$cap4" 2>/dev/null || true); a4b="${a4b:-0}"
+  if [ "$a4" -ge 1 ] && [ "$a4b" -eq "$a4" ]; then
+    echo "自测通过：主目录线号残留→告警，无线号→不告警"
+  else
+    echo "自测失败：主目录检查（残留告警=$a4 期望≥1；unset 后=$a4b 期望不增）"; rc=1
+  fi
+  rm -rf "$tmp4"
   rm -rf "$tmp"
   exit $rc
 }
