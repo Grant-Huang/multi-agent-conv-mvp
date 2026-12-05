@@ -158,6 +158,8 @@ enabled = false
 workdir = "{code}"
 [acp]
 auto_detect = false
+[desktop]
+test_fixtures = true
 [[acp.agents]]
 id = "hand"
 command = "{MOCK}"

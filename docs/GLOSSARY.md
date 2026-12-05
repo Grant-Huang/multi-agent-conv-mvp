@@ -53,6 +53,7 @@
 | 证据来源四档 | 每条证据的来源强弱：系统记录 · 精确关联 / 系统记录 · 只到批次或时间窗 / 文档 / 陈述或推断；内部枚举 `source_strength`。**不用 A～D 字母**（D-11）；与结论状态（已验证/有支撑/假设/未知）并存；与 RelOS 四词对齐 | [mom/DESIGN.md](mom/DESIGN.md) §8.1 |
 | ACP / A2A / MCP | 接入外部 agent 的协议 / agent 之间委派的协议 / 给模型提供工具的协议 | [DESIGN.md](DESIGN.md) 第 8 节；[mcp/DESIGN.md](mcp/DESIGN.md) |
 | A2UI | Google 发起的开源 Agent 界面协议：agent 用声明式数据描述界面，客户端用本地组件渲染；本项目只用它做会话界面的渲染层，模型不直接输出它 | [决定 2026-12-04-a2ui-render-layer](decisions/2026-12-04-a2ui-render-layer.md) |
+| CNC | 数控机床（计算机数字控制的加工设备）；模拟车间 W-A、W-B 用 | [mom/SIM_SCENARIOS.md](mom/SIM_SCENARIOS.md) |
 | DES | 仿真工厂（离散事件仿真） | [mom/DES_CLOSED_LOOP.md](mom/DES_CLOSED_LOOP.md) |
 | 桌面模式 | 同一个桌面按职业切换的内容层（如 MOM 模式、开发流水线模式），不是第二个产品；身份、个人记忆、通用会话、Agent 接入和外发脱敏跨模式共享，业务数据、业务记忆、桌面布局和提醒预算按模式隔离 | [DESIGN.md](DESIGN.md) 第 0.7 节；[宪章](PRODUCT.md)第 1 节 |
 | 模式包 | 一个桌面模式自带的部分：卡片模板（含批准卡）、界面组件目录（本模式的 ViewSpec 白名单与 A2UI 组件目录）、默认布局与用户定制布局、默认专业 Agent 与连接器、术语，以及本模式的业务对象与状态机（服务端模块，如 MOM 的案例、方案、动作账本）；壳、执行引擎等共用核心各模式共用 | [决定 2026-12-04-line0-bridge-split](decisions/2026-12-04-line0-bridge-split.md) D-64·1；[决定 2026-12-05-top-level-design-review](decisions/2026-12-05-top-level-design-review.md) D-95（加第六项） |
@@ -60,6 +61,7 @@
 | 运营频道 | 本人的一个固定会话，MOM 的重要事件以案例卡发到这里，可在这里追问和批准；不是多人频道 | [mom/OPS_DESK.md](mom/OPS_DESK.md)；[宪章](PRODUCT.md)第 3 节第 2 条 |
 | 私聊 | 首页「为你关注」栏里的助理消息流；专业 Agent 主动想说的话署名后投递到这里，不打断当前会话 | [决定 2026-12-04-private-chat-delivery](decisions/2026-12-04-private-chat-delivery.md) |
 | MOM | 制造运营管理：案例、方案、审批与动作记录 | [mom/DESIGN.md](mom/DESIGN.md) |
+| SMT | 表面贴装（电路板贴片）生产；模拟车间 W-D | [mom/SIM_SCENARIOS.md](mom/SIM_SCENARIOS.md) |
 | World Adapter | 统一访问“世界”（仿真工厂或真实工厂）的接口层 | [mom/WORLD_ADAPTER.md](mom/WORLD_ADAPTER.md) |
 | MOM-MCP | 第 7 线维护的外部仓库：Mock MES、DES 模型包与外部系统连接器 | [mom/MOM_MCP_ALIGNMENT.md](mom/MOM_MCP_ALIGNMENT.md) |
 | Mock MES | MOM-MCP 提供的“模拟的源系统”（工单、库存、质量等），只经 World Adapter 读写；不是 MOM | [mom/MOM_MCP_ALIGNMENT.md](mom/MOM_MCP_ALIGNMENT.md) 第 1 节 |

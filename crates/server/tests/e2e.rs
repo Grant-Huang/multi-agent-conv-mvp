@@ -203,6 +203,8 @@ async fn setup(mode: Mode) -> Env {
     // 用 sh 脚本冒充 codex：$0=最后回复文件，$1=任务描述；描述里含"慢"时睡 30 秒（用于测试取消）
     let config_toml = format!(
         r#"
+[desktop]
+test_fixtures = true
 [llm]
 base_url = "{llm_url}"
 model = "mock"
@@ -871,6 +873,8 @@ async fn context_survives_restart() {
     let db = tmp.join("state.db");
     let config_toml = format!(
         r#"
+[desktop]
+test_fixtures = true
 [llm]
 base_url = "{llm_url}"
 model = "mock"

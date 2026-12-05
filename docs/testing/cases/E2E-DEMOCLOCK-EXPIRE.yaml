@@ -1,0 +1,22 @@
+{
+  "id": "E2E-DEMOCLOCK-EXPIRE",
+  "feature": "world-adapter",
+  "kind": "browser-e2e",
+  "group": "演示时钟条（#755 S1-f；OPS_DESK 3.3）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-DEMOCLOCK-EXPIRE",
+    "world-adapter",
+    "一张待批准卡按当前速度 40 秒后过期，另一张调到 1:30 会在 40 秒内过期",
+    "看提醒；点 1:30；取消；再点 1:30 并确认",
+    "提醒点名第一张卡且不自动暂停；调速前出现确认并列出第二张卡，取消不发请求，确认后才发 play(ratio=30)"
+  ],
+  "raw": "| E2E-DEMOCLOCK-EXPIRE | world-adapter | 一张待批准卡按当前速度 40 秒后过期，另一张调到 1:30 会在 40 秒内过期 | 看提醒；点 1:30；取消；再点 1:30 并确认 | 提醒点名第一张卡且不自动暂停；调速前出现确认并列出第二张卡，取消不发请求，确认后才发 play(ratio=30) |"
+}

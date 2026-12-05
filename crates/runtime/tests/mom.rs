@@ -1100,3 +1100,100 @@ fn clock_only_updates_do_not_rewrite_case_rows() {
     assert_eq!(e.case(&id).unwrap().stage, "VERIFYING");
     let _ = std::fs::remove_dir_all(dir);
 }
+
+// ---------------------------------------------------------------------------
+// 身份与审批契约 MOM 案例卡（D-77；#716 结论 PR #734）：RT-IDAPPR-05 / 07
+// ---------------------------------------------------------------------------
+
+/// RT-IDAPPR-05（B5）：非唯一用户凭证提交批准被拒，批准记录不变；agent 无批准入口
+/// （既有引擎断言的正式登记，契约第 6 节）。
+#[test]
+fn rt_idappr_05_approval_requires_unique_user_identity() {
+    let mut e = s1();
+    let id = ready(&mut e);
+    let v = e.case(&id).unwrap().plan_revision;
+    // 非唯一用户凭证：批准被拒，记录不变。
+    let error = e.approve(&id, v, "production", "master").unwrap_err();
+    assert!(
+        error
+            .to_string()
+            .contains("only fixture supervisor may approve"),
+        "{error}"
+    );
+    assert!(
+        !e.case(&id).unwrap().approvals.contains_key("production"),
+        "被拒的批准不得留下记录"
+    );
+    assert!(e.case(&id).unwrap().actions.is_empty());
+    // 合法批准不受影响（唯一用户测试身份仍可批准）。
+    approve(&mut e, &id, "production");
+    assert!(e.case(&id).unwrap().approvals.contains_key("production"));
+}
+
+/// RT-IDAPPR-07（B7）：批准过期 / 方案修订变化 / 资源版本变化 / 证据快照超时，
+/// 四种失效下引擎执行与外部世界写校验都被拒（409 `APPROVAL_INVALID` 口径）。
+#[test]
+fn rt_idappr_07_approval_invalidations_block_execution_and_external_write() {
+    // 模式 1：批准过期（approval_ttl=5；批准于 514，519 过期）。
+    let mut e = s1();
+    let id = ready(&mut e);
+    approve(&mut e, &id, "production");
+    e.advance(520).unwrap();
+    let error = e.execute(&id, "production").unwrap_err();
+    assert!(
+        error.to_string().contains("approval stale or expired"),
+        "{error}"
+    );
+    assert!(
+        e.external_write_approved(&id, e.case(&id).unwrap().plan_revision, "production")
+            .is_err(),
+        "外部世界写校验同样拒绝"
+    );
+    assert!(
+        e.case(&id).unwrap().approvals.contains_key("production"),
+        "执行失败不清除批准记录"
+    );
+
+    // 模式 2：方案修订变化（refresh_plan 重置方案并随方案清空批准——既有语义）。
+    let mut e = s1();
+    let id = ready(&mut e);
+    approve(&mut e, &id, "production");
+    e.refresh_plan(&id).unwrap();
+    let error = e.execute(&id, "production").unwrap_err();
+    assert!(error.to_string().contains("approval required"), "{error}");
+    assert!(e.case(&id).unwrap().actions.is_empty());
+
+    // 模式 3：资源版本变化（resource_version 递增使批准失效）。
+    let mut e = s1();
+    let id = ready(&mut e);
+    approve(&mut e, &id, "production");
+    e.change_world(&id, "resources_available", json!(true))
+        .unwrap();
+    let error = e.execute(&id, "production").unwrap_err();
+    assert!(
+        error.to_string().contains("approval stale or expired"),
+        "{error}"
+    );
+
+    // 模式 4：证据快照超时（观察于 514；批准于 516；520 超过 514+5 且批准仍有效）。
+    let mut e = s1();
+    let id = {
+        let id = e.ingest(EventInput::s1("order", 497)).unwrap();
+        e.ingest(EventInput::s1("vibration", 503)).unwrap();
+        e.ingest(EventInput::s1("quality", 511)).unwrap();
+        e.advance(514).unwrap();
+        e.advance(516).unwrap();
+        id
+    };
+    approve(&mut e, &id, "production");
+    e.advance(520).unwrap();
+    let error = e.execute(&id, "production").unwrap_err();
+    // 执行路径的快照时效文案为 `snapshot expired`（批准时点检查才是 evidence snapshot stale）；
+    // 两种文案在宿主受信写入/HTTP 侧都归一为 409 `APPROVAL_INVALID`。
+    assert!(error.to_string().contains("snapshot expired"), "{error}");
+    assert!(
+        e.external_write_approved(&id, e.case(&id).unwrap().plan_revision, "production")
+            .is_err(),
+        "外部世界写校验同样拒绝"
+    );
+}

@@ -14,11 +14,23 @@ use tower_http::trace::TraceLayer;
 
 #[tokio::main]
 async fn main() -> Result<()> {
-    let config_path = PathBuf::from(
-        std::env::args()
-            .nth(1)
-            .unwrap_or_else(|| "config.toml".into()),
-    );
+    // 子命令：`agentnexus reset-access-code [配置文件路径]`（S4a，#742：重置配对码、旧会话全失效）
+    let mut cli_args = std::env::args().skip(1);
+    let first_arg = cli_args.next();
+    if first_arg.as_deref() == Some("reset-access-code") {
+        let config_path = PathBuf::from(cli_args.next().unwrap_or_else(|| "config.toml".into()));
+        let config = AppConfig::load(&config_path)?;
+        let dir = std::path::Path::new(&config.server.db_path)
+            .parent()
+            .context("server.db_path 没有父目录，无法放置人凭证哈希文件")?;
+        let gate = an_server::human_session::HumanGate::open(Some(dir))?;
+        gate.reset_code()?;
+        let code = gate.take_fresh_code().context("重置后没有生成新配对码")?;
+        println!("已重置人凭证。新配对码（仅显示一次）：{code}");
+        println!("正在运行的服务里的旧浏览器会话已全部失效；输入新码即可解锁批准操作。");
+        return Ok(());
+    }
+    let config_path = PathBuf::from(first_arg.unwrap_or_else(|| "config.toml".into()));
     let config = AppConfig::load(&config_path)?;
 
     // 日志：控制台 + JSON 文件（埋点，给自动排查用）+ 最近问题缓冲（/api/diagnostics）
@@ -73,7 +85,15 @@ async fn main() -> Result<()> {
         );
     }
 
-    let mut app = an_server::api(rt.clone());
+    let (mut app, gate) = an_server::api_with_gate(rt.clone());
+    // S4a（#742）：首启 / 重置生成的配对码只在控制台显示一次；不经 tracing、不进日志文件
+    if let Some(code) = gate.take_fresh_code() {
+        println!("──────────────────────────────────────────────");
+        println!(" 人凭证配对码（仅显示一次）：{code}");
+        println!(" 在浏览器输入此码解锁批准操作（无效码请用重置命令）：");
+        println!("   agentnexus reset-access-code");
+        println!("──────────────────────────────────────────────");
+    }
     // Fixture identities must never become public production authorization.
     let mut mom_clock = None;
     let mut ops_publisher = None;
@@ -212,6 +232,14 @@ async fn main() -> Result<()> {
             static_dir.display()
         );
     }
+
+    // S4a（#742）：MOM / World Adapter 路由在 api() 之外合并到 app，外层再上一道人凭证闸
+    //（与 api() 内同一门实例、同一规则，重复检查幂等）。
+    app = app
+        .layer(axum::middleware::from_fn(
+            an_server::human_session::gate_layer,
+        ))
+        .layer(axum::Extension(gate.clone()));
 
     let listener = tokio::net::TcpListener::bind(&config.server.bind)
         .await

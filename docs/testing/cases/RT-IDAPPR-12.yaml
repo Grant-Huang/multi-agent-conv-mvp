@@ -1,0 +1,10 @@
+{
+  "id": "RT-IDAPPR-12",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "S4a 人凭证与 agent 隔离（RT-IDAPPR，#742，D-93；契约 B1/B5）",
+  "map": "runtime",
+  "given": "crates/server/src 源码里的全部 POST 路由注册",
+  "when": "按批准类关键词（approve|confirm|decide|apply|execute|verdict|reset|expire|bump|ack|revoke|activate|contract）扫描",
+  "then": "命中的路由必须全部在 human_session 的上闸清单里（防以后新加批准接口漏挂闸；例外路径在测试里白名单并写明理由）"
+}

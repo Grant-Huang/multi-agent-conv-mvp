@@ -948,3 +948,128 @@ fn world_fixture() -> Arc<Mutex<FakeWorld>> {
 fn mode_fixture() -> Arc<Mutex<FakeMode>> {
     Arc::new(Mutex::new(FakeMode::Normal))
 }
+
+// ---------------------------------------------------------------------------
+// 身份与审批契约 MOM 案例卡（D-77；#716 结论 PR #734）：RT-IDAPPR-07（HTTP 半边）/ 08
+// ---------------------------------------------------------------------------
+
+/// RT-IDAPPR-07（HTTP 半边，B7）：批准过期后受信 Execute 回 409 `APPROVAL_INVALID`，
+/// 来源写调用数为零、动作不登记。
+#[tokio::test]
+async fn rt_idappr_07_expired_approval_rejected_at_execute_endpoint() {
+    let engine = engine_with_case(true);
+    let case_id = engine.lock().unwrap().case_ids()[0].clone();
+    // 推进超过批准有效期（批准于 514，approval_ttl=5 分钟）。
+    engine.lock().unwrap().advance(520).unwrap();
+    let (_read, world, mode) = FakeMomMcp::start(FakeMode::Normal).await;
+    let (url, _task) = spawn_router(full_server(world.clone(), mode, engine.clone()).await).await;
+    let client = reqwest::Client::new();
+    let world_id = bind_run(&client, &url).await;
+    let (status, err) = post_json(
+        &client,
+        &url,
+        "/execute",
+        exec_body(&world_id, &case_id, "create_work_order", "k-exp"),
+    )
+    .await;
+    assert_eq!(status, 409, "{err}");
+    assert_eq!(err["code"], "APPROVAL_INVALID");
+    assert!(
+        world.lock().unwrap().writes.is_empty(),
+        "失效批准不得发起来源写调用"
+    );
+    assert!(
+        engine
+            .lock()
+            .unwrap()
+            .case(&case_id)
+            .unwrap()
+            .actions
+            .is_empty(),
+        "失效批准不得登记动作"
+    );
+}
+
+/// RT-IDAPPR-08（B6/B8）：批准记录含 `granted_at`；批准 → `authorization_ref` →
+/// `execution_id` → 动作回执逐级可追溯；方案升版后旧修订的受信写入 409 且零来源调用。
+#[tokio::test]
+async fn rt_idappr_08_granted_at_trace_chain_and_stale_revision_rejected() {
+    let client = reqwest::Client::new();
+
+    // (a) 成功执行：批准记录含 granted_at（B8 补字段；Red→Green 的新行为），
+    //     追溯链逐级可查。
+    let engine = engine_with_case(true);
+    let case_id = engine.lock().unwrap().case_ids()[0].clone();
+    let revision = case_revision(&engine, &case_id);
+    let record = serde_json::to_value(
+        engine.lock().unwrap().case(&case_id).unwrap().approvals["production"].clone(),
+    )
+    .unwrap();
+    assert_eq!(
+        record["granted_at"],
+        json!(514),
+        "批准于 514，记录应含批准时间"
+    );
+    assert_eq!(record["plan_revision"], json!(revision));
+    assert_eq!(record["approver"], "supervisor");
+    let (_read, world, mode) = FakeMomMcp::start(FakeMode::Normal).await;
+    let (url, _task) = spawn_router(full_server(world.clone(), mode, engine.clone()).await).await;
+    let world_id = bind_run(&client, &url).await;
+    let (status, result) = post_json(
+        &client,
+        &url,
+        "/execute",
+        exec_body(&world_id, &case_id, "create_work_order", "k-t"),
+    )
+    .await;
+    assert_eq!(status, 200, "{result}");
+    let expected_ref = format!("wa-mcpmes:{case_id}:{revision}:production");
+    assert_eq!(result["authorization_ref"], expected_ref);
+    let key = format!("{case_id}:{revision}:production:create_work_order");
+    assert!(
+        engine.lock().unwrap().case(&case_id).unwrap().actions[&key]
+            .receipt
+            .starts_with("mcpmes-op:"),
+        "回执可从动作键追溯"
+    );
+
+    // (b) 方案升版（refresh_plan 清空批准并 +1 修订；批准随方案重置为既有语义）后
+    //     用旧修订显式受信写入 → 409 APPROVAL_INVALID，零来源写调用、动作不登记。
+    let engine = engine_with_case(true);
+    let case_id = engine.lock().unwrap().case_ids()[0].clone();
+    let old_revision = case_revision(&engine, &case_id);
+    engine.lock().unwrap().refresh_plan(&case_id).unwrap();
+    assert_eq!(case_revision(&engine, &case_id), old_revision + 1);
+    assert!(
+        !engine
+            .lock()
+            .unwrap()
+            .case(&case_id)
+            .unwrap()
+            .approvals
+            .contains_key("production"),
+        "升版后旧批准已随方案清空"
+    );
+    let (_read, world, mode) = FakeMomMcp::start(FakeMode::Normal).await;
+    let (url, _task) = spawn_router(full_server(world.clone(), mode, engine.clone()).await).await;
+    let world_id = bind_run(&client, &url).await;
+    let mut body = exec_body(&world_id, &case_id, "create_work_order", "k-old");
+    body["plan_revision"] = json!(old_revision);
+    let (status, err) = post_json(&client, &url, "/execute", body).await;
+    assert_eq!(status, 409, "{err}");
+    assert_eq!(err["code"], "APPROVAL_INVALID");
+    assert!(
+        world.lock().unwrap().writes.is_empty(),
+        "旧修订不得发起来源写调用"
+    );
+    assert!(
+        engine
+            .lock()
+            .unwrap()
+            .case(&case_id)
+            .unwrap()
+            .actions
+            .is_empty(),
+        "旧修订不得登记动作"
+    );
+}
