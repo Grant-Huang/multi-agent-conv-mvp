@@ -31,6 +31,8 @@
 | MX-13 | 开源 MES 的定位 | 由 DES 驱动灌数据的**隔离**开源 MES 实例算“模拟来源”：界面标“模拟”（CH-P8），可写回（写回只经案例卡批准），与真实来源分开配置、授权与取证。接真实工厂的开源 MES 仍按第 4.2 节，降为后续 | D-102 |
 | MX-14 | 谁推进模拟时间、怎么推进 | 只有人能控制，Agent 工具面不能推进、调速、重跑、注入故障。两种用法：**实验分析**（速度比 1:1～1:60 或最快，可设停点，不投递事项）与**演示**（先以最快速度预热生成基础数据、不投递事项，再按 1:1～1:60 持续运行、可调速暂停，从演示段起投递事项）；两种都可回放（只读重看、确定性重跑）。细节见 [WORLD_ADAPTER.md 第 4.6 节](WORLD_ADAPTER.md)。2026-12-05 修订：原“首期有界手动推进、自动时钟以后评估”被用户的两种用法取代 | D-103；D-107～D-111（[决定 2026-12-05-sim-run-advance-design](../decisions/2026-12-05-sim-run-advance-design.md)） |
 | MX-15 | 首个开源 MES | Odoo 的隔离测试实例（MOM-MCP 已有 Odoo 连接器，可复用）；最小业务链待第 7 线在 S6 方案里核实（“Odoo 制造模块够跑最小链”为推断） | D-104 |
+| MX-16 | 工厂模型唯一来源 | 工厂模型（设备、产线、工作中心、班次、物料、BOM、工艺路线、编号规则）只在 MOM-MCP 场景版本里定义；DES 与 Mock MES 同库共用，Odoo 由灌数驱动单向生成；AgentDeck 不另存，绑定记录指纹，每次运行开始前三方比对、不一致不开始。本仓写死的工厂数据降为测试专用 | D-112～D-119（[决定 2026-12-05-factory-model-and-semantics](../decisions/2026-12-05-factory-model-and-semantics.md)） |
+| MX-17 | 语义分层与本体 | 本体（内置、版本化，MOM-MCP 编写、第 0 线会签，扩到事件与设备状态）、映射（每来源每版本一份，带标准样本验收）、站点配置（客户现场以后改为数据配置包）三层；显示用语与本体分开；客户特有概念只展示不参与决定 | D-120～D-128 |
 
 ## 2. 两仓职责
 
@@ -54,7 +56,8 @@
 | 世界绑定、能力声明（含 `access_mode`）、Observe / Execute 公开数据结构、公开错误码 | 本仓 [WORLD_ADAPTER.md](WORLD_ADAPTER.md) | MOM-MCP 引用，不另写一份；MOM-MCP 的“M3 Observe 候选契约 v1”冻结时迁入本仓该文 |
 | 宿主身份、授权、撤权 | 本仓 [DESIGN.md 第 13.2 节](../DESIGN.md#132-服务端身份与权限的实施分期) 与 WORLD_ADAPTER 第 3 节 | 引用 |
 | 连接器内部实现、源字段映射、源错误分类 | MOM-MCP [EXTERNAL_ADAPTER_DESIGN](https://github.com/Grant-Huang/MOM-MCP/blob/12d445e6e492447da107fb10986aecc71c2cfc1a/docs/EXTERNAL_ADAPTER_DESIGN.md) | 本仓引用 |
-| 工单观测本体 | MOM-MCP [WORK_ORDER_ONTOLOGY](https://github.com/Grant-Huang/MOM-MCP/blob/12d445e6e492447da107fb10986aecc71c2cfc1a/docs/WORK_ORDER_ONTOLOGY.md) | 本仓引用 |
+| 工厂模型（场景版本与指纹） | MOM-MCP 场景与主数据（[DESIGN](https://github.com/Grant-Huang/MOM-MCP/blob/8fb5d27/docs/DESIGN.md)“场景输入”“数据与一致性”） | 本仓只记指纹，不另存（MX-16） |
+| 工单观测本体（以及后续的事件与设备状态本体；发布须第 0 线会签，MX-17） | MOM-MCP [WORK_ORDER_ONTOLOGY](https://github.com/Grant-Huang/MOM-MCP/blob/12d445e6e492447da107fb10986aecc71c2cfc1a/docs/WORK_ORDER_ONTOLOGY.md) | 本仓引用 |
 | Mock MES 业务工具、DES 场景与模型包 | MOM-MCP [DESIGN](https://github.com/Grant-Huang/MOM-MCP/blob/12d445e6e492447da107fb10986aecc71c2cfc1a/docs/DESIGN.md) | 本仓引用 |
 | 三源只读验收台账 | MOM-MCP [ADAPTER_READ](https://github.com/Grant-Huang/MOM-MCP/blob/12d445e6e492447da107fb10986aecc71c2cfc1a/docs/acceptance/ADAPTER_READ.md) | 本仓 WA_M3 任务表引用 |
 | 首站部署审批 | 本仓 [WA_M3_ODOO_PILOT_REVIEW.md](WA_M3_ODOO_PILOT_REVIEW.md) | 引用 |
@@ -112,6 +115,8 @@ flowchart LR
 - 实例必须隔离（专用测试实例、专用凭据），带显式“模拟来源”标识；与已绑定的真实来源分开配置、授权与取证，不共享凭据。
 - 数据由 DES 驱动：受信场景驱动器（第 7 线）把 DES 事件转成该 MES 里的业务数据；AgentDeck 只经 World Adapter 读回。
 - 写回只经案例卡批准后的 Execute（MX-12）；第 4.3 节用例同样适用。
+- 工厂主数据只从 MOM-MCP 场景版本映射写入，不在该 MES 里手工改；灌数后回读核对指纹（MX-16，D-115）。
+- DES 管物理世界（设备、时间、产出），该 MES 管业务记录（工单、库存账）；经 Execute 写入的动作必须作为干预同步给 DES，每个虚拟分钟提交时对账一次（D-132）。
 - 开工在 S1 签收之后（第 5 节 S6）。
 
 ### 4.3 两条链共用的契约用例
@@ -153,4 +158,4 @@ flowchart LR
 | S1-d 宿主运行控制、事件续读与时间线记录（MX-14） | 第 3 线 | 第 7 线 | S1-a | WORLD_ADAPTER 第 4.6 节：预热、按速度比运行、暂停、回放重看；按游标续读不重不漏；Agent 工具面无控制能力 |
 | S1-e MOM-MCP 受信推进接口与确定性重跑（MX-14） | 第 7 线 | 第 3 线 | S0 | 只对宿主开放的“推进到第 t 分钟”（幂等）；确认同场景、同种子、同一组干预能否确定性重跑；评测控制面能力不暴露 |
 | S1-f 演示时钟条与实验入口界面 | 第 1 线 | 第 3 线 | 设计已定（OPS_DESK 第 3.3 节、DES_EXPERIMENT_OPS_SPLIT 第 2.1 节） | 按设计实现；E2E 覆盖时钟条显示条件、调速、暂停、快过期提醒、回放页无操作按钮 |
-| S6 开源 MES 模拟来源方案 | 第 7 线 | 第 3 线 | S1 签收 | 方案给出：Odoo 版本与隔离部署方式、最小业务链、场景驱动器职责、连接方式（MCP 或 mom-external-adapter） |
+| S6 开源 MES 模拟来源方案 | 第 7 线 | 第 3 线 | S1 签收 | 方案给出：Odoo 版本与隔离部署方式、最小业务链、场景驱动器职责、连接方式（MCP 或 mom-external-adapter）；必答：运行中真相与对账、时间语义、多次运行的数据隔离、跨系统身份对照（D-127，#751 留言） |
