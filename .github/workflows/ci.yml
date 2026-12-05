@@ -368,9 +368,16 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: "22"
+      # 仍然是“生产依赖有高危公告就失败”。唯一例外是 tools/ci/audit-exemptions.json 里
+      # 按公告编号登记、带理由和到期日的条目（#723：zod GHSA-mrhx-c7xc-m3w5，最晚 2026-12-31）；
+      # 过期即失效。npm audit 自身报错或输出为空也算失败，判定逻辑见 tools/ci/audit_gate.py。
       - name: npm audit（生产依赖）
         working-directory: web
-        run: npm audit --omit=dev --audit-level=high
+        run: |
+          npm audit --omit=dev --json > "$RUNNER_TEMP/npm-audit.json" || true
+          python3 ../tools/ci/audit_gate.py \
+            --audit-json "$RUNNER_TEMP/npm-audit.json" \
+            --exemptions ../tools/ci/audit-exemptions.json
       # gitleaks/gitleaks-action@v3
       - name: gitleaks
         uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e

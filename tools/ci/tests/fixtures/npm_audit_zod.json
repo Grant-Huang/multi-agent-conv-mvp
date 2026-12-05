@@ -1,0 +1,114 @@
+{
+  "auditReportVersion": 2,
+  "vulnerabilities": {
+    "@a2ui/markdown-it": {
+      "name": "@a2ui/markdown-it",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "@a2ui/web_core"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@a2ui/markdown-it"
+      ],
+      "fixAvailable": true
+    },
+    "@a2ui/react": {
+      "name": "@a2ui/react",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@a2ui/markdown-it",
+        "@a2ui/web_core",
+        "zod"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@a2ui/react"
+      ],
+      "fixAvailable": {
+        "name": "@a2ui/react",
+        "version": "0.8.0",
+        "isSemVerMajor": true
+      }
+    },
+    "@a2ui/web_core": {
+      "name": "@a2ui/web_core",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "zod"
+      ],
+      "effects": [
+        "@a2ui/markdown-it",
+        "@a2ui/react"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@a2ui/web_core"
+      ],
+      "fixAvailable": {
+        "name": "@a2ui/react",
+        "version": "0.8.0",
+        "isSemVerMajor": true
+      }
+    },
+    "zod": {
+      "name": "zod",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        {
+          "source": 1243066,
+          "name": "zod",
+          "dependency": "zod",
+          "title": "Zod can exhaust memory while validating oversized constrained collections",
+          "url": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5",
+          "severity": "high",
+          "cwe": [
+            "CWE-770"
+          ],
+          "cvss": {
+            "score": 7.5,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+          },
+          "range": "<4.6.6"
+        }
+      ],
+      "effects": [
+        "@a2ui/react",
+        "@a2ui/web_core"
+      ],
+      "range": "<4.6.6",
+      "nodes": [
+        "node_modules/zod"
+      ],
+      "fixAvailable": {
+        "name": "@a2ui/react",
+        "version": "0.8.0",
+        "isSemVerMajor": true
+      }
+    }
+  },
+  "metadata": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 4,
+      "critical": 0,
+      "total": 4
+    },
+    "dependencies": {
+      "prod": 208,
+      "dev": 128,
+      "optional": 49,
+      "peer": 12,
+      "peerOptional": 0,
+      "total": 335
+    }
+  }
+}
