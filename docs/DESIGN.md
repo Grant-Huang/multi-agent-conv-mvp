@@ -40,7 +40,7 @@
 
 AgentDeck（AgentNexus 系列；旧名 AgentOne、AgentNexus）是**单人的 AI 工作桌面**：一套部署只给一个人用，这个人从同一个桌面入口提问、委派、取证和审批；后台 agent 按确定的规则执行。桌面按**桌面模式**服务不同职业，制造业运营（MOM 模式）是第一个模式，下一个是开发流水线模式。MOM 模式下，业务动作经统一的 World Adapter 作用到仿真工厂（本仓 DES、MOM-MCP 的 Mock MES）或真实工厂（MES、ERP、设备），走"观察 → 提方案 → 人批准 → 执行 → 核验"的受控闭环。桌面模式的设计见 [0.7 节](#07-桌面模式)。定位以[宪章](PRODUCT.md)第 1 节为准（v1.7～v1.9：[单人](decisions/2026-12-04-agentone-single-user.md)、[改名与桌面模式](decisions/2026-12-04-agentdeck-name-and-desk-modes.md)、[多模式定位](decisions/2026-12-04-line0-bridge-split.md) D-64）。
 
-- **产品主轴只有一条：AI 桌面**（决定 61（AI 桌面），2026-11-20 用户确认，不做双轨）。MOM 与 World Adapter 是桌面里的工业业务能力，不是另一个产品。桌面模式是同一桌面的内容层，不是第二个产品：身份、个人记忆、通用会话、Agent 接入和外发脱敏跨模式共享；业务数据、业务记忆、桌面布局和提醒预算按模式隔离（[D-64·2](decisions/2026-12-04-agentdeck-name-and-desk-modes.md)）。
+- **产品主轴只有一条：AI 桌面**（决定 61（AI 桌面），2026-11-20 用户确认，不做双轨）。系统分为**共用核心**和各模式的**模式包**（0.2 节）；MOM 与 World Adapter 是 MOM 模式包的业务后端，不是另一个产品（D-95）。桌面模式是同一桌面的内容层，不是第二个产品：身份、个人记忆、通用会话、Agent 接入和外发脱敏跨模式共享；业务数据、业务记忆、桌面布局和提醒预算按模式隔离（[D-64·2](decisions/2026-12-04-agentdeck-name-and-desk-modes.md)）。
 - 2026-11-04 起实现的多 agent 对话调度 MVP（第 1–17 节）是**执行引擎层**，它的部件（Conversation、Router、Policy、Orchestrator、执行组、ACP 适配器、节点、日志诊断）都是引擎里的构件。
 - 多 agent 执行、业务内省、个人记忆、外发脱敏等都是必要的产品特性，在 0.3 节逐项登记。
 - 各研发线的职责以 [集成计划](INTEGRATION_PLAN.md)「研发线与近期汇合」表为唯一权威描述，本文只引用线号，不复述职责。
@@ -48,58 +48,76 @@ AgentDeck（AgentNexus 系列；旧名 AgentOne、AgentNexus）是**单人的 AI
 
 ### 0.2 分层架构
 
+系统分两部分（D-95，[决定 2026-12-05-top-level-design-review](decisions/2026-12-05-top-level-design-review.md)）：
+
+- **共用核心**：所有模式共用的外壳、会话前台与决策、执行引擎、记忆与上下文、连接器与 Agent 接入、身份与审批模型、日志与事件。它不认识任何一个模式的业务对象。
+- **模式包**：一个模式自带的卡片模板（含批准卡）、组件目录、布局、默认专业 Agent 与连接器、术语，以及**本模式的业务对象与状态机**（服务端模块）。MOM 模式包的业务后端就是 MOM、运营频道和 World Adapter。
+
+**边界规则**（D-95）：
+
+1. 业务对象只由所属模式包的服务端模块读写，共用核心不直接读写它的表。
+2. 共用核心与模式包只经三类接口交互：身份与审批模型（[identity-and-approval](contracts/identity-and-approval.md)，批准卡在其第 7 节登记）、事件（[events-and-trace](contracts/events-and-trace.md)）、连接器与工具（[connector](contracts/connector.md)、MCP 能力目录）。
+3. 模式包之间不互相调用，不读对方的业务数据（D-64·2）。
+
+**现状偏离**：现有代码是按单一 MOM 场景长出来的，存在共用核心直接读 MOM 的地方（已核对的例子：业务内省直接读 MOM 引擎状态，`crates/runtime/src/introspect/source.rs` 的 `from_engine(&crate::mom::Engine)`）。这些不要求立即改；新代码按边界规则写，存量在 M2 抽通用框架（0.7.9 节）时逐项清理。
+
 ```mermaid
 flowchart TB
-    subgraph Shell["产品外壳：AI 桌面"]
-        D["日常桌面 S1 / 分屏工作区 S2 / 专注工作区 S3<br/>会话 · 运营频道 · 私聊 · 证据 · 历史 · 设置"]
-        MODE["桌面模式（内容层）<br/>MOM 模式 · 开发流水线模式（未开工）"]
+    subgraph Core["共用核心（各模式共用）"]
+        D["外壳：日常桌面 S1 / 分屏 S2 / 专注 S3<br/>会话 · 私聊 · 证据 · 历史 · 设置 · 模式切换"]
+        C["交互与决策<br/>C-Agent 会话前台 · Router + Policy"]
+        E["执行引擎（第 1–17 节）<br/>O-Agent 编排与执行组 · agent 适配器（内置 / Codex / ACP / 节点）· S-Agent 结果整合"]
+        K["记忆与上下文（第 5 线）<br/>个人记忆 · 会话资料选材 · 业务内省"]
+        IA["身份与审批模型<br/>人凭证与 agent 隔离 · 批准卡登记"]
+        CX["连接器与 Agent 接入<br/>准入 · MCP 能力目录 · 外发脱敏"]
     end
-    subgraph Decide["交互与决策"]
-        C["C-Agent<br/>Conversation 前台"]
-        H["Decision Harness<br/>Router + Policy"]
+    subgraph MOMP["MOM 模式包"]
+        MU["卡片与布局<br/>运营频道 · 案例卡（批准卡）· 图表卡"]
+        MB["业务后端<br/>MOM：案例 · 方案 · 审批 · 动作账本<br/>World Adapter：Observe · Propose · Execute · Confirm"]
     end
-    subgraph Engine["执行引擎（第 1–17 节）"]
-        O["O-Agent<br/>Orchestrator + 执行组"]
-        A["agent 适配器<br/>内置 / Codex / ACP / 节点"]
-        S["S-Agent<br/>Composer 结果整合"]
+    subgraph DEVP["开发流水线模式包（未开工）"]
+        DU["卡片与布局<br/>设计议题卡 · 决定草稿批准卡 · 派工单卡"]
+        DB["业务后端<br/>议题 · 决定草稿（版本与失效）"]
     end
-    subgraph Biz["工业业务能力"]
-        M["MOM<br/>案例 · 方案 · 审批 · 动作记录"]
-        OPS["运营桌面 / 运营频道"]
-        W["World Adapter<br/>Observe · Subscribe · Propose · Execute · Confirm"]
-    end
-    subgraph World["世界"]
+    subgraph World["MOM 的世界"]
         DES["DES 仿真工厂<br/>an-des-mcp"]
+        MOCK["MOM-MCP（第 7 线）<br/>Mock MES · 外部系统连接器"]
         PRD["生产系统<br/>MES · ERP · 设备（未接）"]
-        MOCK["MOM-MCP（第 7 线，外部仓库）<br/>Mock MES · 外部系统连接器"]
     end
-    X["横切产品特性<br/>多 agent 接入与准入 · 外发脱敏<br/>组织知识 RelOS · 业务执行网关 NexusOps · 日志诊断"]
+    GH["GitHub（只读）"]
 
-    K["第 5 线：内省、分层记忆与会话上下文<br/>按权限、来源、有效性和预算选材"]
-    M -. "可授权读取的证据" .-> K
-    K -. "会话所需、有来源的资料" .-> C
-    D --> C --> H --> O --> A
-    O --> S --> C
-    D --> OPS --> M --> W
-    W --> DES
-    W --> PRD
-    W --> MOCK
-    MODE -.-> D
-    X -.-> Decide
-    X -.-> Engine
-    X -.-> Biz
+    D --> C --> E
+    E --> C
+    K -. "有来源的资料" .-> C
+    D --> MU
+    D --> DU
+    MU --> MB
+    DU --> DB
+    MB -- "批准卡登记 / 审批" --> IA
+    DB -- "批准卡登记 / 审批" --> IA
+    MB -- "事件" --> K
+    MB --> DES
+    MB --> MOCK
+    MB --> PRD
+    DB -. "只读连接器" .-> GH
+    CX -.-> E
+    CX -.-> MB
 ```
 
-| 层 | 职责 | 现有部件 | 权威设计 |
-|---|---|---|---|
-| 产品外壳 | 桌面、工作区、会话（运营频道、私聊）、助理、设置；所有用户入口；桌面模式（模式包）切换 | `web/src/desktop/`、`crates/server/src/desktop_api.rs` | [ai-desktop/DESIGN.md](ai-desktop/DESIGN.md) |
-| 交互与决策 | 每轮对话、意图判断、路由、确定性规则 | Conversation、Router、Policy | 本文第 5、9 节 |
-| 执行引擎 | 编排、执行组、agent 适配、节点、质检返工、结果整合 | Orchestrator、注册表、`crates/agents`、`crates/node`、Composer | 本文第 6–8 节 |
-| 工业业务能力 | 案例、方案版本、审批与动作记录（MOM 是权威来源）；运营投影；统一世界访问 | `crates/runtime/src/mom/`、`crates/server/src/mom*.rs` | [mom/DESIGN.md](mom/DESIGN.md)、[mom/WORLD_ADAPTER.md](mom/WORLD_ADAPTER.md) |
-| 世界 | 仿真工厂；Mock MES；生产系统 | `crates/des`、`crates/des-mcp`；MOM-MCP 仓库（第 7 线）；生产侧未接 | [mom/DES_CLOSED_LOOP.md](mom/DES_CLOSED_LOOP.md)、[mom/MOM_MCP_ALIGNMENT.md](mom/MOM_MCP_ALIGNMENT.md) |
-| 横切：内省、记忆与 Agent 接入 | 业务内省、分层记忆及会话上下文选材；Agent 与连接器的接入（发现、配置、诊断、准入）。接入后的调度使用属“交互与决策”“执行引擎”层 | 内省已有运行实现；分层记忆与注入在设计中 | [分层记忆特性档案](features/conversation-memory/README.md)、[业务内省](memory/INTROSPECTION_PLAN.md) |
-| 其他横切产品特性 | 见 0.3 节 | 见 0.3 节 | 见 0.3 节 |
-| 工程治理（不是产品特性） | 围栏、CI 门禁、夜间评审与修复 | `tools/ci/`、`.github/` | [fencing/README.md](fencing/README.md)、[CI_GATES.md](CI_GATES.md)、`REVIEW.md`、`FIX.md` |
+| 部分 | 层 | 职责 | 现有部件 | 权威设计 |
+|---|---|---|---|---|
+| 共用核心 | 产品外壳 | 桌面、工作区、会话（私聊）、助理、设置；所有用户入口；模式切换 | `web/src/desktop/`、`crates/server/src/desktop_api.rs` | [ai-desktop/DESIGN.md](ai-desktop/DESIGN.md)；模式切换见 0.7 节 |
+| 共用核心 | 交互与决策 | 每轮对话、意图判断、路由、确定性规则 | Conversation、Router、Policy | 本文第 5、9 节 |
+| 共用核心 | 执行引擎 | 编排、执行组、agent 适配、节点、质检返工、结果整合 | Orchestrator、注册表、`crates/agents`、`crates/node`、Composer | 本文第 6–8 节 |
+| 共用核心 | 记忆与上下文、业务内省 | 分层记忆及会话上下文选材；业务内省 | `runtime/src/session_materials.rs`、`runtime/src/introspect/` | [分层记忆特性档案](features/conversation-memory/README.md)、[业务内省](memory/INTROSPECTION_PLAN.md) |
+| 共用核心 | 身份与审批模型 | 人凭证与 agent 隔离；批准的统一模型；批准卡登记 | `server/src/identity.rs`、`authz` | [identity-and-approval](contracts/identity-and-approval.md)；本文 [13.2 节](#132-服务端身份与权限的实施分期) |
+| 共用核心 | 连接器与 Agent 接入 | Agent 与连接器的发现、配置、诊断、准入；外发脱敏。接入后的调度使用属“交互与决策”“执行引擎” | `runtime/src/admission.rs`、`agent_catalog.rs`、`agents/src/mcp.rs`、`tools/dlp-egress/` | 见 0.3 节对应行 |
+| MOM 模式包 | 卡片与布局 | 运营频道、案例卡、图表卡、首页布局 | `web/src/desktop/`（MOM 相关卡片）、`server/src/mom_ops.rs` | [mom/OPS_DESK.md](mom/OPS_DESK.md)、[generative-ui](features/generative-ui/README.md) |
+| MOM 模式包 | 业务后端 | 案例、方案版本、审批与动作记录（MOM 是权威来源）；统一世界访问 | `crates/runtime/src/mom/`、`crates/server/src/mom*.rs` | [mom/DESIGN.md](mom/DESIGN.md)、[mom/WORLD_ADAPTER.md](mom/WORLD_ADAPTER.md) |
+| MOM 的世界 | — | 仿真工厂；Mock MES；生产系统 | `crates/des`、`crates/des-mcp`；MOM-MCP 仓库（第 7 线）；生产侧未接 | [mom/DES_CLOSED_LOOP.md](mom/DES_CLOSED_LOOP.md)、[mom/MOM_MCP_ALIGNMENT.md](mom/MOM_MCP_ALIGNMENT.md) |
+| 开发流水线模式包 | 全部 | 设计议题、决定草稿批准、派工单只读视图 | 未开工 | 0.7 节 |
+| 其他横切产品特性 | — | 见 0.3 节 | 见 0.3 节 | 见 0.3 节 |
+| 工程治理（不是产品特性） | — | 围栏、CI 门禁、夜间评审与修复 | `tools/ci/`、`.github/` | [fencing/README.md](fencing/README.md)、[CI_GATES.md](CI_GATES.md)、`REVIEW.md`、`FIX.md` |
 
 **角色与部件对照**（原 `docs/multi-agent-roles.md` 第 1 节；协作契约见 [7.8 节](#78-多-agent-分工与协作)）：
 
@@ -190,12 +208,13 @@ flowchart TB
 | 11-20 | 方向收敛：只做组织级 AI 桌面；World Adapter 统一世界访问；仿真实验与运营入口分开 | 决定 61（AI 桌面）、61（World Adapter）、62 |
 | 11-21 | 本文改为"系统全景 + 执行引擎细节"两部分；文档分层（宪章、共享契约、特性设计、计划、探索区） | [decisions/2026-11-21-design-overview.md](decisions/2026-11-21-design-overview.md)、[decisions/2026-11-21-doc-layers.md](decisions/2026-11-21-doc-layers.md) |
 | 11-25～26 | 定位改为通用组织桌面、制造业为差异化；体验与成长原则；记忆分层；研发线重组 | 宪章 v1.4～v1.6；[workstream-realignment](decisions/2026-11-26-workstream-realignment.md) |
+| 12-05 | 顶层设计复盘：架构改为“共用核心 + 模式包”，模式包加业务对象；人凭证与 agent 隔离提前到桌面模式之前；第 1 节过时内容修正 | 宪章 v1.10；[决定 2026-12-05-top-level-design-review](decisions/2026-12-05-top-level-design-review.md) |
 | 12-04 | 改为单人应用；改名 AgentDeck（AgentNexus 系列）；桌面模式；会话图表（NexusUI）；MOM-MCP 对齐 | 宪章 v1.7～v1.9；[agentone-single-user](decisions/2026-12-04-agentone-single-user.md)、[agentdeck-name-and-desk-modes](decisions/2026-12-04-agentdeck-name-and-desk-modes.md)、[line0-bridge-split](decisions/2026-12-04-line0-bridge-split.md)、[generative-ui](decisions/2026-12-04-generative-ui.md)、[mom-mcp-alignment](decisions/2026-12-04-mom-mcp-alignment.md) |
 | 12-05 | 第 0 节按宪章 v1.9 同步；新增 0.7 节“桌面模式”（D-77～D-81）；多 Agent 分工、@ 指名、模板来源、身份实施分期四份独立文件并入 0.2、7.8、9.7、9.6.1、13.2 节（D-82～D-86） | [决定 2026-12-05-merge-top-level-designs](decisions/2026-12-05-merge-top-level-designs.md) |
 
 ### 0.7 桌面模式
 
-桌面模式是产品的顶层结构：同一个桌面、同一套壳和执行引擎，按工作类型切换内容层（卡片、布局、专业 Agent、术语）。现有功能全部属于 MOM 模式；下一个是开发流水线模式。本节是桌面模式的唯一权威设计。
+桌面模式是产品的顶层结构：同一个桌面、同一套共用核心（0.2 节），按工作类型切换模式包（卡片、布局、专业 Agent、术语和本模式的业务对象）。现有功能全部属于 MOM 模式；下一个是开发流水线模式。本节是桌面模式的唯一权威设计。
 
 | 项目 | 内容 |
 |---|---|
@@ -231,7 +250,7 @@ AgentDeck 只给一个人用，但这个人可能有几类工作：制造业运�
 
 #### 0.7.3 模式包：两个实例对照
 
-D-64·1 定了模式包包含五样东西。下表把现有的 MOM 模式按这五样盘点出来，并写出开发流水线模式首期的内容。**不抽象成通用框架**（D-64·5），两列分别实现。
+D-64·1 定了模式包包含五样东西，D-95 加了第六样“业务对象与状态机”。下表把现有的 MOM 模式按这六样盘点出来，并写出开发流水线模式首期的内容。**不抽象成通用框架**（D-64·5），两列分别实现。
 
 | 组成 | MOM 模式（现有，盘点） | 开发流水线模式（首期） | 相关契约 |
 |---|---|---|---|
@@ -240,6 +259,7 @@ D-64·1 定了模式包包含五样东西。下表把现有的 MOM 模式按这�
 | 布局 | 首页三栏（[layout-spec.md](contracts/layout-spec.md) 第 2 节现状） | 一份独立布局：设计议题、待批准的决定草稿、各线派工单 | layout-spec |
 | 默认专业 Agent 与连接器 | World Adapter（本仓 DES、MOM-MCP 的 Mock MES）；RelOS | 设计 agent（只读仓库，D-62 P1 准入条件）；GitHub 只读连接器 | [connector](contracts/connector.md) |
 | 术语 | [GLOSSARY.md](GLOSSARY.md) 的 MOM、World Adapter、案例卡等 | 研发线、派工单、决定、风险等级 | — |
+| 业务对象与状态机（D-95） | MOM：案例、方案版本、审批、动作账本（`crates/runtime/src/mom/`）；World Adapter 的世界绑定与执行记录 | 议题；决定草稿及其版本与失效判断（批准卡登记见契约第 7 节）；派工单只读，不在本地保存状态 | identity-and-approval 第 7 节；events-and-trace |
 
 #### 0.7.4 共享与隔离
 
@@ -307,7 +327,7 @@ sequenceDiagram
 
 | 期 | 内容 | 准入 |
 |---|---|---|
-| M0 | 模式名与切换入口；现有内容全部归 MOM 模式；无第二个模式时切换入口不显示 | 契约 B5～B8 第 1、3、4 线会签完成（2026-12-05 已满足） |
+| M0 | 模式名与切换入口；现有内容全部归 MOM 模式；无第二个模式时切换入口不显示 | 契约 B5～B8 第 1、3、4 线会签完成（2026-12-05 已满足）；13.2 节 S4a（人凭证与 agent 隔离最小版）已合并（D-93） |
 | M1 | 开发流水线模式首期（0.7.6 节）：设计议题卡、决定草稿批准卡、派工单卡；独立布局 | D-64·7 与 D-62 P1 的准入条件 |
 | M2 | 从两个实例中抽出通用模式框架（D-64·5） | M1 连续使用两周（与 D-62 P2 准入一致） |
 
@@ -315,9 +335,9 @@ sequenceDiagram
 
 ## 1. 一页看懂
 
-> 第 1–17 节是**执行引擎层**的细节设计（2026-11-05 的 v0.4 内容，按 2026-11-21 的代码修正过时处）。下面"小团队"的比喻、"MVP 要验证的问题"和"这一版不做"描述的是引擎当初的范围；产品全貌见第 0 节。
+> 第 1–17 节是**执行引擎层**（共用核心的一部分，见 0.2 节）的细节设计：2026-11-05 的 v0.4 内容，2026-11-21、2026-12-05 两次按代码修正过时处。产品全貌见第 0 节。第 1–17 节里的“AgentNexus”指执行引擎的服务进程（产品属 AgentNexus 系列，产品名是 AgentDeck，代码标识里的 `agentnexus` 不变）。
 
-把 AgentNexus 想象成一个小团队：
+把执行引擎想象成一个小团队：
 
 | 团队里的角色 | 系统里的组件 | 做什么 |
 |---|---|---|
@@ -332,7 +352,7 @@ sequenceDiagram
 
 一句话：**你只跟前台说话；后面谁来做、在哪台电脑上做、做得对不对，系统按规则安排，并且全程有记录。**
 
-### MVP 要验证的问题
+### 引擎 MVP 当初要验证的问题（2026-11-05，保留作历史对照）
 
 | # | 问题 | 怎么验证 |
 |---|---|---|
@@ -344,16 +364,24 @@ sequenceDiagram
 | G6 | 新手接入新 agent 是否足够简单 | 本机自动发现；其他电脑运行一条命令 + 输入配对码 |
 | G7 | 出了问题能不能快速、自动地定位 | 统一事件名和错误码的 JSON 日志 + 诊断接口 |
 
-### 这一版不做
+### 引擎目前还不做的（2026-12-05 按代码核对）
 
-任务拆分与并行子任务、长期记忆、服务重启后续跑、多用户与登录、Slack 入口、跨互联网的节点连接、模型微调。配置式 MCP 工具接入见独立 MCP 设计；动态安装与二进制产物仍未实现。
+| 不做 | 说明 |
+|---|---|
+| 运行中任务的断点续跑 | 重启后只把未起跑的单任务重新排队；运行中、质检中的任务置为失败（第 6 节末尾）；完整续跑按 WP7 分期 |
+| 动态任务拆分（运行时生成 DAG） | 已有按内置模板的拆分与并行（第 9.6 节，WP4）；动态 DAG 与 M4.4 不做 |
+| 多用户 | 产品是单人应用（宪章第 4.1 节）；身份层只用于区分人和 agent（13.2 节） |
+| Slack 等其他入口、跨互联网的节点连接、模型微调 | 未排期 |
+| 动态安装 MCP 工具、二进制产物 | 未实现；配置式 MCP 工具接入见 [mcp/DESIGN.md](mcp/DESIGN.md) |
+
+长期记忆已部分实现（个人记忆与会话资料注入），见[分层记忆特性档案](features/conversation-memory/README.md)。
 
 ---
 
 ## 2. 设计原则
 
 1. **模型负责理解，程序负责决定。** 模型给出的判断（比如风险高低）只是建议；能不能执行、要不要审批、要不要质检，由固定规则决定。
-2. **用户只面对一个入口。** 执行的 agent 只把结果交回来，从不直接跟用户说话（"Agents as Tools"）。
+2. **用户只面对一个入口。** 执行的 agent 把结果交回会话前台，由前台交付（"Agents as Tools"）；执行的 agent 不在用户当前会话里主动插话。例外按宪章 CH-P2（2026-12-04 修订）：用户在会话里 @ 某个专业 Agent 时，由它直接回答并署名（9.7 节）；它主动想说的话经统一提醒管道送到私聊。
 3. **出错就报错，不悄悄换人。** agent 执行失败时如实告诉用户（带错误码），不会自动找别的 agent 重做。原因：失败的任务可能已经改了一半文件，换人重做可能把事情弄得更糟，也会掩盖问题。
 4. **只用明确指定的人。** 执行组的成员必须在配置里写明，而且必须是同一类型。系统不会根据"能力描述"自己去找别的 agent 顶上。
 5. **本机的事在本机做。** 另一台电脑上的 agent，由那台电脑上的节点负责启动、限制权限、收集改动证据，AgentNexus 只收结果。
@@ -615,7 +643,7 @@ COMPLETED、FAILED、CANCELLED 是终点，进入后不会再变。
 
 **超时**（`task_timeout_secs`）：从第一次分到 agent 开始计时，排队等 agent 的时间不算；返工时的排队计入。
 
-服务重启时，还没结束的任务（CREATED / QUEUED / RUNNING / VERIFYING）会被标记为 FAILED，这一版不做续跑。
+服务重启时（WP7 方案 C）：还没起跑的单任务（CREATED / QUEUED，非模板家族）重新排队执行（事件 `task.resume_queued`，`orchestrator.rs` 的 `resume_queued_on_restart`）；可能已有副作用的 RUNNING / VERIFYING 任务标记为 FAILED（`store::recover_interrupted_tasks`）；模板家族不重驱。运行中任务的断点续跑仍不做。
 
 ---
 
@@ -1569,7 +1597,7 @@ MOM 用独立的库，不与主库混用：主程序在本机监听时用主库�
 
 | 项目 | 内容 |
 |---|---|
-| 状态 | **有效**（2026-12-03 用户批准；S1～S3 已合并，仅剩 S4 真实登录待契约“待决定 1”解除后另立项，见 13.2.6 变更记录） |
+| 状态 | **有效**（2026-12-03 用户批准；S1～S3 已合并。2026-12-05 起重点改为“人与 agent 之间”：S4 拆出最小版 S4a 提前做，排在桌面模式 M0 之前；S1～S3 的多人授权冻结，见 13.2.3 节与 D-93） |
 | 来源 | 派工 [Issue #397](https://github.com/Grant-Huang/multi-agent-conv-mvp/issues/397) 第 2 项；原为独立文件 `docs/multi-agent-roles-identity-plan.md`，2026-12-05 并入本节 |
 | 负责线 | 第 4 线（实现）；消费方：第 3 线 M4（业务写批准带真实操作者）、第 5 线 REQ-03 / 5.4（组织范围） |
 | 相关 | [7.8 节](#78-多-agent-分工与协作)（角色协作）；[ai-desktop/DESIGN.md](ai-desktop/DESIGN.md) 第 5、6 节（A7 来源） |
@@ -1604,7 +1632,10 @@ MOM 用独立的库，不与主库混用：主程序在本机监听时用主库�
 | **S1 身份层地基** | `Principal { id, kind: fixture|real, display_name }` 服务端抽象；axum 中间件统一解析：真人经浏览器会话（HttpOnly cookie + Origin 校验，B1），夹具头 `x-desktop-principal` 仅在显式开启的测试模式生效（B4 测试身份标注保留）；现有 `principal_or_local` / desktop_acl 的取身份逻辑收敛到该层（行为兼容，测试不放松） | `server/src/identity.rs` + 中间件；RT-IDEN-01（夹具与真人解析）、RT-IDEN-02（生产模式不采信夹具头，落地口径见决定 [2026-12-03-identity-s1-fixture-header-untrusted](decisions/2026-12-03-identity-s1-fixture-header-untrusted.md)） | 既有 ACL/记忆作用域用例全绿（行为兼容） |
 | **S2 授权范围与 A7 过滤** | `scopes` 契约化（read/approve/manage + 预留 org_scope 字段）；A7 过滤以一个通用策略入口落地：桌面读模型（会话、记忆、证据、任务）按 principal 过滤——desktop_acl 推广为通用 `authorize(principal, resource) -> Decision`；查询/引用/检索逐面接入。**实施口径（2026-12-03 用户批准）**：分两片——S2a 基建兼容片（`identity::Scope` + `authz::authorize` 入口，证据 get/revoke 接闸，零行为变化，RT-IDEN-03）→ S2b 过滤语义片（任务面归属随会话派生 JOIN `conversations.principal_id`、孤儿任务按 local、未授权读 404 不泄漏、approve 接 approve scope、events SSE 按会话归属过滤，RT-IDEN-10～） | 过滤中间件/查询参数注入；RT-IDEN-03（S2a 判定矩阵）；RT-IDEN-10～（逐面：未授权查询返回空/403/404 而非泄漏内容） | 契约 A7 上半（过滤）逐面用例 |
 | **S3 撤回与清理** | 权限撤回（ACL revoke 已有）→ 证据预览与缓存失效：撤回事件挂现有事件总线，读模型侧失效缓存 | RT-IDEN-20（撤回后预览不可访问、缓存条目失效） | 契约 A7 下半（清理） |
-| **S4 真实登录**（排期待契约「待决定 1」解除后单独立项） | 浏览器登录会话 → 真人 Principal（kind=real）；夹具身份迁移方案届时另定 | 登录端点 + 会话管理；A6 生产身份映射解锁 | 契约待决定 2 届时决策 |
+| **S4a 人凭证与 agent 隔离（最小版）**（D-93，2026-12-05 排为核心能力，在桌面模式 M0 之前） | 所有批准类与配置确认类接口只接受人的浏览器会话凭证：人在浏览器里输入只有本人知道的口令或配对码（服务端只存哈希），换取 HttpOnly、SameSite=Strict 的会话 cookie，并校验 Origin；agent 子进程拿不到这个凭证（不进环境变量、不写入 agent 可读的工作目录、日志不打印）。已知要覆盖的接口：`/api/tasks/{id}/approve`、`/api/desktop/v1/approvals/*` 的决定类接口、`/api/mom/desk/cases/{id}/approve`、World Adapter 的批准执行接口（`mom_world_des.rs`、`mom_world_mock.rs`）、`/api/admission/agents/{id}/approve`、助手配置确认（AG.4）；第 4 线的方案须逐个列全。**防什么**：agent 按指令或被提示注入后用普通 HTTP 调批准接口。**不防**：能读本机浏览器存储或进程内存的恶意程序（需操作系统级隔离，出界，写为残余风险） | 第 4 线先出方案（权限策略属高风险，用户批准后实现）；RT-IDAPPR-10 | 无凭证或 Origin 不符的调用被拒且状态不变；浏览器正常流程 E2E 全绿；测试仍可显式开启夹具身份（B4） |
+| **S4 真实登录**（多设备、账号体系；排期待契约「待决定 1」解除后单独立项） | 浏览器登录会话 → 真人 Principal（kind=real）；夹具身份迁移方案届时另定 | 登录端点 + 会话管理；A6 生产身份映射解锁 | 契约待决定 2 届时决策 |
+
+**多人授权冻结**（D-93）：S1～S3 已实现的任务归属、按会话归属过滤、证据 ACL 保持现状，测试照常运行，但不再为多人场景扩展；预留的 `org_scope` 不再推进。单人应用里身份层的作用是区分人和 agent。
 
 #### 13.2.4 对其他线的解锁顺序
 
@@ -1632,6 +1663,7 @@ MOM 用独立的库，不与主库混用：主程序在本机监听时用主库�
 | 2026-12-04 | S2a 随 PR #591 交付（scopes 契约化 + authorize 入口 + 证据接闸，RT-IDEN-03）；S2b 落地（任务面 list/get/cancel/approve/review-verdict/aggregate 随会话派生归属 + events SSE 按会话归属过滤，RT-IDEN-10～14 Red→Green；事件流归属映射订阅时快照、fail-closed） | #397、#591 |
 | 2026-12-04 | S2a/S2b 已合并（#591/#601）；S3 落地（撤回信号上事件总线 + `identity.evidence_revoked` 等三个埋点入 DESIGN 10.3「身份与授权」行，RT-IDEN-20：撤回后预览 403/列表消失/总线事件可观测；Red→Green 实录=摘除发事件后事件断言超时失败）。S3 合并后 #397 分期内仅剩 S4（真实登录，契约「待决定 1」解除后另立项） | #397、#591、#601 |
 | 2026-12-05 | 并入 DESIGN 第 13.2 节 | 决定 2026-12-05-merge-top-level-designs |
+| 2026-12-05 | 重点改为人与 agent 之间：新增 S4a（人凭证与 agent 隔离最小版），排在桌面模式 M0 之前；S1～S3 多人授权冻结 | 决定 2026-12-05-top-level-design-review（D-93） |
 
 ---
 
