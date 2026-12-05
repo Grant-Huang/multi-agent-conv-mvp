@@ -1,0 +1,22 @@
+{
+  "id": "RT-WAMCPMES-11",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "S1-a MOM-MCP Mock MES 接入（#684；P3 受信 Execute）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WAMCPMES-11",
+    "world-adapter",
+    "已批准案例的受信 Execute 遇到来源拒绝或通道失败",
+    "来源确定拒绝（`ok=false`）；执行端拉起失败（发送前）；发送后传输中断",
+    "来源确定拒绝：动作记 FAILED、案例转 PARTIAL 并发补偿事件，宿主返回 409 `PRECONDITION_FAILED`（`IDEMPOTENCY_CONFLICT` 与 `UNSUPPORTED_CAPABILITY` 见 10）；执行端拉起失败（发送前，确定未发送、无业务副作用）：动作记 FAILED、宿主返回 503；发送后传输中断（写是否送达不确定）：动作记 UNKNOWN（待对账）、宿主返回 503 `SOURCE_UNAVAILABLE`，不伪造回执"
+  ],
+  "raw": "| RT-WAMCPMES-11 | world-adapter | 已批准案例的受信 Execute 遇到来源拒绝或通道失败 | 来源确定拒绝（`ok=false`）；执行端拉起失败（发送前）；发送后传输中断 | 来源确定拒绝：动作记 FAILED、案例转 PARTIAL 并发补偿事件，宿主返回 409 `PRECONDITION_FAILED`（`IDEMPOTENCY_CONFLICT` 与 `UNSUPPORTED_CAPABILITY` 见 10）；执行端拉起失败（发送前，确定未发送、无业务副作用）：动作记 FAILED、宿主返回 503；发送后传输中断（写是否送达不确定）：动作记 UNKNOWN（待对账）、宿主返回 503 `SOURCE_UNAVAILABLE`，不伪造回执 |"
+}

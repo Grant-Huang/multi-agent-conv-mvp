@@ -1,0 +1,22 @@
+{
+  "id": "RT-WAMCPMES-09",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "S1-a MOM-MCP Mock MES 接入（#684；P3 受信 Execute）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WAMCPMES-09",
+    "world-adapter",
+    "MOM 案例无 `production` 批准 / 未知案例 / 案例已取消",
+    "受信 Execute",
+    "无批准或已取消返回 409 `APPROVAL_INVALID`、未知案例返回 400 `INVALID_ARGUMENT`；动作不登记、对 MOM-MCP 的写调用数为零（批准是发送的前置条件）；scope 非 `production` 返回 400 `INVALID_ARGUMENT`"
+  ],
+  "raw": "| RT-WAMCPMES-09 | world-adapter | MOM 案例无 `production` 批准 / 未知案例 / 案例已取消 | 受信 Execute | 无批准或已取消返回 409 `APPROVAL_INVALID`、未知案例返回 400 `INVALID_ARGUMENT`；动作不登记、对 MOM-MCP 的写调用数为零（批准是发送的前置条件）；scope 非 `production` 返回 400 `INVALID_ARGUMENT` |"
+}

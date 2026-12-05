@@ -77,8 +77,22 @@ pub struct McpMesLink {
 impl McpMesLink {
     /// 拉起 MOM-MCP 读端子进程并完成 MCP 握手（10 秒超时）。
     pub async fn spawn(command: &str, db: &str) -> Result<Arc<Self>, McpMesError> {
+        Self::spawn_with_mode(command, db, "--world-read-only").await
+    }
+
+    /// 拉起 MOM-MCP 受信执行端子进程（`stdio --db <db> --world-execute`；宿主独占通道，
+    /// 与读端共享同一运行库）。 Execute 随 P3 只由服务层内部调用，不进 Agent 工具面。
+    pub async fn spawn_execute(command: &str, db: &str) -> Result<Arc<Self>, McpMesError> {
+        Self::spawn_with_mode(command, db, "--world-execute").await
+    }
+
+    async fn spawn_with_mode(
+        command: &str,
+        db: &str,
+        mode: &'static str,
+    ) -> Result<Arc<Self>, McpMesError> {
         let mut child = Command::new(command)
-            .args(["stdio", "--db", db, "--world-read-only"])
+            .args(["stdio", "--db", db, mode])
             .stdin(std::process::Stdio::piped())
             .stdout(std::process::Stdio::piped())
             .stderr(std::process::Stdio::null())
@@ -196,12 +210,40 @@ impl McpMesLink {
         args["arguments"] = arguments;
         self.call_gateway("call_tool", args).await
     }
+
+    /// 受信执行端的业务写调用（P3）：`call_tool` 顶层带宿主签发的 `authorization_ref`
+    /// （批准关联串；MOM-MCP 原样回显并按 run+幂等键拒绝换关联重放），业务参数内含
+    /// 幂等键。仅由服务层 Execute 路径调用。
+    pub async fn call_business_authorized(
+        &self,
+        run_id: &str,
+        name: &str,
+        arguments: Value,
+        authorization_ref: &str,
+    ) -> Result<Value, McpMesError> {
+        let mut args = json!({
+            "run_id": run_id,
+            "name": name,
+            "authorization_ref": authorization_ref,
+        });
+        args["arguments"] = arguments;
+        self.call_gateway("call_tool", args).await
+    }
 }
 
 /// 一个已登记的世界绑定（P2：世界 → run 指向；会话级授权分区随 P3 落地）。
 #[derive(Debug, Clone)]
 struct BindRecord {
     run_id: Option<String>,
+}
+
+/// 世界层幂等登记：同 `(world_id, idempotency_key)` 的 Execute 重放返回原执行记录。
+#[derive(Debug, Clone)]
+struct ExecRecord {
+    execution_id: String,
+    authorization_ref: String,
+    tool: String,
+    status: String,
 }
 
 /// mcpmes 世界路由状态：配置、链接缓存与绑定登记。
@@ -211,7 +253,13 @@ pub struct WorldMcpMesState {
     db: String,
     /// 已握手的读端链接；失效即替换，串行拉起。
     link: Arc<tokio::sync::Mutex<Option<Arc<McpMesLink>>>>,
+    /// 受信执行端链接（P3）；与读端分缓存，进程独占。std Mutex：存取均不跨 await。
+    exec_link: Arc<Mutex<Option<Arc<McpMesLink>>>>,
     binds: Arc<Mutex<BTreeMap<String, BindRecord>>>,
+    /// 世界层 Execute 幂等登记。
+    exec_keys: Arc<Mutex<BTreeMap<(String, String), ExecRecord>>>,
+    /// MOM 引擎句柄（动作账本权威，CH-P6）；主应用装配时注入。
+    engine: Option<Arc<Mutex<an_runtime::mom::Engine>>>,
 }
 
 impl WorldMcpMesState {
@@ -221,7 +269,10 @@ impl WorldMcpMesState {
             command: command.into(),
             db: db.into(),
             link: Arc::new(tokio::sync::Mutex::new(None)),
+            exec_link: Arc::new(Mutex::new(None)),
             binds: Arc::new(Mutex::new(BTreeMap::new())),
+            exec_keys: Arc::new(Mutex::new(BTreeMap::new())),
+            engine: None,
         }
     }
 
@@ -237,32 +288,75 @@ impl WorldMcpMesState {
             command: String::new(),
             db: String::new(),
             link: Arc::new(tokio::sync::Mutex::new(Some(link))),
+            exec_link: Arc::new(Mutex::new(None)),
             binds: Arc::new(Mutex::new(BTreeMap::new())),
+            exec_keys: Arc::new(Mutex::new(BTreeMap::new())),
+            engine: None,
         }
+    }
+
+    /// 链式注入 MOM 引擎句柄（主应用装配；P3 Execute 写动作账本必需）。
+    pub fn with_engine(mut self, engine: Arc<Mutex<an_runtime::mom::Engine>>) -> Self {
+        self.engine = Some(engine);
+        self
+    }
+
+    /// 链式注入受信执行端链接（测试）。
+    #[doc(hidden)]
+    pub fn with_exec_link(self, link: Arc<McpMesLink>) -> Self {
+        if let Ok(mut guard) = self.exec_link.lock() {
+            *guard = Some(link);
+        }
+        self
     }
 
     /// 取可用链接：缓存存活则复用；否则按配置拉起（`mcpmes_db` 未配置 → 世界不可用）。
     async fn ensure_link(&self) -> Result<Arc<McpMesLink>, McpMesError> {
-        let mut guard = self.link.lock().await;
-        if let Some(link) = guard.as_ref() {
-            if link.healthy() {
+        if let Some(link) = cached_healthy(&self.link).await {
+            return Ok(link);
+        }
+        let link = Self::spawn_configured(&self.command, &self.db, false).await?;
+        *self.link.lock().await = Some(link.clone());
+        Ok(link)
+    }
+
+    /// 取受信执行端链接（P3；同 ensure_link 的门控）。并发首个 Execute 理论上可各自
+    /// 拉起一个执行端进程，缓存保留一个，其余随其链接释放结束（kill_on_drop）；
+    /// MOM-MCP 以 SQLite 事务串行化同一运行库的写入。
+    async fn ensure_exec_link(&self) -> Result<Arc<McpMesLink>, McpMesError> {
+        if let Ok(guard) = self.exec_link.lock() {
+            if let Some(link) = guard.as_ref().filter(|l| l.healthy()) {
                 return Ok(link.clone());
             }
-            *guard = None;
         }
-        if self.db.trim().is_empty() {
+        let link = Self::spawn_configured(&self.command, &self.db, true).await?;
+        if let Ok(mut guard) = self.exec_link.lock() {
+            *guard = Some(link.clone());
+        }
+        Ok(link)
+    }
+
+    /// spawn 门控：运行库未配置 → 世界不可用；命令未配置 → 来源不可用。
+    async fn spawn_configured(
+        command: &str,
+        db: &str,
+        execute: bool,
+    ) -> Result<Arc<McpMesLink>, McpMesError> {
+        if db.trim().is_empty() {
             return Err(McpMesError::WorldUnavailable(
-                "[mom] mcpmes_db 未配置，无法连接 Mock MES 读端".into(),
+                "[mom] mcpmes_db 未配置，无法连接 Mock MES".into(),
             ));
         }
-        if self.command.trim().is_empty() {
+        if command.trim().is_empty() {
             return Err(McpMesError::SourceUnavailable(
                 "[mom] mcpmes_mcp 未配置".into(),
             ));
         }
-        let link = McpMesLink::spawn(self.command.trim(), self.db.trim()).await?;
-        *guard = Some(link.clone());
-        Ok(link)
+        if execute {
+            McpMesLink::spawn_execute(command.trim(), db.trim()).await
+        } else {
+            McpMesLink::spawn(command.trim(), db.trim()).await
+        }
     }
 
     /// 调用失败后丢弃缓存链接（子进程随之结束），下次请求重新拉起。
@@ -277,8 +371,19 @@ impl WorldMcpMesState {
             McpMesError::SourceUnavailable(_) | McpMesError::InvalidResponse(_)
         ) {
             self.invalidate_link().await;
+            if let Ok(mut guard) = self.exec_link.lock() {
+                *guard = None;
+            }
         }
     }
+}
+
+/// 缓存里仍存活的链接。
+async fn cached_healthy(
+    cache: &tokio::sync::Mutex<Option<Arc<McpMesLink>>>,
+) -> Option<Arc<McpMesLink>> {
+    let guard = cache.lock().await;
+    guard.as_ref().filter(|l| l.healthy()).cloned()
 }
 
 #[derive(Debug, Deserialize)]
@@ -632,6 +737,329 @@ async fn observe(
     )))
 }
 
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ExecuteBody {
+    world_id: String,
+    /// MOM 案例（动作账本权威）；须已有该案例卡对 `production` scope 的批准。
+    case_id: String,
+    /// 方案修订；缺省取引擎当前修订。
+    #[serde(default)]
+    plan_revision: Option<u64>,
+    /// 批准作用域；外部世界写唯一开放 `production`（复用案例卡批准语义）。
+    scope: String,
+    /// MOM-MCP 写工具名（如 `create_work_order`）。
+    tool: String,
+    /// 业务参数对象；宿主注入 `idempotency_key`（MOM-MCP 契约：幂等键在业务参数内）。
+    arguments: Value,
+    /// 调用方一次执行意图的幂等键（世界层去重 + MOM-MCP run 级幂等）。
+    idempotency_key: String,
+    #[serde(default)]
+    request_id: Option<String>,
+}
+
+fn engine_lock<'a>(
+    state: &'a WorldMcpMesState,
+    request_id: Option<&str>,
+) -> Result<std::sync::MutexGuard<'a, an_runtime::mom::Engine>, ApiError> {
+    state
+        .engine
+        .as_ref()
+        .and_then(|e| e.lock().ok())
+        .ok_or_else(|| {
+            err(
+                axum::http::StatusCode::SERVICE_UNAVAILABLE,
+                "WORLD_UNAVAILABLE",
+                "mcpmes 世界未接入 MOM 引擎（装配缺 with_engine）",
+                request_id,
+            )
+        })
+}
+
+/// P3 受信 Execute：案例卡批准 → 宿主校验批准 → 以 `authorization_ref`（批准关联串）+
+/// 幂等键经受信执行端调用 MOM-MCP 写工具 → 回执写回 MOM 动作账本（#683 三点确认）。
+///
+/// 顺序（WORLD_ADAPTER §4.4）：登记动作（引擎持久提交）先于来源发送；来源确定拒绝记
+/// FAILED（无业务副作用）；传输不确定记 UNKNOWN（可能已送达，待对账）。本入口为服务端
+/// 可信面，不进 Agent 工具面（P4 收敛）；身份与撤权契约随 P5（第 4 线配合）。
+async fn execute(
+    State(state): State<WorldMcpMesState>,
+    Json(body): Json<ExecuteBody>,
+) -> Result<Json<Value>, ApiError> {
+    use an_runtime::mom::external;
+    let request_id = body.request_id.as_deref();
+    let Some(bind) = binding_of(&state, &body.world_id) else {
+        return Err(err(
+            axum::http::StatusCode::NOT_FOUND,
+            "WORLD_NOT_FOUND",
+            "世界不存在或未绑定",
+            request_id,
+        ));
+    };
+    let Some(run_id) = bind.run_id.clone() else {
+        return Err(err(
+            axum::http::StatusCode::BAD_REQUEST,
+            "INVALID_ARGUMENT",
+            "世界未绑定 run；先经 /bind 指定 run_id",
+            request_id,
+        ));
+    };
+    if body.scope != external::EXTERNAL_SCOPE {
+        return Err(err(
+            axum::http::StatusCode::BAD_REQUEST,
+            "INVALID_ARGUMENT",
+            format!("外部世界写仅接受 {} scope", external::EXTERNAL_SCOPE),
+            request_id,
+        ));
+    }
+    if body.tool.trim().is_empty() || body.idempotency_key.trim().is_empty() {
+        return Err(err(
+            axum::http::StatusCode::BAD_REQUEST,
+            "INVALID_ARGUMENT",
+            "tool 与 idempotency_key 不得为空",
+            request_id,
+        ));
+    }
+    if !body.arguments.is_object() {
+        return Err(err(
+            axum::http::StatusCode::BAD_REQUEST,
+            "INVALID_ARGUMENT",
+            "arguments 必须是对象",
+            request_id,
+        ));
+    }
+    // 修订号解析（引擎短临界区）：body 缺省取案例当前修订；世界层幂等与批准关联共用。
+    let revision = match body.plan_revision {
+        Some(revision) => revision,
+        None => {
+            let engine = engine_lock(&state, request_id)?;
+            engine
+                .case(&body.case_id)
+                .map_err(|e| {
+                    err(
+                        axum::http::StatusCode::BAD_REQUEST,
+                        "INVALID_ARGUMENT",
+                        format!("未知案例：{e}"),
+                        request_id,
+                    )
+                })?
+                .plan_revision
+        }
+    };
+    let expected_ref = external::authorization_ref(&body.case_id, revision, &body.scope);
+    // 世界层幂等查询（引擎锁外）：同键同载荷重放返回原执行；同键换批准关联/换工具为冲突。
+    {
+        let exec_keys = state
+            .exec_keys
+            .lock()
+            .map_err(|_| lock_poisoned(request_id))?;
+        if let Some(record) = exec_keys.get(&(body.world_id.clone(), body.idempotency_key.clone()))
+        {
+            if record.authorization_ref != expected_ref || record.tool != body.tool {
+                return Err(err(
+                    axum::http::StatusCode::CONFLICT,
+                    "IDEMPOTENCY_CONFLICT",
+                    "同幂等键对应不同批准关联或工具；按原请求找回执行",
+                    request_id,
+                ));
+            }
+            return Ok(Json(json!({
+                "protocol_version": PROTOCOL_VERSION,
+                "request_id": request_id,
+                "world_id": body.world_id,
+                "execution_id": record.execution_id,
+                "action_key": format!(
+                    "{}:{}:{}:{}",
+                    body.case_id, revision, body.scope, body.tool
+                ),
+                "status": record.status,
+                "already": true,
+                "provenance": PROVENANCE,
+            })));
+        }
+    }
+    // 批准校验（引擎只读）与动作登记（发送前持久登记）。
+    if let Err(error) = engine_lock(&state, request_id)?.external_write_approved(
+        &body.case_id,
+        revision,
+        &body.scope,
+    ) {
+        let message = error.to_string();
+        let (status, code) = if message.contains("unknown case") {
+            (axum::http::StatusCode::BAD_REQUEST, "INVALID_ARGUMENT")
+        } else {
+            (axum::http::StatusCode::CONFLICT, "APPROVAL_INVALID")
+        };
+        return Err(err(status, code, message, request_id));
+    }
+    let auth_ref = external::authorization_ref(&body.case_id, revision, &body.scope);
+    let action_key = {
+        let mut engine = engine_lock(&state, request_id)?;
+        engine
+            .external_begin_write(&body.case_id, revision, &body.scope, body.tool.trim())
+            .map_err(|e| {
+                err(
+                    axum::http::StatusCode::CONFLICT,
+                    "APPROVAL_INVALID",
+                    format!("动作登记被拒：{e}"),
+                    request_id,
+                )
+            })?
+    };
+    let execution_id = format!("exec-{}", an_core::new_id("e"));
+    // 受信执行端调用（引擎锁外；超时与清理同读端）。拉起失败发生在发送前：确定没有
+    // 业务副作用，动作记 FAILED（§5 rejected），不保留无回执的已受理动作。
+    let link = match state.ensure_exec_link().await {
+        Ok(link) => link,
+        Err(e) => {
+            if let Some(engine) = &state.engine {
+                let reason = e.to_string();
+                let _ = engine.lock().ok().map(|mut en| {
+                    en.external_record_receipt(
+                        &body.case_id,
+                        revision,
+                        &body.scope,
+                        body.tool.trim(),
+                        &json!({"ok": false, "code": "EXEC_CHANNEL_UNAVAILABLE", "field": reason}),
+                    )
+                });
+            }
+            return Err(map_source_error(e, request_id));
+        }
+    };
+    let mut arguments = body.arguments.clone();
+    arguments["idempotency_key"] = json!(body.idempotency_key);
+    let receipt = link
+        .call_business_authorized(&run_id, body.tool.trim(), arguments, &auth_ref)
+        .await;
+    let engine = state.engine.clone();
+    match receipt {
+        // call_gateway 只在 ok:true 信封时返回 Ok；此处即为成功受理回执。
+        Ok(value) => {
+            if let Some(engine) = &engine {
+                let _ = engine.lock().ok().map(|mut e| {
+                    e.external_record_receipt(
+                        &body.case_id,
+                        revision,
+                        &body.scope,
+                        body.tool.trim(),
+                        &value,
+                    )
+                });
+            }
+            let echoed = value["authorization_ref"]
+                .as_str()
+                .unwrap_or(&auth_ref)
+                .to_string();
+            register_exec(
+                &state,
+                &body,
+                &execution_id,
+                &auth_ref,
+                "accepted",
+                request_id,
+            )?;
+            Ok(Json(json!({
+                "protocol_version": PROTOCOL_VERSION,
+                "request_id": request_id,
+                "world_id": body.world_id,
+                "execution_id": execution_id,
+                "action_key": action_key,
+                "status": "accepted",
+                "authorization_ref": echoed,
+                "already": false,
+                "provenance": PROVENANCE,
+            })))
+        }
+        Err(McpMesError::Rejected { code, field }) => {
+            // 来源确定拒绝（call_gateway 已把 ok:false 信封归一为 Rejected）：无业务
+            // 副作用，动作记 FAILED（§5 rejected）。
+            if let Some(engine) = &engine {
+                let _ = engine.lock().ok().map(|mut e| {
+                    e.external_record_receipt(
+                        &body.case_id,
+                        revision,
+                        &body.scope,
+                        body.tool.trim(),
+                        &json!({"ok": false, "code": code, "field": field}),
+                    )
+                });
+            }
+            match code.as_str() {
+                "IDEMPOTENCY_CONFLICT" => Err(err(
+                    axum::http::StatusCode::CONFLICT,
+                    "IDEMPOTENCY_CONFLICT",
+                    "MOM-MCP 拒绝：同 run+幂等键须沿用原批准关联",
+                    request_id,
+                )),
+                "UNKNOWN_TOOL" | "TOOL_UNAVAILABLE" => Err(err(
+                    axum::http::StatusCode::BAD_REQUEST,
+                    "UNSUPPORTED_CAPABILITY",
+                    format!("来源不提供写工具（{code} / {field}）"),
+                    request_id,
+                )),
+                other => Err(err(
+                    axum::http::StatusCode::CONFLICT,
+                    "PRECONDITION_FAILED",
+                    format!("来源拒绝（{other}），动作已记 FAILED"),
+                    request_id,
+                )),
+            }
+        }
+        Err(e) => {
+            // 发送后传输不确定：写可能已送达，动作记 UNKNOWN 待对账；世界层不登记
+            // 幂等键（调用方可重试；MOM-MCP 按幂等键去重）。
+            if let Some(engine) = &engine {
+                let reason = e.to_string();
+                let _ = engine.lock().ok().map(|mut en| {
+                    en.external_record_receipt(
+                        &body.case_id,
+                        revision,
+                        &body.scope,
+                        body.tool.trim(),
+                        &json!({"unknown": true, "reason": reason}),
+                    )
+                });
+            }
+            state.drop_link_on_transport_failure(&e).await;
+            Err(map_source_error(e, request_id))
+        }
+    }
+}
+
+fn register_exec(
+    state: &WorldMcpMesState,
+    body: &ExecuteBody,
+    execution_id: &str,
+    auth_ref: &str,
+    status: &str,
+    request_id: Option<&str>,
+) -> Result<(), ApiError> {
+    let mut exec_keys = state
+        .exec_keys
+        .lock()
+        .map_err(|_| lock_poisoned(request_id))?;
+    exec_keys.insert(
+        (body.world_id.clone(), body.idempotency_key.clone()),
+        ExecRecord {
+            execution_id: execution_id.to_string(),
+            authorization_ref: auth_ref.to_string(),
+            tool: body.tool.clone(),
+            status: status.to_string(),
+        },
+    );
+    Ok(())
+}
+
+fn lock_poisoned(request_id: Option<&str>) -> ApiError {
+    err(
+        axum::http::StatusCode::SERVICE_UNAVAILABLE,
+        "WORLD_UNAVAILABLE",
+        "世界状态不可用（锁中毒）",
+        request_id,
+    )
+}
+
 /// 健康探测（契约 K4）：不回显命令路径与运行库路径（服务端配置不外泄）。
 async fn health(State(state): State<WorldMcpMesState>) -> Json<Value> {
     Json(json!({
@@ -640,7 +1068,7 @@ async fn health(State(state): State<WorldMcpMesState>) -> Json<Value> {
         "mode": MODE,
         "backend": BACKEND,
         "probe": "GET /api/world/mcpmes/health",
-        "note": "S1-a/P2：Observe 已挂载；受信 Execute 随 P3 落地",
+        "note": "S1-a/P3：Observe 与受信 Execute 已挂载",
     }))
 }
 
@@ -648,6 +1076,7 @@ pub fn router(state: WorldMcpMesState) -> Router {
     Router::new()
         .route(&format!("/api/world/{BACKEND}/bind"), post(bind_world))
         .route(&format!("/api/world/{BACKEND}/observe"), post(observe))
+        .route(&format!("/api/world/{BACKEND}/execute"), post(execute))
         .route(&format!("/api/world/{BACKEND}/health"), get(health))
         .with_state(state)
 }
