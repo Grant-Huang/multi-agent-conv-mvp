@@ -2,7 +2,7 @@
 
 | 项目 | 内容 |
 |---|---|
-| 状态 | **部分有效**（A1–A7、B1–B4 已确认；B3 改写与 B5–B8 用户 2026-12-05 确认（[2026-12-05-desk-modes-design-and-approval](../decisions/2026-12-05-desk-modes-design-and-approval.md)），**第 1、3、4 线会签前不约束现有实现**；真实登录仍待定） |
+| 状态 | **部分有效**（A1–A7、B1–B4 已确认；B3 改写与 B5–B8 用户 2026-12-05 确认（[2026-12-05-desk-modes-design-and-approval](../decisions/2026-12-05-desk-modes-design-and-approval.md)），**第 1、3、4 线会签（#715、#716、#717）前不约束现有实现**；真实登录仍待定） |
 | 核对基线 | 远端 `master` 的 `43014db`（2026-11-22）；B3、B5–B8 按 `74fea5d1`（2026-12-05） |
 | 适用特性 | 任务审批、助手配置确认、Agent 准入、MOM 案例批准、运营频道批准、AI 桌面审批与证据权限、World Adapter 执行、业务内省权限 |
 | 确认决策 | [2026-11-22-c2-m2-minimal-contracts](../decisions/2026-11-22-c2-m2-minimal-contracts.md)；[2026-12-05-desk-modes-design-and-approval](../decisions/2026-12-05-desk-modes-design-and-approval.md)（D-77） |
