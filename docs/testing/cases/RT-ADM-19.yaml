@@ -1,0 +1,10 @@
+{
+  "id": "RT-ADM-19",
+  "feature": "admission",
+  "kind": "integration",
+  "group": "Agent 准入 HTTP 接口与外部 agent 适配器（E3 第 2b 步；审批人取请求身份，#732，契约 B5/B8）",
+  "map": "runtime",
+  "given": "夹具身份 tester-a 与一个已到 Contracted 的准入记录",
+  "when": "带夹具身份头 POST /api/admission/agents/{id}/approve，请求体 approver 写 someone-else（另一条不带 approver 字段）",
+  "then": "approved_by 与 admission.approved 事件里的审批人是 tester-a 而非请求体名字；不带 approver 也能审批；不一致时记 admission.approver_mismatch 警告"
+}

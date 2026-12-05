@@ -57,6 +57,19 @@ impl Api {
         let status = r.status().as_u16();
         (status, r.json().await.unwrap_or(Value::Null))
     }
+    /// 带夹具身份头请求（RT-ADM-19：审批人取请求身份）
+    async fn post_as(&self, path: &str, body: Value, principal: &str) -> (u16, Value) {
+        let r = self
+            .http
+            .post(format!("{}{path}", self.base))
+            .header("x-desktop-principal", principal)
+            .json(&body)
+            .send()
+            .await
+            .unwrap();
+        let status = r.status().as_u16();
+        (status, r.json().await.unwrap_or(Value::Null))
+    }
 }
 
 fn claim(id: &str) -> Value {
@@ -336,4 +349,83 @@ async fn active_agent_reactivation_returns_conflict_without_binding_or_event_cha
     assert_eq!(serde_json::to_value(rt.registry.cards()).unwrap(), cards);
     server.abort();
     let _ = server.await;
+}
+
+/// RT-ADM-19（#732）：审批人取请求身份，请求体 `approver` 不再作为审批人。
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn rt_adm_19_approve_records_request_principal() {
+    let dir = std::env::temp_dir().join(an_core::new_id("an-adm-appr"));
+    std::fs::create_dir_all(&dir).unwrap();
+    let db = dir.join("an.db");
+    let mut cfg = config(true);
+    cfg.desktop.test_fixtures = true;
+    let rt = Arc::new(Runtime::new(cfg, Store::open(&db).unwrap()).unwrap());
+    let api = Api {
+        base: serve(an_server::api(rt.clone())).await,
+        http: reqwest::Client::builder()
+            .timeout(Duration::from_secs(10))
+            .build()
+            .unwrap(),
+    };
+
+    // 两条 agent 用夹具身份 tester-a 走到 Contracted（S1–S5）
+    for id in ["appr", "appr2"] {
+        let (s, v) = api.post("/api/admission/agents", claim(id)).await;
+        assert_eq!(s, 200, "{id}: {v}");
+        for (path, body) in [
+            (
+                format!("/api/admission/agents/{id}/clarify"),
+                json!({"answers": []}),
+            ),
+            (
+                format!("/api/admission/agents/{id}/score"),
+                json!({"completeness": 1.0, "conversation": 1.0, "test": 1.0}),
+            ),
+            (
+                format!("/api/admission/agents/{id}/contract"),
+                json!({"role": "executor", "working_language": "zh",
+                       "context_scope": [], "allowed_tools": []}),
+            ),
+        ] {
+            let (s, v) = api.post(&path, body).await;
+            assert_eq!(s, 200, "{path}: {v}");
+        }
+    }
+
+    // S6：夹具身份 tester-a 发请求，请求体写 someone-else —— 审批人必须取请求身份
+    let (s, v) = api
+        .post_as(
+            "/api/admission/agents/appr/approve",
+            json!({"approver": "someone-else"}),
+            "tester-a",
+        )
+        .await;
+    assert_eq!(s, 200, "{v}");
+    let (_, detail) = api.get("/api/admission/agents/appr").await;
+    assert_eq!(
+        detail["record"]["approved_by"],
+        json!("tester-a"),
+        "approved_by 必须取请求身份，不能取请求体 approver（契约 B5/B8）"
+    );
+    let approved = detail["events"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|e| e["kind"] == "admission.approved")
+        .expect("应有 admission.approved 审计事件");
+    assert_eq!(
+        approved["detail"]["approver"],
+        json!("tester-a"),
+        "admission.approved 事件的审批人必须取请求身份"
+    );
+
+    // 兼容：老调用方语义下不带 approver 也能审批
+    let (s, v) = api
+        .post_as("/api/admission/agents/appr2/approve", json!({}), "tester-a")
+        .await;
+    assert_eq!(s, 200, "{v}");
+    let (_, detail) = api.get("/api/admission/agents/appr2").await;
+    assert_eq!(detail["record"]["approved_by"], json!("tester-a"));
+
+    let _ = std::fs::remove_dir_all(&dir);
 }
