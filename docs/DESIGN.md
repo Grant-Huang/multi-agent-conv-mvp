@@ -134,7 +134,8 @@ flowchart TB
 | DES 仿真工厂与实验入口 | 世界 | 3 | [mom/DES_CLOSED_LOOP.md](mom/DES_CLOSED_LOOP.md)、[mom/DES_EXPERIMENT_OPS_SPLIT.md](mom/DES_EXPERIMENT_OPS_SPLIT.md) | 同上 | `crates/des`、`crates/des-mcp`、`server/src/mom_des_connector.rs`、`mom_sim.rs` | DES-n、62 | 已实现；实验入口随 World Adapter M0 交付 |
 | 生产世界接入 | 世界 | 3 | [mom/WORLD_ADAPTER.md](mom/WORLD_ADAPTER.md) | World Adapter M3、M4（[WA_M3_TASKS.md](mom/WA_M3_TASKS.md)、[WA_M4_TASKS.md](mom/WA_M4_TASKS.md)） | `server/src/mom_world_prod.rs`（`/api/world/prod`，服务层桩数据） | 61（World Adapter） | 部分实现：只读接口以桩数据跑通（M3）；未接真实站点；写入未开工 |
 | MOM-MCP 接入（Mock MES、DES 演进、外部连接器） | 世界 | 7（本仓宿主侧 3） | [mom/MOM_MCP_ALIGNMENT.md](mom/MOM_MCP_ALIGNMENT.md)（服务宪章第 3 节第 2 条、CH-P6、CH-P8、CH-G4） | 同左第 5、6 节 | MOM-MCP 仓库；本仓 `server/src/mom_world_*.rs` | [2026-12-04-mom-mcp-alignment](decisions/2026-12-04-mom-mcp-alignment.md) | 设计已定（2026-12-04 登记）：S0 文档对齐已完成（#682、#683 已关闭）；S1 Mock MES 世界接入在做（骨架 #701 已合入，主单 #684）；S2 轨迹对比待做（#685）；首个真实站点（Odoo）待用户批准 |
-| 桌面模式（模式包；首个新模式为开发流水线） | 外壳 | 0（设计）；实现线待定 | 无设计（原则已定：[宪章](PRODUCT.md)第 1 节、第 3 节第 1 条；[D-63](decisions/2026-12-04-agentdeck-name-and-desk-modes.md)、[D-64](decisions/2026-12-04-line0-bridge-split.md)） | 待写特性档案 | — | 同左 | 无设计（原则已定，2026-12-05 登记）；批准语义的契约修订待提案（D-64·3，[contracts/identity-and-approval.md](contracts/identity-and-approval.md)） |
+| 桌面模式（模式包；首个新模式为开发流水线） | 外壳 | 0（设计）；实现线待定 | 无设计（原则已定：[宪章](PRODUCT.md)第 1 节、第 3 节第 1 条；[D-64·2、D-64·5](decisions/2026-12-04-agentdeck-name-and-desk-modes.md)；[D-64·1、D-64·3](decisions/2026-12-04-line0-bridge-split.md)） | 待写特性档案 | — | 同左 | 无设计（原则已定，2026-12-05 登记）；批准语义的契约修订待提案（D-64·3，[contracts/identity-and-approval.md](contracts/identity-and-approval.md)） |
+| 开发流水线模式（第二个桌面模式；首个场景是设计讨论） | 外壳 | 0（设计）；实现线待定 | 无设计（原则已定：[D-64·4、D-64·7、D-62 分期](decisions/2026-12-04-line0-bridge-split.md)） | 待写特性档案 | — | 同左 | 无设计（2026-12-05 登记）；排在核心能力之后（D-64·7：#426、#669/#673、#603、#577） |
 
 “负责线”按 [INTEGRATION_PLAN.md](INTEGRATION_PLAN.md) 研发线表与 [决定 2026-11-26-workstream-realignment](decisions/2026-11-26-workstream-realignment.md) 填写；
 
@@ -180,7 +181,7 @@ flowchart TB
 | 11-21 | 本文改为"系统全景 + 执行引擎细节"两部分；文档分层（宪章、共享契约、特性设计、计划、探索区） | [decisions/2026-11-21-design-overview.md](decisions/2026-11-21-design-overview.md)、[decisions/2026-11-21-doc-layers.md](decisions/2026-11-21-doc-layers.md) |
 | 11-25～26 | 定位改为通用组织桌面、制造业为差异化；体验与成长原则；记忆分层；研发线重组 | 宪章 v1.4～v1.6；[workstream-realignment](decisions/2026-11-26-workstream-realignment.md) |
 | 12-04 | 改为单人应用；改名 AgentDeck（AgentNexus 系列）；桌面模式；会话图表（NexusUI）；MOM-MCP 对齐 | 宪章 v1.7～v1.9；[agentone-single-user](decisions/2026-12-04-agentone-single-user.md)、[agentdeck-name-and-desk-modes](decisions/2026-12-04-agentdeck-name-and-desk-modes.md)、[line0-bridge-split](decisions/2026-12-04-line0-bridge-split.md)、[generative-ui](decisions/2026-12-04-generative-ui.md)、[mom-mcp-alignment](decisions/2026-12-04-mom-mcp-alignment.md) |
-| 12-05 | 第 0 节按宪章 v1.9 同步；登记“桌面模式”特性 | 本次修订 |
+| 12-05 | 第 0 节按宪章 v1.9 同步；登记“桌面模式”“开发流水线模式”两个特性 | 本次修订 |
 
 ---
 
