@@ -1,8 +1,29 @@
-# AgentDeck MVP
+# AgentDeck
 
-AgentDeck 属于 AgentNexus 系列。代码标识沿用旧名，不改：二进制 `agentnexus`、`data/agentnexus.db`、日志文件名、`~/.agentnexus-node` 等。
+AgentDeck（属 AgentNexus 系列）是**单人的 AI 工作桌面**：一套部署只给一个人用，这个人从同一个桌面入口提问、委派、取证和审批；后台 agent 按确定的规则执行，系统随使用不断了解这个人和其所在企业的业务。人与人的协作本期不做。
 
-Conversation Agent + Router + 3 个执行 Agent 的最小可运行骨架。后端 Rust（axum + tokio + SQLite），前端 TypeScript（React + Vite），模型走 OpenAI 兼容接口（默认对接本地 llama.cpp）。
+**桌面按模式服务不同职业。** 同一个桌面、同一套壳和执行引擎，按工作类型切换内容层（卡片、布局、专业 Agent、术语）：
+
+| 模式 | 给谁 | 状态 |
+|---|---|---|
+| MOM（制造运营） | 运营、实验人员：案例、方案、审批、动作记录；业务动作经 World Adapter 作用到仿真工厂（DES、Mock MES）或真实工厂，走“观察 → 提方案 → 人批准 → 执行 → 核验” | 现有功能都属于此模式；未接生产系统 |
+| 开发流水线 | 开发与实施人员：讨论需求与设计、看派工与证据、批准设计决定 | 设计已确认，未开工 |
+
+身份、个人记忆、通用会话、Agent 接入和外发脱敏跨模式共享；业务数据、业务记忆、布局和提醒预算按模式隔离。批准只在本模式的批准卡上做。
+
+| 想知道 | 看哪里 |
+|---|---|
+| 做什么、不做什么、不能破的原则 | [产品宪章 docs/PRODUCT.md](docs/PRODUCT.md) |
+| 系统全景、分层、各特性的设计在哪、桌面模式 | [docs/DESIGN.md 第 0 节](docs/DESIGN.md#0-系统全景)（桌面模式在 [0.7 节](docs/DESIGN.md#07-桌面模式)） |
+| 现在做到哪 | [docs/PLAN.md](docs/PLAN.md)、[集成计划](docs/INTEGRATION_PLAN.md) |
+| 术语 | [docs/GLOSSARY.md](docs/GLOSSARY.md) |
+| 工程规则 | [AGENTS.md](AGENTS.md)、[DEV_STANDARD.md](DEV_STANDARD.md) |
+
+代码标识沿用旧名，不改：二进制 `agentnexus`、`data/agentnexus.db`、日志文件名、`~/.agentnexus-node` 等。
+
+## 执行引擎
+
+桌面背后的执行引擎：Conversation Agent + Router + 执行 Agent。后端 Rust（axum + tokio + SQLite），前端 TypeScript（React + Vite），模型走 OpenAI 兼容接口（默认对接本地 llama.cpp）。
 
 ```
 用户 ──▶ Conversation（Turn Controller：respond / clarify / delegate / follow_up）
@@ -18,11 +39,11 @@ Conversation Agent + Router + 3 个执行 Agent 的最小可运行骨架。后�
    审查不通过 → 带问题清单返工 → Composer 生成交付消息 → SSE 推送到前端
 ```
 
-完整设计（架构、数据模型、状态机、时序、接口、配置、已知限制、演进路线）见 [docs/DESIGN.md](docs/DESIGN.md)。
+执行引擎的完整设计（架构、数据模型、状态机、时序、接口、配置、已知限制）见 [docs/DESIGN.md](docs/DESIGN.md) 第 1–17 节。
 
 功能操作、测试先行流程与真实浏览器验证见 [测试指南](docs/testing/README.md)；在 `web/` 执行 `npm run verify`。
 
-设计原则（来自前期讨论）：
+执行引擎的设计原则：
 - **Conversation 和 Router 分开**：Conversation 决定"要不要委派"，Router 决定"派给谁"。
 - **Agents as Tools**：用户只面对 Conversation，Worker 只返回结构化结果。
 - **模型负责理解，程序负责决策**：Router 的风险判断只是建议，审批和审查由 Policy 规则决定。

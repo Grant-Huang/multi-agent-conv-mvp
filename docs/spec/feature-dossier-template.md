@@ -1,13 +1,13 @@
 # 特性档案模板
 
-复制到 `docs/features/<特性 ID>/README.md`，特性 ID 与 `docs/testing/features.json` 的 `id` 一致。写法规则见 [DEV_STANDARD.md](../../DEV_STANDARD.md) 第 3、4 节。下面代码块里是模板正文。
+复制到 `docs/features/<特性 ID>/README.md`，特性 ID 与登记表 `docs/testing/features/<特性 ID>.yaml` 的 `id` 一致。写法规则见 [DEV_STANDARD.md](../../DEV_STANDARD.md) 第 3、4 节。下面代码块里是模板正文。
 
 ```markdown
 # <特性名称>
 
 | 项目 | 内容 |
 |---|---|
-| 特性 ID | <与 features.json 一致> |
+| 特性 ID | <与 docs/testing/features/<id>.yaml 一致> |
 | 状态 | 设计中 / 开发中 / 已发布 / 已废弃 |
 | 所属层 | 产品外壳 / 交互与决策 / 执行引擎 / 工业业务能力 / 世界 / 横切 |
 | 服务宪章 | PRODUCT.md 第 N 节第 M 条 |

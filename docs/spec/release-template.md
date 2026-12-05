@@ -1,6 +1,6 @@
 # 版本说明模板
 
-每次发版写一份 `docs/releases/vX.Y.Z.md`，与 git tag `vX.Y.Z` 对应。第 2、3 节由登记表 `docs/testing/features.json` 生成（生成脚本在首次按新规范发版时补），其余人工填写。规则见 [DEV_STANDARD.md](../../DEV_STANDARD.md) 第 9 节；里程碑准出时同时填写第 7 节结论。下面代码块里是模板正文。
+每次发版写一份 `docs/releases/vX.Y.Z.md`，与 git tag `vX.Y.Z` 对应。第 2、3 节由登记表 `docs/testing/features/*.yaml` 生成（生成脚本在首次按新规范发版时补），其余人工填写。规则见 [DEV_STANDARD.md](../../DEV_STANDARD.md) 第 9 节；里程碑准出时同时填写第 7 节结论。下面代码块里是模板正文。
 
 ```markdown
 # vX.Y.Z
