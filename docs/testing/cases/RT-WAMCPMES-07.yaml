@@ -1,0 +1,22 @@
+{
+  "id": "RT-WAMCPMES-07",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "S1-a MOM-MCP Mock MES 接入（#684；P2 Observe 读路径）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WAMCPMES-07",
+    "world-adapter",
+    "mcpmes 世界路由已挂载（§4.3 契约用例对模拟世界）",
+    "来源故障（命令不存在 / `mcpmes_db` 未配置）；来源内工单不可见；来源响应错配",
+    "来源故障返回 503：进程拉起失败为 `SOURCE_UNAVAILABLE`（来源调用数为零，不回退模拟数据，MX-10）、`mcpmes_db` 未配置为 `WORLD_UNAVAILABLE`；工单不可见为 404 `ORDER_NOT_VISIBLE`（不推断范围外对象是否存在）；响应错配为 502 `INVALID_SOURCE_RESPONSE`"
+  ],
+  "raw": "| RT-WAMCPMES-07 | world-adapter | mcpmes 世界路由已挂载（§4.3 契约用例对模拟世界） | 来源故障（命令不存在 / `mcpmes_db` 未配置）；来源内工单不可见；来源响应错配 | 来源故障返回 503：进程拉起失败为 `SOURCE_UNAVAILABLE`（来源调用数为零，不回退模拟数据，MX-10）、`mcpmes_db` 未配置为 `WORLD_UNAVAILABLE`；工单不可见为 404 `ORDER_NOT_VISIBLE`（不推断范围外对象是否存在）；响应错配为 502 `INVALID_SOURCE_RESPONSE` |"
+}

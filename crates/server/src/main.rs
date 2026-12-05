@@ -173,7 +173,10 @@ async fn main() -> Result<()> {
             let mcpmes_cmd = config.mom.mcpmes_mcp.trim().to_string();
             if !mcpmes_cmd.is_empty() {
                 app = app.merge(an_server::mom_world_mcpmes::router(
-                    an_server::mom_world_mcpmes::WorldMcpMesState::with_command(mcpmes_cmd),
+                    an_server::mom_world_mcpmes::WorldMcpMesState::with_config(
+                        mcpmes_cmd,
+                        config.mom.mcpmes_db.trim().to_string(),
+                    ),
                 ));
             }
         }

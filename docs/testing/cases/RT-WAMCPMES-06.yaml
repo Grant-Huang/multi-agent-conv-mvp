@@ -1,0 +1,22 @@
+{
+  "id": "RT-WAMCPMES-06",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "S1-a MOM-MCP Mock MES 接入（#684；P2 Observe 读路径）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WAMCPMES-06",
+    "world-adapter",
+    "mcpmes 世界路由已挂载",
+    "用未绑定的 world_id Observe；对未绑定 run 的世界 Observe selection=work_order",
+    "未绑定世界返回 404 `WORLD_NOT_FOUND`；未绑定 run 时返回 400 `INVALID_ARGUMENT`（提示先绑定 run）；两种情况都不产生对 MOM-MCP 的来源调用"
+  ],
+  "raw": "| RT-WAMCPMES-06 | world-adapter | mcpmes 世界路由已挂载 | 用未绑定的 world_id Observe；对未绑定 run 的世界 Observe selection=work_order | 未绑定世界返回 404 `WORLD_NOT_FOUND`；未绑定 run 时返回 400 `INVALID_ARGUMENT`（提示先绑定 run）；两种情况都不产生对 MOM-MCP 的来源调用 |"
+}
