@@ -2,7 +2,7 @@
   "id": "RT-MENTION-02",
   "feature": "conversation",
   "kind": "integration",
-  "group": "会话内 @ 指名专业 Agent（RT-MENTION，#590 M1；方案 agent-mention-routing.md）",
+  "group": "会话内 @ 指名专业 Agent（RT-MENTION，#590 M1；设计 DESIGN.md 第 9.7 节）",
   "map": "runtime",
   "given": "@ 不存在的名字（解析在回合入口、不花模型调用；解析在写消息之前，失败回合不落消息）",
   "when": "`POST /api/conversations/{id}/messages`（text 以 @不存在的名字 开头）",

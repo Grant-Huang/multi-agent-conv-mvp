@@ -6,7 +6,7 @@
 | 来源 | 用户确认（2026-12-04：审查会话盘点各线卡点后提出 D-36～D-41 及建议；用户回复“D-37～D-42 按建议，D36 我已留批准”，并在 #596 留言“批准”） |
 | 状态 | 有效 |
 | 影响范围 | 第 1 线 #596 / #656；第 4 线 #590、#658；第 2 线 #400；第 6 线 #426；各线本机定时任务（#312、#628） |
-| 相关设计 | `docs/agent-mention-routing.md`（#590 方案）；`docs/fencing/GUARDRAIL_REGISTRY.yaml` GR-4-NIGHTLY-E2E；`docs/review/2026-12-04.md` 第 10、112、113 行；`scripts/lines/README.md` 第 3 节 |
+| 相关设计 | `docs/DESIGN.md` 第 9.7 节（#590 方案，原 `docs/agent-mention-routing.md`）；`docs/fencing/GUARDRAIL_REGISTRY.yaml` GR-4-NIGHTLY-E2E；`docs/review/2026-12-04.md` 第 10、112、113 行；`scripts/lines/README.md` 第 3 节 |
 
 **一句话结论**：批准 #596 证据种子方案和 #590 方案（含 `orchestrator.rs` 改动）；证据接口默认身份问题另派第 4 线；夜间 E2E 例外续期到 12-11；第 6 线开 24 小时长程测试；各线本机定时任务由用户安装。
 

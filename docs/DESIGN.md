@@ -2,7 +2,7 @@
 
 | 项目 | 内容 |
 |---|---|
-| 版本 | v1.2，2026-12-05：新增 0.7 节“桌面模式”（D-77～D-81）；v1.1，2026-12-05：第 0 节按宪章 v1.7～v1.9 同步（单人、改名 AgentDeck、桌面模式、MOM-MCP），只同步已定决定，不引入新设计（见 0.6 节）；v1.0：新增第 0 节"系统全景"（产品定位、分层架构、产品特性设计索引、文档地图）；第 1–17 节为执行引擎层的细节设计，内容沿用 v0.4，并按 2026-11-21 的代码修正过时处 |
+| 版本 | v1.3，2026-12-05：四份独立设计并入 0.2、7.8、9.6.1、9.7、13.2 节（D-82～D-86）；v1.2，2026-12-05：新增 0.7 节“桌面模式”（D-77～D-81）；v1.1，2026-12-05：第 0 节按宪章 v1.7～v1.9 同步（单人、改名 AgentDeck、桌面模式、MOM-MCP），只同步已定决定，不引入新设计（见 0.6 节）；v1.0：新增第 0 节"系统全景"（产品定位、分层架构、产品特性设计索引、文档地图）；第 1–17 节为执行引擎层的细节设计，内容沿用 v0.4，并按 2026-11-21 的代码修正过时处 |
 | 日期 | 2026-11-21 |
 | 状态 | 第 0 节对应宪章 v1.9（2026-12-04）；各特性的实现状态见 [0.3 节](#03-产品特性设计索引) |
 | 核对基线 | 远端 `master` 的 `3e7bdeb` |
@@ -101,7 +101,16 @@ flowchart TB
 | 其他横切产品特性 | 见 0.3 节 | 见 0.3 节 | 见 0.3 节 |
 | 工程治理（不是产品特性） | 围栏、CI 门禁、夜间评审与修复 | `tools/ci/`、`.github/` | [fencing/README.md](fencing/README.md)、[CI_GATES.md](CI_GATES.md)、`REVIEW.md`、`FIX.md` |
 
-[ai-desktop/DESIGN.md](ai-desktop/DESIGN.md) 第 6 节把桌面里的 agent 职责对应到现有部件：C-Agent = Conversation 与回合控制器；Decision Harness = 意图、关联与路由；O-Agent = 编排与执行组；S-Agent = 结果整合（首版用任务结果、核验和任务事件呈现）。
+**角色与部件对照**（原 `docs/multi-agent-roles.md` 第 1 节；协作契约见 [7.8 节](#78-多-agent-分工与协作)）：
+
+| 角色 | 对应部件 | 权威设计 | 负责线 |
+|---|---|---|---|
+| C-Agent（会话前台） | `runtime/src/conversation.rs`、回合控制器（TurnDecision 分派、会话锁、风险补齐） | 本文第 5 节；[7.8 节](#78-多-agent-分工与协作) | 4 |
+| Decision Harness（意图/关联/路由） | `router.rs`、`policy.rs`、`prompts.rs` | 本文第 9 节；[7.8 节](#78-多-agent-分工与协作) | 4（资料注入由第 5 线提供，路由效果由第 4 线负责，以路由评测集共同验收） |
+| O-Agent（编排与执行组） | `orchestrator.rs`、`registry.rs`、`crates/agents`、`crates/node` | 本文第 7 节；[7.8 节](#78-多-agent-分工与协作) | 4 |
+| S-Agent（结果整合） | `composer.rs`、`report.rs`、任务结果与核验呈现 | 本文第 8 节 + **[7.8.3 节](#783-结果整合规则s-agent-权威规则)（权威规则）** | 4 |
+
+接入侧（Agent 发现、配置、准入、握手、连接器标准）与资料注入（S4/S5 会话选材）归第 5 线，见[研发线表](INTEGRATION_PLAN.md)与 [workstream-realignment](decisions/2026-11-26-workstream-realignment.md) 第 7 项：「接进来归 5 线，怎么用归 4 线」。
 
 ### 0.3 产品特性设计索引
 
@@ -113,11 +122,11 @@ flowchart TB
 | 会话图表与定制桌面（内部名 NexusUI） | 外壳 | 1（4 配合展示决策） | [features/generative-ui](features/generative-ui/README.md)（服务 CH-U1、CH-U6、CH-U7、CH-P8） | 同左第 2 节分期 G0～G3 | `core/src/lib.rs`（`ChatCard`）、`web/src/desktop/DesktopHome.tsx` | [2026-12-04-generative-ui](decisions/2026-12-04-generative-ui.md) | 设计中（2026-12-04 登记）：G0 方案已定（[G0 取舍](decisions/2026-12-04-generative-ui-g0-choices.md)），第 4 线配合单 #604 已关闭；G1 图表卡片在做（#603） |
 | 对话前台与派发 | 交互与决策 | 4 | 本文第 5、9 节 | [PLAN.md](PLAN.md) M4、FT | `runtime/src/conversation.rs`、`router.rs`、`policy.rs`、`prompts.rs` | 18–43 | 已实现 |
 | 多 agent 执行与执行组 | 执行引擎 | 4 | 本文第 7 节 | — | `crates/agents`、`runtime/src/registry.rs`、`orchestrator.rs` | — | 已实现 |
-| 多 Agent 分工与协作（权威协作设计） | 交互与决策 + 执行引擎 | 4 | [multi-agent-roles.md](multi-agent-roles.md)（配套：[身份认证实施方案](multi-agent-roles-identity-plan.md)） | 缺口分期见该文档第 5 节（P1 已落地 #539；P2 身份 S1～S2b 已合并 #564/#591/#601，S3 PR #612 待审） | 见各角色行 | [workstream-realignment](decisions/2026-11-26-workstream-realignment.md)（#397） | 有效（2026-12-03 用户批准，按分期实施中） |
-| 会话内 @ 指名专业 Agent | 交互与决策 | 4 | [agent-mention-routing.md](agent-mention-routing.md)（服务 D-08/D-08a：用户在任意会话 @ 专业 Agent 直接回答并署名） | 分期 M1～M3 见该文档第 3 节（**M1/M2 已落地**：解析/指名路由/租约首选（RT-MENTION-01～03）、轨迹与结论署名贯通（RT-MENTION-04，消息视图 answered_by）；M3 前端联调待做） | `runtime/src/conversation.rs`、`router.rs`、`registry.rs`、`mention.rs` | [2026-12-04-agentone-single-user](decisions/2026-12-04-agentone-single-user.md)（#590） | 有效（#625 批准合并）；M1 已落地 |
+| 多 Agent 分工与协作（权威协作设计） | 交互与决策 + 执行引擎 | 4 | 本文 0.2 节“角色与部件对照”、[7.8 节](#78-多-agent-分工与协作)（身份实施分期：[13.2 节](#132-服务端身份与权限的实施分期)） | 缺口分期见 [PLAN.md](PLAN.md)「多 Agent 分工：缺口与分期」（P1 已落地 #539；P2 身份 S1～S2b 已合并 #564/#591/#601，S3 PR #612 待审） | 见各角色行 | [workstream-realignment](decisions/2026-11-26-workstream-realignment.md)（#397） | 有效（2026-12-03 用户批准，按分期实施中） |
+| 会话内 @ 指名专业 Agent | 交互与决策 | 4 | 本文 [9.7 节](#97-指名专业-agent-直接回答)（服务 D-08/D-08a：用户在任意会话 @ 专业 Agent 直接回答并署名） | 分期 M1～M3 见 9.7.3 节（**M1/M2 已落地**：解析/指名路由/租约首选（RT-MENTION-01～03）、轨迹与结论署名贯通（RT-MENTION-04，消息视图 answered_by）；M3 前端联调待做） | `runtime/src/conversation.rs`、`router.rs`、`registry.rs`、`mention.rs` | [2026-12-04-agentone-single-user](decisions/2026-12-04-agentone-single-user.md)（#590） | 有效（#625 批准合并）；M1 已落地 |
 | 跨机器节点 | 执行引擎 | 4（执行）；5（接入） | 本文第 8 节 | — | `crates/node`、`runtime/src/nodes.rs` | — | 已实现（局域网明文 HTTP，见第 13 节） |
 | 质检、返工与人工验收 | 执行引擎 | 4 | 本文第 7.6 节；[fencing/REVIEW_VERDICT_DESIGN.md](fencing/REVIEW_VERDICT_DESIGN.md)；[fencing/WP2_IMPLEMENTATION_PLAN.md](fencing/WP2_IMPLEMENTATION_PLAN.md) | [INTEGRATION_PLAN.md](INTEGRATION_PLAN.md) WP2 | `runtime/src/orchestrator.rs`、`policy.rs` | 59（围栏）；[2026-11-22-wp2-review-acceptance-plan](decisions/2026-11-22-wp2-review-acceptance-plan.md) | 部分实现：验收出口已合入（#215）；文案/E2E 见 WP2 |
-| 任务拆分与模板并行 | 执行引擎 | 4 | 本文第 9.6 节；[fencing/WP4_IMPLEMENTATION_PLAN.md](fencing/WP4_IMPLEMENTATION_PLAN.md)；**[template-sourcing.md](template-sourcing.md)（模板来源：Data Collection 发布快照 / 匹配卡 / 缺口回流）** | [PLAN.md](PLAN.md) M4.3、INTEGRATION_PLAN WP4 | `runtime/src/template.rs`、`builtin_templates.rs`、`orchestrator.rs`、`store.rs` | [2026-11-22-wp4-task-split-template-plan](decisions/2026-11-22-wp4-task-split-template-plan.md)；[2026-12-04-prototype-review-outcomes](decisions/2026-12-04-prototype-review-outcomes.md)（#578） | **已实现（WP4）**：内置模板接入编排；RT-TPL-11～16 / E2E-TPL；模板来源=方案已批（#624），T1 注册表版本化已落地（RT-TPLSRC-01~03）；T2 匹配卡 / T3 晋升接口待做；不做动态 DAG / M4.4 |
+| 任务拆分与模板并行 | 执行引擎 | 4 | 本文第 9.6 节；[fencing/WP4_IMPLEMENTATION_PLAN.md](fencing/WP4_IMPLEMENTATION_PLAN.md)；**[9.6.1 节](#961-模板来源发布快照匹配卡缺口回流)（模板来源：Data Collection 发布快照 / 匹配卡 / 缺口回流）** | [PLAN.md](PLAN.md) M4.3、INTEGRATION_PLAN WP4 | `runtime/src/template.rs`、`builtin_templates.rs`、`orchestrator.rs`、`store.rs` | [2026-11-22-wp4-task-split-template-plan](decisions/2026-11-22-wp4-task-split-template-plan.md)；[2026-12-04-prototype-review-outcomes](decisions/2026-12-04-prototype-review-outcomes.md)（#578） | **已实现（WP4）**：内置模板接入编排；RT-TPL-11～16 / E2E-TPL；模板来源=方案已批（#624），T1 注册表版本化已落地（RT-TPLSRC-01~03）；T2 匹配卡 / T3 晋升接口待做；不做动态 DAG / M4.4 |
 | 研究报告与网页搜索 | 执行引擎 | 4 | 本文第 9.5 节；[tools/websearch/DESIGN.md](../tools/websearch/DESIGN.md) | [PLAN.md](PLAN.md) M2、M3 | `agents/src/report.rs`、`tools/websearch/` | — | 已实现 |
 | MCP 能力目录与 General Harness | 执行引擎 | 4 | [mcp/DESIGN.md](mcp/DESIGN.md) | [mcp/PLAN.md](mcp/PLAN.md) | `agents/src/mcp.rs`、`agents/src/tools.rs` | — | 已实现首期（`GET /api/capabilities`） |
 | 助手接入与管理（对话式） | 横切 | 5（接入、配置、诊断）；4（调度使用） | 无独立设计文档；目前在 [PLAN.md](PLAN.md)「AG」一节 | 同左 | `runtime/src/agent_catalog.rs`、`agent_config.rs`、`agent_diagnose.rs`、`agent_chat.rs` | 1–14、21、44、59（AG.4）、60 | 已实现；对话里管理助手默认关闭 |
@@ -168,6 +177,7 @@ flowchart TB
 2. **一个特性一个权威设计。** 新特性先在 0.3 节登记一行，并写明为宪章哪一条服务，再写设计；设计文档开头写明状态和核对基线；跨特性的约定引用契约，不自己重新定义。
 3. **三类内容各归一处。** 设计写"是什么、怎么做"；进度只勾在 PLAN 或该特性的计划文档里；"为什么这样定"只记在决策（[decisions/](decisions/README.md)）。
 4. **本文第 1–17 节的编号不改。** 多处文档和 `AGENTS.md` 按编号引用（例如第 10 节的事件名）。新增内容放进 0.3 节对应特性的文档，不在这里加新的大节。
+5. **顶层设计不另起文件。** 属于系统结构或某一层的设计（如桌面模式、多 Agent 分工、身份实施分期），直接写在本文对应节（第 0 节或第 1–17 节的小节）；只有可独立交付、有自己需求与验收的产品特性才在 `docs/features/<id>/` 建档案。依据：[决定 2026-12-05-merge-top-level-designs](decisions/2026-12-05-merge-top-level-designs.md)。
 
 ### 0.6 设计演进简史
 
@@ -181,7 +191,7 @@ flowchart TB
 | 11-21 | 本文改为"系统全景 + 执行引擎细节"两部分；文档分层（宪章、共享契约、特性设计、计划、探索区） | [decisions/2026-11-21-design-overview.md](decisions/2026-11-21-design-overview.md)、[decisions/2026-11-21-doc-layers.md](decisions/2026-11-21-doc-layers.md) |
 | 11-25～26 | 定位改为通用组织桌面、制造业为差异化；体验与成长原则；记忆分层；研发线重组 | 宪章 v1.4～v1.6；[workstream-realignment](decisions/2026-11-26-workstream-realignment.md) |
 | 12-04 | 改为单人应用；改名 AgentDeck（AgentNexus 系列）；桌面模式；会话图表（NexusUI）；MOM-MCP 对齐 | 宪章 v1.7～v1.9；[agentone-single-user](decisions/2026-12-04-agentone-single-user.md)、[agentdeck-name-and-desk-modes](decisions/2026-12-04-agentdeck-name-and-desk-modes.md)、[line0-bridge-split](decisions/2026-12-04-line0-bridge-split.md)、[generative-ui](decisions/2026-12-04-generative-ui.md)、[mom-mcp-alignment](decisions/2026-12-04-mom-mcp-alignment.md) |
-| 12-05 | 第 0 节按宪章 v1.9 同步；新增 0.7 节“桌面模式”（D-77～D-81） | 本次修订 |
+| 12-05 | 第 0 节按宪章 v1.9 同步；新增 0.7 节“桌面模式”（D-77～D-81）；多 Agent 分工、@ 指名、模板来源、身份实施分期四份独立文件并入 0.2、7.8、9.7、9.6.1、13.2 节（D-82～D-86） | [决定 2026-12-05-merge-top-level-designs](decisions/2026-12-05-merge-top-level-designs.md) |
 
 ### 0.7 桌面模式
 
@@ -760,6 +770,84 @@ Git 证据采集：快照及兜底均复制到独立临时索引，遵守忽略�
 
 无论哪种模式，需要读取文件或仓库才能审查的请求都交给能读取它们的角色（Reviewer 本身不能读文件）。
 
+### 7.8 多 Agent 分工与协作
+
+四个 Agent 角色（C-Agent 会话前台、Decision Harness 意图与路由、O-Agent 编排、S-Agent 结果整合）对应哪些部件见 [0.2 节](#02-分层架构)“角色与部件对照”；本节固定它们之间的交接数据、失败回退和结果整合规则。各线职责以[研发线表](INTEGRATION_PLAN.md)为准，本节不复述。
+
+| 项目 | 内容 |
+|---|---|
+| 状态 | **有效**（2026-12-03 用户批准，按分期实施：P1 已落地 #539；P2 身份见 [13.2 节](#132-服务端身份与权限的实施分期)）；缺口与分期见 [PLAN.md](PLAN.md)「多 Agent 分工：缺口与分期」 |
+| 来源 | 派工 [Issue #397](https://github.com/Grant-Huang/multi-agent-conv-mvp/issues/397)（[职责补全决定](decisions/2026-11-26-workstream-realignment.md)）；原为独立文件 `docs/multi-agent-roles.md`，2026-12-05 并入本节（[决定 2026-12-05-merge-top-level-designs](decisions/2026-12-05-merge-top-level-designs.md)） |
+| 负责线 | 第 4 线（调度使用、路由效果、结果整合）；Agent/连接器接入与资料注入归第 5 线 |
+| 相关 | [ai-desktop/DESIGN.md](ai-desktop/DESIGN.md) 第 6 节（异步执行、证据与受控动作） |
+
+#### 7.8.1 交接数据契约（现状已实现，固定为协作契约）
+
+跨角色传递的数据结构**已经存在并被测试覆盖**；本节把它们钉为角色间契约——任何一侧改动都要过对端评审（第 4/5 线交叉文件见五线表接口约定）。
+
+##### 7.8.1.1 外壳 → C-Agent
+- 用户消息：`Message { role, content }`（会话历史持久化于 `messages` 表）。
+- 当前作用域与入口信号：桌面端经 `x-desktop-principal` 夹具头（无头回退 `local`，5.2a 契约）；由第 1 线提供（场合信号接口约定）。
+
+##### 7.8.1.2 C-Agent → Decision Harness
+- 回合判断输入：历史窗口 + 判断清单摘要（第 5 线 S4/S5 注入，**只进路由请求、不进任务上下文**——ROUTE_DIGEST_HEADER 线索段与 route_ctx 剥离，#360/#435）。
+- 输出：`TurnDecision`（Respond / Delegate / Clarify / ManageAgents / FollowUp）——结构化 JSON，模型输出格式错误按 `LLM_FORMAT` 重试后报错（AG.2：无可用执行者不换派，前台大白话说明）。
+
+##### 7.8.1.3 Decision Harness → O-Agent
+- 路由决策：`RouteDecision { task_class, execution_role, required_tools, risk_level, reason, template_id, deliverable, slots_ok }`。
+- Policy 裁决：`PolicyVerdict { auto_execute, needs_review, notes, candidates }`（确定性规则，不调模型）。
+- 提交：`Orchestrator::submit(conversation_id, goal, context, route, policy, exec_material)`——`context` 只装路由纯净摘录；会话资料/个人记忆走独立的 `exec_material`（tasks.exec_material 列，#360），执行时仅本机执行者注入，外部 A2A 不下发。
+
+##### 7.8.1.4 O-Agent → 执行者（内置 / ACP / A2A / 节点）
+- 任务规格：`TaskSpec { task_id, conversation_id, goal, context, route }`（an-core 公开类型；TS 绑定随之再生）。
+- 租约：`registry.acquire_for(role, risk)` → `Assignment`（agent_id/kind/location/member_index/round），先记执行者再转 RUNNING。
+- 外发边界：本机工具与 LLM 走 EgressGuard（enforce 拒发 / audit 记录）；外部 A2A 出站 goal/context 分字段过守卫（#360 防线二），资料块不下发并记 `task.exec_material_withheld`。
+
+##### 7.8.1.5 执行者 → O-Agent → S-Agent → C-Agent
+- 结果：`TaskResult { status, summary, artifacts, evidence, errors }`；外部 agent 结果标注「未经核实」（RT-ADM-15）。
+- 质检：`ReviewVerdict`（返工轮次上下文追加审查问题，`set_task_context`）。
+- 事件：DESIGN 第 10 节事件族（`task.*`、`agent.run_start/run_end`、`conversation.*`、`store.*`），全部关联 task_id/conv_id。
+- 交付：Composer 组装交付消息（LLM 不可达退回模板）；回复落 `messages` 表 + 任务卡片（AG.4）。
+
+#### 7.8.2 失败与回退矩阵（现有语义，固定为契约）
+
+| 失败点 | 现行为 | 契约依据 |
+|---|---|---|
+| 回合判断格式错误 | `LLM_FORMAT` 重试后前台致歉，不换派 | AG.2、prompts.rs |
+| 路由无可执行 agent | `ROUTE_NO_AGENT` → 前台大白话说明 + 替代办法；管理类意图给引导话术（两道安全网） | AG.2、conversation.rs |
+| 执行者获取失败 | `task.no_agent` 事件，任务带错误码失败 | orchestrator |
+| 执行超时 | deadline 到点 `TASK_TIMEOUT` 失败；取消经进程组 SIGTERM→SIGKILL | proc_group、orchestrator |
+| 同会话并发 | ConvLock 串行（先到先得），无竞争走 try_lock 快路径（`waited` 布尔判据，#359） | conv_lock.rs |
+| 模板并行分支 | 子任务独立跑；汇合 `insert_join_if_absent` 原子去重（#301；exec_material 插列后参数位 ?14，#407 回归教训） | template_orch |
+| 质检返工 | `ReviewVerdict` 触发重试轮，审查问题追加进 context；名额在审查前归还 | orchestrator run_with_review |
+| 高风险/参数不足 | Policy 判 `needs_human` → NeedsHuman 待审批；批准按 A1～A3（绑定操作者/参数版本/有效期，幂等一次） | identity-and-approval 契约 |
+| 外发守卫拒绝 | 工具/LLM/A2A：enforce 拒发（`E_EGRESS_BLOCKED/REVIEW/UNAVAILABLE`），audit 记录放行 | egress.rs、#360 |
+| 外部 agent 失败 | 结果映射 Failed + 错误透传；HTTP 错误/坏 JSON/超时分别带错误码 | a2a.rs（RT-ADM-15） |
+| 进程重启 | 任务状态与上下文在 tasks 表（服务重启后可批准续跑）；**进程内断点续跑依赖持久队列，未承诺**（ai-desktop DESIGN §6 声明） | orchestrator、ai-desktop §6 |
+
+#### 7.8.3 结果整合规则（S-Agent 权威规则）
+
+首版已实现：结果 = `TaskRecord.result`（summary/artifacts/evidence）+ 核验标注 + 任务事件呈现；Composer 出交付消息。在此之上固定四条规则：
+
+1. **来源标注**：外部 agent（A2A/节点）的产出一律带「未经核实」证据标注；内置执行者带工具与命令证据（已有）。
+2. **事实/推断/待核实分层**：报告类产物区分三段（对齐 ai-desktop §6 产物面板）；资料块与内省发现带「待核实」状态的，回答若省略风险提示由程序补齐（CH-G2c，#402）——S-Agent 呈现层不得剥掉该提示。
+3. **单任务权威**：一个任务的历史 Run 保持可查，迟到事件不覆盖当前主 Run 状态（ai-desktop §6 已定）；S-Agent 不做跨 Run 合并，只呈现当前权威 Run。
+4. **多任务聚合（缺口 → P1）**：跨任务汇总（如一周报告聚合多个 Run 的产物）首版未实现；以「聚合只读投影 + 逐条来源链接」实现（见 [PLAN.md](PLAN.md)「多 Agent 分工：缺口与分期」P1），不做产物改写。
+
+#### 7.8.4 与横切的边界（只列接口，职责见研发线表）
+
+- **准入（5 线）→ 调度（4 线）**：准入记录（AdmissionRecord/激活）是 registry 注册的唯一来源；调度侧只按 kind/role/risk 选用。
+- **资料（5 线）→ 路由效果（4 线）**：S4/S5 注入物以「判断线索 + 资料块」两路交付；路由效果以路由评测集共同验收（workstream-realignment 接口约定）。
+- **主动消息候选（4/5 线）→ 出口（1 线）**：任务事件（完成/失败/待处理）以候选交第 1 线提醒管道，不直接推用户。
+- **身份（4 线实现）→ 各消费方**：A7 过滤在服务端各读模型与执行入口落地；夹具身份（alice/bob/supervisor）标明「测试身份」（B4），迁移方案见 [13.2 节](#132-服务端身份与权限的实施分期)。
+
+#### 7.8.5 变更记录
+
+| 日期 | 变化 | 关联 |
+|---|---|---|
+| 2026-11-27 | 方案稿新建（#397 首交付物，待批准） | #397、workstream-realignment |
+| 2026-12-05 | 并入 DESIGN 第 0.2 节（角色对照）与本节；缺口与分期移入 PLAN | 决定 2026-12-05-merge-top-level-designs |
+
 ---
 
 ## 8. 节点：用其他电脑上的 agent
@@ -1022,6 +1110,164 @@ Router 只做封闭选择题，不承担工序知识。输出保持扁平 JSON�
 | `quote` | 损伤、物料、历史三路互不等待，客户等当天修复价 | 测量后再对限度；物料号确定后再查替代件；本机故障类别确定后再统计同型号 | 报价单 |
 | `stop_line` | 一批机台彼此无关，逐台串行会占满检验档期 | 同一台内：铭牌、检测、出厂参数、超差、处置 | 停线清单 |
 | `release` | 试验、合规、客户条款三条线都没完不能发货 | 循环结束后才读曲线；批次号确定后才查材质证明；条款列出后才对现场记录 | 放行单 |
+
+#### 9.6.1 模板来源：发布快照、匹配卡、缺口回流
+
+| 项目 | 内容 |
+|---|---|
+| 状态 | **有效**（方案随 PR #624 合并获批；T1 注册表版本化已落地；T2 匹配卡、T3 晋升接口待做） |
+| 来源 | 派工 [Issue #578](https://github.com/Grant-Huang/multi-agent-conv-mvp/issues/578)；[原型对照决定](decisions/2026-12-04-prototype-review-outcomes.md) D-03；[可沉淀 DAG 报告](briefs/dag-relos-datacollection-bridge-report.html) 第 4、5 节；原为独立文件 `docs/template-sourcing.md`，2026-12-05 并入本节 |
+| 负责线 | 第 4 线（任务拆分与模板）；配合第 5 线（RelOS 组织知识） |
+
+**一句话**：把 9.6 节「图是人手写的模板」补全为「图的唯一来源是 Data Collection 发布快照的注册模板（内置三张是本期手写种子，同受注册表管辖）；Router 封闭选择后必须经用户匹配卡确认；执行缺口只回流 Data Collection 候选池，永不自动改线上模板」。
+
+##### 9.6.1.1 背景
+
+9.6 节定了模板的**形态与执行**（JSON 模板、封闭选择、加载校验、信封汇合），但没回答**来源**：图从哪里来、谁维护、错了怎么改。原型 P2/P3 隐含的答案是模型现场编图，被 D-03 否决；正确来源是外部项目 Data Collection（采集制造专家真实工作流）发布的流程快照，经 RelOS 组织知识层强化后晋升为可执行模板（DAG 报告三态生命周期：Draft → Constrained → Executable）。
+
+##### 9.6.1.2 定了什么
+
+###### 9.6.1.2.1 发布快照：模板按版本注册，来源唯一
+
+1. **注册表是唯一权威**：运行时只执行注册表里的模板；注册表条目 = `{template_id, version, source, template_json, promoted_at, evidence_ref}`。9.6 的加载校验（无环 / capability 命中 / 分支 ≤ 槽位 / 字段闭合）在注册时执行，注册表内条目不再重复校验。
+2. **来源枚举**：`source = builtin | data_collection`。
+   - `builtin`：现有内置三张（quote / stop_line / release，`builtin_templates.rs`）——它们是本期手写种子，**不是独立来源体系**，注册后与快照模板同规则管辖；后续新增 builtin 视为人工走 Data Collection 同级的注册流程（PR 评审 + 校验）。
+   - `data_collection`：Data Collection 发布的流程快照，**按版本注册、钉版本、不静默覆盖**（同 `template_id` 新版本 = 新条目，旧版本保留供案例追溯）。
+3. **版本留痕**：案例卡与任务记录已存的 `template_id` 本期不带版本字段（保持既有接口不变）；注册表按「注册时间最近的可执行版本」解析运行时引用——案例追溯旧版本由注册表按时间对齐（实现卡给出精确口径）。**不改 `AgentAdapter` trait 与既有 HTTP 接口签名**。
+4. **运行时不变量（验收红线）**：Router 输出 `template_id` 为空或未注册 → 整单退回单 agent（9.6 既有语义）；**不存在任何代码路径让模型生成或修改流程图结构**。
+
+###### 9.6.1.2.2 匹配卡：封闭选择之后，用户确认之前
+
+1. **流程**：Router 封闭选择（`{template_id, deliverable, slots_ok}`）命中模板 → **不直接拆分执行**，先向用户呈现匹配卡；用户确认后才进入模板拆分。`template_id` 为空或 `slots_ok=no` → 不出卡，退回单 agent（与 9.6 一致）。
+2. **卡片内容**：模板名（deliverable）、版本、来源（`data_collection` 快照的发布时间 / `builtin`）、分支数与各路交付物、`required_slots` 缺口提示。只呈现已注册模板的声明内容，**不含模型生成的工序描述**。
+3. **确认语义**：用户确认 = 批准一次拆分执行，不是批准模板本身；拒绝 = 本轮退回单 agent（记录拒绝原因候选，供回流参考，见 2.3）。会话级「记住选择」不做（每任务独立确认，避免静默扩权）。
+4. **入口与事件**：卡片走桌面任务侧确认卡（C2 动作网关既有模式：绑定 revision、幂等、`decided_by` 落库）；事件名 `template.match_proposed` / `template.match_confirmed` / `template.match_rejected` 登记 [DESIGN.md](DESIGN.md) 第 10.3 节，关联 `task_id`。
+5. **夹具期口径**：真实身份落地前（#397 S4 前），匹配卡确认人按夹具身份记录并按 B4 标「测试身份」。
+
+###### 9.6.1.2.3 缺口回流：只进候选池，不自动改线上
+
+1. **触发**：执行中登记的缺口（信封 `missing` 分支、join 缺字段、用户在匹配卡拒绝并给出原因、轨迹中反复出现的失败边）作为**候选**回传 Data Collection。
+2. **回流载体**：复用 9.6 信封与任务轨迹，新增只读导出口（实现卡定字段）；**候选永远不直接进入注册表**。
+3. **闭环**：Data Collection 修订草稿 → RelOS 审核（置信度 + 人审）→ 走 9.6.1.2.1 的快照注册流程重新晋升——**改模板的唯一路径是再走一次晋升门槛**（DAG 报告：回流不得自动改写线上模板，与 9.6「人不确认就不改」一致）。
+
+###### 9.6.1.2.4 与 RelOS 的接口边界（第 5 线）
+
+| 事项 | 归属 |
+|---|---|
+| Draft → Constrained 的关系强化、置信度、人审 | 第 5 线（RelOS） |
+| 晋升决策的输入（confidence_min、reviewers、active 状态） | 第 5 线产出，注册时作为 `evidence_ref` 存档 |
+| Executable 晋升校验与注册 | 第 4 线（本节 9.6.1.2.1；实现卡 `POST /templates/promote` 概念接口见 DAG 报告 5.3，**字段沿用 5.2 晋升契约**：workflow_id+版本 → `id`、交付物 → `deliverable`、并行簇 → `branches[]`、单路步骤 → `serial_steps`、角色需求 → `capability`、产出/证据槽 → `output_required`+信封、RelOS 置信度 → 晋升门槛元数据） |
+| 运行日志/missing 回流 RelOS | 第 4 线导出（9.6.1.2.3），第 5 线消费 |
+
+边界原则：RelOS 关系**只用于晋升决策**，不作为运行时执行边源；运行时的边只存在于注册模板的 JSON 里（9.6 既有原则）。
+
+##### 9.6.1.3 分期
+
+| 期 | 内容 | 交付 |
+|---|---|---|
+| T1 | 注册表版本化（source/version/evidence_ref）+ builtin 三张迁移为注册条目（行为兼容，既有 RT-TPL-11~16 全绿） | RT 用例：版本钉扎、未注册退回、同 id 新版本不覆盖旧案例追溯 |
+| T2 | 匹配卡确认闸（Router 命中 → 卡 → 确认 → 拆分）+ 三个事件埋点 | RT 用例：命中出卡、拒绝退回单 agent、确认后拆分；E2E 侧栏确认卡 |
+| T3 | 晋升注册接口（概念接口 5.3 落地，含校验链）+ 缺口回流导出 | RT 用例：校验链拒绝 / pending_human / registered 三态 |
+
+依赖说明：T2 的确认卡复用 C2 网关模型（#198 既有），无新增审批模型；T3 的 `POST /templates/promote` 是新增公开接口，**实现卡开工前按 AGENTS.md「修改范围」单列方案**。
+
+##### 9.6.1.4 明确不做
+
+- 模型现场编图 / 运行时生成未注册流程图（D-03 红线）。
+- 自动晋升、自动改写线上模板（回流必走晋升门槛）。
+- 基础库（D-04：本期不做）；按分数选人、指派给人（D-07）。
+- Data Collection 对接代码（实现另开单）。
+- 会话级「记住模板选择」。
+
+##### 9.6.1.5 出问题先看
+
+- 模板没被选中：Router 输出 `template_id` 是否为空 → 注册表有无该 id 的**可执行**版本 → 匹配卡是否被拒绝。
+- 案例追溯版本对不上：注册表 `promoted_at` 时间对齐口径（T1 实现卡）。
+- 事件缺失：DESIGN 10.3 `template.match_*` 是否登记、`task_id` 是否关联。
+
+##### 9.6.1.6 变更记录
+
+| 日期 | 变化 | 关联 |
+|---|---|---|
+| 2026-12-04 | 方案稿新建（#578，待用户批准） | #578、D-03、DAG 报告第 4/5 节 |
+| 2026-12-05 | 方案随 PR #624 合并获批；T1 落地：TemplateRegistry 版本化（RegisteredTemplate{source,version,promoted_at,evidence_ref}；解析视图取最新版、完整历史可追溯；register_versioned 校验来源枚举与模板合法性）；RT-TPLSRC-01~03（Red→Green：Red=现状 new() 同 id 报「模板 id 重复」）。RT-TPL-11~16 与 lib 全绿（行为兼容） | #578、#624 |
+| 2026-12-05 | 并入 DESIGN 第 9.6.1 节；状态行改为有效（原文件抬头仍写“方案稿”，与 #624 获批不符） | 决定 2026-12-05-merge-top-level-designs |
+
+### 9.7 指名专业 Agent 直接回答
+
+用户在任意会话里用 `@名字` 指定由哪个专业 Agent 回答。
+
+| 项目 | 内容 |
+|---|---|
+| 状态 | **有效**（方案随 PR #625 合并获批；M1、M2 已落地；M3 输入框 @ 选择与署名展示由第 1 线配合） |
+| 来源 | 派工 [Issue #590](https://github.com/Grant-Huang/multi-agent-conv-mvp/issues/590)；[决定 2026-12-04-agentone-single-user](decisions/2026-12-04-agentone-single-user.md) 第 4 条（D-08 / D-08a）；原为独立文件 `docs/agent-mention-routing.md`，2026-12-05 并入本节 |
+| 负责线 | 第 4 线（路由与决策）；配合第 1 线（输入框 @ 选择与署名展示） |
+| 上位 | [7.8 节](#78-多-agent-分工与协作)（C-Agent / Decision Harness 职责）；本文第 9 节（Router 封闭选择）；[宪章](PRODUCT.md) CH-P2、CH-P3、4.1 |
+
+**一句话**：消息文本里的 `@名字` 是**用户对执行者的指名**，优先级高于 Router 分类选择——被指名的已注册 Agent 直接回答并署名；名字不存在/有歧义时明确报错提示，绝不静默回退；风险闸门与批准链路一律照走，指名不绕过围栏。
+
+#### 9.7.1 背景（方案提出时的现状）
+
+- 消息文本没有任何 @ 识别；`router.rs` 只按任务分类（`route()` 封闭选择）选执行角色，不接受用户指名。
+- 「专业 Agent」没有可被指名的对象：现有的是执行角色（`general` / `reviewer` / …）与注册的 Agent 卡片（`registry.cards()`：内置 + ACP/CLI 准入 agent）。
+- 代码事实：2026-12-04 master `21c6aae` 上 `grep -rniE "mention|@agent|at_agent" crates web/src` 无相关实现。
+
+#### 9.7.2 定了什么
+
+##### 9.7.2.1 「专业 Agent」最小模型
+
+指名对象 = **注册表里的 Agent 卡片**（与 [7.8 节](#78-多-agent-分工与协作)的部件对应，不新建体系）：
+
+| 字段 | 来源 | 说明 |
+|---|---|---|
+| `agent_id` | 卡片 id（内置如 `general`；接入如 `hermes@office-pc`） | 指名的规范名 |
+| `display_name` | 卡片显示名 | `@` 匹配的别名之一 |
+| 署名 | 卡片显示名 | 轨迹与结论署名用（CH-P2） |
+| 能答范围 | 卡片能力声明（capabilities/roles） | 仅用于匹配卡/提示展示，**不做指名时的能力校验拒绝**（用户指名优先，答不好是质量问题不是权限问题） |
+
+不做：agent 间互相 @（群聊）、专业 Agent 主动插入当前会话（D-08：主动意见走内省候选 → 提醒管道 → 私聊，不在本方案）。
+
+##### 9.7.2.2 解析与路由
+
+1. **解析**（`conversation.rs` 回合入口，Router 之前）：从消息文本提取 `@<token>`（token = 非 blank 字符序列；支持中文显示名）。匹配顺序：`agent_id` 精确 → `display_name` 唯一精确；**多义或不存在 → 回合直接失败**，给用户明确提示（列出可指名的 agent 或歧义候选），不静默回退到 Router。
+2. **路由**：解析命中 → `RouteDecision.execution_role` 直接定为被指名 agent（等价于 Router 分类被用户覆盖），`reason` 记 `mentioned:<agent_id>`；**风险规则、policy 审批、执行组调度照走**——指名只决定「谁回答」，不改变「怎么被允许」。
+3. **消息文本**：@ 前缀从发给模型的问题文本中剥离（模型不该看到指令性记号）；原始文本留轨迹。
+4. **署名**：回合产出（助手消息、任务轨迹事件）带回答 agent 的 `agent_id` + 显示名；第 1 线按此字段展示署名（接口约定见 9.7.4 节）。
+
+##### 9.7.2.3 明确不做
+
+- 专业 Agent 主动发言进当前会话（D-08：内省候选 → 私聊，另一条链）。
+- agent 之间互相 @ / 自由群聊（宪章 4.1）。
+- 「@ 所有人」之类广播语义。
+- 输入框 @ 补全与署名 UI（第 1 线，等本方案接口约定）。
+
+#### 9.7.3 分期
+
+| 期 | 内容 | 交付 |
+|---|---|---|
+| M1 | 解析 + 指名路由 + 不存在/歧义明确报错；Red 用例先行（RT-MENTION-01：@名字 由该 agent 回答且署名；RT-MENTION-02：@ 不存在名字有明确提示不静默回退；RT-MENTION-03：指名回合仍走风险补齐与审批闸） | `conversation.rs` / `router.rs`；事件名 `conversation.mention`（DESIGN 10.3 登记，关联会话 ID） |
+| M2 | 轨迹与结论署名字段贯通（回合产出与任务事件） | RT-MENTION-04：轨迹含 agent_id 与显示名 |
+| M3 | （配合第 1 线）输入框 @ 选择与署名展示联调 | 第 1 线主责 |
+
+#### 9.7.4 对第 1 线的接口约定（已冻结）
+
+1. **识别口径**：`@<token>`，token 到空白符为止；显示名含空格的 agent 以 `agent_id` 指名为准（UI 选择器直接插入 `agent_id`）。
+2. **错误反馈**：HTTP 回合响应在指名失败时返回 `400` + `{"error": "…", "candidates": [可指名 agent 列表]}`（**响应体新增字段，不改既有字段与签名**）；UI 端据此提示。
+3. **署名展示**：助手消息视图新增 `answered_by { agent_id, display_name }`（可空=非指名回合）；SSE 轨迹事件同字段。
+
+#### 9.7.5 出问题先看
+
+- @ 没生效：`conversation.mention` 事件是否发出 → 匹配是 id 还是 display_name → 是否被歧义/不存在分支拦下。
+- 指名回合被拒：看 policy 审批与风险日志（指名不绕过围栏，属预期行为而非 bug）。
+
+#### 9.7.6 变更记录
+
+| 日期 | 变化 | 关联 |
+|---|---|---|
+| 2026-12-04 | 方案稿新建（#590，待用户批准） | #590、D-08/D-08a、#577 |
+| 2026-12-05 | M2 落地：消息视图按任务 Assignment 派生 answered_by{agent_id, display_name}（an-core AgentSignature，bindings 重生成；零 schema 变更），委派回复一律署名（CH-P2 一般原则）；RT-MENTION-04 | #590 |
+| 2026-12-04 | 方案随 PR #625 合并获批；M1 落地：`runtime/src/mention.rs`（解析+类型化错误）→ `RouteDecision.preferred_agent`（an-core 纯增量，bindings 重生成）→ `registry.rs acquire_for` 首选参数（指名忙碌只等它不回退、不在组内明确报错 CH-P3）→ `orchestrator.rs` 调用点传提示 → `conversation.rs` 入口解析（失败回合不落消息）→ `router.rs route_mentioned`（跳过模型封闭选择，风险规则与 Policy 闸照走）→ `lib.rs` 400+candidates；RT-MENTION-01~03（integration，conversation 块）+ mention 单测 3 + 租约首选单测 3；事件 `conversation.mention` / `mention_failed` 入 DESIGN 10.3 | #590、#625 |
+| 2026-12-05 | 并入 DESIGN 第 9.7 节；状态行改为有效（原文件抬头仍写“方案稿”，与 #625 获批不符） | 决定 2026-12-05-merge-top-level-designs |
 
 ---
 
@@ -1316,6 +1562,78 @@ MOM 用独立的库，不与主库混用：主程序在本机监听时用主库�
 正式主服务与独立 MOM 在最终监听入口统一校验 Host：只允许 localhost、127.0.0.1、[::1]，端口必须匹配实际监听端口（省略端口仅在80允许）。缺失、重复、非法 Host、非白名单域名或 URI authority 不一致时，在所有 handler/静态页面/SSE 前返回403和 E_HTTP_HOST；HTTP 解析器也可能先返回400。转发头不参与准入。HTTP/2 仅在启用该协议的服务中可使用 :authority；当前二进制依赖仅启用 HTTP/1。
 
 不新增远程域名例外或配置；远程/反向代理访问须先给定精确 authority 并另行审定配置，不能以伪造转发头放行。直接使用库路由构造器的自定义嵌入服务须在最终路由上调用 host_guard::protect 并传入 listener.local_addr().port()。该措施不提供调用者身份认证，不能代替准入审批权限。
+
+### 13.2 服务端身份与权限的实施分期
+
+共享契约 [identity-and-approval](contracts/identity-and-approval.md) 的落地方案：范围、分期 S1～S4、对其他线的解锁顺序。
+
+| 项目 | 内容 |
+|---|---|
+| 状态 | **有效**（2026-12-03 用户批准；S1～S3 已合并，仅剩 S4 真实登录待契约“待决定 1”解除后另立项，见 13.2.6 变更记录） |
+| 来源 | 派工 [Issue #397](https://github.com/Grant-Huang/multi-agent-conv-mvp/issues/397) 第 2 项；原为独立文件 `docs/multi-agent-roles-identity-plan.md`，2026-12-05 并入本节 |
+| 负责线 | 第 4 线（实现）；消费方：第 3 线 M4（业务写批准带真实操作者）、第 5 线 REQ-03 / 5.4（组织范围） |
+| 相关 | [7.8 节](#78-多-agent-分工与协作)（角色协作）；[ai-desktop/DESIGN.md](ai-desktop/DESIGN.md) 第 5、6 节（A7 来源） |
+
+#### 13.2.1 现状盘点（已实现 vs 缺口）
+
+| 契约 | 现状 | 证据 |
+|---|---|---|
+| A1～A3（批准绑定操作者/参数版本/有效期、展示即批准、幂等一次） | **已实现** | C2 动作网关 `decided_by`、RT-ADAPPR-01～04、RT-WADES-09/10 |
+| B2（批准记录批准人/时间/内容摘要） | **已实现** | 同上 |
+| B3（同一模型两入口：OpsCase 卡 + Desktop 审批网关） | **已实现** | 决定 60；不合并 API |
+| B4（夹具身份标明"测试身份"） | **部分**：桌面 ACL 夹具（alice/bob）经 `x-desktop-principal` 头进入；界面标注未全面覆盖 | desktop_acl.rs |
+| A4（能力列表仅发现，服务端重验授权） | 已实现（World Adapter 第 3 节） | WA 设计 |
+| A5（会话 agent 只观察/提案，不替代人批准） | 已实现 | WA 设计 |
+| A6（生产写入前完成生产身份与角色映射） | 未实现（生产写入未开放，M4 前置） | WA M4 |
+| **A7（查询/引用/通知/检索/执行按服务端认证身份与授权范围过滤；撤回后清理缓存与预览）** | **未实现**——现状只有任务证据 ACL 一个点状实例（desktop_acl），无统一身份层 | 本文第 0.3 节「调用者身份认证未做」 |
+| B1（人的凭证与 agent 隔离：HttpOnly cookie + Origin；agent 令牌不得作人的批准凭证） | **文档与夹具路径已声明**，实现未做 | 决定 D2 |
+
+#### 13.2.2 范围
+
+**做**：统一服务端身份层（Principal 抽象 + 会话解析 + 授权范围），A7 过滤在桌面读模型与执行入口落地，撤回后缓存/预览清理；B1 按已声明路径实现（浏览器会话凭证）。范围以契约已确认不变量为界。
+
+**不做（明确出界）**：
+- 真实登录的排期与选型（SSO/密码存储）——契约「待决定 1」明确本轮不排期，仅在 S4 预留接口位；选型需用户单独拍板。
+- 生产身份与角色映射（A6）——生产写入未开放；M3 前再定。
+- 组织范围的具体授权模型（第 5 线 REQ-03/5.4 的设计物；本方案只预留 scope 字段）。
+
+#### 13.2.3 分期
+
+| 期 | 内容 | 交付物 | 验收 |
+|---|---|---|---|
+| **S1 身份层地基** | `Principal { id, kind: fixture|real, display_name }` 服务端抽象；axum 中间件统一解析：真人经浏览器会话（HttpOnly cookie + Origin 校验，B1），夹具头 `x-desktop-principal` 仅在显式开启的测试模式生效（B4 测试身份标注保留）；现有 `principal_or_local` / desktop_acl 的取身份逻辑收敛到该层（行为兼容，测试不放松） | `server/src/identity.rs` + 中间件；RT-IDEN-01（夹具与真人解析）、RT-IDEN-02（生产模式不采信夹具头，落地口径见决定 [2026-12-03-identity-s1-fixture-header-untrusted](decisions/2026-12-03-identity-s1-fixture-header-untrusted.md)） | 既有 ACL/记忆作用域用例全绿（行为兼容） |
+| **S2 授权范围与 A7 过滤** | `scopes` 契约化（read/approve/manage + 预留 org_scope 字段）；A7 过滤以一个通用策略入口落地：桌面读模型（会话、记忆、证据、任务）按 principal 过滤——desktop_acl 推广为通用 `authorize(principal, resource) -> Decision`；查询/引用/检索逐面接入。**实施口径（2026-12-03 用户批准）**：分两片——S2a 基建兼容片（`identity::Scope` + `authz::authorize` 入口，证据 get/revoke 接闸，零行为变化，RT-IDEN-03）→ S2b 过滤语义片（任务面归属随会话派生 JOIN `conversations.principal_id`、孤儿任务按 local、未授权读 404 不泄漏、approve 接 approve scope、events SSE 按会话归属过滤，RT-IDEN-10～） | 过滤中间件/查询参数注入；RT-IDEN-03（S2a 判定矩阵）；RT-IDEN-10～（逐面：未授权查询返回空/403/404 而非泄漏内容） | 契约 A7 上半（过滤）逐面用例 |
+| **S3 撤回与清理** | 权限撤回（ACL revoke 已有）→ 证据预览与缓存失效：撤回事件挂现有事件总线，读模型侧失效缓存 | RT-IDEN-20（撤回后预览不可访问、缓存条目失效） | 契约 A7 下半（清理） |
+| **S4 真实登录**（排期待契约「待决定 1」解除后单独立项） | 浏览器登录会话 → 真人 Principal（kind=real）；夹具身份迁移方案届时另定 | 登录端点 + 会话管理；A6 生产身份映射解锁 | 契约待决定 2 届时决策 |
+
+#### 13.2.4 对其他线的解锁顺序
+
+1. **S1+S2** → 解锁第 3 线 M4：业务写批准可绑定真实操作者（A6 前半：操作者身份存在），MOM 动作记录的 `decided_by` 从夹具名升级。
+2. **S2**（org_scope 字段就位）→ 解锁第 5 线 REQ-03 / 5.4：组织范围读模型有了统一的过滤入口。
+3. **S3** → A7 完整生效（通知/检索同样过滤）。
+4. **S4**（另行立项）→ A6 生产写入前置完成。
+
+各线在解锁前如需「身份形态」的应用层试验，一律用夹具身份并按 B4 标注「测试身份」，不得自建身份解析。
+
+#### 13.2.5 风险与非目标
+
+- **兼容风险**：现有 `x-desktop-principal` 测试口径被 S1 收敛后，各线在途测试不受影响（测试模式显式开启即兼容）；生产模式默认拒绝夹具头。
+- **不做** SSO/密码学选型、组织授权模型设计、生产身份映射（各自出界，见 13.2.2 节）。
+- 不合并 Desktop 审批网关与 OpsCase 两入口（B3）。
+
+#### 13.2.6 变更记录
+
+| 日期 | 变化 | 关联 |
+|---|---|---|
+| 2026-11-27 | 方案稿新建（#397 第 2 交付物，待批准） | #397、identity-and-approval 契约 |
+| 2026-12-03 | 用户批准；S1 落地（`identity.rs` + 中间件 + 取身份收敛，RT-IDEN-01/02）；「拒绝夹具头」落地口径定为**不采信**（UI 正常模式也发该头，403 会打断正常使用），见决定 [2026-12-03-identity-s1-fixture-header-untrusted](decisions/2026-12-03-identity-s1-fixture-header-untrusted.md)；依赖夹具头的既有测试显式开启 `test_fixtures`（断言不变） | #397、决定 2026-12-03-identity-s1-fixture-header-untrusted |
+| 2026-12-04 | S1 随 PR #564 合并；S2 方案细化经用户批准（两片：S2a 基建兼容 / S2b 过滤语义；任务归属随会话派生、孤儿按 local、未授权读 404 不泄漏、approve 接 approve scope）；会话/历史面已被 #573（REQ-05）按同一口径先行覆盖，S2b 聚焦任务面与事件面 | #397、#564、#573 |
+| 2026-12-05 | S2 兼容投影收口提前兑现：#656（#596 U-01）清种子后，ACL 端点 legacy 无头回退 `alice` 使正式环境看不到 local 授权的真实证据（#658）。修复：`acl_principal` Real 身份统一按 `local` 判断（`LEGACY_ACL_DEFAULT` 删除），与单人应用决定一致；RT-IDEN-03 Red→Green、EVSEED-03 授权主体随语义更新。原定 S2 收口项据此关闭 | #397、#656、#658 |
+| 2026-12-04 | S2a 随 PR #591 交付（scopes 契约化 + authorize 入口 + 证据接闸，RT-IDEN-03）；S2b 落地（任务面 list/get/cancel/approve/review-verdict/aggregate 随会话派生归属 + events SSE 按会话归属过滤，RT-IDEN-10～14 Red→Green；事件流归属映射订阅时快照、fail-closed） | #397、#591 |
+| 2026-12-04 | S2a/S2b 已合并（#591/#601）；S3 落地（撤回信号上事件总线 + `identity.evidence_revoked` 等三个埋点入 DESIGN 10.3「身份与授权」行，RT-IDEN-20：撤回后预览 403/列表消失/总线事件可观测；Red→Green 实录=摘除发事件后事件断言超时失败）。S3 合并后 #397 分期内仅剩 S4（真实登录，契约「待决定 1」解除后另立项） | #397、#591、#601 |
+| 2026-12-05 | 并入 DESIGN 第 13.2 节 | 决定 2026-12-05-merge-top-level-designs |
+
+---
 
 ## 14. 测试
 

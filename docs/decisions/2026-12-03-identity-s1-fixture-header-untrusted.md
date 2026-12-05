@@ -6,7 +6,7 @@
 | 来源 | 用户确认（2026-12-03 对话批准「#397 P2/S1 身份层地基」按已合并实施方案开工，含本口径）；第 4 线实施 |
 | 状态 | 有效 |
 | 影响范围 | crates/server 身份解析（`identity.rs`、`lib.rs` 中间件、`desktop_api.rs` 全部取身份端点）；桌面证据 ACL 与记忆作用域端点的生产行为 |
-| 相关设计 | [multi-agent-roles-identity-plan.md](../multi-agent-roles-identity-plan.md) 第 3 节 S1；契约 [identity-and-approval](../contracts/identity-and-approval.md) A7 上半、B1、B4 |
+| 相关设计 | [DESIGN.md 第 13.2 节](../DESIGN.md#132-服务端身份与权限的实施分期)（原 multi-agent-roles-identity-plan.md） 第 3 节 S1；契约 [identity-and-approval](../contracts/identity-and-approval.md) A7 上半、B1、B4 |
 
 ## 一句话结论
 

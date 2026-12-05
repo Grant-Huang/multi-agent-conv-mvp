@@ -1,4 +1,4 @@
-//! RT-MENTION：会话内 @ 指名专业 Agent（#590 M1，方案 docs/agent-mention-routing.md）。
+//! RT-MENTION：会话内 @ 指名专业 Agent（#590 M1，设计 docs/DESIGN.md 第 9.7 节）。
 //! 用例定义见 docs/testing/cases/。
 //!
 //! 口径（方案 2.2，2026-12-04 用户批准）：

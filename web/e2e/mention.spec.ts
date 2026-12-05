@@ -1,4 +1,4 @@
-// #577 M3：输入框 @ 选择与回复署名（接口约定 docs/agent-mention-routing.md 第 4 节）。
+// #577 M3：输入框 @ 选择与回复署名（接口约定 docs/DESIGN.md 第 9.7.4 节）。
 // 后端 M1/M2 已合并（@ 解析、指名路由、MessageView.answered_by）；本文件只验前端。
 // 测试服务（e2e/harness.mjs）里有内置 general 助手；模型是受控模拟。
 import { test, expect, type Page } from '@playwright/test';

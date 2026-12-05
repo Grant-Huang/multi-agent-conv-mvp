@@ -2,7 +2,7 @@
   "id": "RT-TPLSRC-01",
   "feature": "tasks",
   "kind": "integration",
-  "group": "流程模板来源（RT-TPLSRC，#578 T1：注册表版本化；设计 template-sourcing.md §2.1）",
+  "group": "流程模板来源（RT-TPLSRC，#578 T1：注册表版本化；设计 DESIGN.md 第 9.6.1.2.1 节）",
   "map": "runtime",
   "given": "同 id 模板注册两个版本（v1=builtin 种子，v2=data_collection 晋升）",
   "when": "`register_versioned(v2)` 后 `get(id)` 与 `entries_for(id)`、`decide_split`",

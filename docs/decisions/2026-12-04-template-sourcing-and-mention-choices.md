@@ -5,7 +5,7 @@
 | 日期 | 2026-12-04 |
 | 来源 | 用户确认（2026-12-04：审查会话就 #624、#625 的“需要你决定”提出 D-27～D-33 及建议，用户回复“D-27～D-33 按建议”） |
 | 状态 | 有效 |
-| 影响范围 | 流程模板来源设计 `docs/template-sourcing.md`（#624，#578）；会话内 @ 指名设计 `docs/agent-mention-routing.md`（#625，#590）；第 4 线、第 1 线 |
+| 影响范围 | 流程模板来源设计 `docs/DESIGN.md` 第 9.6.1 节（原 `docs/template-sourcing.md`）（#624，#578）；会话内 @ 指名设计 `docs/agent-mention-routing.md`（#625，#590）；第 4 线、第 1 线 |
 | 相关设计 | 两份方案稿（随 #624、#625 合入）；`docs/PRODUCT.md` CH-G3、CH-U2、CH-U5、CH-P2；[决定 2026-12-04-prototype-review-outcomes](2026-12-04-prototype-review-outcomes.md) D-03；[决定 2026-12-04-agentone-single-user](2026-12-04-agentone-single-user.md) D-08 |
 
 **一句话结论**：两份方案稿基本按原样采纳，改两处。一是任务记录里存模板版本号，不按时间推断版本（D-30）。二是 @ 指名在界面上显示名称，请求里另带 Agent ID，不让内部 ID 出现在输入框里（D-32）。另加一个条件：指名失败时草稿不丢（D-33）。
@@ -59,7 +59,7 @@
 ## 影响与后续
 
 - 第 4 线：按 #624、#625 上的留言修订方案稿，状态改为“有效”，之后由审查会话核对合并。T1（改 `store.rs`）、T3（新接口）开工前分别单列方案。
-- 第 1 线：输入框 @ 选择器和署名展示，按修订后 `agent-mention-routing.md` 第 4 节的接口约定接线。
+- 第 1 线：输入框 @ 选择器和署名展示，按修订后 `agent-mention-routing.md` 第 4 节（现为 `docs/DESIGN.md` 第 9.7.4 节）的接口约定接线。
 
 ## 出问题先看
 
