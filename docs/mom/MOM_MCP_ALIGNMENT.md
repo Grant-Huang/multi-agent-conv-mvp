@@ -47,7 +47,7 @@
 | 约定 | 权威位置 | 另一仓 |
 |---|---|---|
 | 世界绑定、能力声明（含 `access_mode`）、Observe / Execute 公开数据结构、公开错误码 | 本仓 [WORLD_ADAPTER.md](WORLD_ADAPTER.md) | MOM-MCP 引用，不另写一份；MOM-MCP 的“M3 Observe 候选契约 v1”冻结时迁入本仓该文 |
-| 宿主身份、授权、撤权 | 本仓 [multi-agent-roles-identity-plan.md](../multi-agent-roles-identity-plan.md) 与 WORLD_ADAPTER 第 3 节 | 引用 |
+| 宿主身份、授权、撤权 | 本仓 [DESIGN.md 第 13.2 节](../DESIGN.md#132-服务端身份与权限的实施分期) 与 WORLD_ADAPTER 第 3 节 | 引用 |
 | 连接器内部实现、源字段映射、源错误分类 | MOM-MCP [EXTERNAL_ADAPTER_DESIGN](https://github.com/Grant-Huang/MOM-MCP/blob/12d445e6e492447da107fb10986aecc71c2cfc1a/docs/EXTERNAL_ADAPTER_DESIGN.md) | 本仓引用 |
 | 工单观测本体 | MOM-MCP [WORK_ORDER_ONTOLOGY](https://github.com/Grant-Huang/MOM-MCP/blob/12d445e6e492447da107fb10986aecc71c2cfc1a/docs/WORK_ORDER_ONTOLOGY.md) | 本仓引用 |
 | Mock MES 业务工具、DES 场景与模型包 | MOM-MCP [DESIGN](https://github.com/Grant-Huang/MOM-MCP/blob/12d445e6e492447da107fb10986aecc71c2cfc1a/docs/DESIGN.md) | 本仓引用 |

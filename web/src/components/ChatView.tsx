@@ -20,7 +20,7 @@ export type ChatMessageItem = Message & {
 export type SendFailure = { message: string; candidates: string[] };
 
 /** 光标前正在输入的 @ 记号：返回 @ 的位置与其后的过滤词；不在输入 @ 时返回 null。
- *  口径与后端一致：`@` 在开头或空白之后，token 到空白为止（docs/agent-mention-routing.md 第 4 节）。 */
+ *  口径与后端一致：`@` 在开头或空白之后，token 到空白为止（docs/DESIGN.md 第 9.7.4 节）。 */
 export function activeMention(text: string, caret: number): { start: number; query: string } | null {
   const m = /(^|\s)@([^\s@]*)$/.exec(text.slice(0, caret));
   if (!m) return null;

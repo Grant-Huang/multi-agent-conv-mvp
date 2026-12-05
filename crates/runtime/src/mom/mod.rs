@@ -2,6 +2,7 @@
 pub mod binding;
 pub mod des;
 mod engine;
+pub mod external;
 mod master;
 mod model;
 pub mod ops_desk;

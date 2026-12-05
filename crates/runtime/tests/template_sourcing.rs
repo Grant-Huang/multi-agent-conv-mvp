@@ -1,4 +1,4 @@
-//! RT-TPLSRC：流程模板来源——注册表版本化（#578 T1；设计 docs/template-sourcing.md §2.1）。
+//! RT-TPLSRC：流程模板来源——注册表版本化（#578 T1；设计 docs/DESIGN.md 第 9.6.1.2.1 节）。
 //! 用例定义见 docs/testing/cases/。
 //!
 //! 口径（方案 2026-12-04 用户批准）：

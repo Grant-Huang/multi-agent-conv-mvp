@@ -24,8 +24,20 @@
 - [ ] 第 1 线：桌面改为单人应用（去掉频道协作与共享范围，专业 Agent 主动意见发到私聊），#577；改名 AgentDeck 已合入（#702、#703）。
 - [ ] 第 1 线（第 4 线配合）：会话图表与定制桌面 G0～G3，见 [features/generative-ui](features/generative-ui/README.md)；G1 图表卡片 #603，第 4 线配合单 #604 已关闭。
 - [ ] 第 3 线（第 7 线配合）：MOM-MCP 接入，S1 Mock MES 作为模拟世界 #684（骨架 #701 已合入），S2 双 DES 轨迹对比 #685；见 [mom/MOM_MCP_ALIGNMENT.md](mom/MOM_MCP_ALIGNMENT.md)。首个真实站点（Odoo）待用户批准。
-- [ ] 第 0 线：桌面模式特性档案（模式包结构、共享与隔离、开发流水线模式首个场景），以及批准语义的契约修订方案（D-64·3），均待用户批准；见 [DESIGN.md 第 0.3 节](DESIGN.md#03-产品特性设计索引)「桌面模式」行。
+- [x] 第 0 线：桌面模式设计（[DESIGN.md 第 0.7 节](DESIGN.md#07-桌面模式)）与批准语义的契约修订（D-64·3），2026-12-05 用户批准（D-77～D-81）；契约待第 1、3、4 线会签（#715～#717）。
 - [ ] 第 0 线：设计与实现分开的过渡期（D-62 P0）按 [决定 2026-12-04-line0-bridge-split](decisions/2026-12-04-line0-bridge-split.md) 执行；P1 试点的准入条件见该决定「D-62 分期」。
+
+## 多 Agent 分工：缺口与分期
+
+协作契约见 [DESIGN.md 第 7.8 节](DESIGN.md#78-多-agent-分工与协作)（原 `docs/multi-agent-roles.md` 第 5 节，2026-12-05 移入本计划）。负责线：第 4 线。
+
+| 期 | 条目 | 验收锚点 | 依赖 |
+|---|---|---|---|
+| 已实现 | DESIGN 7.8.1、7.8.2 全部契约 + 7.8.3 规则 1～3 | 既有 RT 用例族（RT-ADM-15、RT-EXECMAT、RT-A2AEGR、RT-G2C、RT-RMAT、rt_tpl_*、RT-AGCAT、RT-ADAPPR 等） | — |
+| P1 | Decision Harness 路由评测基线：`evals/routing*.jsonl` 固化 ≤200 条代表性回合（respond/delegate/follow_up/管理意图），FT 实验以通过率为验收 | PLAN「FT」；第 4/5 线共同验收 | 路由评测集格式（evals/ 已有 harness 雏形） |
+| P1 | S-Agent 整合规则 4（跨任务聚合只读投影） | 新 RT 用例（聚合投影含逐条来源链接） | 任务事件查询 API |
+| P2 | 服务端身份认证与权限实现（A7 + B1～B4 落地）：见 [DESIGN.md 13.2 节](DESIGN.md#132-服务端身份与权限的实施分期) | 契约第 6 节验收表 + 新增 A7 用例 | 身份方案批准 |
+| P3 | 进程重启断点续跑（持久队列 + 检查点） | ai-desktop §6 Run 状态机验收 | 持久队列基建（跨线立项） |
 
 ## 0. 当前环境
 

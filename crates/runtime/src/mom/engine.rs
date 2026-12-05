@@ -1038,7 +1038,7 @@ impl Engine {
         )
     }
 }
-fn ensure_active(c: &Case) -> Result<()> {
+pub(super) fn ensure_active(c: &Case) -> Result<()> {
     ensure!(
         !c.cancelled && !matches!(c.stage.as_str(), "CLOSED" | "CANCELLED"),
         "inactive case"

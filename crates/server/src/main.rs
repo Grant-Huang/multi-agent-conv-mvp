@@ -176,7 +176,9 @@ async fn main() -> Result<()> {
                     an_server::mom_world_mcpmes::WorldMcpMesState::with_config(
                         mcpmes_cmd,
                         config.mom.mcpmes_db.trim().to_string(),
-                    ),
+                    )
+                    // P3：受信 Execute 写回 MOM 动作账本需要引擎句柄
+                    .with_engine(state.engine.clone()),
                 ));
             }
         }

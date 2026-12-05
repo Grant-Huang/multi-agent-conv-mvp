@@ -16,7 +16,7 @@
     "conversation",
     "输入框文本与光标位置；400 响应里的候选「id（名称）」",
     "解析光标前的 @ 记号；取候选的 agent_id",
-    "@ 在开头或空白之后才算指名，邮箱和词中间的 @ 不算；只看光标之前；候选取括号前的 id（与 docs/agent-mention-routing.md 第 4 节口径一致）"
+    "@ 在开头或空白之后才算指名，邮箱和词中间的 @ 不算；只看光标之前；候选取括号前的 id（与 docs/DESIGN.md 第 9.7.4 节口径一致）"
   ],
-  "raw": "| UT-MENTION-PARSE | conversation | 输入框文本与光标位置；400 响应里的候选「id（名称）」 | 解析光标前的 @ 记号；取候选的 agent_id | @ 在开头或空白之后才算指名，邮箱和词中间的 @ 不算；只看光标之前；候选取括号前的 id（与 docs/agent-mention-routing.md 第 4 节口径一致） |"
+  "raw": "| UT-MENTION-PARSE | conversation | 输入框文本与光标位置；400 响应里的候选「id（名称）」 | 解析光标前的 @ 记号；取候选的 agent_id | @ 在开头或空白之后才算指名，邮箱和词中间的 @ 不算；只看光标之前；候选取括号前的 id（与 docs/DESIGN.md 第 9.7.4 节口径一致） |"
 }

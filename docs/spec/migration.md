@@ -6,7 +6,7 @@
 
 1. 确认负责该特性的团队已到检查点：进行中的分支已合并，或已在草稿 PR 写好 [交接说明](handoff-template.md)。
 2. 从最新 `master` 开分支。
-3. 列出该特性的全部相关文件：`features.json` 中该特性的 `document`、`sources`；DESIGN 第 0.3 节该行的“权威设计”“计划与进度”；在 `docs/` 中搜索特性名和代码路径。
+3. 列出该特性的全部相关文件：登记表 `docs/testing/features/<id>.yaml` 中该特性的 `document`、`sources`；DESIGN 第 0.3 节该行的“权威设计”“计划与进度”；在 `docs/` 中搜索特性名和代码路径。
 
 ## 2. 逐篇分类
 
@@ -31,7 +31,7 @@
 
 ## 4. 改登记表和索引
 
-- `features.json`：该特性补 `dossier`、`status`、`requirements`、`contracts`、`decisions` 字段；其他字段不动。
+- 登记表 `docs/testing/features/<id>.yaml`：该特性补 `dossier`、`status`、`requirements`、`contracts`、`decisions` 字段；其他字段不动。
 - `DESIGN.md` 第 0.3 节：该行“权威设计”改为档案路径。
 - 宪章、决策、计划中对老文件的链接：改为指向档案（同一个 PR 内完成）。
 
@@ -47,4 +47,4 @@
 - 不删除老文件（只改为跳转说明）。
 - 不改需求含义、不改用例断言。
 - 不在同一个 PR 里迁移多个特性。
-- 不重排 `CASES.md`、`PLAN.md`、`features.json`。
+- 不重排 `CASES.md`、`PLAN.md`、`docs/testing/features/`。
