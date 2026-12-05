@@ -176,6 +176,91 @@ DES 执行可包含维修、调拨与排产子动作。写入接受回执证明�
 }
 ```
 
+### 4.6 运行控制（只用于模拟世界，D-103）
+
+本节定义模拟世界（`mode` 为 `des_dynamic`，以及以后由 DES 驱动的开源 MES 模拟来源）的**有界手动推进**。真实来源（`production`）不提供运行控制，调用返回 `UNSUPPORTED_CAPABILITY`。设计依据见[决定 2026-12-05-sim-run-advance-design](../decisions/2026-12-05-sim-run-advance-design.md)；界面见 [OPS_DESK.md 第 3.3 节](OPS_DESK.md)。状态：**设计待用户确认**。
+
+#### 4.6.1 谁能推进
+
+- 只有人能推进：接口只接受人的浏览器会话凭证（DESIGN 第 13.2 节 S4a），或宿主内部调用（测试夹具、复跑脚本经显式开启的夹具身份）。
+- Agent 工具面没有推进、暂停、改种子、注入故障的能力；Agent 只能在回答里建议“推进 1 小时看看”，由人决定。
+- 场景、种子、故障注入、标准答案仍只在评测控制面（第 7 线），不进本接口。
+
+#### 4.6.2 接口
+
+| 方法与路径 | 用途 |
+|---|---|
+| `GET /api/world/{backend}/run?world_id=…` | 读运行状态（下表） |
+| `POST /api/world/{backend}/run/advance` | 开始一次有界推进 |
+| `POST /api/world/{backend}/run/pause` | 暂停（当前这一分钟提交完后生效） |
+
+`advance` 请求字段：
+
+| 字段 | 必填 | 含义 |
+|---|---|---|
+| `world_id` | 是 | 已绑定的模拟世界 |
+| `budget_minutes` | 是 | 本次最多推进的虚拟分钟数，1～480 |
+| `pace` | 否 | `realtime`（默认，每墙钟秒推进 1 虚拟分钟，沿用现有 MOM 时钟节拍）或 `fast`（不等墙钟，连续提交） |
+| `stop_on_new_case` | 否 | 默认 `true`：出现新的需处理事项（MOM 新建案例）时，在该分钟提交后自动暂停 |
+| `expected_minute` | 是 | 发起时看到的已提交虚拟分钟；与服务端不一致返回 `PRECONDITION_FAILED`（防止两个窗口重复推进） |
+| `acknowledge_expiring` | 否 | 见 4.6.5；本次推进会让待批准卡过期时必须为 `true` |
+| `request_id` | 是 | 幂等键；同键同载荷返回原结果，同键异载荷返回 `IDEMPOTENCY_CONFLICT` |
+
+运行状态字段：`world_id`、`run_id`、`mode`、`provenance`（固定为 `simulated`）、`start_minute`、`committed_minute`（已提交的虚拟分钟）、`horizon_minute`（场景终点，可空）、`status`、`budget`（`requested`、`remaining`、`target_minute`）、`pace`、`stop_on_new_case`、`stop_reason`、`last_error`（`code`、`message`，可空）、`expiring_approvals`（会在 `target_minute` 前过期的待批准卡：`case_id`、`title`、`expires_minute`）、`started_at`。界面把 `start_minute + committed_minute` 换算成“第 N 天 HH:MM”，同时显示已运行时长。
+
+#### 4.6.3 状态机
+
+| 状态 | 含义 | 进入条件 |
+|---|---|---|
+| `idle` | 没有在推进 | 初始；预算用完、人暂停、出现新事项自动暂停、宿主重启 |
+| `advancing` | 正在按预算推进 | `advance` 被接受 |
+| `finished` | 到达场景终点，不能再推进 | `committed_minute` 到达 `horizon_minute` |
+| `error` | 来源出错，已停止 | 推进或续读失败；不回退到旧数据、不回退到别的模拟（MX-10） |
+
+`stop_reason` 取值：`budget_exhausted`、`user_paused`、`new_case`、`horizon_reached`、`source_error`、`host_restart`。
+
+- 同一世界同时只有一个推进；`advancing` 时再次 `advance` 返回 `PRECONDITION_FAILED`（先暂停或等结束）。
+- `error` 状态下可以再次 `advance`，从 `committed_minute + 1` 重新开始。
+- 宿主重启：`advancing` 一律转为 `idle`，`stop_reason=host_restart`，不自动继续（与 DESIGN 第 6 节“执行中的任务重启后不续跑”一致）。
+
+#### 4.6.4 每一分钟的提交单元
+
+推进按分钟逐个提交，每一分钟是一个不可分割的单元：
+
+1. 目标分钟 `t = committed_minute + 1`。调用来源的**按绝对分钟推进**：`advance_to(run_id, t)`，幂等键为 `run_id:t`；来源已到达 `t` 时直接返回成功（第 7 线 #750 须提供这个语义）。
+2. 从已提交的事件游标起续读事件，直到空页（第 4.2 节 Subscribe 语义）。
+3. 在宿主的一个持久事务里：按 `event_id` 去重记录事件；交给 MOM 投递；写入新的 `committed_minute` 与事件游标；扣减 `remaining`。事件游标与 MOM 投递位置分开存放（第 6.1 节）。
+4. 事务提交后才发布新的快照与公开水位（第 6.1 节发布边界）；界面只显示已提交的分钟。
+5. 第 1～3 步任何一步失败：本分钟不提交，`committed_minute` 停在上一分钟，状态转 `error`。重试从同一个 `t` 开始，靠第 1 步的幂等和第 3 步的去重保证不重不漏。
+
+- 推进与执行共用宿主现有的串行锁（`crates/server/src/mom_des_connector.rs` 的 `ops` 锁）：一分钟提交期间不执行写入；人批准后的执行发生在当前已提交分钟。
+- 暂停在当前分钟提交后生效，不打断提交单元。`fast` 模式每提交 10 分钟检查一次暂停请求和新事项。
+- 每次调用来源的超时沿用连接器现有的 30 秒；超时按失败处理（第 5 步），不猜测来源是否已推进，靠第 1 步的幂等重试查明。
+
+#### 4.6.5 推进会让待批准卡过期时
+
+批准卡的有效期按虚拟分钟计算（`crates/runtime/src/mom/engine.rs` 用 `approval_ttl_minutes`）。推进可能让人还没处理的卡过期，所以由程序把关（CH-P1）：
+
+- 服务端在接受 `advance` 前计算 `expiring_approvals`。非空且 `acknowledge_expiring` 不为 `true` 时返回 `PRECONDITION_FAILED`，详情带这些卡；界面据此让人确认。
+- 人确认后推进；卡按契约 B7 正常过期，过期后批准返回 409 `APPROVAL_INVALID`。
+
+#### 4.6.6 日志与审计
+
+按 DESIGN 第 10 节记录 `world.run.advance`（人发起：`world_id`、`run_id`、`from_minute`、`budget_minutes`、`pace`、`stop_on_new_case`、发起人）、`world.run.pause`、`world.run.stopped`（`to_minute`、`stop_reason`、`last_error.code`）。每分钟的提交不单独记日志，出错时记一条。
+
+#### 4.6.7 用例草案（第 3 线登记编号，先 Red 后 Green）
+
+1. 有界推进：预算 N 分钟后停在 `start + N`，`stop_reason=budget_exhausted`。
+2. Agent 工具面调用推进被拒，运行状态不变。
+3. 无人凭证或 Origin 不符的调用被拒（随 S4a）。
+4. 出现新案例且 `stop_on_new_case=true` 时停在该分钟。
+5. 第 2 步续读失败后重试：事件不重不漏、案例不重复。
+6. 宿主在推进中重启：恢复为 `idle`、`host_restart`，已提交分钟与游标不丢。
+7. 会让待批准卡过期而未确认：`PRECONDITION_FAILED` 且不推进；确认后推进，卡过期。
+8. `expected_minute` 过期或并发两次推进：第二次被拒。
+9. 来源不可用：状态 `error`，界面显示错误，不显示旧数据为最新。
+10. 真实来源世界调用：`UNSUPPORTED_CAPABILITY`。
+
 ## 5. 状态机与错误
 
 | 状态 | 定义 |
