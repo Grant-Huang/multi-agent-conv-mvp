@@ -63,7 +63,7 @@
 | World Adapter | 统一访问“世界”（仿真工厂或真实工厂）的接口层 | [mom/WORLD_ADAPTER.md](mom/WORLD_ADAPTER.md) |
 | MOM-MCP | 第 7 线维护的外部仓库：Mock MES、DES 模型包与外部系统连接器 | [mom/MOM_MCP_ALIGNMENT.md](mom/MOM_MCP_ALIGNMENT.md) |
 | Mock MES | MOM-MCP 提供的“模拟的源系统”（工单、库存、质量等），只经 World Adapter 读写；不是 MOM | [mom/MOM_MCP_ALIGNMENT.md](mom/MOM_MCP_ALIGNMENT.md) 第 1 节 |
-| NexusOps | 业务执行网关：经批准后把动作写到真实系统 | [ai-desktop/NEXUSOPS_REAL_WRITE_PLAN.md](ai-desktop/NEXUSOPS_REAL_WRITE_PLAN.md) |
+| NexusOps | （已撤销，2026-12-05 D-101）原指“业务执行网关”；业务写入统一走案例卡 → World Adapter 执行，见[决定 2026-12-05-design-followups-d94-d99](decisions/2026-12-05-design-followups-d94-d99.md) | [ai-desktop/NEXUSOPS_REAL_WRITE_PLAN.md](ai-desktop/NEXUSOPS_REAL_WRITE_PLAN.md) |
 | RelOS | 组织知识与关系库（设计中） | [DESIGN.md](DESIGN.md) 第 0.3 节 |
 | DLP、外发脱敏 | 数据发往外部模型或工具前的敏感信息检查与脱敏 | [dlp/CONTRACT.md](dlp/CONTRACT.md) |
 | 内省 | 系统从业务数据中自己找规律，产出“待核实”的发现 | [memory/INTROSPECTION_PLAN.md](memory/INTROSPECTION_PLAN.md) |

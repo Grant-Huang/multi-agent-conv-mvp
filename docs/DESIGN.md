@@ -64,7 +64,7 @@ AgentDeck（AgentNexus 系列；旧名 AgentOne、AgentNexus）是**单人的 AI
 ```mermaid
 flowchart TB
     subgraph Core["共用核心（各模式共用）"]
-        D["外壳：日常桌面 S1 / 分屏 S2 / 专注 S3<br/>会话 · 私聊 · 证据 · 历史 · 设置 · 模式切换"]
+        D["外壳：日常桌面 S1 / 分屏 S2 / 专注 S3<br/>会话 · 私聊 · 证据 · 历史 · 设置 · 模式名（部署时选定）"]
         C["交互与决策<br/>C-Agent 会话前台 · Router + Policy"]
         E["执行引擎（第 1–17 节）<br/>O-Agent 编排与执行组 · agent 适配器（内置 / Codex / ACP / 节点）· S-Agent 结果整合"]
         K["记忆与上下文（第 5 线）<br/>个人记忆 · 会话资料选材 · 业务内省"]
@@ -106,7 +106,7 @@ flowchart TB
 
 | 部分 | 层 | 职责 | 现有部件 | 权威设计 |
 |---|---|---|---|---|
-| 共用核心 | 产品外壳 | 桌面、工作区、会话（私聊）、助理、设置；所有用户入口；模式切换 | `web/src/desktop/`、`crates/server/src/desktop_api.rs` | [ai-desktop/DESIGN.md](ai-desktop/DESIGN.md)；模式切换见 0.7 节 |
+| 共用核心 | 产品外壳 | 桌面、工作区、会话（私聊）、助理、设置；所有用户入口；显示本部署的模式名 | `web/src/desktop/`、`crates/server/src/desktop_api.rs` | [ai-desktop/DESIGN.md](ai-desktop/DESIGN.md)；模式切换见 0.7 节 |
 | 共用核心 | 交互与决策 | 每轮对话、意图判断、路由、确定性规则 | Conversation、Router、Policy | 本文第 5、9 节 |
 | 共用核心 | 执行引擎 | 编排、执行组、agent 适配、节点、质检返工、结果整合 | Orchestrator、注册表、`crates/agents`、`crates/node`、Composer | 本文第 6–8 节 |
 | 共用核心 | 记忆与上下文、业务内省 | 分层记忆及会话上下文选材；业务内省 | `runtime/src/session_materials.rs`、`runtime/src/introspect/` | [分层记忆特性档案](features/conversation-memory/README.md)、[业务内省](memory/INTROSPECTION_PLAN.md) |
@@ -153,7 +153,7 @@ flowchart TB
 | 业务内省 | 横切 | 5 | [memory/INTROSPECTION_PLAN.md](memory/INTROSPECTION_PLAN.md) | [PLAN.md](PLAN.md)「INT」、[INTROSPECTION_PLAYBOOK.md](memory/INTROSPECTION_PLAYBOOK.md) | `runtime/src/introspect/`、`server/src/introspection_api.rs` | 45、49、51–55、64、65 | 已实现 S0–S8；默认关闭 |
 | 分层记忆与会话上下文（含个人画像、风格和组织 taste） | 横切 | 5 | [conversation-memory 特性档案](features/conversation-memory/README.md)（服务宪章 §3 第 4 条及 §5） | [第 5 线计划](features/conversation-memory/PLAN.md) | `runtime/src/session_materials.rs`（会话资料注入）、`conversation.rs`（挂接点）；个人记忆存于 `desktop_memories` | 45–48、50；[五线分工](decisions/2026-11-22-five-workstreams.md)；[5.1 验收与默认开](decisions/2026-11-23-convmem-s1-acceptance-and-default-on.md)；[5.2a 生命周期与隔离](decisions/2026-11-23-convmem-s2a-lifecycle-and-isolation.md)；[5.2b 风格生效闸门](decisions/2026-11-23-convmem-s2b-style-gate.md) | 部分实现：5.1 回答路径会话资料注入已实现并默认开启（REQ-01）；5.2a 个人记忆保存、撤回与按说话人隔离 + 5.2b 预览→确认→下一会话生效闸门（preference/style，独立风格卡）已实现（REQ-02）；共享知识与内省接入（REQ-03/04）未开始 |
 | 组织知识（RelOS） | 横切 | 5 | [RelOS 设计草案](features/relos-knowledge/README.md)（待用户批准） | AI 桌面 C 阶段 | `server/src/mom_relos.rs`（仅 MOM 诊断调用） | — | 设计草案（#398） |
-| 业务执行网关（NexusOps） | 横切 | 3（配合 1 界面、4 审批契约） | [ai-desktop/NEXUSOPS_REAL_WRITE_PLAN.md](ai-desktop/NEXUSOPS_REAL_WRITE_PLAN.md)（方案草案，待用户确认） | World Adapter M4 | `server/src/mom_world_des.rs`、桌面审批网关 | — | 设计中（方案草案；实现未开工） |
+| 业务执行网关（NexusOps） | 横切 | 3 | [ai-desktop/NEXUSOPS_REAL_WRITE_PLAN.md](ai-desktop/NEXUSOPS_REAL_WRITE_PLAN.md)（方案草案，已退回） | — | — | [2026-12-05-design-followups-d94-d99](decisions/2026-12-05-design-followups-d94-d99.md) D-101 | **不再作为独立概念**（2026-12-05，D-101）：业务写入只走“案例卡 → World Adapter 执行 → 来源系统（MES 的 MCP）”，桌面任务需要业务写入时关联到 MOM 案例，批准仍在案例卡上做 |
 | 日志与诊断 | 横切 | 4（第 2 线使用，第 1 线诊断界面） | 本文第 10 节 | — | `crates/observe` | — | 已实现 |
 | MOM 案例、方案与审批 | 工业业务 | 3 | [mom/DESIGN.md](mom/DESIGN.md)、[mom/IMPLEMENTATION.md](mom/IMPLEMENTATION.md) | [mom/MOCK_REGISTER.md](mom/MOCK_REGISTER.md) | `runtime/src/mom/`、`server/src/mom.rs`、`server/src/bin/an-mom.rs` | DES-n | 已实现（模拟沙盘，未接生产） |
 | 运营桌面与运营频道 | 工业业务 | 3（入口 1） | [mom/OPS_DESK.md](mom/OPS_DESK.md) | [PLAN.md](PLAN.md)「D0–D3」、[OPS_DESK_TASKS.md](mom/OPS_DESK_TASKS.md) | `runtime/src/mom/ops_desk.rs`、`server/src/mom_ops.rs` | 56–58、60 | 已实现 D0–D2；D3 并入 World Adapter M0 |
@@ -166,7 +166,7 @@ flowchart TB
 
 “负责线”按 [INTEGRATION_PLAN.md](INTEGRATION_PLAN.md) 研发线表与 [决定 2026-11-26-workstream-realignment](decisions/2026-11-26-workstream-realignment.md) 填写；
 
-助手接入管理、RelOS 和 NexusOps 仍待补独立权威设计，准入目前保留附节。
+助手接入管理、RelOS 仍待补独立权威设计（NexusOps 已于 2026-12-05 撤销，D-101），准入目前保留附节。
 
 ### 0.4 文档地图
 
@@ -214,11 +214,11 @@ flowchart TB
 
 ### 0.7 桌面模式
 
-桌面模式是产品的顶层结构：同一个桌面、同一套共用核心（0.2 节），按工作类型切换模式包（卡片、布局、专业 Agent、术语和本模式的业务对象）。现有功能全部属于 MOM 模式；下一个是开发流水线模式。本节是桌面模式的唯一权威设计。
+桌面模式是产品的顶层结构：同一个桌面、同一套共用核心（0.2 节），每套部署按工作类型选定一个模式包（卡片、布局、专业 Agent、术语和本模式的业务对象）；换模式要改部署配置（D-94）。现有功能全部属于 MOM 模式；下一个是开发流水线模式。本节是桌面模式的唯一权威设计。
 
 | 项目 | 内容 |
 |---|---|
-| 状态 | 设计已确认（2026-12-05 用户批准，[决定 2026-12-05-desk-modes-design-and-approval](decisions/2026-12-05-desk-modes-design-and-approval.md)，D-77～D-81）；未开工 |
+| 状态 | 设计已确认（2026-12-05 用户批准，[决定 2026-12-05-desk-modes-design-and-approval](decisions/2026-12-05-desk-modes-design-and-approval.md)，D-77～D-81）；同日按 D-94“一套部署只用一种模式”简化（[决定 2026-12-05-design-followups-d94-d99](decisions/2026-12-05-design-followups-d94-d99.md)，D-105：撤销运行中切换与按模式隔离，REQ-desk-modes-03、04 撤销，D-81 已取代）；未开工 |
 | 服务宪章 | [PRODUCT.md](PRODUCT.md) 第 1 节、第 3 节第 1、2 条 |
 | 核对基线 | 远端 master 的 `74fea5d1`（2026-12-05）；代码里还没有“模式”概念 |
 | 负责线 | 设计：第 0 线；实现线待定 |
@@ -226,14 +226,14 @@ flowchart TB
 
 #### 0.7.1 意图
 
-AgentDeck 只给一个人用，但这个人可能有几类工作：制造业运营、开发与实施……每类工作需要不同的卡片、布局、专业 Agent 和术语。桌面模式让同一个桌面按工作切换内容，而不是为每类工作做一个产品。
+AgentDeck 只给一个人用，但这个人可能有几类工作：制造业运营、开发与实施……每类工作需要不同的卡片、布局、专业 Agent 和术语。桌面模式让同一套产品按工作类型部署成不同的桌面，而不是为每类工作做一个产品；同一个人如果两类工作都做，就用两套部署（D-94）。
 
 **不做什么**：
 
 - 不做第二个产品或第二套一级导航（宪章第 3 节第 1 条）。
 - 不先做通用模式框架：先把开发流水线模式作为第二个具体模式做出来，再从 MOM 和开发两个实例里抽出共性（D-64·5）。
-- 不做多人：模式之间切换的是同一个人的工作，不是不同用户（宪章第 4.1 节）。
-- 模式之间不互相读业务数据（D-64·2）。
+- 不做多人：不同模式服务的是同一个人的不同工作，不是不同用户（宪章第 4.1 节）。
+- 不在界面上切换模式，不在同一套部署里同时运行两个模式（D-94）。
 
 #### 0.7.2 需求
 
@@ -241,10 +241,10 @@ AgentDeck 只给一个人用，但这个人可能有几类工作：制造业运�
 
 | 编号 | 需求 | 验收标准 | 状态 | 来源 |
 |---|---|---|---|---|
-| REQ-desk-modes-01 | 当前模式始终显眼可见，在设置里切换 | Given 任一页面 When 查看桌面 Then 能看到当前模式名；在设置里切换后首页内容随之更换 | 提出 | D-64·2 |
-| REQ-desk-modes-02 | 共享与隔离 | 身份、个人记忆、通用会话、Agent 接入、外发脱敏在各模式相同；业务数据、业务记忆、桌面布局、提醒预算在 A 模式里看不到 B 模式的 | 提出 | D-64·2 |
-| REQ-desk-modes-03 | 切换不打断后台 | Given A 模式有运行中的任务 When 切到 B 模式 Then 任务继续运行；A 模式的提醒收起，不出现在 B 模式；切回 A 后能看到 | 提出 | D-64·2 |
-| REQ-desk-modes-04 | 会话带模式标签 | 每个会话记录它属于哪个模式；通用会话可在各模式打开 | 提出 | D-64·2 |
+| REQ-desk-modes-01 | 当前模式始终可见，由部署配置选定 | Given `config.toml` 里 `[desktop] mode` 为某个模式 When 打开桌面 Then 在固定位置看到该模式名，首页加载该模式包；界面上没有切换入口；配置值未知时服务启动失败并报出合法取值（不静默回退，CH-P3） | 提出（2026-12-05 按 D-94 改写） | D-64·2；D-94 |
+| REQ-desk-modes-02 | 一套部署只加载一个模式包 | 共用核心（身份、个人记忆、会话、Agent 接入、外发脱敏）在各模式行为相同；一套部署里只出现所选模式的业务对象、卡片与布局 | 提出（2026-12-05 按 D-94 改写） | D-64·2；D-94 |
+| REQ-desk-modes-03 | （已撤销，D-94：不做运行中切换） | — | 已撤销 | D-105 |
+| REQ-desk-modes-04 | （已撤销，D-94：一套部署一种模式，会话不需要模式标签；记忆分界规则 D-98 等第二个模式上线后再实现，D-106） | — | 已撤销 | D-105、D-106 |
 | REQ-desk-modes-05 | 批准只在本模式的批准卡上做 | 批准动作只能从该动作所属模式的批准卡发出；在别的模式、在普通对话里、由 agent 都不能批准 | 提出 | D-64·3；宪章第 3 节第 2 条 |
 | REQ-desk-modes-06 | 模式包 | 每个模式的卡片模板、界面组件目录、布局、默认专业 Agent 与连接器、术语成套提供；壳和执行引擎共用 | 提出 | D-64·1 |
 
@@ -261,25 +261,23 @@ D-64·1 定了模式包包含五样东西，D-95 加了第六样“业务对象�
 | 术语 | [GLOSSARY.md](GLOSSARY.md) 的 MOM、World Adapter、案例卡等 | 研发线、派工单、决定、风险等级 | — |
 | 业务对象与状态机（D-95） | MOM：案例、方案版本、审批、动作账本（`crates/runtime/src/mom/`）；World Adapter 的世界绑定与执行记录 | 议题；决定草稿及其版本与失效判断（批准卡登记见契约第 7 节）；派工单只读，不在本地保存状态 | identity-and-approval 第 7 节；events-and-trace |
 
-#### 0.7.4 共享与隔离
+#### 0.7.4 共用与专属（2026-12-05 按 D-94 改写）
 
-| 类别 | 内容 | 做法（做法列为助手建议，实现线可调整，但不得改变归属） |
+| 类别 | 内容 | 做法 |
 |---|---|---|
-| 共享 | 身份、个人记忆（偏好与风格）、通用会话、Agent 接入、外发脱敏 | 不带模式标签，所有模式读同一份 |
-| 隔离 | 业务数据（MOM 案例、方案、动作记录；开发模式的议题与决定草稿）、业务记忆（工厂知识、仓库知识）、桌面布局、提醒预算 | 每条记录带所属模式；查询、提醒、记忆选材按当前模式过滤 |
-| 会话 | 没引用任何模式业务数据的会话是通用会话，各模式都能打开；一旦在会话里引用了某个模式的业务对象，会话归属那个模式（D-81） | 会话记录所属模式，空值表示通用 |
+| 共用核心 | 身份、个人记忆（偏好与风格）、会话、Agent 接入、外发脱敏 | 各模式代码相同，不带模式标签 |
+| 模式专属 | 业务数据（MOM 案例、方案、动作记录；开发模式的议题与决定草稿）、业务记忆（工厂知识、仓库知识）、桌面布局、提醒预算 | 一套部署只有所选模式的这些数据，不需要模式标签或按模式过滤 |
+| 换模式 | 改部署配置后重启 | 首期约定换模式使用新的数据目录（等于新部署）。同一数据目录改换模式时旧数据怎么处理、记忆是否需要模式标签，等第二个模式上线、确有需要时再定（D-98、D-106） |
 
-模式过滤属于 identity-and-approval A7 的“按授权范围过滤”的一种，但模式不是权限：同一个人切换模式不需要重新认证。
+原 0.7.4 节的“会话带模式标签、通用会话跨模式打开”（D-81）与“按模式过滤”已撤销（[决定 2026-12-05-design-followups-d94-d99](decisions/2026-12-05-design-followups-d94-d99.md)）。
 
-#### 0.7.5 切换行为
+#### 0.7.5 模式选择（部署配置，D-105）
 
-按 D-64·2：
-
-1. 当前模式始终显示在桌面固定位置（不在栏目区，不受布局定制影响；对应 layout-spec L1 的“系统固定位”）。
-2. 切换模式只换内容层：栏目、卡片、默认专业 Agent。浮动会话框不动（CH-U7）。
-3. 切换不取消、不暂停任何任务；离开的模式的提醒收起，计入该模式自己的提醒预算。
-4. 运营频道只在 MOM 模式显示；在其他模式下，MOM 案例的提醒收起（D-80）。
-5. 未完成的批准卡留在原模式，切回后仍可处理；是否过期按该卡自己的有效期判断，与切换无关。
+1. 配置项：`config.toml` 已有的 `[desktop]` 段（`crates/runtime/src/config.rs` `DesktopSection`）新增 `mode` 字段，取值 `"mom"`（MOM 模式）或 `"dev_pipeline"`（开发流水线模式，M1 起可用）；缺省为 `"mom"`，与现有部署兼容。这是 `config.toml` 公开接口的新增字段，由第 0 线设计，实现线不得改名或改取值。
+2. 取值未知、或所选模式尚未实现时，服务启动失败并报出合法取值，不静默回退到别的模式（CH-P3）。
+3. 改值后重启生效；运行中不切换。
+4. 当前模式名显示在桌面固定位置（不在栏目区，不受布局定制影响；对应 layout-spec L1 的“系统固定位”）。
+5. 运营频道只在 MOM 模式显示（D-80）。
 
 #### 0.7.6 开发流水线模式首期：设计讨论
 
@@ -310,8 +308,8 @@ sequenceDiagram
 | identity-and-approval | A1～A3 | 各模式的批准卡都绑定操作者、版本、有效期；一次批准只消费一次 |
 | identity-and-approval | B1、B3 | 批准只接受人的浏览器凭证；授权入口 = 本模式的批准卡（B3，2026-12-05 改写） |
 | identity-and-approval | B5～B8 | 谁批准、批准哪个版本、何时失效、如何追溯；开发模式的决定草稿批准卡按 B6～B8 登记版本、失效条件和去向（D-77） |
-| identity-and-approval | A7 | 模式过滤与授权过滤一起做（0.7.4 节） |
-| layout-spec | L1、L2 | 模式名放系统固定位；浮动会话框跨模式不动 |
+| identity-and-approval | A7 | 不涉及：一套部署一种模式，不需要按模式过滤（D-94） |
+| layout-spec | L1、L2 | 模式名放系统固定位；浮动会话框不动 |
 | view-spec | 全部 | 各模式从自己的白名单里选组件 |
 | connector | K1～K5 | GitHub 只读连接器按连接器契约接入 |
 
@@ -319,15 +317,15 @@ sequenceDiagram
 
 未开工。模式包首期直接写在代码里，每个模式一组固定的卡片、布局和默认 Agent，不做可加载的配置包（D-79）。按 D-64·7，开发模式排在核心能力之后；先登记用例，再按 0.7.9 节的顺序拆派工单。
 
-- 用例：待登记（REQ-desk-modes-01～06 各至少一条 E2E）。
+- 用例：待登记（REQ-desk-modes-01、02、05、06 各至少一条 E2E；03、04 已撤销）。
 - 证据：无。
-- 已知缺口：MOM 模式的现有数据都没有模式标签，加标签需要数据迁移（涉及 `store.rs`，属高风险文件，届时先出方案）。
+- 不需要给现有数据补模式标签，不改 `store.rs`（D-94 后撤销原“数据迁移”缺口）。
 
 #### 0.7.9 分期
 
 | 期 | 内容 | 准入 |
 |---|---|---|
-| M0 | 模式名与切换入口；现有内容全部归 MOM 模式；无第二个模式时切换入口不显示 | 契约 B5～B8 第 1、3、4 线会签完成（2026-12-05 已满足）；13.2 节 S4a（人凭证与 agent 隔离最小版）已合并（D-93） |
+| M0 | 部署配置项 `[desktop] mode` 与模式名显示（0.7.5 节）；现有内容全部归 MOM 模式；不做切换入口与数据迁移 | 契约 B5～B8 第 1、3、4 线会签完成（2026-12-05 已满足）；13.2 节 S4a（人凭证与 agent 隔离最小版）已合并（D-93） |
 | M1 | 开发流水线模式首期（0.7.6 节）：设计议题卡、决定草稿批准卡、派工单卡；独立布局 | D-64·7 与 D-62 P1 的准入条件 |
 | M2 | 从两个实例中抽出通用模式框架（D-64·5） | M1 连续使用两周（与 D-62 P2 准入一致） |
 
