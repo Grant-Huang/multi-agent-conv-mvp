@@ -56,6 +56,8 @@ pub struct ConversationRuntime {
     locks: ConvLocks,
     /// 会话资料源（conversation-memory 5.1）；默认读 Store，测试可注入
     material_source: Arc<std::sync::RwLock<Arc<dyn crate::session_materials::MaterialSource>>>,
+    /// 展示材料源（#604 G1）：谁持有工具/连接器结果谁实现；None 时前台行为与以前完全一致
+    view_source: Arc<std::sync::RwLock<Option<Arc<dyn crate::view_decision::ViewSource>>>>,
     /// 对话里管理助手（AG.4）；开关关闭时为 None，前台判断与以前完全相同
     agents: Option<Arc<crate::agent_chat::AgentAdmin>>,
 }
@@ -286,6 +288,7 @@ impl ConversationRuntime {
                 crate::session_materials::StoreMaterialSource(d.store.clone()),
             )
                 as Arc<dyn crate::session_materials::MaterialSource>)),
+            view_source: Arc::new(std::sync::RwLock::new(None)),
             store: d.store,
             bus: d.bus,
             router: d.router,
@@ -467,6 +470,21 @@ impl ConversationRuntime {
             .write()
             .unwrap_or_else(|e| e.into_inner());
         *slot = source;
+    }
+
+    /// 注入展示材料源（#604 G1）：谁持有工具/连接器结果谁实现，测试可注入。
+    /// 不注入时前台行为与以前完全一致（不产生图表卡）。
+    pub fn set_view_source(&self, source: Arc<dyn crate::view_decision::ViewSource>) {
+        let mut slot = self.view_source.write().unwrap_or_else(|e| e.into_inner());
+        *slot = Some(source);
+    }
+
+    /// 当前展示材料源（每轮快照一次，避免持锁跨 await）
+    fn view_source_snapshot(&self) -> Option<Arc<dyn crate::view_decision::ViewSource>> {
+        self.view_source
+            .read()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone()
     }
 
     /// 处理用户的一条消息。按调用方 principal 作用域注入个人记忆（5.2a）。
@@ -836,6 +854,43 @@ impl ConversationRuntime {
                         }
                     }
                 }
+                // G1 展示决策（#604，第 4 线）：有材料源注入且材料合规时，为回答生成图表卡；
+                // 无注入 / 无材料 / 任何拒绝都保持原回答（文字），不阻断本轮。
+                // 卡片在消息落库后用 update_message_card 补写：保住流式 reply_id（消息 id 不变）。
+                let mut view_card: Option<an_core::ChatCard> = None;
+                if let Some(source) = self.view_source_snapshot() {
+                    match source.view_material(conversation_id, text) {
+                        Ok(Some(m)) => {
+                            match crate::view_decision::decide_view(
+                                &m,
+                                &self.llm,
+                                conversation_id,
+                                None,
+                            )
+                            .await
+                            {
+                                crate::view_decision::ViewOutcome::Card(card) => {
+                                    view_card = Some(an_core::ChatCard::View { view: *card });
+                                }
+                                crate::view_decision::ViewOutcome::Text {
+                                    notice: true, ..
+                                } => {
+                                    reply.push_str("\n\n");
+                                    reply.push_str(crate::view_card::UNVERIFIED_NOTICE);
+                                }
+                                _ => {}
+                            }
+                        }
+                        Ok(None) => {}
+                        Err(e) => tracing::warn!(
+                            event = "conversation.view_decision",
+                            conv_id = %conversation_id,
+                            outcome = "source_error",
+                            error = %format!("{e:#}"),
+                            "展示材料源读取失败，本轮不生成图表卡"
+                        ),
+                    }
+                }
                 let decision = TurnDecision::Respond {
                     reply: reply.clone(),
                 };
@@ -847,6 +902,19 @@ impl ConversationRuntime {
                     &reply,
                     Some(&reply_id),
                 );
+                // 图表卡补写与广播：失败记日志，不影响已交付的文字回答
+                if let Ok(outcome) = &outcome {
+                    if let Some(card) = &view_card {
+                        match self.store.update_message_card(&outcome.reply.id, card) {
+                            Ok(()) => self.bus.assistant_message(conversation_id, None, &reply),
+                            Err(e) => tracing::error!(
+                                error = %e,
+                                message_id = %outcome.reply.id,
+                                "写入图表卡失败（文字回答不受影响）"
+                            ),
+                        }
+                    }
+                }
                 // CH-G1/G5（#534）：回答级「本次参考了」留痕——只记元信息不记正文；
                 // 失败记日志不阻断回答（空轮不落）。
                 if let Ok(outcome) = &outcome {
