@@ -1,0 +1,10 @@
+{
+  "id": "RT-VIEWDEC-01",
+  "feature": "generative-ui",
+  "kind": "integration",
+  "group": "展示决策（RT-VIEWDEC，#604 G1；第 4 线）",
+  "map": "runtime",
+  "given": "带来源的时间序列快照（data_ref + 5 行），规则层给出 text/line/table 候选",
+  "when": "调用 decide_view，模型在候选内返回 line",
+  "then": "生成图表卡：kind=line、候选与选择留痕（V8）、rows 与快照逐字一致（V11）、A2UI 编译完成；选择请求 schema 无数值字段且 kind 枚举限于候选（D-19）"
+}

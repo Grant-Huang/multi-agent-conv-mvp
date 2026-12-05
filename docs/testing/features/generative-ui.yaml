@@ -14,14 +14,14 @@
       "id": "REQ-generative-ui-01",
       "title": "会话中按数据形状自主选择展示方式",
       "status": "已确认",
-      "cases": [],
+      "cases": ["RT-VIEWDEC-01", "RT-VIEWDEC-05"],
       "since": null
     },
     {
       "id": "REQ-generative-ui-02",
       "title": "只有带来源的数据才能画图（D-19）",
       "status": "已确认",
-      "cases": [],
+      "cases": ["RT-VIEWDEC-02", "RT-VIEWDEC-04"],
       "since": null
     },
     {
@@ -98,7 +98,7 @@
       "id": "REQ-generative-ui-13",
       "title": "选择可复盘（CH-G3）",
       "status": "已确认",
-      "cases": [],
+      "cases": ["RT-VIEWDEC-03"],
       "since": null
     },
     {
@@ -117,6 +117,8 @@
   "decisions": [
     "docs/decisions/2026-12-04-generative-ui.md",
     "docs/decisions/2026-12-04-generative-ui-g0-choices.md",
-    "docs/decisions/2026-12-04-a2ui-render-layer.md"
+    "docs/decisions/2026-12-04-a2ui-render-layer.md",
+    "docs/decisions/2026-12-04-view-card-g1-design.md",
+    "docs/decisions/2026-12-04-view-decision-g1.md"
   ]
 }

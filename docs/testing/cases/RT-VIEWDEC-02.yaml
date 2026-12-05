@@ -1,0 +1,10 @@
+{
+  "id": "RT-VIEWDEC-02",
+  "feature": "generative-ui",
+  "kind": "integration",
+  "group": "展示决策（RT-VIEWDEC，#604 G1；第 4 线）",
+  "map": "runtime",
+  "given": "材料带数字但没有 data_ref（无来源）",
+  "when": "调用 decide_view",
+  "then": "只回文字（不调用模型选择），并提示「尚无系统数据核验」（V2/D-19，REQ-generative-ui-02）"
+}

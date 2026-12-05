@@ -1,0 +1,22 @@
+{
+  "id": "RT-WAMCPMES-04",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "S1-a MOM-MCP Mock MES 接入（#684；P2 Observe 读路径）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WAMCPMES-04",
+    "world-adapter",
+    "mcpmes 世界已绑定 run，Mock MES 投影中存在该工单",
+    "Observe selection=work_order",
+    "`objects[0].state` 携带 §7.1 只读切片：`display_number`、`source_status`（Mock MES 原始状态）、`normalized_status=null`（本体归一状态未发布）、`mapping_version=mock-0.1`（宿主模拟切片基线）、`mapping_issue=unmapped`；来源无可靠版本时**省略 `object_version`**；`provenance=mcpmes`、`as_of=sim:<clock>`、空游标语义同 03"
+  ],
+  "raw": "| RT-WAMCPMES-04 | world-adapter | mcpmes 世界已绑定 run，Mock MES 投影中存在该工单 | Observe selection=work_order | `objects[0].state` 携带 §7.1 只读切片：`display_number`、`source_status`（Mock MES 原始状态）、`normalized_status=null`（本体归一状态未发布）、`mapping_version=mock-0.1`（宿主模拟切片基线）、`mapping_issue=unmapped`；来源无可靠版本时**省略 `object_version`**；`provenance=mcpmes`、`as_of=sim:<clock>`、空游标语义同 03 |"
+}

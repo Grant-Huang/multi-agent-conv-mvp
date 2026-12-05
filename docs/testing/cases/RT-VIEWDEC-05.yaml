@@ -1,0 +1,10 @@
+{
+  "id": "RT-VIEWDEC-05",
+  "feature": "generative-ui",
+  "kind": "integration",
+  "group": "展示决策（RT-VIEWDEC，#604 G1；第 4 线）",
+  "map": "runtime",
+  "given": "对话前台注入展示材料源（ViewSource）；或无材料",
+  "when": "用户发一条消息，前台判 respond",
+  "then": "有材料且规则允许：回答消息带 ChatCard::View；无来源材料：回答追加核验提示且无卡；无材料：行为与现在完全一致（无卡、不追加提示）"
+}

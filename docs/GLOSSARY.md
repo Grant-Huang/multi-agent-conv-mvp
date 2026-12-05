@@ -17,7 +17,7 @@
 
 | 前缀 / 写法 | 是什么 | 权威位置 |
 |---|---|---|
-| 第 N 线、`line:N` | 研发线编号（当前 9 条：第 0 线（宪章与设计）、第 1～7 线与第 10 线；第 7 线代码在 MOM-MCP 仓库） | [INTEGRATION_PLAN.md](INTEGRATION_PLAN.md)「研发线与近期汇合」 |
+| 第 N 线、`line:N` | 研发线编号（当前 8 条：第 0 线（宪章与设计）、第 1～7 线；原第 10 线 2026-12-05 并入第 2 线；第 7 线代码在 MOM-MCP 仓库） | [INTEGRATION_PLAN.md](INTEGRATION_PLAN.md)「研发线与近期汇合」 |
 | 风险 L0～L3 | 改动风险等级：L0 文档、L1 普通业务代码、L2 核心状态与公共接口、L3 治理与 CI | `config/risk-policy.toml`；[DEV_STANDARD.md](../DEV_STANDARD.md) 第 6 节 |
 | `severity:high/medium/low` | 派工 Issue 的紧急程度 | [决定 2026-11-25-dispatch-to-workstreams](decisions/2026-11-25-dispatch-to-workstreams.md) |
 | CH-N / CH-P / CH-U / CH-G + 数字 | 产品宪章条款：N 方向、P 原则、U 体验、G 成长与边界（如 CH-G2c = G2 第 c 款） | [PRODUCT.md](PRODUCT.md) |
@@ -54,6 +54,11 @@
 | ACP / A2A / MCP | 接入外部 agent 的协议 / agent 之间委派的协议 / 给模型提供工具的协议 | [DESIGN.md](DESIGN.md) 第 8 节；[mcp/DESIGN.md](mcp/DESIGN.md) |
 | A2UI | Google 发起的开源 Agent 界面协议：agent 用声明式数据描述界面，客户端用本地组件渲染；本项目只用它做会话界面的渲染层，模型不直接输出它 | [决定 2026-12-04-a2ui-render-layer](decisions/2026-12-04-a2ui-render-layer.md) |
 | DES | 仿真工厂（离散事件仿真） | [mom/DES_CLOSED_LOOP.md](mom/DES_CLOSED_LOOP.md) |
+| 桌面模式 | 同一个桌面按职业切换的内容层（如 MOM 模式、开发流水线模式），不是第二个产品；身份、个人记忆、通用会话、Agent 接入和外发脱敏跨模式共享，业务数据、业务记忆、桌面布局和提醒预算按模式隔离 | [宪章](PRODUCT.md)第 1 节；[决定 2026-12-04-agentdeck-name-and-desk-modes](decisions/2026-12-04-agentdeck-name-and-desk-modes.md) D-64·2 |
+| 模式包 | 一个桌面模式自带的内容层：卡片模板（含批准卡）、界面组件目录（本模式的 ViewSpec 白名单与 A2UI 组件目录）、默认布局与用户定制布局、默认专业 Agent 与连接器、术语；壳和执行引擎各模式共用 | [决定 2026-12-04-line0-bridge-split](decisions/2026-12-04-line0-bridge-split.md) D-64·1 |
+| ViewSpec | 对话里图表卡的数据描述：模型只输出这份描述，前端用固定的图表引擎渲染 | [contracts/view-spec.md](contracts/view-spec.md) |
+| 运营频道 | 本人的一个固定会话，MOM 的重要事件以案例卡发到这里，可在这里追问和批准；不是多人频道 | [mom/OPS_DESK.md](mom/OPS_DESK.md)；[宪章](PRODUCT.md)第 3 节第 2 条 |
+| 私聊 | 首页「为你关注」栏里的助理消息流；专业 Agent 主动想说的话署名后投递到这里，不打断当前会话 | [决定 2026-12-04-private-chat-delivery](decisions/2026-12-04-private-chat-delivery.md) |
 | MOM | 制造运营管理：案例、方案、审批与动作记录 | [mom/DESIGN.md](mom/DESIGN.md) |
 | World Adapter | 统一访问“世界”（仿真工厂或真实工厂）的接口层 | [mom/WORLD_ADAPTER.md](mom/WORLD_ADAPTER.md) |
 | MOM-MCP | 第 7 线维护的外部仓库：Mock MES、DES 模型包与外部系统连接器 | [mom/MOM_MCP_ALIGNMENT.md](mom/MOM_MCP_ALIGNMENT.md) |
