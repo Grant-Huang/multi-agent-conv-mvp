@@ -14,19 +14,45 @@
 
 ## 2. 一次性准备（每条线做一次）
 
-1. **每条线一个独立目录**（建议用 `git worktree`，不要几条线共用一个目录，因为 `--continue` 按目录找会话）：
+1. **每条线一个独立目录**（用 `git worktree`；**不要几条线共用主目录**：几个会话在同一个检出里切分支，暂存的改动会落到别人的分支上，`--continue` 也按目录找会话）。`<主目录>` 指你克隆仓库的目录：
+
+   先确认主仓库不是 bare 模式（应输出 `false`；是 `true` 先停下，执行 `git -C <主目录> config core.bare false` 恢复，再继续）：
 
    ```bash
-   git worktree add --detach ~/lines/line3 origin/master
+   git -C <主目录> config core.bare
    ```
-
-   不再建 `line3-work` 这类长期分支：**一张单一个分支**，由每轮会话按单号新建 `line3/<单号>-<短名>`（[决定 2026-12-04-branch-per-issue](../../docs/decisions/2026-12-04-branch-per-issue.md)）。
-
-   **安装推送前检查**（在该目录执行一次；只对定时任务驱动的会话生效，你手动推送不受影响）：
 
    ```bash
-   git config core.hooksPath scripts/lines/hooks
+   git -C <主目录> fetch origin && git -C <主目录> worktree add --detach ~/lines/line3 origin/master
    ```
+
+   不再建 `line3-work` 这类长期分支：**一张单一个分支**，由每轮会话按单号新建 `line3/<单号>-<短名>`（[决定 2026-12-04-branch-per-issue](../../docs/decisions/2026-12-04-branch-per-issue.md)）。之后在 `~/lines/line3` 里打开会话，只在这里工作。
+
+   **安装推送前检查（只装在本线目录，不动仓库级设置）**。在 `~/lines/line3` 执行：
+
+   ```bash
+   git config extensions.worktreeConfig true && git config --worktree core.hooksPath scripts/lines/hooks && git config --worktree agentnexus.line 3
+   ```
+
+   - **不要**执行不带 `--worktree` 的 `git config core.hooksPath ...`：那会写进所有工作目录共用的 `.git/config`，替换掉 Cursor 在仓库级装的钩子（第 2、10 线在用）。按工作目录的设置优先于仓库级设置，只影响本线目录。
+   - 第一条开启“按工作目录分开的 git 设置”（[git-worktree 文档](https://git-scm.com/docs/git-worktree) CONFIGURATION FILE 一节）。开启前 `core.bare` 必须是 `false`，否则会作用到所有工作目录。
+   - 检查只在知道线号时生效：先看环境变量 `LINE_N`（定时任务由 `line-tick.sh` 设置），没有再读上面的 `agentnexus.line`。主目录没有线号，你在主目录手动推送不受影响。
+
+   验证（模拟一次推 master，不会真的推送；不要接管道，否则 zsh 下取不到钩子的退出码）：
+
+   ```bash
+   git config --show-origin core.hooksPath
+   ```
+
+   应显示 `.../worktrees/line3/config.worktree	scripts/lines/hooks`；主目录执行同一条，应仍是原来的值。
+
+   ```bash
+   echo "refs/heads/a $(git rev-parse HEAD) refs/heads/master 0000000000000000000000000000000000000000" | scripts/lines/hooks/pre-push origin; echo "退出码=$?"
+   ```
+
+   应输出“推送前检查（第3线）：不往 master 推送……”且“退出码=1”。
+
+   **第 2、10 线（Cursor）** 在仓库级用 Cursor 的钩子，暂不装本检查，靠 CI 警告与派工巡检兜底；第 7 线在 MOM-MCP 仓库，不适用（D-70～D-73）。
 
 2. **在该目录里交互地跑一次 `claude`**，确认 GitHub 命令行 `gh` 已登录、能正常查单。之后定时任务会接着这次的会话。
 

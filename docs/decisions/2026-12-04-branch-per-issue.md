@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 |---|---|
 | 日期 | 2026-12-04 |
-| 来源 | 用户确认（2026-12-04 对话）：<br>• 用户提问“有时候开发 agent 会提交到错误的分支，怎么解决？”，并举第 3 线（实为第 4 线 M2）推错分支的例子；<br>• 用户回复“D-65 按建议，出方案”，随后“D-65 按补充后的方案批准” |
+| 来源 | 用户确认（2026-12-04 对话）：<br>• 用户提问“有时候开发 agent 会提交到错误的分支，怎么解决？”，并举第 3 线（实为第 4 线 M2）推错分支的例子；<br>• 用户回复“D-65 按建议，出方案”，随后“D-65 按补充后的方案批准”；<br>• 合并后发现定时任务尚未安装、各线是手动会话，用户回复“D-70 按建议”“D-71 按建议”，并说明“cursor 跑的是 2 线、10 线，codex 跑 7 线”；随后确认“Cursor 在本机跑，D-72 按建议”；各线执行时发现主目录共用、仓库级 `core.hooksPath` 已被 Cursor 使用，用户让各线按 D-73 改正做法执行（第 6 线 2026-12-04 验证通过） |
 | 状态 | 有效。`AGENTS.md`、`.github/workflows/ci.yml`、`tools/ci/` 的高风险改动随同一 PR 入库，合并须 CODEOWNERS 批准 |
 | 影响范围 | 第 1～6 线的分支用法；`scripts/lines/`（line-tick.sh、hooks/pre-push、README）；CI `change-policy` 作业；派工巡检 |
 | 相关设计 | [决定 2026-11-25-dispatch-to-workstreams](2026-11-25-dispatch-to-workstreams.md)；[决定 2026-12-04-line0-bridge-split](2026-12-04-line0-bridge-split.md)；`scripts/lines/README.md` 第 2 节 |
@@ -37,8 +37,12 @@
 |---|---|
 | D-65·1 | **一张单一个分支**：从最新 `origin/master` 新建，命名 `line<N>/<Issue号>-<短名>`；平台强制前缀的写 `<前缀>/line<N>-<Issue号>-<短名>`。只在本单分支提交；一个分支只对应一个开着的 PR；PR 合并或关闭后不再复用。第 0 线分支由运行平台指定不受此限；第 7 线按 MOM-MCP 仓库规则。写入 `AGENTS.md`「跨线分工」 |
 | D-65·2 | `line-tick.sh` 启动会话前 `export LINE_N`；提示词第 4 步要求动手前先确认或新建本单分支，已合并或关闭的新建分支。README 第 2 节改为 `--detach` 建工作目录，不再建长期分支 |
-| D-65·3 | 机器检查：<br>• `scripts/lines/hooks/pre-push`（只在设了 `LINE_N` 时生效）拒绝推 master/main、拒绝分支名不含 `line<N>` 加分隔符的推送、拒绝往最新提交已在 `origin/master` 里的远端分支追加；删除远端分支放行。各线工作目录执行 `git config core.hooksPath scripts/lines/hooks` 安装，`settings.json` 的 deny 加 `git push --no-verify*`。<br>• CI `change-policy` 新增“分支与线号核对”，分支线号与标题“[第N线]”不一致时只警告（`tools/ci/branch_line_check.py`） |
+| D-65·3 | 机器检查：<br>• `scripts/lines/hooks/pre-push`（只在设了 `LINE_N` 时生效）拒绝推 master/main、拒绝分支名不含 `line<N>` 加分隔符的推送、拒绝往最新提交已在 `origin/master` 里的远端分支追加；删除远端分支放行。安装方式见 D-73（只装在本线工作目录），`settings.json` 的 deny 加 `git push --no-verify*`。<br>• CI `change-policy` 新增“分支与线号核对”，分支线号与标题“[第N线]”不一致时只警告（`tools/ci/branch_line_check.py`） |
 | D-65·4 | 派工巡检增加一项：最近合并的 PR，其分支在合并后又有新提交、且没有新 PR 的，在原派工单留言提醒 |
+| D-70 | **手动会话也受推送前检查**：定时任务（D-41）尚未安装，各线目前是手动打开的会话，不经 `line-tick.sh`，没有 `LINE_N`。改为在用 Claude Code 的线（第 1、3、4、5、6 线）的目录里，在 `.claude/settings.local.json`（已被 `.gitignore` 忽略）写 `"env": {"LINE_N": "<线号>"}`。（D-73 起改为可选：线号统一记在本线目录的 `agentnexus.line`。）依据：Claude Code 官方 [settings-reference 的 env 条目](https://code.claude.com/docs/en/settings-reference)，原文 “Set environment variables for every session and for the subprocesses Claude Code starts from it”，目录受信任后生效、保存修改后运行中的会话也会更新 |
+| D-71 | D-70 写入 `scripts/lines/README.md` 第 2 节，新建线目录照做。第 7 线用 Codex，在 MOM-MCP 仓库，按该仓规则 |
+| D-72 | **Cursor 线也受检查**：第 2、10 线在本机 Cursor 里跑，不读 Claude Code 设置。推送前检查在 `LINE_N` 为空时改读 git 设置 `agentnexus.line`；这两条线的目录执行 `git config extensions.worktreeConfig true` 与 `git config --worktree agentnexus.line <线号>`，只影响该工作目录。环境变量优先。依据：[git-config](https://git-scm.com/docs/git-config) 的 `--worktree` 选项与 [git-worktree](https://git-scm.com/docs/git-worktree) 的 CONFIGURATION FILE 一节；测试见 `pre-push.test.sh` 第 7、8 段（含“主工作目录不受影响”） |
+| D-73 | **每条线一个独立目录，检查只装在本线目录**：<br>• 事实：第 3～6 线原本共用主目录，一个会话切分支时另一个的暂存改动落到别人分支上；仓库级 `core.hooksPath` 已被 Cursor 使用（指向 Cursor 的钩子目录）；主仓库曾被改成 `core.bare = true`（原因未查明），导致主目录的 git 命令失败。<br>• 做法：先确认 `core.bare` 为 false；`git worktree add --detach ~/lines/line<N> origin/master`；在该目录执行 `git config extensions.worktreeConfig true`、`git config --worktree core.hooksPath scripts/lines/hooks`、`git config --worktree agentnexus.line <N>`。仓库级设置保持原样（Cursor 的钩子）。<br>• 验证：第 6 线 2026-12-04 实测，仓库级仍为 Cursor 路径（`.git/config`），线目录为 `scripts/lines/hooks`（`config.worktree`）；推 master 被拒（退出码 1）、推 `line6/` 放行、推 `line5/` 被拒。<br>• 影响：第 2、10 线（Cursor）仍用仓库级 Cursor 钩子，D-72 的读设置对它们暂不生效，靠 CI 警告与巡检兜底 |
 
 ## 简单设计
 
@@ -53,16 +57,19 @@
 
 ## 影响与后续
 
-- 用户需在 Mac 上每条线的工作目录执行一次 `git config core.hooksPath scripts/lines/hooks`，并同步最新 `scripts/lines/`（与 D-41 一并做）。
+- 各线按 D-73 建独立目录并只在本线目录安装检查（README 第 2 节）；定时任务（D-41）安装时同步最新 `scripts/lines/`。
 - 合并后在 #674 播报。
 - 第 0 线更新派工巡检（D-65·4）。
 
 ## 出问题先看
 
-- 钩子误拦：看 stderr 的“推送前检查（第N线）”提示；`LINE_N` 是否被意外继承到手动终端。
-- 往已合并分支追加没被拦：工作目录是否装了钩子（`git config core.hooksPath`）；本地 `origin/master` 是否已 fetch；合并方式是否改成了 squash。
+- 钩子误拦：看 stderr 的“推送前检查（第N线）”提示；`LINE_N` 是否被意外继承到手动终端；`git config --show-origin --get agentnexus.line` 看线号设在哪个文件（应在 `config.worktree`，不应在共用的 `config`）。
+- 往已合并分支追加没被拦：本线目录是否装了钩子（`git config --show-origin core.hooksPath` 应指向 `config.worktree`）；本地 `origin/master` 是否已 fetch；合并方式是否改成了 squash。
 - 测试：`bash scripts/lines/hooks/pre-push.test.sh`、`bash scripts/lines/line-tick.test.sh`、`cd tools/ci && python3 -m pytest -q tests/test_branch_line_check.py`。
 
 ## 变更记录
 
 - 2026-12-04：创建。
+- 2026-12-04：补 D-70、D-71（手动会话经 `settings.local.json` 设 `LINE_N`）。
+- 2026-12-04：补 D-72（推送前检查在没有 `LINE_N` 时读 `agentnexus.line`）。
+- 2026-12-04：补 D-73（每线独立目录、检查只装在本线目录；更正此前仓库级安装命令）。

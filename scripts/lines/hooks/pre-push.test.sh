@@ -5,6 +5,8 @@
 #   设了 LINE_N 时：推 master/main 被拒；推别的线的分支被拒；推本线分支放行；
 #   带平台前缀的本线分支放行；删除远端分支放行；往已合并进 master 的分支追加提交被拒。
 #   没设 LINE_N 时：一律放行（不影响用户自己手动推送）。
+#   D-72：没设 LINE_N 时改读本工作目录的 git 设置 agentnexus.line（给 Cursor 等不经 Claude Code 的线用）；
+#   环境变量优先；用 git config --worktree 设置时只影响该工作目录。
 set -uo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -67,6 +69,26 @@ check "往未合并的本线分支追加提交放行" push_ok HEAD:refs/heads/li
 
 # 6. 不设 LINE_N：一律放行
 check "不设 LINE_N 时推 feature-x 放行" bash -c "LINE_N= git -C '$WORK/local' push -q origin HEAD:refs/heads/feature-x 2>/dev/null"
+
+# 7. D-72：没设 LINE_N 时读 git 设置 agentnexus.line
+# 回到 master 并新提交一次，保证推 master 是快进（被拒只能来自钩子，而不是 git 的非快进检查）
+G switch -q master; echo c > "$WORK/local/c"; G add c; G commit -q -m c
+G config agentnexus.line 3
+check "设置 agentnexus.line=3 后推 master 被拒" bash -c "unset LINE_N; ! git -C '$WORK/local' push -q origin HEAD:master 2>/dev/null"
+check "设置 agentnexus.line=3 后推 line2/11-x 被拒" bash -c "unset LINE_N; ! git -C '$WORK/local' push -q origin HEAD:refs/heads/line2/11-x 2>/dev/null"
+check "设置 agentnexus.line=3 后推 line3/700-x 放行" bash -c "unset LINE_N; git -C '$WORK/local' push -q origin HEAD:refs/heads/line3/700-x 2>/dev/null"
+check "环境变量优先：LINE_N=2 时推 line2/12-x 放行" bash -c "LINE_N=2 git -C '$WORK/local' push -q origin HEAD:refs/heads/line2/12-x 2>/dev/null"
+G config agentnexus.line abc
+check "agentnexus.line 不是数字时不检查（放行）" bash -c "unset LINE_N; git -C '$WORK/local' push -q origin HEAD:refs/heads/feature-y 2>/dev/null"
+G config --unset agentnexus.line
+
+# 8. D-72：用 --worktree 设置只影响该工作目录，其他工作目录不受影响
+G config extensions.worktreeConfig true
+G worktree add -q --detach "$WORK/wt-line2" master
+git -C "$WORK/wt-line2" config --worktree agentnexus.line 2
+check "line2 工作目录推 feature-z 被拒" bash -c "unset LINE_N; ! git -C '$WORK/wt-line2' push -q origin HEAD:refs/heads/feature-z 2>/dev/null"
+check "line2 工作目录推 line2/13-x 放行" bash -c "unset LINE_N; git -C '$WORK/wt-line2' push -q origin HEAD:refs/heads/line2/13-x 2>/dev/null"
+check "主工作目录不受 line2 设置影响（推 feature-w 放行）" bash -c "unset LINE_N; git -C '$WORK/local' push -q origin HEAD:refs/heads/feature-w 2>/dev/null"
 
 echo "失败 $FAILS 项"
 exit $(( FAILS > 0 ))
