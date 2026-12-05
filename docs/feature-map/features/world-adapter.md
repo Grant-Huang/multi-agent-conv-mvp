@@ -3,7 +3,7 @@
 > MOM-MCP 的 Mock MES 作为模拟世界正在接入（第 3 线 #684：配置与健康探测 #701、工单投影与错误映射 #713 已合入；写入只经案例卡批准，未落地）。两仓分工与调用链见 [mom/MOM_MCP_ALIGNMENT.md](../../mom/MOM_MCP_ALIGNMENT.md)；可操作入口以 #684 关闭时更新的本文为准。
 
 Backed by：`docs/mom/WORLD_ADAPTER.md`、`docs/mom/WORLD_ADAPTER_PLAN.md`、`docs/mom/DES_EXPERIMENT_OPS_SPLIT.md`、`docs/mom/WA_MOCK_REGISTRY.md`、`web/e2e/des-experiment.spec.ts`、`web/e2e/mom-workbench.spec.ts`、`web/e2e/wa-integration.spec.ts`、`web/e2e/wa-des-remote.spec.ts`、`web/e2e/wa-des-write.spec.ts`、`web/e2e/wa-prod-read.spec.ts`、`scripts/wa-m0-suite.sh`、`scripts/wa-m1-suite.sh`、`scripts/wa-m2-suite.sh`、`web/src/desktop/DesExperiment.tsx`、`web/src/desktop/MomWorkbench.tsx`、`web/src/components/OpsCards.tsx`；用例 `E2E-DESTRIAL`～`E2E-DESLOOP`、`E2E-WABIND`、`E2E-WACHANNEL`、`E2E-WADES`/`WAREAD`/`WAOBS`、`E2E-WAEXEC`/`WARECV`/`WADYN`/`WALOOP`、`E2E-WAPROD`/`WAPISO`/`WAPREAD`/`WAPDELAY`；合同 `RT-WA-01～09`、`RT-WADES-01～19`、`RT-WAPROD-01～09`（07～09 工单选择/回环夹具/源无效，#248/#266）；准出证据 `docs/testing/evidence/wa-m0-6.md`、`docs/testing/evidence/wa-m1-5.md`、`docs/testing/evidence/wa-m2-6.md`；M3-1 Red `wa-m3-1-red.md`。  
-现有路径见 [MOM Feature Map](mom.md)。表中其余 `E2E-WA-*` 为设计编号，登记进 CASES/`features.json` 前须换成 `E2E-[A-Z]+`；控件名是 Playwright 定位契约。M0 H4 覆盖矩阵见 [WA_MOCK_REGISTRY.md](../../mom/WA_MOCK_REGISTRY.md) §4。M0 已准出（#175）；**M1** / **M2** 见各自准出证据；**M3** 生产只读桩数据准出见 `wa-m3-5.md`；**M4** 生产写见 [WA_M4_TASKS.md](../../mom/WA_M4_TASKS.md)（M4-0 方案与准入；写实现须过门槛；下一待授权 M4-1 候选站只读；保持 `WRITE_DISABLED`）。
+现有路径见 [MOM Feature Map](mom.md)。表中其余 `E2E-WA-*` 为设计编号，登记进 `docs/testing/cases/`（用例）和 `docs/testing/features/`（特性）前须换成 `E2E-[A-Z]+`；控件名是 Playwright 定位契约。M0 H4 覆盖矩阵见 [WA_MOCK_REGISTRY.md](../../mom/WA_MOCK_REGISTRY.md) §4。M0 已准出（#175）；**M1** / **M2** 见各自准出证据；**M3** 生产只读桩数据准出见 `wa-m3-5.md`；**M4** 生产写见 [WA_M4_TASKS.md](../../mom/WA_M4_TASKS.md)（M4-0 方案与准入；写实现须过门槛；下一待授权 M4-1 候选站只读；保持 `WRITE_DISABLED`）。
 
 | 拟用例 | 正式 E2E id | 操作路径与定位 | UI 和业务断言 | 追溯 |
 |---|---|---|---|---|
@@ -20,7 +20,7 @@ Backed by：`docs/mom/WORLD_ADAPTER.md`、`docs/mom/WORLD_ADAPTER_PLAN.md`、`do
 
 Playwright 先用 Harness 装载场景和时钟，再从产品首页开始。以拥有明确名称的导航、事项区、对话框或频道卡限定定位范围。重复业务动作使用案例或执行 ID 定位，例如在对应 OpsCase 内定位角色 button 和精确名称「批准」。故障准备可以调用测试入口，正常操作经 UI。通过正常业务 API 核对副作用和版本。
 
-正式验证矩阵随实施登记到 features.json、CASES.md、COVERAGE.md。各用例绑定其适用的 Mock、远程 DES 和站点环境。原型证据见 [浏览器运行记录](../../mom/prototype/TEST_RESULTS.md)，协议目标用例当前待实现。
+正式验证矩阵随实施登记到 `docs/testing/cases/`、`docs/testing/features/` 和 COVERAGE.md。各用例绑定其适用的 Mock、远程 DES 和站点环境。原型证据见 [浏览器运行记录](../../mom/prototype/TEST_RESULTS.md)，协议目标用例当前待实现。
 
 ## DES 实验与运营入口拆分
 
