@@ -1,0 +1,22 @@
+{
+  "id": "RT-WAMCPMES-12",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "S1-a MOM-MCP Mock MES 接入（#684；P4 工具面收敛）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WAMCPMES-12",
+    "world-adapter",
+    "`[[mcp.servers]]` 直接挂 MCP 的正式（默认 `surface=agent`）配置",
+    "声明 `effect=workspace_write` / `external_write` / `destructive` 的工具绑定；只读绑定",
+    "写 effect 声明在配置解析期报错（fail-fast，不进 Agent 工具注册表——MX-02：正式配置不开写工具，验收 4）；只读绑定不受影响正常注册；`surface` 字段默认 `agent`，shipped 配置无 MCP servers 声明、零破坏"
+  ],
+  "raw": "| RT-WAMCPMES-12 | world-adapter | `[[mcp.servers]]` 直接挂 MCP 的正式（默认 `surface=agent`）配置 | 声明 `effect=workspace_write` / `external_write` / `destructive` 的工具绑定；只读绑定 | 写 effect 声明在配置解析期报错（fail-fast，不进 Agent 工具注册表——MX-02：正式配置不开写工具，验收 4）；只读绑定不受影响正常注册；`surface` 字段默认 `agent`，shipped 配置无 MCP servers 声明、零破坏 |"
+}
