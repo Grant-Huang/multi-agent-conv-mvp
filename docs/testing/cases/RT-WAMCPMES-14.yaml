@@ -1,0 +1,22 @@
+{
+  "id": "RT-WAMCPMES-14",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "SW-08 工厂模型对齐与指纹（#762 切片一；D-119、#774 会签）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WAMCPMES-14",
+    "world-adapter",
+    "MOM-MCP 受信端（`--world-execute`）`get_run` 返回 `scenario_fingerprint`（`factory-v1:sha256:<hex>`）与 `settings_version`（锚点 `201ba473`）",
+    "Bind 带 `run_id`",
+    "宿主经受信端读取并在绑定记录与 bind 响应落 `factory_model`：`scenario_id`、`version`、`scenario_fingerprint`、`settings_version`、`fingerprint_missing=false`（§3.2；模型包 ID/版本来源未暴露，不伪造、留待来源侧后续）；受信通道不可用或来源未提供指纹时降级为 `fingerprint_missing=true`（bind 不因此失败）"
+  ],
+  "raw": "| RT-WAMCPMES-14 | world-adapter | MOM-MCP 受信端（`--world-execute`）`get_run` 返回 `scenario_fingerprint`（`factory-v1:sha256:<hex>`）与 `settings_version`（锚点 `201ba473`） | Bind 带 `run_id` | 宿主经受信端读取并在绑定记录与 bind 响应落 `factory_model`：`scenario_id`、`version`、`scenario_fingerprint`、`settings_version`、`fingerprint_missing=false`（§3.2；模型包 ID/版本来源未暴露，不伪造、留待来源侧后续）；受信通道不可用或来源未提供指纹时降级为 `fingerprint_missing=true`（bind 不因此失败） |"
+}
