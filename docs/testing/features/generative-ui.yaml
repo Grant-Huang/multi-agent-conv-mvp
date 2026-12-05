@@ -8,7 +8,7 @@
     "docs/contracts/layout-spec.md",
     "docs/features/generative-ui/G0-engine-poc.md"
   ],
-  "coverage": "backend",
+  "coverage": "browser",
   "requirements": [
     {
       "id": "REQ-generative-ui-01",

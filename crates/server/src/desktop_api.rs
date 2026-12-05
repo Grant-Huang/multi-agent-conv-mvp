@@ -271,6 +271,8 @@ pub fn routes(test_fixtures: bool) -> Router<AppState> {
             )
             // #440 / W2 本地数据集：免 LLM 历史消息批量导入（仅测试夹具；生产 404）
             .route("/api/desktop/v1/history/import", post(import_history_api))
+            // #603 G1：图表卡演示夹具（仅 test_fixtures；正式配置不挂载，不会出现假图表）
+            .route("/api/desktop/v1/view/fixture/seed", post(view_fixture_seed))
     } else {
         router
     }
@@ -1212,6 +1214,118 @@ struct ImportMessageBody {
     role: String,
     content: String,
     created_at: String,
+}
+
+#[derive(Debug, Deserialize)]
+struct ViewFixtureBody {
+    /// ok（正常图表）/ unknown_component（目录外组件）/ newer_protocol（协议版本更高）/
+    /// newer_schema（契约版本更高）/ no_a2ui（缺编译消息）
+    variant: Option<String>,
+    /// document：来源强弱为文档（V12）；缺省为系统记录
+    source: Option<String>,
+}
+
+/// #603 G1：造一张图表卡放进新会话（test_fixtures 门控；不触发推理）。
+/// 卡片走真实的 `build_view_card`，降级用例再在编译产物上做手脚，所以界面看到的和线上同形。
+async fn view_fixture_seed(
+    State(rt): State<AppState>,
+    Extension(principal): Extension<Principal>,
+    Json(body): Json<ViewFixtureBody>,
+) -> Response {
+    use an_core::{SourceStrength, ViewColumn, ViewDataMode, ViewDataRef, ViewDecision, ViewKind};
+    let col = |k: &str, l: &str, u: Option<&str>| ViewColumn {
+        key: k.into(),
+        label: l.into(),
+        unit: u.map(String::from),
+    };
+    let row = |line: &str, oee: f64, output: i64| {
+        let mut m = serde_json::Map::new();
+        m.insert("line".into(), json!(line));
+        m.insert("oee".into(), json!(oee));
+        m.insert("output".into(), json!(output));
+        m
+    };
+    let strength = match body.source.as_deref() {
+        Some("document") => SourceStrength::Document,
+        _ => SourceStrength::SystemExact,
+    };
+    let input = an_runtime::view_card::ViewInput {
+        view_id: an_core::new_id("view"),
+        revision: 1,
+        kind: "bar".into(),
+        title: "各产线 OEE".into(),
+        as_of: "2026-12-03T00:00:00-08:00".into(),
+        caliber: "近 7 天加权平均".into(),
+        source_strength: strength,
+        data_mode: ViewDataMode::Simulated,
+        data_ref: Some(ViewDataRef {
+            source_id: "mom.line.metrics@1".into(),
+            query_id: "q-fixture".into(),
+        }),
+        columns: vec![
+            col("line", "产线", None),
+            col("oee", "OEE", Some("%")),
+            col("output", "产量", Some("件")),
+        ],
+        rows: vec![
+            row("SMT-1", 82.5, 1200),
+            row("SMT-2", 76.1, 900),
+            row("SMT-3", 88.9, 1500),
+            row("DIP-1", 69.4, 700),
+        ],
+        category: Some("line".into()),
+        values: vec!["oee".into(), "output".into()],
+        decision: ViewDecision {
+            rule: "categorical-x-one-value".into(),
+            candidates: vec![ViewKind::Bar, ViewKind::Table],
+            chosen: ViewKind::Bar,
+        },
+    };
+    let mut view = match an_runtime::view_card::build_view_card(input) {
+        Ok(v) => v,
+        Err(e) => {
+            return (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(json!({ "code": "internal", "message": e.message(), "retryable": false })),
+            )
+                .into_response()
+        }
+    };
+    // 降级变体：在合格编译产物上改出前端必须降级的情形（V14、REQ-14）
+    match body.variant.as_deref().unwrap_or("ok") {
+        "unknown_component" => {
+            if let Some(cs) = view.a2ui[1]["updateComponents"]["components"].as_array_mut() {
+                cs.push(json!({ "id": "x", "component": "HologramChart" }));
+            }
+        }
+        "newer_protocol" => view.a2ui[0]["version"] = json!("9.9"),
+        "newer_schema" => view.schema_version = "2".into(),
+        "no_a2ui" => view.a2ui.clear(),
+        _ => {}
+    }
+    let result = (|| -> anyhow::Result<(String, String)> {
+        let conv = rt
+            .store
+            .create_conversation_for(&principal.memory_scope(), "图表卡验证")?;
+        let msg = rt.store.add_message_with_card(
+            &conv.id,
+            "assistant",
+            "各产线 OEE 如下",
+            &an_core::ChatCard::View { view },
+        )?;
+        Ok((conv.id, msg.id))
+    })();
+    match result {
+        Ok((conversation_id, message_id)) => {
+            Json(json!({ "conversation_id": conversation_id, "message_id": message_id }))
+                .into_response()
+        }
+        Err(e) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(json!({ "code": "internal", "message": format!("{e:#}"), "retryable": true })),
+        )
+            .into_response(),
+    }
 }
 
 #[derive(Debug, Deserialize)]

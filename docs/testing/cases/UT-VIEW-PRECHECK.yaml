@@ -1,0 +1,22 @@
+{
+  "id": "UT-VIEW-PRECHECK",
+  "feature": "generative-ui",
+  "kind": "unit",
+  "group": "图表卡（#603 G1 PR ③）",
+  "map": "none",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "UT-VIEW-PRECHECK",
+    "generative-ui",
+    "一张编译好的图表卡（含 A2UI 消息）",
+    "渲染前预检 `precheckView`",
+    "合格通过；契约版本更高 / 非数字、缺编译消息、A2UI 协议版本更高、目录外组件（含 Button）、目录名不对都判降级并给出原因（V14、REQ-14）"
+  ],
+  "raw": "| UT-VIEW-PRECHECK | generative-ui | 一张编译好的图表卡（含 A2UI 消息） | 渲染前预检 `precheckView` | 合格通过；契约版本更高 / 非数字、缺编译消息、A2UI 协议版本更高、目录外组件（含 Button）、目录名不对都判降级并给出原因（V14、REQ-14） |"
+}
