@@ -1,0 +1,22 @@
+{
+  "id": "E2E-VIEW-LOCAL",
+  "feature": "generative-ui",
+  "kind": "browser-e2e",
+  "group": "图表卡（E2E-VIEW，#603 G1 PR ③；契约 view-spec）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-VIEW-LOCAL",
+    "generative-ui",
+    "已渲染的图表卡",
+    "切换指标、柱/折线、切换为表格再切回",
+    "单位随指标变化；表格含快照数据；整个过程没有任何 /api 请求，即不发消息、不调模型（V5）"
+  ],
+  "raw": "| E2E-VIEW-LOCAL | generative-ui | 已渲染的图表卡 | 切换指标、柱/折线、切换为表格再切回 | 单位随指标变化；表格含快照数据；整个过程没有任何 /api 请求，即不发消息、不调模型（V5） |"
+}

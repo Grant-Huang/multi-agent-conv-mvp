@@ -1,0 +1,22 @@
+{
+  "id": "E2E-VIEW-FALLBACK",
+  "feature": "generative-ui",
+  "kind": "browser-e2e",
+  "group": "图表卡（E2E-VIEW，#603 G1 PR ③；契约 view-spec）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-VIEW-FALLBACK",
+    "generative-ui",
+    "图表卡的编译产物含目录外组件（HologramChart）",
+    "打开该会话",
+    "降级为表格 + 提示（V14、REQ-14）；显示“这张图暂时无法显示，已改用表格”和完整数据表，没有图；协议版本更高、契约版本更高、缺编译消息见 -PROTO / -SCHEMA / -NOA2UI"
+  ],
+  "raw": "| E2E-VIEW-FALLBACK | generative-ui | 图表卡的编译产物含目录外组件（HologramChart） | 打开该会话 | 降级为表格 + 提示（V14、REQ-14）；显示“这张图暂时无法显示，已改用表格”和完整数据表，没有图；协议版本更高、契约版本更高、缺编译消息见 -PROTO / -SCHEMA / -NOA2UI |"
+}

@@ -6,6 +6,7 @@ import type { ChatCard } from "../bindings/ChatCard";
 import type { ChoiceOption } from "../bindings/ChoiceOption";
 import { api, type ChangeRequest } from "../api";
 import { OpsCaseCard, OpsSummaryCard } from "./OpsCards";
+import { ViewCardView } from "../view/ViewCardView";
 import { ConfirmCard, DiscoveryCard, GuideCard, ResultCard, loadUiLevel, roleLabel } from "./AgentCards";
 
 /** 选择卡的点选 → 对应的修改请求 */
@@ -126,6 +127,13 @@ export function ChatCardView(props: { card: ChatCard; conversationId: string; on
         </div>
       );
       break;
+    case "view":
+      // 生成式界面图表卡（#603 G1）：先预检再按需渲染，失败降级为表格（V14）
+      body = <ViewCardView view={card.view} />;
+      break;
+    default:
+      // 不认识的卡片类型（新版本后端写的卡、老前端读到）：给一句话，不白屏、不报错
+      body = <p className="muted" data-testid="unknown-card">这条消息里有一张当前版本看不了的卡片。</p>;
   }
   return (
     <div className="chat-card">

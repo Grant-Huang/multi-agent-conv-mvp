@@ -1,0 +1,22 @@
+{
+  "id": "E2E-VIEW-RENDER",
+  "feature": "generative-ui",
+  "kind": "browser-e2e",
+  "group": "图表卡（E2E-VIEW，#603 G1 PR ③；契约 view-spec）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-VIEW-RENDER",
+    "generative-ui",
+    "测试服务造一张系统来源、仿真数据的图表卡（走真实 build_view_card）",
+    "打开该会话",
+    "卡上可见截至时间、口径、单位、来源强弱（白话）、仿真标记；svg 图真实画出；不出现英文枚举值；系统来源不带“尚无系统数据核验”；文档来源（E2E-VIEW-RENDER-DOC）带该提示（V4/V10/V12）"
+  ],
+  "raw": "| E2E-VIEW-RENDER | generative-ui | 测试服务造一张系统来源、仿真数据的图表卡（走真实 build_view_card） | 打开该会话 | 卡上可见截至时间、口径、单位、来源强弱（白话）、仿真标记；svg 图真实画出；不出现英文枚举值；系统来源不带“尚无系统数据核验”；文档来源（E2E-VIEW-RENDER-DOC）带该提示（V4/V10/V12） |"
+}

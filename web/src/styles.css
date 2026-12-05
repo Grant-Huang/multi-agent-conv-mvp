@@ -829,3 +829,15 @@ html[data-reduced-motion="1"] .btn {
 .msg-materials ul { margin: 0; padding-left: 16px; }
 .material-layer { color: #666; }
 .material-badge { margin-left: 6px; padding: 0 6px; border: 1px solid #c9b78a; border-radius: 8px; font-size: 11px; color: #8a6d1d; }
+
+/* #603 G1：图表卡（生成式界面）。颜色沿用主题变量；图表本身由 Vega 画在 svg 里 */
+.view-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-top: 8px; background: var(--panel); max-width: 520px; }
+.view-title { margin: 0 0 6px; font-size: 15px; }
+.view-text { margin: 2px 0; font-size: 13px; }
+.view-metric { display: flex; flex-direction: column; margin: 6px 0; }
+.view-metric strong { font-size: 28px; }
+.view-toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+.view-toolbar .btn[aria-pressed="true"] { border-color: var(--accent); }
+.view-table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.view-table th, .view-table td { border-bottom: 1px solid var(--border); padding: 4px 8px; text-align: left; }
+.view-unit { margin: 2px 0 6px; font-size: 12px; }
