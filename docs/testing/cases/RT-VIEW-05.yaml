@@ -1,0 +1,10 @@
+{
+  "id": "RT-VIEW-05",
+  "feature": "generative-ui",
+  "kind": "integration",
+  "group": "图表卡（RT-VIEW，#603 G1；契约 view-spec）",
+  "map": "runtime",
+  "given": "快照 200 行（上限）/ 201 行 / 行数不超但单卡 JSON 超 64 KB",
+  "when": "调用 `build_view_card`",
+  "then": "200 行通过；201 行拒绝（TooManyRows）；超大小拒绝（CardTooLarge），调用方降级为“表格 + 提示”"
+}

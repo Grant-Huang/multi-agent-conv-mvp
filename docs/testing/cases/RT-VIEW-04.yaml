@@ -1,0 +1,10 @@
+{
+  "id": "RT-VIEW-04",
+  "feature": "generative-ui",
+  "kind": "integration",
+  "group": "图表卡（RT-VIEW，#603 G1；契约 view-spec）",
+  "map": "runtime",
+  "given": "分类列或取值列引用了查询结果里没有的列",
+  "when": "调用 `build_view_card`",
+  "then": "拒绝（UnknownColumn，带列名），不生成（V13）"
+}
