@@ -1,0 +1,22 @@
+{
+  "id": "UT-DEMOCLOCK",
+  "feature": "world-adapter",
+  "kind": "unit",
+  "group": "演示时钟条（#755 S1-f；OPS_DESK 3.3）",
+  "map": "none",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "UT-DEMOCLOCK",
+    "world-adapter",
+    "运行状态的各种组合",
+    "调用显示条件、时间与状态文案、现实秒数、快过期与调速确认的纯函数",
+    "只在演示运行的演示段或预热完成待开始时显示；“第 N 天 HH:MM”；状态与暂停原因全为中文；不足现实 60 秒才算快过期；调速确认只列新增会过期的卡。Red→Green：Red=桩函数 5 个断言全败"
+  ],
+  "raw": "| UT-DEMOCLOCK | world-adapter | 运行状态的各种组合 | 调用显示条件、时间与状态文案、现实秒数、快过期与调速确认的纯函数 | 只在演示运行的演示段或预热完成待开始时显示；“第 N 天 HH:MM”；状态与暂停原因全为中文；不足现实 60 秒才算快过期；调速确认只列新增会过期的卡。Red→Green：Red=桩函数 5 个断言全败 |"
+}

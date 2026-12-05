@@ -841,3 +841,12 @@ html[data-reduced-motion="1"] .btn {
 .view-table { border-collapse: collapse; width: 100%; font-size: 13px; }
 .view-table th, .view-table td { border-bottom: 1px solid var(--border); padding: 4px 8px; text-align: left; }
 .view-unit { margin: 2px 0 6px; font-size: 12px; }
+
+/* #755 演示时钟条：窄屏折行，不出现横向滚动（CH-U7） */
+.demo-clock { border: 1px solid var(--border, #d0d7de); border-radius: 8px; padding: 8px 12px; margin: 8px 0; max-width: 100%; box-sizing: border-box; }
+.demo-clock-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.demo-clock-mark { font-size: 12px; padding: 2px 6px; border-radius: 4px; background: #fff3cd; color: #664d03; }
+.demo-clock-ratios { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.demo-clock-ratios button[aria-pressed="true"] { font-weight: 600; outline: 1px solid currentColor; }
+.demo-clock-expiring p, .demo-clock-confirm p { margin: 6px 0; overflow-wrap: anywhere; }
+.demo-clock-asof { margin: 4px 0 0; color: #b42318; }
