@@ -88,6 +88,10 @@ pub struct Approval {
     /// 过期提醒只发一次（决定 2026-11-26-ops-approve-auto-execute）；旧快照缺省为 false。
     #[serde(default)]
     pub expiry_notified: bool,
+    /// 批准时刻（B8 追溯，#716 结论：模式与卡类型按契约第 7 节登记表声明、记录不重复存，
+    /// 时间字段为本表缺口的补齐）。旧快照缺省 0（身份与审批契约 RT-IDAPPR-08）。
+    #[serde(default)]
+    pub granted_at: u64,
 }
 /// 批准后执行受阻的提示性记录：不是业务状态，供运营卡摘要展示；执行成功即清除。
 #[derive(Clone, Debug, Serialize, Deserialize)]

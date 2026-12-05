@@ -1,0 +1,22 @@
+{
+  "id": "RT-IDAPPR-07",
+  "feature": "mom",
+  "kind": "integration",
+  "group": "身份与审批契约 MOM 案例卡（B7；D-77，#716 结论 PR #734）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-IDAPPR-07",
+    "mom",
+    "MOM 案例已按 `production` scope 案例卡批准",
+    "分别制造四类失效后执行：推进超过批准有效期；`refresh_plan` 方案修订变化；`change_world` 资源键变化（`resource_version` 变化）；推进超过证据快照 TTL",
+    "四种情况的引擎执行与 Mock MES 受信写入（`external_write_approved` / HTTP execute）都回 409 `APPROVAL_INVALID`（执行路径文案：修订/过期/资源版本为 `approval stale or expired`、快照超时为 `snapshot expired`，批准时点检查为 `evidence snapshot stale; refresh plan`）；执行失败不清除批准记录（refresh_plan 重置方案时批准随方案清空，为既有语义）、不产生动作"
+  ],
+  "raw": "| RT-IDAPPR-07 | mom | MOM 案例已按 `production` scope 案例卡批准 | 分别制造四类失效后执行：推进超过批准有效期；`refresh_plan` 方案修订变化；`change_world` 资源键变化（`resource_version` 变化）；推进超过证据快照 TTL | 四种情况的引擎执行与 Mock MES 受信写入（`external_write_approved` / HTTP execute）都回 409 `APPROVAL_INVALID`（执行路径文案：修订/过期/资源版本为 `approval stale or expired`、快照超时为 `snapshot expired`，批准时点检查为 `evidence snapshot stale; refresh plan`）；执行失败不清除批准记录（refresh_plan 重置方案时批准随方案清空，为既有语义）、不产生动作 |"
+}
