@@ -7,7 +7,7 @@
 //! - task_id 来自任务上下文（`an_llm::egress::TASK_ID`），channel / destination_id / purpose 来自配置，都不来自模型。
 //! - 模式：off（默认，不启动 DLP，行为不变）/ audit（检查并记录，从不拦截）/ enforce（拦截）。
 //! - 日志不记录正文与参数值，只记录决策、原因码、request_id、耗时。
-use crate::mcp::{compile_schema, open, McpServerConfig, McpTransport, Session};
+use crate::mcp::{compile_schema, open, McpServerConfig, McpSurface, McpTransport, Session};
 use an_core::codes;
 use an_llm::{
     egress::{current_task_id, BoxFut, LlmEgress, Outbound},
@@ -277,6 +277,9 @@ impl DlpClient {
                 cwd: cfg.dlp_cwd.clone(),
             },
             timeout_ms: cfg.timeout_ms,
+            // DLP 是平台内部出口审查通道，复用本类型仅为传输；无工具绑定（tools 为空），
+            // 正式面的只读门禁不适用也不触发（S1-a/P4，#684）。
+            surface: McpSurface::Agent,
             tools: vec![],
         };
         Self {

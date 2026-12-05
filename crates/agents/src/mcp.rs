@@ -48,12 +48,27 @@ impl Drop for ChildGuard {
 const MAX_TOOLS: usize = 64;
 const MAX_RESULT_BYTES: usize = 1_048_576;
 
+/// MCP 接入面（S1-a/P4，#684；MX-02：直接挂 MCP 只用于测试与评测配置）。
+/// - `Agent`（默认，正式配置）：工具面只读——绑定声明任何写 effect 在解析期报错，
+///   写工具进不了 Agent 工具注册表（验收 4：正式配置下没有 Mock MES 写工具）；
+///   产品写路径只经 World Adapter（方案 → 案例卡批准 → 受信 Execute）。
+/// - `TestEval`：测试与评测配置显式声明；写绑定可用，调用门仍拒
+///   ExternalWrite/Destructive（`E_MCP_DENIED`，纵深防御不变）。
+#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum McpSurface {
+    #[default]
+    Agent,
+    TestEval,
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct McpServerConfig {
     pub id: String,
     #[serde(flatten)]
     pub transport: McpTransport,
     pub timeout_ms: u64,
+    pub surface: McpSurface,
     pub tools: Vec<ToolBinding>,
 }
 impl<'de> Deserialize<'de> for McpServerConfig {
@@ -68,7 +83,7 @@ impl<'de> Deserialize<'de> for McpServerConfig {
             _ => return Err(serde::de::Error::custom("unknown MCP transport")),
         };
         if map.keys().any(|k| {
-            !["id", "transport", "timeout_ms", "tools"].contains(&k.as_str())
+            !["id", "transport", "timeout_ms", "surface", "tools"].contains(&k.as_str())
                 && !transport_keys.contains(&k.as_str())
         }) {
             return Err(serde::de::Error::custom("unknown MCP server field"));
@@ -80,13 +95,29 @@ impl<'de> Deserialize<'de> for McpServerConfig {
             transport: McpTransport,
             #[serde(default = "default_timeout")]
             timeout_ms: u64,
+            #[serde(default)]
+            surface: McpSurface,
             tools: Vec<ToolBinding>,
         }
         let wire: Wire = serde_json::from_value(value).map_err(serde::de::Error::custom)?;
+        // 正式（agent）面 fail-fast：写 effect 声明直接拒，不进运行时（S1-a/P4，#684）。
+        if wire.surface == McpSurface::Agent {
+            if let Some(binding) = wire
+                .tools
+                .iter()
+                .find(|binding| binding.effect != Effect::ReadOnly)
+            {
+                return Err(serde::de::Error::custom(format!(
+                    "formal agent surface must not declare write-effect tool {} (use surface test_eval; MX-02)",
+                    binding.name
+                )));
+            }
+        }
         Ok(Self {
             id: wire.id,
             transport: wire.transport,
             timeout_ms: wire.timeout_ms,
+            surface: wire.surface,
             tools: wire.tools,
         })
     }

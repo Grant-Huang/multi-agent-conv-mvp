@@ -1,0 +1,22 @@
+{
+  "id": "E2E-VIEW-RENDER-DOC",
+  "feature": "generative-ui",
+  "kind": "browser-e2e",
+  "group": "图表卡（E2E-VIEW，#603 G1 PR ③；契约 view-spec）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-VIEW-RENDER-DOC",
+    "generative-ui",
+    "图表卡来源强弱为文档",
+    "打开该会话",
+    "卡上写明“尚无系统数据核验”（V12）"
+  ],
+  "raw": "| E2E-VIEW-RENDER-DOC | generative-ui | 图表卡来源强弱为文档 | 打开该会话 | 卡上写明“尚无系统数据核验”（V12） |"
+}

@@ -1,0 +1,22 @@
+{
+  "id": "E2E-VIEW-OFFLINE",
+  "feature": "generative-ui",
+  "kind": "browser-e2e",
+  "group": "图表卡（E2E-VIEW，#603 G1 PR ③；契约 view-spec）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-VIEW-OFFLINE",
+    "generative-ui",
+    "浏览器拦截所有非本机请求",
+    "打开含图表卡的会话",
+    "图表正常渲染（svg 可见），外部请求为 0（V7、D-18）"
+  ],
+  "raw": "| E2E-VIEW-OFFLINE | generative-ui | 浏览器拦截所有非本机请求 | 打开含图表卡的会话 | 图表正常渲染（svg 可见），外部请求为 0（V7、D-18） |"
+}
