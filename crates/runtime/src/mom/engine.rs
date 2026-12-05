@@ -526,6 +526,7 @@ fn record_approval(
             expires_at: s.now + fixture_policy(&c.scenario).approval_ttl_minutes,
             resource_version: c.resource_version,
             expiry_notified: false,
+            granted_at: s.now,
         },
     );
     emit(

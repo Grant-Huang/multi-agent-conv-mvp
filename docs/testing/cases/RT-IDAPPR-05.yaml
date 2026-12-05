@@ -1,0 +1,22 @@
+{
+  "id": "RT-IDAPPR-05",
+  "feature": "mom",
+  "kind": "integration",
+  "group": "身份与审批契约 MOM 案例卡（B5；D-77，#716 结论 PR #734）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-IDAPPR-05",
+    "mom",
+    "MOM 案例待人工批准（夹具身份 supervisor＝唯一用户测试身份，契约第 5 节第 2 项）",
+    "非唯一用户凭证（如 master/alice）提交批准",
+    "批准被拒（`only fixture supervisor may approve`），`approvals` 不产生记录、无 `DecisionApproved` 事件；agent 侧无批准入口（B3：批准只在案例卡，agent 工具面无批准工具）。本条为既有引擎断言的正式登记（契约第 6 节）"
+  ],
+  "raw": "| RT-IDAPPR-05 | mom | MOM 案例待人工批准（夹具身份 supervisor＝唯一用户测试身份，契约第 5 节第 2 项） | 非唯一用户凭证（如 master/alice）提交批准 | 批准被拒（`only fixture supervisor may approve`），`approvals` 不产生记录、无 `DecisionApproved` 事件；agent 侧无批准入口（B3：批准只在案例卡，agent 工具面无批准工具）。本条为既有引擎断言的正式登记（契约第 6 节） |"
+}
