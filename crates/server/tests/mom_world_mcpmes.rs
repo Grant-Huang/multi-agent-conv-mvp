@@ -28,6 +28,8 @@ use std::{
 
 const API: &str = "/api/world/mcpmes";
 const WAIT: Duration = Duration::from_secs(10);
+/// 假端来源工厂指纹（锚点 201ba473 形态：factory-v1:sha256:<hex>）。
+const TEST_FINGERPRINT: &str = "factory-v1:sha256:3fa85f64d1c2b3a4";
 
 async fn spawn_router(app: axum::Router) -> (String, tokio::task::JoinHandle<()>) {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -152,20 +154,39 @@ impl FakeMomMcp {
         mode: Arc<Mutex<FakeMode>>,
         role: FakeRole,
     ) -> (Arc<McpMesLink>, tokio::task::JoinHandle<()>) {
+        Self::spawn_shared_fp(world, mode, role, Some(TEST_FINGERPRINT)).await
+    }
+
+    /// 带/不带来源工厂指纹的假端（对照 MOM-MCP 锚点 `201ba473`：指纹只在受信执行端
+    /// 的 `get_run`/`open_scenario` 返回；旧来源两端都不带）。
+    async fn spawn_shared_fp(
+        world: Arc<Mutex<FakeWorld>>,
+        mode: Arc<Mutex<FakeMode>>,
+        role: FakeRole,
+        fingerprint: Option<&'static str>,
+    ) -> (Arc<McpMesLink>, tokio::task::JoinHandle<()>) {
+        let mut run = json!({
+            "ok": true,
+            "run_id": "run-1",
+            "scenario_id": "cnc",
+            "version": 2,
+            "closed": false,
+            "clock": 42,
+            "event_cursor": 7,
+            "cursor": 3,
+            "settings_version": "set-2",
+        });
+        // 锚点行为：指纹仅在受信执行端（Execute access）随 get_run 返回。
+        if role == FakeRole::Execute {
+            if let Some(fp) = fingerprint {
+                run["scenario_fingerprint"] = json!(fp);
+            }
+        }
         let server = Self {
             world,
             mode,
             role,
-            run: json!({
-                "ok": true,
-                "run_id": "run-1",
-                "scenario_id": "cnc",
-                "version": 2,
-                "closed": false,
-                "clock": 42,
-                "event_cursor": 7,
-                "cursor": 3,
-            }),
+            run,
         };
         let (a, b) = tokio::io::duplex(64 * 1024);
         let (client_read, client_write) = tokio::io::split(a);
@@ -1072,4 +1093,64 @@ async fn rt_idappr_08_granted_at_trace_chain_and_stale_revision_rejected() {
             .is_empty(),
         "旧修订不得登记动作"
     );
+}
+
+// ---------------------------------------------------------------------------
+// SW-08 切片一（#762）：绑定记录与 bind 响应落工厂模型指纹（RT-WAMCPMES-14/15）
+// ---------------------------------------------------------------------------
+
+/// RT-WAMCPMES-14：Bind 带 run_id 时经受信端读取指纹，绑定记录与响应落 `factory_model`。
+#[tokio::test]
+async fn rt_wamcpmes_14_bind_records_factory_model_with_fingerprint() {
+    let engine = engine_with_case(true);
+    let (read, world, mode) = FakeMomMcp::start(FakeMode::Normal).await;
+    let exec = FakeMomMcp::spawn_shared_fp(
+        world.clone(),
+        mode.clone(),
+        FakeRole::Execute,
+        Some(TEST_FINGERPRINT),
+    )
+    .await
+    .0;
+    let (url, _task) = spawn_router(router(
+        WorldMcpMesState::with_link(read)
+            .with_exec_link(exec)
+            .with_engine(engine.clone()),
+    ))
+    .await;
+    let client = reqwest::Client::new();
+    let (status, bound) = post_json(&client, &url, "/bind", json!({"run_id": "run-1"})).await;
+    assert_eq!(status, 200, "{bound}");
+    let model = &bound["factory_model"];
+    assert_eq!(model["scenario_id"], "cnc");
+    assert_eq!(model["version"], 2);
+    assert_eq!(model["scenario_fingerprint"], TEST_FINGERPRINT);
+    assert_eq!(model["settings_version"], "set-2");
+    assert_eq!(model["fingerprint_missing"], false);
+    // 世界层幂等表外的绑定登记在响应里即可核（内部 BindRecord 与响应同源）。
+    assert_eq!(bound["run_id"], "run-1");
+}
+
+/// RT-WAMCPMES-15：旧来源无指纹 → 指纹缺失降级（记场景编号+版本，`fingerprint_missing=true`）。
+#[tokio::test]
+async fn rt_wamcpmes_15_bind_degrades_when_source_has_no_fingerprint() {
+    let engine = engine_with_case(true);
+    let (read, world, mode) = FakeMomMcp::start(FakeMode::Normal).await;
+    let exec = FakeMomMcp::spawn_shared_fp(world.clone(), mode.clone(), FakeRole::Execute, None)
+        .await
+        .0;
+    let (url, _task) = spawn_router(router(
+        WorldMcpMesState::with_link(read)
+            .with_exec_link(exec)
+            .with_engine(engine.clone()),
+    ))
+    .await;
+    let client = reqwest::Client::new();
+    let (status, bound) = post_json(&client, &url, "/bind", json!({"run_id": "run-1"})).await;
+    assert_eq!(status, 200, "{bound}");
+    let model = &bound["factory_model"];
+    assert_eq!(model["scenario_id"], "cnc", "缺指纹仍记录场景编号");
+    assert_eq!(model["version"], 2);
+    assert_eq!(model["scenario_fingerprint"], Value::Null);
+    assert_eq!(model["fingerprint_missing"], true);
 }

@@ -1,0 +1,22 @@
+{
+  "id": "RT-WAMCPMES-15",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "SW-08 工厂模型对齐与指纹（#762 切片一；D-119、#774 会签）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WAMCPMES-15",
+    "world-adapter",
+    "旧来源（锚点 `201ba473` 之前）的受信端 `get_run` 不返回 `scenario_fingerprint`",
+    "Bind 带 `run_id`",
+    "指纹缺失降级：绑定记录与 bind 响应仍落 `scenario_id`、`version`，`scenario_fingerprint=null`、`fingerprint_missing=true`（§3.2 记\"指纹缺失\"；运行前对齐在指纹就绪前以场景编号+版本比对，比对逻辑随 #749 运行控制落地）"
+  ],
+  "raw": "| RT-WAMCPMES-15 | world-adapter | 旧来源（锚点 `201ba473` 之前）的受信端 `get_run` 不返回 `scenario_fingerprint` | Bind 带 `run_id` | 指纹缺失降级：绑定记录与 bind 响应仍落 `scenario_id`、`version`，`scenario_fingerprint=null`、`fingerprint_missing=true`（§3.2 记\"指纹缺失\"；运行前对齐在指纹就绪前以场景编号+版本比对，比对逻辑随 #749 运行控制落地） |"
+}

@@ -232,6 +232,8 @@ impl McpMesLink {
 }
 
 /// 一个已登记的世界绑定（P2：世界 → run 指向；会话级授权分区随 P3 落地）。
+/// 工厂模型指纹（SW-08 切片一）随 bind 结果（§3.2「绑定结果额外记录」）返回；
+/// 运行前对齐（#749 运行控制）落地时据此比对。
 #[derive(Debug, Clone)]
 struct BindRecord {
     run_id: Option<String>,
@@ -403,6 +405,9 @@ pub struct BindResult {
     pub backend: &'static str,
     pub protocol_version: u32,
     pub run_id: Option<String>,
+    /// §3.2 工厂模型指纹记录（无 run 绑定时为 null）。
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub factory_model: Option<Value>,
 }
 
 /// Observe 快照响应骨架（§4.1 + §7.1 空游标）。
@@ -572,6 +577,14 @@ async fn bind_world(
         }
     }
     let world_id = format!("{BACKEND}-{}", an_core::new_id("w"));
+    // SW-08 切片一（#762）：经受信执行端读取工厂模型指纹（§3.2；锚点行为——指纹只在
+    // 受信端 get_run/open_scenario 返回）。受信通道不可用或来源未提供指纹时按 §3.2
+    // 降级为"指纹缺失"（运行前对齐在指纹就绪前以场景编号+版本比对）；bind 不因此失败。
+    let factory_model = if run_id.is_some() {
+        Some(read_factory_model(&state, &run_id.clone().unwrap()).await)
+    } else {
+        None
+    };
     state.binds.lock().ok().and_then(|mut binds| {
         binds.insert(
             world_id.clone(),
@@ -586,7 +599,42 @@ async fn bind_world(
         backend: BACKEND,
         protocol_version: PROTOCOL_VERSION,
         run_id,
+        factory_model,
     }))
+}
+
+/// 经受信执行端 `get_run` 读取工厂模型记录（§3.2）：场景编号/版本必落；来源带
+/// `scenario_fingerprint` 时记录之。尽力而为：受信通道不可用、来源未提供指纹或来源
+/// 拒绝时降级为 `fingerprint_missing=true`（bind 不因指纹失败）。
+async fn read_factory_model(state: &WorldMcpMesState, run_id: &str) -> Value {
+    let missing = |scenario: Value, version: Value, settings: Value| {
+        json!({
+            "scenario_id": scenario,
+            "version": version,
+            "settings_version": settings,
+            "scenario_fingerprint": Value::Null,
+            "fingerprint_missing": true,
+        })
+    };
+    let Ok(link) = state.ensure_exec_link().await else {
+        return missing(Value::Null, Value::Null, Value::Null);
+    };
+    let Ok(run) = link.get_run(run_id).await else {
+        state
+            .drop_link_on_transport_failure(&McpMesError::SourceUnavailable(
+                "factory fingerprint read".into(),
+            ))
+            .await;
+        return missing(Value::Null, Value::Null, Value::Null);
+    };
+    let fingerprint = run["scenario_fingerprint"].as_str().map(String::from);
+    json!({
+        "scenario_id": run["scenario_id"],
+        "version": run["version"],
+        "settings_version": run.get("settings_version").cloned().unwrap_or(Value::Null),
+        "scenario_fingerprint": fingerprint.clone().map(Value::String).unwrap_or(Value::Null),
+        "fingerprint_missing": fingerprint.is_none(),
+    })
 }
 
 #[derive(Debug, Deserialize)]
@@ -1098,6 +1146,7 @@ mod tests {
             backend: BACKEND,
             protocol_version: 1,
             run_id: Some("run-1".into()),
+            factory_model: None,
         };
         assert_eq!(mode, "des_dynamic");
         assert_eq!(backend, "mcpmes");
