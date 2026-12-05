@@ -88,14 +88,14 @@
 
 ## 6. 验收
 
-对应特性设计的 REQ-generative-ui-01～06、13；用例与 `docs/testing/features/generative-ui.yaml` 在 G1 开工前建立（先 Red 再 Green）。
+对应特性设计的 REQ-generative-ui-01～06、13；用例已登记在 `docs/testing/features/generative-ui.yaml`（2026-12-05 起写实际用例编号，仍待建的明确标出）。
 
-| 不变量 | 计划用例（G1 建立） |
+| 不变量 | 用例（2026-12-05 状态） |
 |---|---|
-| V1、V13、V14 | 单元：非法 `kind` / 未知列 / 高版本 → 拒绝或降级 |
-| V2、V3、V12 | 集成：无来源数字不出图；<3 个点只出文字；文档类来源显示“尚无系统数据核验” |
-| V4 | E2E：图表卡上可见截至时间、口径与单位、来源强弱、真实/仿真/模拟标记 |
-| V5 | E2E：切换指标/类型/表格时模型调用次数为 0 |
-| V6 | E2E：对话修改出新版本，可撤销 |
-| V7 | E2E：禁外网环境渲染正常，请求记录为空 |
-| V8、V9 | 集成：选择记录含依据与候选；固定后数据不变 |
+| V1、V13、V14 | `UT-VIEW-PRECHECK`（渲染前预检）；`E2E-VIEW-FALLBACK`、`E2E-VIEW-FALLBACK-NOA2UI`、`E2E-VIEW-FALLBACK-PROTO`、`E2E-VIEW-FALLBACK-SCHEMA`（目录外组件、缺编译消息、协议和契约版本更高，都降级为表格 + 提示） |
+| V2、V3、V12 | `RT-VIEWDEC-02`、`RT-VIEWDEC-04`（无来源不出图、点数少只出文字）；`E2E-VIEW-RENDER-DOC`（文档来源显示“尚无系统数据核验”） |
+| V4 | `E2E-VIEW-RENDER` |
+| V5 | `E2E-VIEW-LOCAL`（过程中没有任何 `/api` 请求） |
+| V6 | 待建（对话改图，REQ-05 未做） |
+| V7 | `E2E-VIEW-OFFLINE` |
+| V8、V9 | V8：`RT-VIEWDEC-03`；V9（固定后数据不变）待建 |

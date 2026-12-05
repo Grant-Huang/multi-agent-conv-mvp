@@ -45,7 +45,7 @@
 | 功能 id | 权威文档 | 说明 |
 |---|---|---|
 | conversation-memory | [features/conversation-memory](../features/conversation-memory/README.md) | 分层记忆与会话上下文 |
-| generative-ui | [features/generative-ui](../features/generative-ui/README.md) | 会话图表与定制桌面（G1 在做，#603） |
+| generative-ui | [features/generative-ui](../features/generative-ui/README.md) | 会话图表与定制桌面（G1 图表卡已落地，#603；对话改图、定制桌面未做） |
 | ops-desk | [mom/OPS_DESK.md](../mom/OPS_DESK.md) | 运营频道：本人的固定会话，案例卡在这里批准 |
 | introspection | [memory/INTROSPECTION_PLAN.md](../memory/INTROSPECTION_PLAN.md) | 业务内省，默认关闭 |
 | relos-knowledge | [features/relos-knowledge](../features/relos-knowledge/README.md) | 组织知识，设计草案 |

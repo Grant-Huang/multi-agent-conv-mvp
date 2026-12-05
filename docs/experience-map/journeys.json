@@ -661,5 +661,73 @@
       }
     ],
     "known_deviations": []
+  },
+  {
+    "id": "UX-15",
+    "title": "分析结果以图表卡展示，能看出数据来源",
+    "document": "docs/experience-map/journeys/UX-15.md",
+    "persona": "docs/experience-map/personas/P-SUP-NEW.md",
+    "charter": [
+      "CH-U6",
+      "CH-P8",
+      "CH-U5"
+    ],
+    "features": [
+      "generative-ui",
+      "conversation"
+    ],
+    "baseline": {
+      "date": "2026-12-05",
+      "steps": 0,
+      "full_page_navigations": 0
+    },
+    "budget": {
+      "model_calls_for_local_view_max": 0
+    },
+    "invariants": [
+      {
+        "id": "UX-15-I1",
+        "charter": "CH-P8",
+        "case": "E2E-VIEW-RENDER",
+        "text": "图表卡上可见截至时间、口径、单位、来源强弱（白话）、仿真标记；图真实画出；不出现英文枚举值"
+      },
+      {
+        "id": "UX-15-I2",
+        "charter": "CH-P8",
+        "case": "E2E-VIEW-RENDER-DOC",
+        "text": "数据来源是文档时，卡上写明“尚无系统数据核验”"
+      },
+      {
+        "id": "UX-15-I3",
+        "charter": "CH-U6",
+        "case": "E2E-VIEW-LOCAL",
+        "text": "切换指标、柱/折线、切换为表格再切回，不发消息、不调模型"
+      },
+      {
+        "id": "UX-15-I4",
+        "charter": "CH-U6",
+        "case": "E2E-VIEW-OFFLINE",
+        "text": "断开所有非本机请求，已有图表卡仍正常渲染，外部请求为 0"
+      },
+      {
+        "id": "UX-15-I5",
+        "charter": "CH-U6",
+        "case": "E2E-VIEW-FALLBACK",
+        "text": "图出不来时降级为表格并提示，数据完整；目录外组件、缺编译消息、协议或契约版本更高同样处理"
+      },
+      {
+        "id": "UX-15-I6",
+        "charter": "CH-U6",
+        "debt": true,
+        "text": "AI 按数据形状自己决定出图还是只给文字，真实会话里能看到决定的结果（展示决策尚无调用方，归第 4 线）"
+      },
+      {
+        "id": "UX-15-I7",
+        "charter": "CH-U6",
+        "debt": true,
+        "text": "对话修改图表出新版本且可撤销（对话改图未做，REQ-05）"
+      }
+    ],
+    "known_deviations": []
   }
 ]
