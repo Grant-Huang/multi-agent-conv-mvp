@@ -1,0 +1,10 @@
+{
+  "id": "RT-PCHAT-02",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "私聊投递（#577；决定 2026-12-04-private-chat-delivery）",
+  "map": "runtime",
+  "given": "同一候选 id",
+  "when": "投递两次；另投一条非内省候选",
+  "then": "只入库一次（第二次返回 false）；非内省候选标题不带「待核实」"
+}
