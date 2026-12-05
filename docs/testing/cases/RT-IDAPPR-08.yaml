@@ -1,0 +1,22 @@
+{
+  "id": "RT-IDAPPR-08",
+  "feature": "mom",
+  "kind": "integration",
+  "group": "身份与审批契约 MOM 案例卡（B6/B8；D-77，#716 结论 PR #734）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-IDAPPR-08",
+    "mom",
+    "MOM 案例已按 `production` 批准并经受信 Execute 成功写入 Mock MES；世界已绑定 run",
+    "核对批准记录与追溯链；`refresh_plan` 升版后用旧修订再次受信写入",
+    "批准记录含 `granted_at`（B8 补字段；模式/卡类型按契约第 7 节登记表声明不重复存）；追溯链逐级可查：批准 → `authorization_ref`（wa-mcpmes:{案例}:{修订}:production）→ `execution_id` → 动作键回执 `mcpmes-op:`；升版后旧修订受信写入 409 `APPROVAL_INVALID`，来源写调用数为零"
+  ],
+  "raw": "| RT-IDAPPR-08 | mom | MOM 案例已按 `production` 批准并经受信 Execute 成功写入 Mock MES；世界已绑定 run | 核对批准记录与追溯链；`refresh_plan` 升版后用旧修订再次受信写入 | 批准记录含 `granted_at`（B8 补字段；模式/卡类型按契约第 7 节登记表声明不重复存）；追溯链逐级可查：批准 → `authorization_ref`（wa-mcpmes:{案例}:{修订}:production）→ `execution_id` → 动作键回执 `mcpmes-op:`；升版后旧修订受信写入 409 `APPROVAL_INVALID`，来源写调用数为零 |"
+}

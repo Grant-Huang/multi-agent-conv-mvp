@@ -58,6 +58,8 @@ impl Sandbox {
             r#"
 [server]
 db_path = "{data}/agentnexus.db"
+[desktop]
+test_fixtures = true
 [llm]
 base_url = "{llm_base}"
 model = "m"

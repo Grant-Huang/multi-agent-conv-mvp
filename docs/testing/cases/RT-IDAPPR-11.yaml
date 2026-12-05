@@ -1,0 +1,10 @@
+{
+  "id": "RT-IDAPPR-11",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "S4a 人凭证与 agent 隔离（RT-IDAPPR，#742，D-93；契约 B1/B5）",
+  "map": "runtime",
+  "given": "首次启动生成配对码（仅控制台显示一次，服务端只存 argon2id 哈希）",
+  "when": "浏览器同源提交配对码换取 HttpOnly 会话 cookie（24 小时滑动过期，重启失效）",
+  "then": "登录成功并可用该会话通过批准闸；错误配对码登录被拒；重置换码后旧会话全部失效"
+}
