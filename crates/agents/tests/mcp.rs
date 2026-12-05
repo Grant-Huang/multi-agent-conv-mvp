@@ -423,3 +423,72 @@ async fn rt_mcpinj_01_schema_description_not_passed_to_prompt() {
     );
     server.abort();
 }
+
+// ---------------------------------------------------------------------------
+// S1-a/P4 工具面收敛（#684，RT-WAMCPMES-12～13）：正式配置不开写工具（MX-02）
+// ---------------------------------------------------------------------------
+
+fn surface_config(effect: &str, surface: Option<&str>) -> serde_json::Value {
+    let mut value = json!({
+        "id":"fixture", "transport":"stdio", "command":"python3",
+        "args":[format!("{}/tests/fixtures/mcp_server.py", env!("CARGO_MANIFEST_DIR"))],
+        "timeout_ms":10000,
+        "tools":[{"name":"echo","capability_id":"test.echo","description":"Test echo",
+            "effect":effect}]
+    });
+    if let Some(surface) = surface {
+        value["surface"] = json!(surface);
+    }
+    value
+}
+
+/// RT-WAMCPMES-12：正式（默认 `surface=agent`）配置声明写 effect 在解析期报错，
+/// 不进 Agent 工具注册表；只读绑定不受影响。
+#[test]
+fn rt_wamcpmes_12_formal_surface_rejects_write_effect_bindings() {
+    for effect in ["workspace_write", "external_write", "destructive"] {
+        let parsed = serde_json::from_value::<McpServerConfig>(surface_config(effect, None));
+        assert!(
+            parsed.is_err(),
+            "正式配置不得声明写 effect {effect}（MX-02，验收 4）；got Ok"
+        );
+        let parsed =
+            serde_json::from_value::<McpServerConfig>(surface_config(effect, Some("agent")));
+        assert!(parsed.is_err(), "显式 surface=agent 同样拒绝 {effect}");
+    }
+    // 只读绑定不受影响。
+    assert!(
+        serde_json::from_value::<McpServerConfig>(surface_config("read_only", None)).is_ok(),
+        "正式配置只读绑定应正常解析"
+    );
+}
+
+/// RT-WAMCPMES-13：`surface=test_eval` 显式声明的测试与评测配置保持现状——写声明
+/// 解析通过、`workspace_write` 可调用；调用门既有行为不变（external_write →
+/// `E_MCP_DENIED`，纵深防御；与第 7 线 S1-b 来源侧守卫分层）。
+#[tokio::test]
+async fn rt_wamcpmes_13_test_eval_surface_keeps_write_bindings_and_call_gate() {
+    // workspace_write 在 test_eval 面解析通过并可调用。
+    let cfg: McpServerConfig =
+        serde_json::from_value(surface_config("workspace_write", Some("test_eval"))).unwrap();
+    let tools = connect(&[cfg]).await.unwrap();
+    let out = tools
+        .call("fixture.echo", &json!({"text":"hello"}))
+        .await
+        .unwrap();
+    let value: serde_json::Value = serde_json::from_str(&out.text).unwrap();
+    assert_eq!(value["status"], "success");
+
+    // external_write 在 test_eval 面注册成功，但调用被既有调用门拒绝。
+    let cfg: McpServerConfig =
+        serde_json::from_value(surface_config("external_write", Some("test_eval"))).unwrap();
+    let tools = connect(&[cfg]).await.unwrap();
+    let error = tools
+        .call("fixture.echo", &json!({"text":"x"}))
+        .await
+        .unwrap_err();
+    assert!(
+        error.to_string().contains("E_MCP_DENIED"),
+        "external_write 应被调用门拒绝：{error}"
+    );
+}

@@ -1,0 +1,22 @@
+{
+  "id": "RT-WAMCPMES-13",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "S1-a MOM-MCP Mock MES 接入（#684；P4 工具面收敛）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WAMCPMES-13",
+    "world-adapter",
+    "`surface=test_eval` 显式声明的测试与评测配置（MX-02：直接挂 MCP 只用于测试与评测）",
+    "声明 `workspace_write` 绑定并连接调用；声明 `external_write` 绑定并调用",
+    "`test_eval` 面写声明解析通过（现状保持）；调用门既有行为不变：`external_write`/`destructive` 调用被拒 `E_MCP_DENIED`（纵深防御），`workspace_write` 在测试评测面可调用——与第 7 线 S1-b 的来源侧守卫分层"
+  ],
+  "raw": "| RT-WAMCPMES-13 | world-adapter | `surface=test_eval` 显式声明的测试与评测配置（MX-02：直接挂 MCP 只用于测试与评测） | 声明 `workspace_write` 绑定并连接调用；声明 `external_write` 绑定并调用 | `test_eval` 面写声明解析通过（现状保持）；调用门既有行为不变：`external_write`/`destructive` 调用被拒 `E_MCP_DENIED`（纵深防御），`workspace_write` 在测试评测面可调用——与第 7 线 S1-b 的来源侧守卫分层 |"
+}
