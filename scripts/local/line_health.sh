@@ -112,14 +112,22 @@ EOF
     mkdir -p "$(dirname /tmp/health-alerts.txt)"
     cat "$body" >> /tmp/health-alerts.txt
   else
-    "$ALERT_CMD" "$body"
+    # ALERT_CMD 是带参数的命令串（默认 `gh issue comment <单号> --body-file`），
+    # 必须按词拆分执行；整串当命令名会 "command not found"（2026-12-05 实测修复）。
+    local -a acmd
+    read -r -a acmd <<< "$ALERT_CMD"
+    if ! "${acmd[@]}" "$body"; then
+      echo "告警发送失败（ALERT_CMD 退出码 $?）: $ALERT_CMD" >&2
+      rm -f "$body"
+      return 1
+    fi
   fi
   rm -f "$body"
 }
 
 do_check() {
   mkdir -p "$HEALTH_DIR"
-  local now now_e alerted=0
+  local now now_e alerted=0 failed=0
   now="$(date '+%F %T')"; now_e="$(ts_to_epoch "$now")"
   for n in $LINES; do
     # 暂停中的线不告警（人工对话期间）
@@ -146,11 +154,19 @@ do_check() {
         continue
       fi
     fi
-    alert "$n" "$reason" "$lastdesc"
-    printf '%s|%s\n' "$reason" "$now_dedup" > "$key"
-    alerted=$((alerted + 1))
+    if alert "$n" "$reason" "$lastdesc"; then
+      # 发送成功才记去重键；失败下轮重试
+      printf '%s|%s\n' "$reason" "$now_dedup" > "$key"
+      alerted=$((alerted + 1))
+    else
+      failed=$((failed + 1))
+    fi
   done
-  echo "检查完成：$alerted 条告警"
+  if [ "$failed" -gt 0 ]; then
+    echo "检查完成：$alerted 条告警，$failed 条发送失败"
+  else
+    echo "检查完成：$alerted 条告警"
+  fi
 }
 
 do_self_test() {
@@ -179,6 +195,23 @@ do_self_test() {
   total=$(grep -c "第 1 线" "$cap" 2>/dev/null || true); total="${total:-0}"
   if [ "$total" -eq 1 ]; then echo "自测通过：同因 24h 去重生效（重复检查未新增）"
   else echo "自测失败：去重失效，line1 告警数=$total（期望 1）"; rc=1; fi
+  # 3) 多词 ALERT_CMD 按词拆分执行（默认值 gh issue comment N --body-file 曾被整串当命令名，2026-12-05 修复）
+  local tmp3; tmp3="$(mktemp -d)"
+  mkdir -p "$tmp3/logs"
+  printf '[%s] 第1线 结束，退出码 0\n' "$old_ts" > "$tmp3/logs/line-1-$(date +%Y%m%d).log"
+  out="$(LINE_TICK_HOME="$tmp3" HEALTH_LINES="1" HEALTH_ALERT_CMD="echo ALERT-DELIVERY-OK" "$0" --check 2>&1)"
+  if printf '%s' "$out" | grep -q "ALERT-DELIVERY-OK"; then
+    echo "自测通过：多词 ALERT_CMD 按词拆分执行"
+  else
+    echo "自测失败：多词 ALERT_CMD 未正确执行"; rc=1
+  fi
+  out="$(LINE_TICK_HOME="$tmp3" HEALTH_LINES="2" HEALTH_ALERT_CMD="definitely-not-a-cmd-xyz" "$0" --check 2>&1)"
+  if printf '%s' "$out" | grep -q "告警发送失败"; then
+    echo "自测通过：发送失败会显式报错（不静默、不写去重键）"
+  else
+    echo "自测失败：发送失败被静默吞掉"; rc=1
+  fi
+  rm -rf "$tmp3"
   rm -rf "$tmp"
   exit $rc
 }
