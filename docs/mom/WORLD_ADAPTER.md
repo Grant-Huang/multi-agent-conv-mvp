@@ -118,6 +118,22 @@ MOM 在普通会话选定工厂或从运营入口进入案例时解析服务端�
 - 程序判断用本体概念；桌面显示客户叫法（别名表，D-124）；本体没有的客户概念只展示、只读（D-126）。
 - 来源状态无证据映射时保留原值并标 `unmapped`；未映射比例超阈值时桌面提示“语义覆盖不足”（D-122）。
 
+### 3.3 世界列表与看板事项来源（D-163，[决定 2026-12-05-world-list-for-desktop](../decisions/2026-12-05-world-list-for-desktop.md)）
+
+运营看板的“工厂／数据来源”下拉与事项列表，正式模式下只从本节接口读取；前端写死的世界与事项只用于测试与离线预览（D-116、#766）。
+
+**接口草案**（字段由第 3 线实现时开会签小单给第 0 线冻结）：
+
+| 接口 | 返回 |
+|---|---|
+| `GET /api/world/list` | 本部署已配置、调用者有权看到的世界，每项：`world_id`、`label`（客户叫法）、`backend`、`provenance`（`simulated` 或 `production`）、`access_mode`（第 3.1 节）、`factory_model`（第 3.2 节，模拟世界才有）、`run`（当前运行的 `run_id`、`status`、`committed_minute`，没有运行时为空） |
+| `GET /api/world/{backend}/cases?world_id=…` | 该世界的事项卡摘要，每项：`case_id`、`world_id`、`title`、`stage`、`owner`、`impact`、`next_step`、`resource_gaps`、`expires_in_minutes`（没有批准时限时为空）；按授权分区过滤，与第 3 节绑定规则一致 |
+
+- 只读；不返回来源地址、凭证、内部实例代号。
+- 列表为空时界面显示“尚未接入世界”的空状态，不回退到写死数据。
+- 事项摘要与运行状态的 `pending_approvals`（第 4.6.3 节）用同一 `case_id`；看板以本接口为准，运行状态只用于调速提醒。
+- 日志事件沿用 `world.*` 前缀，随实现补登记到 DESIGN 第 10 节。
+
 ## 4. 公共契约
 
 V1 先在服务层实现共享 Rust 请求、响应和错误类型。下列 JSON 约定用于类型序列化和契约测试。新 HTTP 或 Agent 工具入口按产品实施阶段接入。已有路由继续按原合同服务原调用方。响应附 `protocol_version: 1`、`request_id` 和 `world_id`。输入 schema 拒绝未知字段。兼容扩展采用可选响应字段。
