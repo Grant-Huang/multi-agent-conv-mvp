@@ -309,6 +309,15 @@ DES 执行可包含维修、调拨与排产子动作。写入接受回执证明�
 11. 来源不可用：`error`，界面显示错误、不把旧数据当最新。
 12. 真实来源世界调用任一接口：`UNSUPPORTED_CAPABILITY`。
 
+#### 4.6.9 预热快照、接着跑与重置（D-133～D-136，[决定 2026-12-05-factory-model-and-semantics](../decisions/2026-12-05-factory-model-and-semantics.md)）
+
+- **两层数据**：基础数据（工厂模型与主数据，带版本）重置不动；预热数据与运行数据属于某次运行，可重置。
+- **预热快照**：预热到 `until_minute` 后自动保存，记录 `snapshot_id`、场景指纹、种子、预热时长；包含来源系统的业务数据与 DES 自身状态（待发生事件队列、各随机流位置、已提交游标）。同种子同时长生成的快照内容相同。
+- **复用与接着跑**：从快照开新运行（`rerun_of` 之外新增 `from_snapshot`），可继续预热或直接开始演示段；原快照不变，可再次使用。
+- **两档重置**：回到预热快照（快）；回到基础数据（之后重新预热，可换种子或时长）。运行转为 `idle`。
+- **谁能做**：只有人，在“DES 仿真实验”入口发起，界面二次确认；Agent 工具面没有重置。被重置运行的时间线默认保留；删除属“先停下来问人”的数据删除。
+- **候选接口**（字段名待第 7 线答 #750、#753 后定稿）：`POST /api/world/{backend}/run/reset`（`to`：`warmup_snapshot` 或 `base_data`）、`POST /api/world/{backend}/run/from_snapshot`（`snapshot_id`）；公共字段同第 4.6.3 节。日志事件 `world.run.reset`、`world.run.from_snapshot`（DESIGN 第 10 节，随实现补登记）。
+
 ## 5. 状态机与错误
 
 | 状态 | 定义 |

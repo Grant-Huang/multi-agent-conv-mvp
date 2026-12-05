@@ -161,6 +161,7 @@ flowchart TB
 | DES 仿真工厂与实验入口 | 世界 | 3 | [mom/DES_CLOSED_LOOP.md](mom/DES_CLOSED_LOOP.md)、[mom/DES_EXPERIMENT_OPS_SPLIT.md](mom/DES_EXPERIMENT_OPS_SPLIT.md) | 同上 | `crates/des`、`crates/des-mcp`、`server/src/mom_des_connector.rs`、`mom_sim.rs` | DES-n、62 | 已实现；实验入口随 World Adapter M0 交付 |
 | 生产世界接入 | 世界 | 3 | [mom/WORLD_ADAPTER.md](mom/WORLD_ADAPTER.md) | World Adapter M3、M4（[WA_M3_TASKS.md](mom/WA_M3_TASKS.md)、[WA_M4_TASKS.md](mom/WA_M4_TASKS.md)） | `server/src/mom_world_prod.rs`（`/api/world/prod`，服务层桩数据） | 61（World Adapter） | 部分实现：只读接口以桩数据跑通（M3）；未接真实站点；写入未开工 |
 | MOM-MCP 接入（Mock MES、DES 演进、外部连接器） | 世界 | 7（本仓宿主侧 3） | [mom/MOM_MCP_ALIGNMENT.md](mom/MOM_MCP_ALIGNMENT.md)（服务宪章第 3 节第 2 条、CH-P6、CH-P8、CH-G4） | 同左第 5、6 节 | MOM-MCP 仓库；本仓 `server/src/mom_world_*.rs` | [2026-12-04-mom-mcp-alignment](decisions/2026-12-04-mom-mcp-alignment.md) | 设计已定（2026-12-04 登记）：S0 文档对齐已完成（#682、#683 已关闭）；S1 Mock MES 世界接入在做（骨架 #701 已合入，主单 #684）；S2 轨迹对比待做（#685）；首个真实站点（Odoo）待用户批准 |
+| 工厂库与 Agent 辅助新建工厂 | 世界 | 7（本仓宿主侧 3，界面 1） | [决定 2026-12-05-factory-model-and-semantics](decisions/2026-12-05-factory-model-and-semantics.md) D-112～D-143（服务宪章第 3 节第 2 条、CH-P1、CH-P8、CH-U7） | 同左“影响与后续” | MOM-MCP 场景与设置流程；本仓 `server/src/mom_world_*.rs`、`web/src/desktop/` | 同左 | 设计中（2026-12-05 登记）：工厂模型唯一来源、预热快照与重置、Agent 辅助建厂已定；现有 5 个场景均未达演示要求（D-139），演示级标准与升级顺序待用户决定（D-141～D-143） |
 
 桌面模式（含开发流水线模式）是产品的顶层结构，不作为特性登记在本表，设计见 [0.7 节](#07-桌面模式)。
 
