@@ -1,0 +1,22 @@
+{
+  "id": "RT-WAMCPMES-03",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "S1-a MOM-MCP Mock MES 接入（#684；P2 Observe 读路径）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WAMCPMES-03",
+    "world-adapter",
+    "配置 `[mom] mcpmes_mcp` + `mcpmes_db`（挂载 mcpmes 世界；MOM-MCP 读端 `stdio --db <path> --world-read-only`），Bind 指定已存在的 run",
+    "Observe selection=run",
+    "响应含 `mode=des_dynamic`、`provenance=mcpmes`（模拟标识，非 production/fixture，CH-P8）；`objects[0].ref={type:run,id}`、`state` 含 `scenario_id`/`version`/`closed`/`clock`/`event_cursor`；`as_of=sim:<clock>`；空游标语义 `cursor=null`、`publish_seq=null`、`events=[]`、`consistency=per_source`"
+  ],
+  "raw": "| RT-WAMCPMES-03 | world-adapter | 配置 `[mom] mcpmes_mcp` + `mcpmes_db`（挂载 mcpmes 世界；MOM-MCP 读端 `stdio --db <path> --world-read-only`），Bind 指定已存在的 run | Observe selection=run | 响应含 `mode=des_dynamic`、`provenance=mcpmes`（模拟标识，非 production/fixture，CH-P8）；`objects[0].ref={type:run,id}`、`state` 含 `scenario_id`/`version`/`closed`/`clock`/`event_cursor`；`as_of=sim:<clock>`；空游标语义 `cursor=null`、`publish_seq=null`、`events=[]`、`consistency=per_source` |"
+}
