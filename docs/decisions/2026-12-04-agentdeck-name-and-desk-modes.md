@@ -4,7 +4,7 @@
 |---|---|
 | 日期 | 2026-12-04 |
 | 来源 | 用户确认（2026-12-04 对话）：<br>D-59 回复“按建议”；<br>D-63 回复“同意”，并修订为“MOM-MCP 仓库应该可以同时支持 AgentNexus 和 AgentDeck……文档和注释里的说法改为 AgentNexus Series（含 AgentDeck），代码标识里如果有变量命名，仍用 agentnexus 不变”；<br>D-64·2、D-64·5 回复“按建议” |
-| 状态 | 有效。D-64 的其余各项（·1、·3、·4、·6、·7）已于同日由用户确认，记在[决定 2026-12-04-line0-bridge-split](2026-12-04-line0-bridge-split.md) |
+| 状态 | 有效，其中 D-64·2 的“业务数据与业务记忆按模式隔离、会话带模式标签、模式之间切换”部分已取代（2026-12-05 起一套部署只用一种模式，见[决定 2026-12-05-design-followups-d94-d99](2026-12-05-design-followups-d94-d99.md) D-94、D-105、D-106）。D-64 的其余各项（·1、·3、·4、·6、·7）已于同日由用户确认，记在[决定 2026-12-04-line0-bridge-split](2026-12-04-line0-bridge-split.md) |
 | 影响范围 | 产品名（宪章、术语表、设计文档、界面、README）；MOM-MCP 文档口径（#682）；#577 改名目标；派工公告单 #674；后续“桌面模式”设计 |
 | 相关设计 | [决定 2026-12-04-agentone-single-user](2026-12-04-agentone-single-user.md)（被本文取代其中的产品名部分）；[ai-desktop/DESIGN.md](../ai-desktop/DESIGN.md)；[决定 2026-12-04-generative-ui-g0-choices](2026-12-04-generative-ui-g0-choices.md)（定制桌面 L12～L17）；[决定 2026-12-04-a2ui-render-layer](2026-12-04-a2ui-render-layer.md) |
 
@@ -89,3 +89,4 @@
 
 - 2026-12-04：新建。
 - 2026-12-04：D-64 其余各项已确认，见[决定 2026-12-04-line0-bridge-split](2026-12-04-line0-bridge-split.md)。
+- 2026-12-05：D-64·2 的模式切换与按模式隔离部分已取代，见[决定 2026-12-05-design-followups-d94-d99](2026-12-05-design-followups-d94-d99.md)。

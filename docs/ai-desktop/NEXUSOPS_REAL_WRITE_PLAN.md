@@ -2,7 +2,7 @@
 
 | 项目 | 内容 |
 |---|---|
-| 状态 | **设计草案，待用户确认**（§7 三问拍板后开实现卡；本文为 docs-only，不改业务代码） |
+| 状态 | **已退回，不实施**（2026-12-05，[决定 2026-12-05-design-followups-d94-d99](../decisions/2026-12-05-design-followups-d94-d99.md) D-101）：业务写入只走“案例卡 → World Adapter 执行 → 来源系统”，不经桌面审批网关批准业务写入；NexusOps 不再作为独立概念。本文只作历史参考 |
 | 提出任务 | T-87（建议号，**待 #1 发号确认**） |
 | 主线 | #1:1 AI 桌面产品入口 |
 | 相关 | [MOCK_REGISTRY.md](MOCK_REGISTRY.md) M5「真实 NexusOps 厂写仍待」；[ai-desktop/DESIGN.md](DESIGN.md) §6；[contracts/identity-and-approval.md](../contracts/identity-and-approval.md) A1–A3、B3/D1；[mom/WORLD_ADAPTER.md](../mom/WORLD_ADAPTER.md) §4.3–4.5；C2 已落地（#198）；WA M2 已落地（#199/#200/#202） |
