@@ -1,22 +1,31 @@
-# AgentNexus MVP 开发计划与 TodoList
+# AgentDeck 开发计划与 TodoList（AgentNexus 系列；原 AgentNexus MVP）
 
 新增授权工作：统一 MCP 能力卡片与 General 轻量 Harness，设计见 [mcp/DESIGN.md](mcp/DESIGN.md)，分阶段验收与状态见 [mcp/PLAN.md](mcp/PLAN.md)。不改变下列已有里程碑进度。
 
 新增授权工作：统一外发脱敏服务 dlp-egress（独立 MCP 工具），进度与待办见文末“DLP 外发脱敏”一节。不改变下列已有里程碑进度。
 
-> 最后更新：2026-11-24（头部日期补记；近期进度以“近期五线安排”与各特性计划为准，World Adapter M3-0～M3-5 已勾选；论文约束解除见 [decisions/2026-11-24-lift-paper-constraint.md](decisions/2026-11-24-lift-paper-constraint.md)）  
+> 最后更新：2026-12-05（产品改名 AgentDeck、单人化、桌面模式等 2026-12-04 的决定见 [DESIGN.md 第 0 节](DESIGN.md#0-系统全景)；近期安排补 2026-12-04～05 的主线，见下节末尾）  
+> 2026-11-24：头部日期补记；近期进度以“近期五线安排”与各特性计划为准，World Adapter M3-0～M3-5 已勾选；论文约束解除见 [decisions/2026-11-24-lift-paper-constraint.md](decisions/2026-11-24-lift-paper-constraint.md)）  
 > 上一次：2026-11-05（M3 收尾：默认搜索 Exa，不合并来源、不缓存）
 > 规则：按里程碑逐步推进；每完成一步更新本文件（勾选进度、做必要的最小调整），用户确认后再进入下一步。
 > 新功能先写测试（TDD），测试冻结后只改业务代码；Python 部分覆盖率 ≥ 80%，通过 flake8。
 
 ## 近期五线安排
 
-按[集成计划](INTEGRATION_PLAN.md)「研发线与近期汇合」表分工推进。**近期没有确定的工厂试点窗口**，优先交付真实桌面委派；DES 和第 5 线可并行。跨组责任和验收见[集成计划](INTEGRATION_PLAN.md)。
+标题沿用旧称；研发线的数量和职责以[集成计划](INTEGRATION_PLAN.md)「研发线与近期汇合」表为准（2026-12-05 共 8 条：第 0～7 线）。按该表分工推进。**近期没有确定的工厂试点窗口**，优先交付真实桌面委派；DES 和第 5 线可并行。跨组责任和验收见[集成计划](INTEGRATION_PLAN.md)。
 
 - [ ] 第 1、4 线：首页正常入口接入可靠受理。先验丢回执后按同一操作回读及重连，再验人工验收与结果回传。
 - [ ] 第 2 线：独立复跑真实桌面委派和运营频道远程 DES 场景，分别记录合入基线、运行模式和证据。
 - [ ] 第 3 线：沿用 M2-6 准出及 T-63 独立复验，维护远程 DES 基线；M3 桩数据已准出；M4 写须过 [WA_M4_TASKS](mom/WA_M4_TASKS.md) 准入（候选站 / 身份 / 只读浏览器前置）；下一步待授权 **M4-1 候选站只读**。
 - [ ] 第 5 线：四阶段 5.1/5.2/5.3 全部完成（证据 `testing/evidence/convmem-s1-session-materials.md`、`convmem-s2a-personal-memory.md`、`convmem-s2b-style-gate.md`、`convmem-s3-findings-in-session.md`）；5.3b adoption 证据链补强完成（RT-UFND-06）；**5.4 组织范围 2026-11-24 用户拍板移交第 4 线**。S 系列（档案 §3 每轮上下文选材）：S4 判断路径极简清单完成（RT-JMAT-01～05，`testing/evidence/convmem-s4-judge-materials.md`，E0 对比回填 FT 记录）；S5-route 路由路径线索完成（RT-RMAT-01～03，`testing/evidence/convmem-s5-route-materials.md`）。S6-exec 执行路径完整块完成（RT-EXEC-01～04，`testing/evidence/convmem-s6-exec-materials.md`）。余：材料化评测集、E0 对比执行。分层细化 #346 开工（2026-11-26 宪章 v1.6）：档案 REQ-05～07 已登记（提出），用例与实现切片见[第 5 线计划](features/conversation-memory/PLAN.md)。
+
+2026-12-04～05 新增的主线（进度以各 Issue 和特性计划为准，本表只列入口）：
+
+- [ ] 第 1 线：桌面改为单人应用（去掉频道协作与共享范围，专业 Agent 主动意见发到私聊），#577；改名 AgentDeck 已合入（#702、#703）。
+- [ ] 第 1 线（第 4 线配合）：会话图表与定制桌面 G0～G3，见 [features/generative-ui](features/generative-ui/README.md)；G1 图表卡片 #603，第 4 线配合单 #604 已关闭。
+- [ ] 第 3 线（第 7 线配合）：MOM-MCP 接入，S1 Mock MES 作为模拟世界 #684（骨架 #701 已合入），S2 双 DES 轨迹对比 #685；见 [mom/MOM_MCP_ALIGNMENT.md](mom/MOM_MCP_ALIGNMENT.md)。首个真实站点（Odoo）待用户批准。
+- [ ] 第 0 线：桌面模式特性档案（模式包结构、共享与隔离、开发流水线模式首个场景），以及批准语义的契约修订方案（D-64·3），均待用户批准；见 [DESIGN.md 第 0.3 节](DESIGN.md#03-产品特性设计索引)「桌面模式」行。
+- [ ] 第 0 线：设计与实现分开的过渡期（D-62 P0）按 [决定 2026-12-04-line0-bridge-split](decisions/2026-12-04-line0-bridge-split.md) 执行；P1 试点的准入条件见该决定「D-62 分期」。
 
 ## 0. 当前环境
 

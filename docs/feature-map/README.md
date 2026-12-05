@@ -1,4 +1,4 @@
-# AgentNexus Feature Map（功能地图）
+# AgentDeck 功能地图（Feature Map；AgentNexus 系列）
 
 > 给 AI Agent（和开发者）读的“产品地图”：软件有哪些功能、用户怎么走到、Agent 怎么驱动、怎么判断正常、哪里容易踩坑。
 > 它不是用户手册（用户手册见 [docs/manual](../manual/README.md)），也不是需求规格；它回答的是：**“针对这个具体功能，我该去哪、怎么操作、怎么确认成功？”**
@@ -11,17 +11,20 @@
 | 本目录 | 面向 Agent 的**操作地图**：入口、驱动方法、判据、坑 |
 | [COVERAGE.md](COVERAGE.md)（原 `docs/testing/FEATURE_MAP.md`） | 各功能的用例 ID、证据与边界，**权威的覆盖/证据状态在这里** |
 | [体验地图](../experience-map/README.md) | 跨功能的**用户旅程**（UX-xx）：角色、目标、守护的宪章体验原则、必须成立的约束；功能地图回答“有什么”，体验地图回答“用户怎么完成一件事” |
-| [docs/testing/features.json](../testing/features.json) | 机器索引，`npm run test:map` 校验源文件与用例引用 |
+| [docs/testing/features/](../testing/features/) | 机器索引（每个功能一个 `<id>.yaml`），`npm run test:map` 校验源文件与用例引用 |
 | [docs/testing/CASES.md](../testing/CASES.md) | 用例定义（E2E-* / RT-*） |
 
 本目录不重复记录证据状态。每个功能文件的“Backed by”只列出源码和用例 ID，证据细节看 COVERAGE.md。**本目录的操作步骤未逐条重新执行**，标注“已有自动化覆盖”的是由对应 E2E 用例证明过的路径，其余是依据源码与配置整理的“草稿”，使用时以实际运行为准。
 
 ## 功能索引
 
+产品定位以[宪章](../PRODUCT.md)第 1 节为准：单人 AI 工作桌面，按桌面模式服务不同职业（现在只有 MOM 模式）。各特性的权威设计入口见 [DESIGN.md 第 0.3 节](../DESIGN.md#03-产品特性设计索引)；本表只列有操作地图的功能。
+
 “覆盖”列：**浏览器** = 已有 Playwright 用例走过真实页面；**HTTP/运行时** = 只有后端测试；**无** = 仅设计或需真实外部依赖。
 
-| 功能文件 | 包含的功能（与 features.json 的 id 对应） | 用户入口 | 覆盖 |
+| 功能文件 | 包含的功能（与 `docs/testing/features/<id>.yaml` 的 id 对应） | 用户入口 | 覆盖 |
 |---|---|---|---|
+| [ai-desktop.md](features/ai-desktop.md) | ai-desktop | 打开 `/` 默认进入桌面首页 | 浏览器 |
 | [conversation.md](features/conversation.md) | conversation, navigation | 左栏“＋ 新会话”；输入框“输入消息” | 浏览器 |
 | [tasks.md](features/tasks.md) | tasks, assignment, cancellation | 对话里的任务状态/走马灯；右栏“任务”页签 | 浏览器 |
 | [approval.md](features/approval.md) | approval | 对话/任务卡“批准执行” | 浏览器 |
@@ -33,7 +36,20 @@
 | [routing-and-admission.md](features/routing-and-admission.md) | front-thinking, admission | 配置与 HTTP `/api/admission/*`，无界面 | 运行时 |
 | [git-evidence.md](features/git-evidence.md) | git-evidence | 无（执行后的任务证据） | 后端 |
 | [mom.md](features/mom.md) | mom, mom-des, des-factory, mom-workbench-prototype | 左栏“MOM 运营沙盘”→`/mom/` | 浏览器（模拟） |
-| [world-adapter.md](features/world-adapter.md) | world-adapter（DES 实验/运营 E2E-DES*） | 「DES 仿真实验」+「运营频道」；看板/任务/资源 | 浏览器用例已冻结（实现前 Red）；协议/Mock 待 M0-1+ |
+| [world-adapter.md](features/world-adapter.md) | world-adapter（DES 实验/运营 E2E-DES*；MOM-MCP 的 Mock MES 模拟世界在接入中，#684） | 「DES 仿真实验」+「运营频道」；看板/任务/资源 | 浏览器用例已冻结（实现前 Red）；协议/Mock 待 M0-1+ |
+
+### 没有操作地图的功能
+
+下列功能在 `docs/testing/features/` 里有登记，但没有本目录的操作地图，入口与设计直接看登记的文档：
+
+| 功能 id | 权威文档 | 说明 |
+|---|---|---|
+| conversation-memory | [features/conversation-memory](../features/conversation-memory/README.md) | 分层记忆与会话上下文 |
+| generative-ui | [features/generative-ui](../features/generative-ui/README.md) | 会话图表与定制桌面（G1 在做，#603） |
+| ops-desk | [mom/OPS_DESK.md](../mom/OPS_DESK.md) | 运营频道：本人的固定会话，案例卡在这里批准 |
+| introspection | [memory/INTROSPECTION_PLAN.md](../memory/INTROSPECTION_PLAN.md) | 业务内省，默认关闭 |
+| relos-knowledge | [features/relos-knowledge](../features/relos-knowledge/README.md) | 组织知识，设计草案 |
+| des-factory、mom-des、mom-workbench-prototype | [mom/DES_CLOSED_LOOP.md](../mom/DES_CLOSED_LOOP.md)、[mom/prototype](../mom/prototype/README.md) | 入口见 [mom.md](features/mom.md) |
 
 ## 配套文档
 
@@ -45,7 +61,7 @@
 
 ## 当前不是已实现功能
 
-不要为这些去找入口：生产级 MOM 连接器、知识库、Benny 式自动 Bug 复现与修复、多用户登录与鉴权、通用动态 DAG、执行中断续跑、跨互联网节点与节点 TLS、模型现场编图。模板并行入口见对话委派 + 任务面板（templates / E2E-TPL）。
+不要为这些去找入口：生产级 MOM 连接器、知识库、Benny 式自动 Bug 复现与修复、多用户登录与鉴权（单人应用，本期不做）、人与人的协作（频道协作、共享范围、邀请；单人化在做，#577）、桌面模式切换与开发流水线模式（未开工，见 DESIGN 第 0.3 节）、通用动态 DAG、执行中断续跑、跨互联网节点与节点 TLS、模型现场编图。模板并行入口见对话委派 + 任务面板（templates / E2E-TPL）。
 
 ## 驱动工具速查（Harness）
 
@@ -120,6 +136,6 @@ CARGO_TARGET_DIR=target cargo test --locked -p an-server --test <名称>
 
 ## 维护
 
-- 改功能：先更新 `docs/testing/CASES.md` 与可执行 E2E，再改实现，同步 `features.json`，最后更新这里对应的功能文件。
+- 改功能：先更新 `docs/testing/CASES.md` 与可执行 E2E，再改实现，同步 `docs/testing/features/<id>.yaml`，最后更新这里对应的功能文件。
 - 页面文案、入口或定位方式改了，必须同步“How to get to it”和“Driving it”。
 - 草稿 → 已验证：用本目录的步骤实际驱动一次并保留证据后，在该功能文件的“验证状态”里写明日期与证据路径；不要在没运行过的情况下写“已验证”。

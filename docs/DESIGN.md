@@ -1,10 +1,10 @@
-# AgentNexus 设计文档
+# AgentDeck 设计文档（AgentNexus 系列）
 
 | 项目 | 内容 |
 |---|---|
-| 版本 | v1.0：新增第 0 节"系统全景"（产品定位、分层架构、产品特性设计索引、文档地图）；第 1–17 节为执行引擎层的细节设计，内容沿用 v0.4，并按 2026-11-21 的代码修正过时处 |
+| 版本 | v1.1，2026-12-05：第 0 节按宪章 v1.7～v1.9 同步（单人、改名 AgentDeck、桌面模式、MOM-MCP），只同步已定决定，不引入新设计（见 0.6 节）；v1.0：新增第 0 节"系统全景"（产品定位、分层架构、产品特性设计索引、文档地图）；第 1–17 节为执行引擎层的细节设计，内容沿用 v0.4，并按 2026-11-21 的代码修正过时处 |
 | 日期 | 2026-11-21 |
-| 状态 | 第 0 节对应 2026-11-20 确认的方向（决定 61（AI 桌面）、61（World Adapter）、62）；各特性的实现状态见 [0.3 节](#03-产品特性设计索引) |
+| 状态 | 第 0 节对应宪章 v1.9（2026-12-04）；各特性的实现状态见 [0.3 节](#03-产品特性设计索引) |
 | 核对基线 | 远端 `master` 的 `3e7bdeb` |
 
 **怎么读**：产品定位、主轴、非目标和不能破的原则见 [产品宪章 PRODUCT.md](PRODUCT.md)（本文的上位文档）。然后读第 0 节，知道系统由哪几层组成、每个产品特性的设计写在哪里；要改执行引擎（对话、路由、规则、编排、agent、节点、日志）时再读第 1–17 节。第 1–17 节的编号和锚点保持不变，`AGENTS.md` 等文件引用的"第 10 节"仍然有效。
@@ -38,20 +38,21 @@
 
 ### 0.1 产品是什么
 
-AgentNexus 是**面向制造业组织的 AI 工作桌面**。个人、协作团队和运营人员从同一个桌面入口提问、委派、取证、协作和审批；后台 agent 按确定的规则执行；业务动作经统一的 World Adapter 作用到仿真工厂（DES）或真实工厂（MES、ERP、设备），走"观察 → 提方案 → 人批准 → 执行 → 核验"的受控闭环。
+AgentDeck（AgentNexus 系列；旧名 AgentOne、AgentNexus）是**单人的 AI 工作桌面**：一套部署只给一个人用，这个人从同一个桌面入口提问、委派、取证和审批；后台 agent 按确定的规则执行。桌面按**桌面模式**服务不同职业，制造业运营（MOM 模式）是第一个模式，下一个是开发流水线模式。MOM 模式下，业务动作经统一的 World Adapter 作用到仿真工厂（本仓 DES、MOM-MCP 的 Mock MES）或真实工厂（MES、ERP、设备），走"观察 → 提方案 → 人批准 → 执行 → 核验"的受控闭环。定位以[宪章](PRODUCT.md)第 1 节为准（v1.7～v1.9：[单人](decisions/2026-12-04-agentone-single-user.md)、[改名与桌面模式](decisions/2026-12-04-agentdeck-name-and-desk-modes.md)、[多模式定位](decisions/2026-12-04-line0-bridge-split.md) D-64）。
 
-- **产品主轴只有一条：AI 桌面**（决定 61（AI 桌面），2026-11-20 用户确认，不做双轨）。MOM 与 World Adapter 是桌面里的工业业务能力，不是另一个产品。
+- **产品主轴只有一条：AI 桌面**（决定 61（AI 桌面），2026-11-20 用户确认，不做双轨）。MOM 与 World Adapter 是桌面里的工业业务能力，不是另一个产品。桌面模式是同一桌面的内容层，不是第二个产品：身份、个人记忆、通用会话、Agent 接入和外发脱敏跨模式共享；业务数据、业务记忆、桌面布局和提醒预算按模式隔离（[D-64·2](decisions/2026-12-04-agentdeck-name-and-desk-modes.md)）。
 - 2026-11-04 起实现的多 agent 对话调度 MVP（第 1–17 节）是**执行引擎层**，它的部件（Conversation、Router、Policy、Orchestrator、执行组、ACP 适配器、节点、日志诊断）都是引擎里的构件。
 - 多 agent 执行、业务内省、个人记忆、外发脱敏等都是必要的产品特性，在 0.3 节逐项登记。
 - 各研发线的职责以 [集成计划](INTEGRATION_PLAN.md)「研发线与近期汇合」表为唯一权威描述，本文只引用线号，不复述职责。
-- 分工一句话：频道（Channel）管沟通，任务（Task）管工作，业务对象（Business Object）管业务事实，agent 跨三者协调。
+- 分工一句话：会话（含本人的固定会话“运营频道”和专业 Agent 的私聊）管沟通，任务（Task）管工作，业务对象（Business Object）管业务事实，agent 跨三者协调。
 
 ### 0.2 分层架构
 
 ```mermaid
 flowchart TB
     subgraph Shell["产品外壳：AI 桌面"]
-        D["日常桌面 S1 / 分屏工作区 S2 / 专注工作区 S3<br/>频道 · 个人助理 · 证据 · 历史 · 设置"]
+        D["日常桌面 S1 / 分屏工作区 S2 / 专注工作区 S3<br/>会话 · 运营频道 · 私聊 · 证据 · 历史 · 设置"]
+        MODE["桌面模式（内容层）<br/>MOM 模式 · 开发流水线模式（未开工）"]
     end
     subgraph Decide["交互与决策"]
         C["C-Agent<br/>Conversation 前台"]
@@ -70,6 +71,7 @@ flowchart TB
     subgraph World["世界"]
         DES["DES 仿真工厂<br/>an-des-mcp"]
         PRD["生产系统<br/>MES · ERP · 设备（未接）"]
+        MOCK["MOM-MCP（第 7 线，外部仓库）<br/>Mock MES · 外部系统连接器"]
     end
     X["横切产品特性<br/>多 agent 接入与准入 · 外发脱敏<br/>组织知识 RelOS · 业务执行网关 NexusOps · 日志诊断"]
 
@@ -81,6 +83,8 @@ flowchart TB
     D --> OPS --> M --> W
     W --> DES
     W --> PRD
+    W --> MOCK
+    MODE -.-> D
     X -.-> Decide
     X -.-> Engine
     X -.-> Biz
@@ -88,11 +92,11 @@ flowchart TB
 
 | 层 | 职责 | 现有部件 | 权威设计 |
 |---|---|---|---|
-| 产品外壳 | 桌面、工作区、频道、助理、设置；所有用户入口 | `web/src/desktop/`、`crates/server/src/desktop_api.rs` | [ai-desktop/DESIGN.md](ai-desktop/DESIGN.md) |
+| 产品外壳 | 桌面、工作区、会话（运营频道、私聊）、助理、设置；所有用户入口；桌面模式（模式包）切换 | `web/src/desktop/`、`crates/server/src/desktop_api.rs` | [ai-desktop/DESIGN.md](ai-desktop/DESIGN.md) |
 | 交互与决策 | 每轮对话、意图判断、路由、确定性规则 | Conversation、Router、Policy | 本文第 5、9 节 |
 | 执行引擎 | 编排、执行组、agent 适配、节点、质检返工、结果整合 | Orchestrator、注册表、`crates/agents`、`crates/node`、Composer | 本文第 6–8 节 |
 | 工业业务能力 | 案例、方案版本、审批与动作记录（MOM 是权威来源）；运营投影；统一世界访问 | `crates/runtime/src/mom/`、`crates/server/src/mom*.rs` | [mom/DESIGN.md](mom/DESIGN.md)、[mom/WORLD_ADAPTER.md](mom/WORLD_ADAPTER.md) |
-| 世界 | 仿真工厂；生产系统 | `crates/des`、`crates/des-mcp`；生产侧未接 | [mom/DES_CLOSED_LOOP.md](mom/DES_CLOSED_LOOP.md) |
+| 世界 | 仿真工厂；Mock MES；生产系统 | `crates/des`、`crates/des-mcp`；MOM-MCP 仓库（第 7 线）；生产侧未接 | [mom/DES_CLOSED_LOOP.md](mom/DES_CLOSED_LOOP.md)、[mom/MOM_MCP_ALIGNMENT.md](mom/MOM_MCP_ALIGNMENT.md) |
 | 横切：内省、记忆与 Agent 接入 | 业务内省、分层记忆及会话上下文选材；Agent 与连接器的接入（发现、配置、诊断、准入）。接入后的调度使用属“交互与决策”“执行引擎”层 | 内省已有运行实现；分层记忆与注入在设计中 | [分层记忆特性档案](features/conversation-memory/README.md)、[业务内省](memory/INTROSPECTION_PLAN.md) |
 | 其他横切产品特性 | 见 0.3 节 | 见 0.3 节 | 见 0.3 节 |
 | 工程治理（不是产品特性） | 围栏、CI 门禁、夜间评审与修复 | `tools/ci/`、`.github/` | [fencing/README.md](fencing/README.md)、[CI_GATES.md](CI_GATES.md)、`REVIEW.md`、`FIX.md` |
@@ -103,10 +107,10 @@ flowchart TB
 
 每个产品特性只有一个**权威设计**入口。状态口径：**已实现** / **部分实现** / **设计已确认**（未开工）/ **设计中** / **无设计**（还没有设计文档，待补）。状态以 [PLAN.md](PLAN.md) 和各计划文档的勾选为准，本表随之更新。
 
-| 特性 | 层 | 负责线（职责见[集成计划](INTEGRATION_PLAN.md)） | 权威设计 | 计划与进度 | 主要代码 | 相关决策 | 状态（2026-11-24 核对 `e22208b`） |
+| 特性 | 层 | 负责线（职责见[集成计划](INTEGRATION_PLAN.md)） | 权威设计 | 计划与进度 | 主要代码 | 相关决策 | 状态（2026-11-24 核对 `e22208b`；单人化、AgentDeck、会话图表、MOM-MCP、桌面模式各行 2026-12-05 核对 `cee6aee9`） |
 |---|---|---|---|---|---|---|---|
-| AI 桌面外壳 | 外壳 | 1 | [ai-desktop/DESIGN.md](ai-desktop/DESIGN.md) | [ai-desktop/PLAN.md](ai-desktop/PLAN.md)、[MOCK_REGISTRY.md](ai-desktop/MOCK_REGISTRY.md)、[MIC_REAL_PLAN.md](ai-desktop/MIC_REAL_PLAN.md) | `web/src/desktop/`、`server/src/desktop_api.rs` | 61（AI 桌面）、66–69；[2026-11-21-ai-desktop-c2-gateway-attn](decisions/2026-11-21-ai-desktop-c2-gateway-attn.md)、[2026-11-21-ai-desktop-d-voice-handoff](decisions/2026-11-21-ai-desktop-d-voice-handoff.md)、[2026-11-23-ai-desktop-mic-real-plan](decisions/2026-11-23-ai-desktop-mic-real-plan.md)（待确认） | 部分实现：A、B1–B3、C1、C2、D（fixture）、M3 夹具收口；D 的真机 mic 首刀（T-75，#229）、可选远端 ASR stub（T-76）、双设备 D01（T-77）已合入，第二物理机另验；首页真实委派（#235/#238）、首页快照（T-82）、记忆持久化（T-78）、草稿上云（T-86）已合入 |
-| 会话图表与定制桌面（内部名 NexusUI） | 外壳 | 1（4 配合展示决策） | [features/generative-ui](features/generative-ui/README.md)（服务 CH-U1、CH-U6、CH-U7、CH-P8） | 同左第 2 节分期 G0～G3 | `core/src/lib.rs`（`ChatCard`）、`web/src/desktop/DesktopHome.tsx` | [2026-12-04-generative-ui](decisions/2026-12-04-generative-ui.md) | 设计中（2026-12-04 登记） |
+| AI 桌面外壳 | 外壳 | 1 | [ai-desktop/DESIGN.md](ai-desktop/DESIGN.md) | [ai-desktop/PLAN.md](ai-desktop/PLAN.md)、[MOCK_REGISTRY.md](ai-desktop/MOCK_REGISTRY.md)、[MIC_REAL_PLAN.md](ai-desktop/MIC_REAL_PLAN.md) | `web/src/desktop/`、`server/src/desktop_api.rs` | 61（AI 桌面）、66–69；[2026-11-21-ai-desktop-c2-gateway-attn](decisions/2026-11-21-ai-desktop-c2-gateway-attn.md)、[2026-11-21-ai-desktop-d-voice-handoff](decisions/2026-11-21-ai-desktop-d-voice-handoff.md)、[2026-11-23-ai-desktop-mic-real-plan](decisions/2026-11-23-ai-desktop-mic-real-plan.md)（待确认） | 部分实现：A、B1–B3、C1、C2、D（fixture）、M3 夹具收口；D 的真机 mic 首刀（T-75，#229）、可选远端 ASR stub（T-76）、双设备 D01（T-77）已合入，第二物理机另验；首页真实委派（#235/#238）、首页快照（T-82）、记忆持久化（T-78）、草稿上云（T-86）已合入；改名 AgentDeck 已合入（#702、#703）；单人化（去掉频道协作与共享范围、专业 Agent 主动意见发私聊）在做（#577） |
+| 会话图表与定制桌面（内部名 NexusUI） | 外壳 | 1（4 配合展示决策） | [features/generative-ui](features/generative-ui/README.md)（服务 CH-U1、CH-U6、CH-U7、CH-P8） | 同左第 2 节分期 G0～G3 | `core/src/lib.rs`（`ChatCard`）、`web/src/desktop/DesktopHome.tsx` | [2026-12-04-generative-ui](decisions/2026-12-04-generative-ui.md) | 设计中（2026-12-04 登记）：G0 方案已定（[G0 取舍](decisions/2026-12-04-generative-ui-g0-choices.md)），第 4 线配合单 #604 已关闭；G1 图表卡片在做（#603） |
 | 对话前台与派发 | 交互与决策 | 4 | 本文第 5、9 节 | [PLAN.md](PLAN.md) M4、FT | `runtime/src/conversation.rs`、`router.rs`、`policy.rs`、`prompts.rs` | 18–43 | 已实现 |
 | 多 agent 执行与执行组 | 执行引擎 | 4 | 本文第 7 节 | — | `crates/agents`、`runtime/src/registry.rs`、`orchestrator.rs` | — | 已实现 |
 | 多 Agent 分工与协作（权威协作设计） | 交互与决策 + 执行引擎 | 4 | [multi-agent-roles.md](multi-agent-roles.md)（配套：[身份认证实施方案](multi-agent-roles-identity-plan.md)） | 缺口分期见该文档第 5 节（P1 已落地 #539；P2 身份 S1～S2b 已合并 #564/#591/#601，S3 PR #612 待审） | 见各角色行 | [workstream-realignment](decisions/2026-11-26-workstream-realignment.md)（#397） | 有效（2026-12-03 用户批准，按分期实施中） |
@@ -129,7 +133,9 @@ flowchart TB
 | World Adapter | 工业业务 | 3 | [mom/WORLD_ADAPTER.md](mom/WORLD_ADAPTER.md) | [mom/WORLD_ADAPTER_PLAN.md](mom/WORLD_ADAPTER_PLAN.md)、`mom/WA_M*_TASKS.md` | `server/src/mom_world_des.rs`、`mom_world_mock.rs`、`mom_world_prod.rs` | 61（World Adapter）、DES-31、DES-32；[M3-1 生产读服务层](decisions/2026-11-22-wa-m3-1-prod-read-service-layer.md)；[M4 写入门控](decisions/2026-11-23-wa-m4-write-entry-gates.md) | 部分实现：M0–M2 已准出；M3 桩数据准出（M3-0～M3-5），真实站点验收待办；M4 写入门控已冻结，未开工 |
 | DES 仿真工厂与实验入口 | 世界 | 3 | [mom/DES_CLOSED_LOOP.md](mom/DES_CLOSED_LOOP.md)、[mom/DES_EXPERIMENT_OPS_SPLIT.md](mom/DES_EXPERIMENT_OPS_SPLIT.md) | 同上 | `crates/des`、`crates/des-mcp`、`server/src/mom_des_connector.rs`、`mom_sim.rs` | DES-n、62 | 已实现；实验入口随 World Adapter M0 交付 |
 | 生产世界接入 | 世界 | 3 | [mom/WORLD_ADAPTER.md](mom/WORLD_ADAPTER.md) | World Adapter M3、M4（[WA_M3_TASKS.md](mom/WA_M3_TASKS.md)、[WA_M4_TASKS.md](mom/WA_M4_TASKS.md)） | `server/src/mom_world_prod.rs`（`/api/world/prod`，服务层桩数据） | 61（World Adapter） | 部分实现：只读接口以桩数据跑通（M3）；未接真实站点；写入未开工 |
-| MOM-MCP 接入（Mock MES、DES 演进、外部连接器） | 世界 | 7（本仓宿主侧 3） | [mom/MOM_MCP_ALIGNMENT.md](mom/MOM_MCP_ALIGNMENT.md)（服务宪章第 3 节第 2 条、CH-P6、CH-P8、CH-G4） | 同左第 5、6 节 | MOM-MCP 仓库；本仓 `server/src/mom_world_*.rs` | [2026-12-04-mom-mcp-alignment](decisions/2026-12-04-mom-mcp-alignment.md) | 设计已定（2026-12-04 登记）；S0 文档对齐待开工 |
+| MOM-MCP 接入（Mock MES、DES 演进、外部连接器） | 世界 | 7（本仓宿主侧 3） | [mom/MOM_MCP_ALIGNMENT.md](mom/MOM_MCP_ALIGNMENT.md)（服务宪章第 3 节第 2 条、CH-P6、CH-P8、CH-G4） | 同左第 5、6 节 | MOM-MCP 仓库；本仓 `server/src/mom_world_*.rs` | [2026-12-04-mom-mcp-alignment](decisions/2026-12-04-mom-mcp-alignment.md) | 设计已定（2026-12-04 登记）：S0 文档对齐已完成（#682、#683 已关闭）；S1 Mock MES 世界接入在做（骨架 #701 已合入，主单 #684）；S2 轨迹对比待做（#685）；首个真实站点（Odoo）待用户批准 |
+| 桌面模式（模式包；首个新模式为开发流水线） | 外壳 | 0（设计）；实现线待定 | 无设计（原则已定：[宪章](PRODUCT.md)第 1 节、第 3 节第 1 条；[D-64·2、D-64·5](decisions/2026-12-04-agentdeck-name-and-desk-modes.md)；[D-64·1、D-64·3](decisions/2026-12-04-line0-bridge-split.md)） | 待写特性档案 | — | 同左 | 无设计（原则已定，2026-12-05 登记）；批准语义的契约修订待提案（D-64·3，[contracts/identity-and-approval.md](contracts/identity-and-approval.md)） |
+| 开发流水线模式（第二个桌面模式；首个场景是设计讨论） | 外壳 | 0（设计）；实现线待定 | 无设计（原则已定：[D-64·4、D-64·7、D-62 分期](decisions/2026-12-04-line0-bridge-split.md)） | 待写特性档案 | — | 同左 | 无设计（2026-12-05 登记）；排在核心能力之后（D-64·7：#426、#669/#673、#603、#577） |
 
 “负责线”按 [INTEGRATION_PLAN.md](INTEGRATION_PLAN.md) 研发线表与 [决定 2026-11-26-workstream-realignment](decisions/2026-11-26-workstream-realignment.md) 填写；
 
@@ -173,6 +179,9 @@ flowchart TB
 | 11-18 | 发现三块系统互不连通，定打通计划和 6 个黄金场景；会话、MOM 案例卡、运营频道打通第一步 | [SYSTEM_GAPS.md](feature-map/SYSTEM_GAPS.md)、[INTEGRATION_PLAN.md](INTEGRATION_PLAN.md)、决定 56–58 |
 | 11-20 | 方向收敛：只做组织级 AI 桌面；World Adapter 统一世界访问；仿真实验与运营入口分开 | 决定 61（AI 桌面）、61（World Adapter）、62 |
 | 11-21 | 本文改为"系统全景 + 执行引擎细节"两部分；文档分层（宪章、共享契约、特性设计、计划、探索区） | [decisions/2026-11-21-design-overview.md](decisions/2026-11-21-design-overview.md)、[decisions/2026-11-21-doc-layers.md](decisions/2026-11-21-doc-layers.md) |
+| 11-25～26 | 定位改为通用组织桌面、制造业为差异化；体验与成长原则；记忆分层；研发线重组 | 宪章 v1.4～v1.6；[workstream-realignment](decisions/2026-11-26-workstream-realignment.md) |
+| 12-04 | 改为单人应用；改名 AgentDeck（AgentNexus 系列）；桌面模式；会话图表（NexusUI）；MOM-MCP 对齐 | 宪章 v1.7～v1.9；[agentone-single-user](decisions/2026-12-04-agentone-single-user.md)、[agentdeck-name-and-desk-modes](decisions/2026-12-04-agentdeck-name-and-desk-modes.md)、[line0-bridge-split](decisions/2026-12-04-line0-bridge-split.md)、[generative-ui](decisions/2026-12-04-generative-ui.md)、[mom-mcp-alignment](decisions/2026-12-04-mom-mcp-alignment.md) |
+| 12-05 | 第 0 节按宪章 v1.9 同步；登记“桌面模式”“开发流水线模式”两个特性 | 本次修订 |
 
 ---
 

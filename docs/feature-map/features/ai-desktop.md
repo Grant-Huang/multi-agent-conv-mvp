@@ -1,4 +1,6 @@
-# ai-desktop：组织级 AI 工作桌面（V1.7）
+# ai-desktop：AgentDeck 单人 AI 工作桌面（V1.7）
+
+> 定位已改为单人应用（[决定 2026-12-04-agentone-single-user](../../decisions/2026-12-04-agentone-single-user.md)）：频道协作、共享范围等多人功能正在去掉（#577），下文涉及它们的入口与用例（如 `E2E-ADSCOPE`）以 #577 合并后的版本为准。产品名已改为 AgentDeck（#702、#703）。
 
 规格：[docs/ai-desktop/DESIGN.md](../../ai-desktop/DESIGN.md)；计划与 Mock：[PLAN.md](../../ai-desktop/PLAN.md)、[MOCK_REGISTRY.md](../../ai-desktop/MOCK_REGISTRY.md)；追溯：[TRACEABILITY.md](../../ai-desktop/TRACEABILITY.md)。
 
