@@ -103,6 +103,7 @@ TICK=/Users/你/multi-agent-conv-mvp/scripts/lines/line-tick.sh
 - **电脑睡眠时 cron 不运行**，醒来后也不补跑；需要整夜运行时让电脑保持唤醒（macOS 可在终端运行 `caffeinate -s`）。
 - macOS 首次使用 cron 可能要在“系统设置 → 隐私与安全性 → 完全磁盘访问权限”里允许 `cron`。
 - 每条线每天最多 12 轮，每轮都消耗用量。额度紧时把 `*/2` 改成 `*/4`。
+- **自查：主目录不应有线号残留**。在主目录运行 `git config --get agentnexus.line`，应为空；不为空是早期共用主目录留下的残留（会把主目录误认成某条线），删除：`git config --worktree --unset agentnexus.line`。健康检查（`scripts/local/line_health.sh --check`）也会对此告警（#794）。
 
 ## 4. 日常操作
 
