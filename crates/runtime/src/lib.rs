@@ -39,6 +39,7 @@ pub mod session_materials;
 pub mod store;
 pub mod template;
 pub mod view_card;
+pub mod view_decision;
 
 use std::sync::Arc;
 use std::time::Duration;
