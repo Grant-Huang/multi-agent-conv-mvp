@@ -105,6 +105,8 @@ async fn setup(max_rounds: u32, pass_after_rework: bool) -> Env {
     ]);
     let config_toml = format!(
         r#"
+[desktop]
+test_fixtures = true
 [llm]
 base_url = "{llm_url}"
 model = "mock"
