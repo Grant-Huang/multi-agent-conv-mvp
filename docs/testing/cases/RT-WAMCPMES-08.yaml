@@ -1,0 +1,22 @@
+{
+  "id": "RT-WAMCPMES-08",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "S1-a MOM-MCP Mock MES 接入（#684；P3 受信 Execute）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WAMCPMES-08",
+    "world-adapter",
+    "mcpmes 世界已绑定 run，MOM 案例已按 `production` scope 案例卡批准",
+    "受信 Execute 调用写工具（如 create_work_order）",
+    "宿主先在 MOM 动作账本登记动作（动作键 `案例:方案修订:production:工具`）再调来源；受信执行端 `call_tool` 顶层带 `authorization_ref=wa-mcpmes:{案例}:{修订}:production`、业务参数内含幂等键；成功回执原样回传批准关联，宿主把回执写回动作（`mcpmes-op:` 前缀，状态 ACCEPTED，案例转 VERIFYING）；同键同载荷重放返回原执行（`already=true`）且不再调来源"
+  ],
+  "raw": "| RT-WAMCPMES-08 | world-adapter | mcpmes 世界已绑定 run，MOM 案例已按 `production` scope 案例卡批准 | 受信 Execute 调用写工具（如 create_work_order） | 宿主先在 MOM 动作账本登记动作（动作键 `案例:方案修订:production:工具`）再调来源；受信执行端 `call_tool` 顶层带 `authorization_ref=wa-mcpmes:{案例}:{修订}:production`、业务参数内含幂等键；成功回执原样回传批准关联，宿主把回执写回动作（`mcpmes-op:` 前缀，状态 ACCEPTED，案例转 VERIFYING）；同键同载荷重放返回原执行（`already=true`）且不再调来源 |"
+}

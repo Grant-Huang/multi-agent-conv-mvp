@@ -1,0 +1,22 @@
+{
+  "id": "RT-WAMCPMES-10",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "S1-a MOM-MCP Mock MES 接入（#684；P3 受信 Execute）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WAMCPMES-10",
+    "world-adapter",
+    "同一幂等键已被使用（世界层或 MOM-MCP run 级）",
+    "同键换工具 Execute；同键换批准关联 Execute（到达 MOM-MCP）",
+    "世界层：同键换工具返回 409 `IDEMPOTENCY_CONFLICT` 且零来源调用；来源级：MOM-MCP 对同 run+幂等键换批准关联返回 `IDEMPOTENCY_CONFLICT`，宿主映射为 409 `IDEMPOTENCY_CONFLICT` 并把动作记 FAILED（来源确定拒绝，无业务副作用）"
+  ],
+  "raw": "| RT-WAMCPMES-10 | world-adapter | 同一幂等键已被使用（世界层或 MOM-MCP run 级） | 同键换工具 Execute；同键换批准关联 Execute（到达 MOM-MCP） | 世界层：同键换工具返回 409 `IDEMPOTENCY_CONFLICT` 且零来源调用；来源级：MOM-MCP 对同 run+幂等键换批准关联返回 `IDEMPOTENCY_CONFLICT`，宿主映射为 409 `IDEMPOTENCY_CONFLICT` 并把动作记 FAILED（来源确定拒绝，无业务副作用） |"
+}

@@ -1,12 +1,15 @@
-//! World Adapter S1-a 合同：RT-WAMCPMES-01～07（#684；docs/testing/cases/RT-WAMCPMES-*.yaml）。
-//! 服务层 `/api/world/mcpmes`；不改 engine / store。
+//! World Adapter S1-a 合同：RT-WAMCPMES-01～11（#684；docs/testing/cases/RT-WAMCPMES-*.yaml）。
+//! 服务层 `/api/world/mcpmes`；不改 engine / store（P3 的引擎方法为 an-runtime 新增公共 API，
+//! 动作账本语义见 crates/runtime/src/mom/external.rs）。
 //!
-//! 测试内实现一个假 MOM-MCP 读端（rmcp server 角色，内存 duplex 直连，走真实 MCP 协议），
+//! 测试内实现一个假 MOM-MCP（rmcp server 角色，内存 duplex 直连，走真实 MCP 协议），
 //! 回包形状对照 MOM-MCP 锚点 `ee5834cf` 的网关契约：`get_run` → run 元数据信封、
-//! `call_tool(name=get_work_order/list_work_orders)` → `{"ok":true,…}` 业务信封或
-//! `{"ok":false,"code":…,"field":…}` 拒绝。写调用由 MOM-MCP S1-b 守卫（本假端同样拒绝，
-//! 供 P4 复用）。每个等待都有超时，来源卡住时测试失败而不是挂起。
+//! `call_tool` → `{"ok":true,…}` 业务信封或 `{"ok":false,"code":…,"field":…}` 拒绝；
+//! 读端写调用 ACCESS_DENIED（S1-b 守卫），执行端写调用登记幂等键并按换关联重放返回
+//! `IDEMPOTENCY_CONFLICT`。MOM 侧用内存引擎 + s1 夹具案例（批准走既有 `approve`）。
+//! 每个等待都有超时，来源卡住时测试失败而不是挂起。
 
+use an_runtime::mom::{Engine, EventInput};
 use an_server::mom_world_mcpmes::{router, McpMesLink, WorldMcpMesState};
 use rmcp::{
     model::{
@@ -88,7 +91,7 @@ async fn rt_wamcpmes_02_health_reports_mode_without_command_path() {
 // 假 MOM-MCP 读端（内存 duplex；回包形状对照 MOM-MCP ee5834cf 网关契约）
 // ---------------------------------------------------------------------------
 
-/// 假端的业务行为开关（07 用例的故障/错配注入）。
+/// 假端的业务行为开关（07/10/11 用例的故障/错配注入）。
 #[derive(Clone, Copy, PartialEq)]
 enum FakeMode {
     Normal,
@@ -96,17 +99,31 @@ enum FakeMode {
     OrderNotFound,
     /// get_work_order 返回缺 ok 信封的载荷（响应错配）。
     Mismatch,
+    /// 写调用返回来源确定拒绝（无业务副作用）。
+    RejectWrite,
 }
 
 #[derive(Default)]
 struct FakeWorld {
     calls: Vec<String>,
     orders: BTreeMap<String, String>,
+    /// 受信执行端的写调用（call_tool 顶层参数原样记录）。
+    writes: Vec<Value>,
+    /// run 级幂等登记：幂等键 → 首次批准关联（换关联重放返回 IDEMPOTENCY_CONFLICT）。
+    idem: BTreeMap<String, String>,
+}
+
+/// 假端通道角色：读端写调用一律 ACCESS_DENIED（S1-b 守卫）；执行端放行写分支。
+#[derive(Clone, Copy, PartialEq)]
+enum FakeRole {
+    ReadOnly,
+    Execute,
 }
 
 struct FakeMomMcp {
     world: Arc<Mutex<FakeWorld>>,
     mode: Arc<Mutex<FakeMode>>,
+    role: FakeRole,
     run: Value,
 }
 
@@ -120,11 +137,25 @@ impl FakeMomMcp {
                 ("WO-1".to_string(), "running".to_string()),
                 ("WO-2".to_string(), "planned".to_string()),
             ]),
+            ..FakeWorld::default()
         }));
         let mode = Arc::new(Mutex::new(mode));
+        let (link, _handle) =
+            Self::spawn_shared(world.clone(), mode.clone(), FakeRole::ReadOnly).await;
+        (link, world, mode)
+    }
+
+    /// 在共享 world/mode 上再起一条假端链接（读端与受信执行端各一条，共享运行库语义）。
+    /// 返回服务任务句柄，供测试中止以模拟发送后传输中断。
+    async fn spawn_shared(
+        world: Arc<Mutex<FakeWorld>>,
+        mode: Arc<Mutex<FakeMode>>,
+        role: FakeRole,
+    ) -> (Arc<McpMesLink>, tokio::task::JoinHandle<()>) {
         let server = Self {
-            world: world.clone(),
-            mode: mode.clone(),
+            world,
+            mode,
+            role,
             run: json!({
                 "ok": true,
                 "run_id": "run-1",
@@ -139,7 +170,7 @@ impl FakeMomMcp {
         let (a, b) = tokio::io::duplex(64 * 1024);
         let (client_read, client_write) = tokio::io::split(a);
         let (server_read, server_write) = tokio::io::split(b);
-        tokio::spawn(async move {
+        let handle = tokio::spawn(async move {
             // serve() 完成握手即返回；持住 RunningService 并 waiting() 持续服务，
             // 否则服务随握手结束立即关停（broken pipe）。
             match server.serve((server_read, server_write)).await {
@@ -153,7 +184,7 @@ impl FakeMomMcp {
             .await
             .expect("link handshake timed out")
             .expect("link handshake must succeed");
-        (link, world, mode)
+        (link, handle)
     }
 }
 
@@ -244,7 +275,41 @@ impl ServerHandler for FakeMomMcp {
                         })
                     }
                     // S1-b 守卫：读端写调用被拒（P4 宿主侧工具面收敛与此共同验证）。
-                    _ => json!({"ok":false,"code":"ACCESS_DENIED","field":"name"}),
+                    _ if self.role == FakeRole::ReadOnly => {
+                        json!({"ok":false,"code":"ACCESS_DENIED","field":"name"})
+                    }
+                    // 受信执行端写调用：登记幂等键 → 批准关联；换关联重放冲突。
+                    _ => {
+                        let authorization_ref =
+                            args["authorization_ref"].as_str().unwrap_or("").to_string();
+                        let idem = args["arguments"]["idempotency_key"]
+                            .as_str()
+                            .unwrap_or("")
+                            .to_string();
+                        let mut world = self.world.lock().unwrap();
+                        world.writes.push(args.clone());
+                        if let Some(first) = world.idem.get(&idem) {
+                            if *first != authorization_ref {
+                                return Ok(
+                                    CallToolResult::structured(json!({"ok":false,"code":"IDEMPOTENCY_CONFLICT","field":"idempotency_key"})).into(),
+                                );
+                            }
+                        } else if !idem.is_empty() {
+                            world.idem.insert(idem, authorization_ref.clone());
+                        }
+                        let mode = *self.mode.lock().unwrap();
+                        if mode == FakeMode::RejectWrite {
+                            return Ok(
+                                CallToolResult::structured(json!({"ok":false,"code":"WORK_ORDER_NOT_FOUND","field":"work_order"})).into(),
+                            );
+                        }
+                        json!({
+                            "ok": true,
+                            "run_id": args["run_id"],
+                            "work_order": args["arguments"]["work_order"],
+                            "authorization_ref": authorization_ref,
+                        })
+                    }
                 }
             }
             _ => json!({"ok":false,"code":"UNKNOWN_TOOL","field":"name"}),
@@ -480,4 +545,406 @@ async fn rt_wamcpmes_07_source_failures_map_to_contract_codes() {
     .await;
     assert_eq!(status, 502, "{err}");
     assert_eq!(err["code"], "INVALID_SOURCE_RESPONSE");
+}
+
+// ---------------------------------------------------------------------------
+// P3 受信 Execute（RT-WAMCPMES-08～11）：MOM 引擎 + 假执行端
+// ---------------------------------------------------------------------------
+
+use std::sync::Arc as StdArc;
+
+/// 内存引擎 + s1 夹具案例（推进到 WAITING_HUMAN）。`approve` 为 false 时不做案例卡批准。
+fn engine_with_case(approve: bool) -> StdArc<Mutex<Engine>> {
+    let mut e = Engine::memory().unwrap();
+    let id = e.ingest(EventInput::s1("order", 497)).unwrap();
+    e.ingest(EventInput::s1("vibration", 503)).unwrap();
+    e.ingest(EventInput::s1("quality", 511)).unwrap();
+    e.advance(514).unwrap();
+    if approve {
+        let revision = e.case(&id).unwrap().plan_revision;
+        e.approve(&id, revision, "production", "supervisor")
+            .unwrap();
+    }
+    StdArc::new(Mutex::new(e))
+}
+
+fn case_revision(engine: &StdArc<Mutex<Engine>>, case_id: &str) -> u64 {
+    engine.lock().unwrap().case(case_id).unwrap().plan_revision
+}
+
+/// 读端 + 受信执行端（共享同一假运行库语义）+ 引擎的完整路由。
+async fn full_server(
+    world: Arc<Mutex<FakeWorld>>,
+    mode: Arc<Mutex<FakeMode>>,
+    engine: StdArc<Mutex<Engine>>,
+) -> axum::Router {
+    let (read, _read_handle) =
+        FakeMomMcp::spawn_shared(world.clone(), mode.clone(), FakeRole::ReadOnly).await;
+    let (exec, _exec_handle) = FakeMomMcp::spawn_shared(world, mode, FakeRole::Execute).await;
+    router(
+        WorldMcpMesState::with_link(read)
+            .with_exec_link(exec)
+            .with_engine(engine),
+    )
+}
+
+async fn bind_run(client: &reqwest::Client, url: &str) -> String {
+    let (_, bound) = post_json(client, url, "/bind", json!({"run_id": "run-1"})).await;
+    bound["world_id"].as_str().unwrap().to_string()
+}
+
+fn exec_body(world_id: &str, case_id: &str, tool: &str, key: &str) -> Value {
+    json!({
+        "world_id": world_id,
+        "case_id": case_id,
+        "scope": "production",
+        "tool": tool,
+        "arguments": {"work_order": "WO-9"},
+        "idempotency_key": key,
+    })
+}
+
+/// RT-WAMCPMES-08：受信 Execute 正常路径——先登记动作再调来源，回执写回 MOM 动作账本；
+/// 同键同载荷重放返回原执行且不再调来源。
+#[tokio::test]
+async fn rt_wamcpmes_08_execute_writes_receipt_to_mom_ledger() {
+    let engine = engine_with_case(true);
+    let case_id = engine.lock().unwrap().case_ids()[0].clone();
+    let revision = case_revision(&engine, &case_id);
+    let (_read, world, mode) = FakeMomMcp::start(FakeMode::Normal).await;
+    let (url, _task) = spawn_router(full_server(world.clone(), mode, engine.clone()).await).await;
+    let client = reqwest::Client::new();
+    let world_id = bind_run(&client, &url).await;
+
+    let expected_ref = format!("wa-mcpmes:{case_id}:{revision}:production");
+    let (status, result) = post_json(
+        &client,
+        &url,
+        "/execute",
+        exec_body(&world_id, &case_id, "create_work_order", "idem-1"),
+    )
+    .await;
+    assert_eq!(status, 200, "{result}");
+    assert_eq!(result["already"], false);
+    assert_eq!(result["provenance"], "mcpmes");
+    assert_eq!(
+        result["authorization_ref"], expected_ref,
+        "批准关联原样回传"
+    );
+    assert_eq!(
+        result["action_key"],
+        format!("{case_id}:{revision}:production:create_work_order")
+    );
+    assert!(result["execution_id"]
+        .as_str()
+        .unwrap()
+        .starts_with("exec-"));
+    let execution_id = result["execution_id"].as_str().unwrap().to_string();
+
+    // 来源收到一次写调用：顶层 authorization_ref + 业务参数内幂等键。
+    let writes = world.lock().unwrap().writes.clone();
+    assert_eq!(writes.len(), 1, "恰好一次来源写调用");
+    assert_eq!(writes[0]["authorization_ref"], expected_ref);
+    assert_eq!(writes[0]["arguments"]["idempotency_key"], "idem-1");
+
+    // MOM 动作账本：动作已登记且回执落账（mcpmes-op:），案例转 VERIFYING。
+    {
+        let e = engine.lock().unwrap();
+        let c = e.case(&case_id).unwrap();
+        let action = &c.actions[&result["action_key"].as_str().unwrap().to_string()];
+        assert_eq!(action.state, "ACCEPTED");
+        assert!(
+            action.receipt.starts_with("mcpmes-op:"),
+            "receipt={}",
+            action.receipt
+        );
+        assert_eq!(c.stage, "VERIFYING");
+    }
+
+    // 同键同载荷重放：原执行，不再调来源。
+    let (status, replay) = post_json(
+        &client,
+        &url,
+        "/execute",
+        exec_body(&world_id, &case_id, "create_work_order", "idem-1"),
+    )
+    .await;
+    assert_eq!(status, 200, "{replay}");
+    assert_eq!(replay["already"], true);
+    assert_eq!(replay["execution_id"], execution_id);
+    assert_eq!(
+        world.lock().unwrap().writes.len(),
+        1,
+        "重放不产生第二次来源写调用"
+    );
+}
+
+/// RT-WAMCPMES-09：批准是发送前置——无批准/已取消 409、未知案例 400、scope 限定，
+/// 全部零来源写调用、动作不登记。
+#[tokio::test]
+async fn rt_wamcpmes_09_execute_requires_valid_approval_and_scope() {
+    let client = reqwest::Client::new();
+
+    // (a) 无批准：409 APPROVAL_INVALID，动作不登记、零来源写调用。
+    let engine = engine_with_case(false);
+    let case_id = engine.lock().unwrap().case_ids()[0].clone();
+    let (_read, world, mode) = FakeMomMcp::start(FakeMode::Normal).await;
+    let (url, _task) = spawn_router(full_server(world.clone(), mode, engine.clone()).await).await;
+    let world_id = bind_run(&client, &url).await;
+    let (status, err) = post_json(
+        &client,
+        &url,
+        "/execute",
+        exec_body(&world_id, &case_id, "create_work_order", "k-a"),
+    )
+    .await;
+    assert_eq!(status, 409, "{err}");
+    assert_eq!(err["code"], "APPROVAL_INVALID");
+    assert!(
+        world.lock().unwrap().writes.is_empty(),
+        "无批准不得发起来源写调用"
+    );
+    assert!(
+        engine
+            .lock()
+            .unwrap()
+            .case(&case_id)
+            .unwrap()
+            .actions
+            .is_empty(),
+        "无批准不得登记动作"
+    );
+
+    // (b) 未知案例：400 INVALID_ARGUMENT。
+    let engine = engine_with_case(true);
+    let (_read, world, mode) = FakeMomMcp::start(FakeMode::Normal).await;
+    let (url, _task) = spawn_router(full_server(world.clone(), mode, engine.clone()).await).await;
+    let world_id = bind_run(&client, &url).await;
+    let (status, err) = post_json(
+        &client,
+        &url,
+        "/execute",
+        exec_body(&world_id, "case-none", "create_work_order", "k-b"),
+    )
+    .await;
+    assert_eq!(status, 400, "{err}");
+    assert_eq!(err["code"], "INVALID_ARGUMENT");
+
+    // (c) 已取消案例：409 APPROVAL_INVALID，零来源写调用。
+    let engine = engine_with_case(true);
+    let case_id = engine.lock().unwrap().case_ids()[0].clone();
+    engine.lock().unwrap().cancel(&case_id).unwrap();
+    let (_read, world, mode) = FakeMomMcp::start(FakeMode::Normal).await;
+    let (url, _task) = spawn_router(full_server(world.clone(), mode, engine.clone()).await).await;
+    let world_id = bind_run(&client, &url).await;
+    let (status, err) = post_json(
+        &client,
+        &url,
+        "/execute",
+        exec_body(&world_id, &case_id, "create_work_order", "k-c"),
+    )
+    .await;
+    assert_eq!(status, 409, "{err}");
+    assert_eq!(err["code"], "APPROVAL_INVALID");
+    assert!(world.lock().unwrap().writes.is_empty());
+
+    // (d) scope 限定：非 production 400。
+    let engine = engine_with_case(true);
+    let case_id = engine.lock().unwrap().case_ids()[0].clone();
+    let (_read, world, mode) = FakeMomMcp::start(FakeMode::Normal).await;
+    let (url, _task) = spawn_router(full_server(world.clone(), mode, engine.clone()).await).await;
+    let world_id = bind_run(&client, &url).await;
+    let mut body = exec_body(&world_id, &case_id, "create_work_order", "k-d");
+    body["scope"] = json!("initial_response");
+    let (status, err) = post_json(&client, &url, "/execute", body).await;
+    assert_eq!(status, 400, "{err}");
+    assert_eq!(err["code"], "INVALID_ARGUMENT");
+}
+
+/// RT-WAMCPMES-10：幂等冲突——世界层同键换工具 409 且零来源调用；来源级换批准关联
+/// `IDEMPOTENCY_CONFLICT` 映射 409 并把动作记 FAILED。
+#[tokio::test]
+async fn rt_wamcpmes_10_idempotency_conflicts_at_world_and_source() {
+    let client = reqwest::Client::new();
+
+    // (a) 世界层：同键换工具 → 409 IDEMPOTENCY_CONFLICT，零来源调用。
+    let engine = engine_with_case(true);
+    let case_id = engine.lock().unwrap().case_ids()[0].clone();
+    let (_read, world, mode) = FakeMomMcp::start(FakeMode::Normal).await;
+    let (url, _task) = spawn_router(full_server(world.clone(), mode, engine.clone()).await).await;
+    let world_id = bind_run(&client, &url).await;
+    let (status, ok) = post_json(
+        &client,
+        &url,
+        "/execute",
+        exec_body(&world_id, &case_id, "create_work_order", "k-1"),
+    )
+    .await;
+    assert_eq!(status, 200, "{ok}");
+    let (status, err) = post_json(
+        &client,
+        &url,
+        "/execute",
+        exec_body(&world_id, &case_id, "hold_work_order", "k-1"),
+    )
+    .await;
+    assert_eq!(status, 409, "{err}");
+    assert_eq!(err["code"], "IDEMPOTENCY_CONFLICT");
+    assert_eq!(world.lock().unwrap().writes.len(), 1, "冲突不得再调来源");
+
+    // (b) 来源级：同 run+幂等键换批准关联 → MOM-MCP IDEMPOTENCY_CONFLICT → 409，动作 FAILED。
+    let engine = engine_with_case(true);
+    let case_id = engine.lock().unwrap().case_ids()[0].clone();
+    let (_read, world, mode) = FakeMomMcp::start(FakeMode::Normal).await;
+    // 预置 run 级幂等：同键已以另一批准关联登记（模拟另一世界/更早的执行）。
+    world.lock().unwrap().idem.insert(
+        "k-9".to_string(),
+        "wa-mcpmes:other-case:1:production".to_string(),
+    );
+    let (url, _task) = spawn_router(full_server(world.clone(), mode, engine.clone()).await).await;
+    let world_id = bind_run(&client, &url).await;
+    let (status, err) = post_json(
+        &client,
+        &url,
+        "/execute",
+        exec_body(&world_id, &case_id, "create_work_order", "k-9"),
+    )
+    .await;
+    assert_eq!(status, 409, "{err}");
+    assert_eq!(err["code"], "IDEMPOTENCY_CONFLICT");
+    let revision = case_revision(&engine, &case_id);
+    let key = format!("{case_id}:{revision}:production:create_work_order");
+    assert_eq!(
+        engine.lock().unwrap().case(&case_id).unwrap().actions[&key].state,
+        "FAILED",
+        "来源确定拒绝（无业务副作用）应把动作记 FAILED"
+    );
+}
+
+/// RT-WAMCPMES-11：来源确定拒绝 → FAILED + PARTIAL + 补偿事件；发送前失败 →
+/// FAILED（确定未发送）；发送后传输中断 → UNKNOWN（不伪造回执）。
+#[tokio::test]
+async fn rt_wamcpmes_11_source_rejection_and_transport_uncertain() {
+    let client = reqwest::Client::new();
+
+    // (a) 来源确定拒绝：409 PRECONDITION_FAILED，动作 FAILED、案例 PARTIAL、补偿事件。
+    let engine = engine_with_case(true);
+    let case_id = engine.lock().unwrap().case_ids()[0].clone();
+    let (_read, world, mode) = FakeMomMcp::start(FakeMode::RejectWrite).await;
+    let (url, _task) = spawn_router(full_server(world.clone(), mode, engine.clone()).await).await;
+    let world_id = bind_run(&client, &url).await;
+    let (status, err) = post_json(
+        &client,
+        &url,
+        "/execute",
+        exec_body(&world_id, &case_id, "create_work_order", "k-r"),
+    )
+    .await;
+    assert_eq!(status, 409, "{err}");
+    assert_eq!(err["code"], "PRECONDITION_FAILED");
+    let revision = case_revision(&engine, &case_id);
+    let key = format!("{case_id}:{revision}:production:create_work_order");
+    {
+        let e = engine.lock().unwrap();
+        let c = e.case(&case_id).unwrap();
+        assert_eq!(c.actions[&key].state, "FAILED");
+        assert_eq!(c.stage, "PARTIAL");
+    }
+    assert!(
+        engine
+            .lock()
+            .unwrap()
+            .events(&case_id, 0, 100)
+            .unwrap()
+            .iter()
+            .any(|event| event.kind == "CompensationRequired"),
+        "来源确定拒绝应发补偿事件"
+    );
+
+    // (b) 执行端拉起失败（发送前）：确定未发送、无业务副作用 → 动作 FAILED，503 WORLD_UNAVAILABLE。
+    let engine = engine_with_case(true);
+    let case_id = engine.lock().unwrap().case_ids()[0].clone();
+    let (read, _world, _mode) = FakeMomMcp::start(FakeMode::Normal).await;
+    let (url, _task) = spawn_router(router(
+        WorldMcpMesState::with_link(read).with_engine(engine.clone()),
+    ))
+    .await;
+    let world_id = bind_run(&client, &url).await;
+    let (status, err) = post_json(
+        &client,
+        &url,
+        "/execute",
+        exec_body(&world_id, &case_id, "create_work_order", "k-u"),
+    )
+    .await;
+    assert_eq!(status, 503, "{err}");
+    assert_eq!(err["code"], "WORLD_UNAVAILABLE");
+    let revision = case_revision(&engine, &case_id);
+    let key = format!("{case_id}:{revision}:production:create_work_order");
+    let (action_state, action_receipt) = {
+        let e = engine.lock().unwrap();
+        let action = &e.case(&case_id).unwrap().actions[&key];
+        (action.state.clone(), action.receipt.clone())
+    };
+    assert_eq!(
+        action_state, "FAILED",
+        "发送前失败：确定未发送，动作记 FAILED"
+    );
+    assert!(
+        action_receipt.starts_with("mcpmes-rejected:EXEC_CHANNEL_UNAVAILABLE"),
+        "receipt={action_receipt}"
+    );
+
+    // (c) 发送后传输中断（执行端通道断开）：写是否送达不确定 → 动作 UNKNOWN，
+    // 503 SOURCE_UNAVAILABLE，不伪造回执。
+    let engine = engine_with_case(true);
+    let case_id = engine.lock().unwrap().case_ids()[0].clone();
+    let (read, _rhandle) =
+        FakeMomMcp::spawn_shared(world_fixture(), mode_fixture(), FakeRole::ReadOnly).await;
+    let (exec, exec_handle) =
+        FakeMomMcp::spawn_shared(world_fixture(), mode_fixture(), FakeRole::Execute).await;
+    let (url, _task) = spawn_router(router(
+        WorldMcpMesState::with_link(read)
+            .with_exec_link(exec)
+            .with_engine(engine.clone()),
+    ))
+    .await;
+    let world_id = bind_run(&client, &url).await;
+    exec_handle.abort();
+    let (status, err) = post_json(
+        &client,
+        &url,
+        "/execute",
+        exec_body(&world_id, &case_id, "create_work_order", "k-x"),
+    )
+    .await;
+    assert_eq!(status, 503, "{err}");
+    assert_eq!(err["code"], "SOURCE_UNAVAILABLE");
+    let revision = case_revision(&engine, &case_id);
+    let key = format!("{case_id}:{revision}:production:create_work_order");
+    let (action_state, action_receipt) = {
+        let e = engine.lock().unwrap();
+        let action = &e.case(&case_id).unwrap().actions[&key];
+        (action.state.clone(), action.receipt.clone())
+    };
+    assert_eq!(
+        action_state, "UNKNOWN",
+        "发送后传输中断记 UNKNOWN，不伪造回执"
+    );
+    assert!(
+        action_receipt.starts_with("mcpmes-unknown:"),
+        "receipt={action_receipt}"
+    );
+}
+
+/// 独立假运行库（(c) 用例自建 world/mode）。
+fn world_fixture() -> Arc<Mutex<FakeWorld>> {
+    Arc::new(Mutex::new(FakeWorld {
+        orders: BTreeMap::from([("WO-1".to_string(), "running".to_string())]),
+        ..FakeWorld::default()
+    }))
+}
+
+fn mode_fixture() -> Arc<Mutex<FakeMode>> {
+    Arc::new(Mutex::new(FakeMode::Normal))
 }
