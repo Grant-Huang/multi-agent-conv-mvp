@@ -64,6 +64,9 @@ pub struct AppConfig {
 #[serde(default)]
 pub struct DesktopSection {
     pub test_fixtures: bool,
+    /// S4a（#742）：人凭证门额外允许的 Origin（host[:port]，开发模式 vite 代理等）；
+    /// 空 = 仅同源（Origin host 与请求 Host 一致）
+    pub human_credential_allowed_origins: Vec<String>,
 }
 
 /// `[mom]`：运营频道和运营桌面（DECISIONS 第 56–58 条）。`chat_bridge` 默认关闭，关闭时行为与以前完全相同。

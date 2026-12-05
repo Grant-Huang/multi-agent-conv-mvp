@@ -40,6 +40,9 @@ an-des.workspace = true
 rmcp = { version = "=3.12.0", default-features = false, features = ["client", "transport-async-rw"] }
 # S1-a（#684）：MOM-MCP Mock MES 来源错误分类
 thiserror.workspace = true
+# S4a（#742）：人凭证配对码的 argon2id 哈希（服务端只存哈希）；会话令牌用 uuid v4 熵
+argon2 = "0.5"
+uuid.workspace = true
 
 [dev-dependencies]
 # RT-WAMCPMES-03～07：测试内内存直连的假 MOM-MCP 读端（rmcp server 角色；仅测试构建）

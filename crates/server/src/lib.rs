@@ -24,6 +24,7 @@ pub mod admission_api;
 pub mod authz;
 pub mod desktop_api;
 pub mod host_guard;
+pub mod human_session;
 pub mod identity;
 pub mod introspection_api;
 pub mod mom;
@@ -79,8 +80,15 @@ fn not_found(what: &str) -> AppError {
 
 type ApiResult<T> = Result<Json<T>, AppError>;
 
-/// 构建 API 路由
+/// 构建 API 路由（兼容入口：临时人凭证门，配对码与会话只在内存、不落盘；测试用）
 pub fn api(rt: AppState) -> Router {
+    api_with_gate(rt).0
+}
+
+/// 构建 API 路由并返回人凭证门（#742 S4a：批准类接口只认人的浏览器会话凭证）。
+/// 门持久化到数据库同目录（`access_code.hash`，只存 argon2id 哈希）；
+/// 首启生成的配对码明码经 `gate.take_fresh_code()` 取一次（调用方负责打印给本人）。
+pub fn api_with_gate(rt: AppState) -> (Router, Arc<human_session::HumanGate>) {
     // 身份层（#397 P2/S1）：全路由统一解析身份并注入 extensions；
     // 夹具头仅在 test_fixtures 开启时生效，生产模式不采信（identity 模块注释）。
     let test_fixtures = rt.config.desktop.test_fixtures;
@@ -102,8 +110,37 @@ pub fn api(rt: AppState) -> Router {
     if let Err(e) = ev_seeded {
         tracing::warn!("证据种子初始化/清理失败: {e:#}");
     }
-    Router::new()
+    // S4a 人凭证门：哈希文件与数据库同目录；打开失败退回临时门并告警（不挡启动）
+    let db_dir = std::path::Path::new(&rt.config.server.db_path)
+        .parent()
+        .map(|p| p.to_path_buf());
+    let gate = match human_session::HumanGate::open(db_dir.as_deref()) {
+        Ok(g) => Arc::new(g.with_config(
+            rt.config.desktop.human_credential_allowed_origins.clone(),
+            test_fixtures,
+        )),
+        Err(e) => {
+            tracing::warn!(
+                error = %format!("{e:#}"),
+                "人凭证哈希文件打开失败，退回临时门（配对码只在内存）"
+            );
+            Arc::new(
+                human_session::HumanGate::open(None)
+                    .expect("临时门不应失败")
+                    .with_config(Vec::new(), test_fixtures),
+            )
+        }
+    };
+    let router = Router::new()
         .route("/api/health", get(health))
+        .route(
+            human_session::LOGIN_PATH,
+            post(human_session::login),
+        )
+        .route(
+            human_session::UNLOCK_PAGE_PATH,
+            get(human_session::unlock_page),
+        )
         .route("/api/agents", get(agents))
         .route("/api/agents/catalog", get(agent_catalog))
         .route("/api/agents/probe", post(probe_agent))
@@ -147,7 +184,12 @@ pub fn api(rt: AppState) -> Router {
         .layer(middleware::from_fn(move |req: Request, next: Next| {
             identity::inject(req, next, test_fixtures)
         }))
-        .with_state(rt)
+        // S4a 人凭证闸（#742）：批准类接口只认人的浏览器会话凭证；夹具模式放行（B4）。
+        // Extension 层在最外侧（先注入门实例），gate_layer 才能取到。
+        .layer(middleware::from_fn(human_session::gate_layer))
+        .layer(Extension(gate.clone()))
+        .with_state(rt);
+    (router, gate)
 }
 
 async fn capabilities(State(rt): State<AppState>) -> Json<serde_json::Value> {

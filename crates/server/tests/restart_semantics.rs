@@ -87,7 +87,7 @@ async fn start_mock_llm(pass_after_rework: bool, reviews: Arc<AtomicUsize>) -> S
 
 fn min_config_toml(resume_queued: bool) -> String {
     format!(
-        "[llm]\nbase_url = \"http://127.0.0.1:9/v1\"\nmodel = \"m\"\nmax_retries = 0\n\
+        "[desktop]\ntest_fixtures = true\n[llm]\nbase_url = \"http://127.0.0.1:9/v1\"\nmodel = \"m\"\nmax_retries = 0\n\
      [orchestrator]\nresume_queued_on_restart = {resume_queued}\n\
      [agents.general]\nenabled = false\n[agents.coding]\nenabled = false\n\
      [agents.reviewer]\nenabled = false\n"
@@ -97,6 +97,8 @@ fn min_config_toml(resume_queued: bool) -> String {
 fn flow_config_toml(llm_url: &str, ws: &str, code: &str, rounds: u32, reviewer: bool) -> String {
     format!(
         r#"
+[desktop]
+test_fixtures = true
 [llm]
 base_url = "{llm_url}"
 model = "mock"

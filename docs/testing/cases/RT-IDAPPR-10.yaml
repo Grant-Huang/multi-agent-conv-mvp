@@ -1,0 +1,10 @@
+{
+  "id": "RT-IDAPPR-10",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "S4a 人凭证与 agent 隔离（RT-IDAPPR，#742，D-93；契约 B1/B5）",
+  "map": "runtime",
+  "given": "无浏览器会话凭证的本机调用：无 cookie、无效 cookie、Origin 缺失或不符",
+  "when": "POST /api/tasks/{id}/approve（及各批准类端点）",
+  "then": "401/403 被拒且任务状态不变；同源 Origin + 有效会话 cookie 才成功（RT-IDAPPR-10，契约第 6 节实现阶段验收）"
+}

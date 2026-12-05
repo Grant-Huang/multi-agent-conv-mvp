@@ -22,7 +22,7 @@ fn config(admission: bool) -> AppConfig {
     let mut text = String::from(
         "[llm]\nbase_url = \"http://127.0.0.1:9/v1\"\nmodel = \"m\"\nmax_retries = 0\n\
          [agents.general]\nenabled = false\n[agents.coding]\nenabled = false\n\
-         [acp]\nauto_detect = false\n",
+         [acp]\nauto_detect = false\n[desktop]\ntest_fixtures = true\n",
     );
     if admission {
         text.push_str("[admission]\nenabled = true\n");
