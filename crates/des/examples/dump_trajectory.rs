@@ -16,7 +16,11 @@ fn main() -> anyhow::Result<()> {
         "script" => an_des::Pattern::Script,
         "unconstrained" => an_des::Pattern::Unconstrained,
         "quiet" => an_des::Pattern::Quiet,
-        other => anyhow::bail!("暂不支持 pattern: {other}（对比协议用 script/unconstrained）"),
+        "cascade" => an_des::Pattern::Cascade,
+        "decoy" => an_des::Pattern::Decoy,
+        other => anyhow::bail!(
+            "暂不支持 pattern: {other}（对比协议用 script/unconstrained/cascade/decoy）"
+        ),
     };
     let start: u64 = args[2].parse()?;
     let horizon: u64 = args[3].parse()?;
