@@ -165,3 +165,4 @@
 | 2026-12-04 | 开工顺序改为“先 high，其余按 Issue 编号从小到大”，取代 2026-11-26 那条的“开工按严重度” | 用户确认，见[决定 2026-12-04-claim-by-issue-number](2026-12-04-claim-by-issue-number.md) |
 | 2026-12-04 | 派工单只放有验收条件的任务；状态板、每周记录不再用派工单；公告单 #312 满 30 条换为 #674；关闭 #400、#434、#422，#424 拆单 | 用户确认（D-46～D-52），见[决定 2026-12-04-dispatch-issues-are-tasks](2026-12-04-dispatch-issues-are-tasks.md) |
 | 2026-12-04 | 公告单只做一对多广播：线与线之间提要求开派工单，讨论已有的事在那张单上留言（D-59）；新增第 7 线（MOM-MCP，D-58） | 用户确认，见[决定 2026-12-04-agentdeck-name-and-desk-modes](./2026-12-04-agentdeck-name-and-desk-modes.md)、[决定 2026-12-04-mom-mcp-alignment](./2026-12-04-mom-mcp-alignment.md) |
+| 2026-12-06 | 第 11 条“限量”的 `queued` 只用于超出 5 张；等依赖改用 `blocked`（照样认领与巡检） | 用户确认，见[决定 2026-12-06-blocked-vs-queued](2026-12-06-blocked-vs-queued.md) |
