@@ -18,7 +18,7 @@
 
 ## How to get to it (user POV)
 
-同源 `/mom/` 挂载直达（页面标题“MOM 运营公告板”；T-88 移除主界面“MOM 运营沙盘”入口）；或独立运行 `cargo run --bin an-mom`（<http://127.0.0.1:8790>，必须回环地址）。
+同源 `/mom/` 挂载直达（主服务绑定回环地址时即挂载，无需额外配置开关；接口在 `/mom/api/mom/*`，根路径 `/api/mom/*` 返回 404 属设计行为，只有独立 `an-mom` 才在根路径提供；运营频道另需 `[mom] chat_bridge = true`，`/api/world/mock` 另需 `world_mock = true`）（页面标题“MOM 运营公告板”；T-88 移除主界面“MOM 运营沙盘”入口）；或独立运行 `cargo run --bin an-mom`（<http://127.0.0.1:8790>，必须回环地址）。
 
 ## Driving it with Playwright / HTTP
 
@@ -35,7 +35,7 @@ await page.getByRole('button', { name: '核验并关闭案例' }).click();      
 
 S2：“＋ 客诉 S2”；错误区 `#error`；播放状态 `#playback-state`；配置表单标签“订单数量”“随机种子”“持续事件数量”“事件间隔（仿真分钟）”，提交按钮“创建配置仿真”。独立服务的 E2E 用端口 **18790**。
 
-HTTP（`crates/server/src/mom.rs`）：`GET /api/mom/cases`、`POST /api/mom/scenarios/{s1|s2}`、`POST /api/mom/playback`、`GET /api/mom/gaps`（23 项缺口详情）、`GET /api/mom/cases/{id}`（人类）/`/agent`（机器）/`/events`、`POST /api/mom/cases/{id}/commands`、`POST /api/mom/events`。
+HTTP（`crates/server/src/mom.rs`；主服务上路径前加 `/mom`，如 `/mom/api/mom/cases`；下列为 `an-mom` 根路径写法）：`GET /api/mom/cases`、`POST /api/mom/scenarios/{s1|s2}`、`POST /api/mom/playback`、`GET /api/mom/gaps`（23 项缺口详情）、`GET /api/mom/cases/{id}`（人类）/`/agent`（机器）/`/events`、`POST /api/mom/cases/{id}/commands`、`POST /api/mom/events`。
 
 ```bash
 CARGO_TARGET_DIR=target cargo test --locked -p an-runtime --test mom          # RT-MOM-*

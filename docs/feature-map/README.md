@@ -95,7 +95,7 @@ npm run test:e2e     # 只跑已构建后的浏览器用例
 | 对话区操作 | `page.locator('main').getByRole('button', { name: '批准执行' \| '取消任务' \| '确认取消' \| '下载' })` |
 | 开发者模式 | `getByRole('button', { name: '开发者模式：关' })` |
 | 助手列表 | `getByRole('region', { name: '助手列表' })`；卡片 `region` 名为“确认修改”“修改结果”“发现的助手”“安装步骤” |
-| 窄屏抽屉 | `getByRole('button', { name: '☰ 会话' })`（视口窄时） |
+| 窄屏抽屉 | `getByRole('button', { name: '会话', exact: true })`（视口窄时，顶部菜单图标按钮） |
 
 开发者模式开关与“已看过发现卡”、当前会话 ID 存在浏览器 `localStorage`（键 `agentnexus.devMode`、`an.agentsIntroSeen`、`an.currentConversation`），测试请使用全新 context。
 

@@ -7,7 +7,7 @@
 | Feature | 用户目标与真实入口 | 驱动方法/判据 | 测试与边界 |
 |---|---|---|---|
 | conversation | 左侧“＋ 新会话”；中间输入框“输入消息” | 发问候、刷新重读、切换会话；最终消息 ID/内容一致，无串入和 think 泄漏 | E2E-CONV、E2E-ACK；多问题质量仍需实际模型验收 |
-| navigation | 窄屏顶部“☰ 会话”打开左栏抽屉 | 创建/选择会话后抽屉关闭，发送框可用 | E2E-MOBILE；非固定坐标定位 |
+| navigation | 窄屏顶部“会话”按钮（菜单图标）打开左栏抽屉 | 创建/选择会话后抽屉关闭，发送框可用 | E2E-MOBILE；非固定坐标定位 |
 | tasks | 对话中的任务状态/产物，右侧“任务”卡片；简短回复下的走马灯（收起显示最新一行，展开从旧到新，运行中行尾动画） | 真实文件工具写入、质检 pass、COMPLETED；下载字节与 artifact、磁盘一致；走马灯位置、顺序、背景与运行指示 | E2E-FILE、E2E-TICKER、E2E-FAILCARD；进程成功不等于验收通过 |
 | approval | 对话中“批准执行”，或展开任务卡；批准按钮上方的审批说明 | 高风险先 NEEDS_HUMAN、没有 result；点击后才执行；批准前写明将交给谁（执行组顺序）、预计工具、触发规则 | E2E-APPROVE、E2E-APPROVEINFO、RT-ASSIGN-05；预计工具是 Router 预估，不是硬限制；不批准真实危险操作 |
 | generative-ui | 会话里的图表卡（`ChatCard::View`）：卡上能看出数据来源，本地切换，断网可看，出不来降级为表格 | 打开含图表卡的会话；浏览器用例用测试服务造卡（真实 `build_view_card`，仿真数据） | E2E-VIEW-RENDER、E2E-VIEW-RENDER-DOC、E2E-VIEW-LOCAL、E2E-VIEW-OFFLINE、E2E-VIEW-FALLBACK（含 -NOA2UI、-PROTO、-SCHEMA）、UT-VIEW-PRECHECK；展示决策 RT-VIEWDEC-01～05 只证明决策函数，真实会话里还没有调用方；对话改图、定制桌面（REQ-05、07～12）未做 |
