@@ -22,6 +22,9 @@ type Props = {
   focusWatchTick?: number;
   /** 已完成定位后回调（App 据此清零，避免之后再次进入首页时重复滚动） */
   onWatchFocused?: () => void;
+  /** #802：每次递增一次，把焦点移到首页输入框（点助理名触发，与 focusWatchTick 同时递增） */
+  focusAskTick?: number;
+  onAskFocused?: () => void;
 };
 
 function toCard(d: DesktopSnapshotCardDto): DesktopCard {
@@ -47,6 +50,7 @@ function Zone({
   focusTick = 0,
   onFocused,
   hasExtra = false,
+  focusHeading = true,
 }: {
   title: string;
   /** #596 U-21：这一栏没有卡片时显示的一句引导 */
@@ -63,15 +67,17 @@ function Zone({
   onFocused?: () => void;
   /** 栏内已有附加内容（如并入的助理消息）时，不再显示“现在没有”的空状态引导 */
   hasExtra?: boolean;
+  /** 定位时是否把焦点放到本栏标题；焦点已交给别处（如首页输入框，#802）时传 false，只滚动 */
+  focusHeading?: boolean;
 }) {
   const headRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (focusTick > 0) {
       headRef.current?.scrollIntoView({ block: "start" });
-      headRef.current?.focus({ preventScroll: true });
+      if (focusHeading) headRef.current?.focus({ preventScroll: true });
       onFocused?.();
     }
-  }, [focusTick, onFocused]);
+  }, [focusTick, onFocused, focusHeading]);
   return (
     <section className="desktop-zone" aria-label={title}>
       <h2 className="desktop-zone-title" ref={headRef} tabIndex={-1}>
@@ -137,6 +143,8 @@ export function DesktopHome({
   onOpenNotice,
   focusWatchTick = 0,
   onWatchFocused,
+  focusAskTick = 0,
+  onAskFocused,
 }: Props) {
   const [watchUnread, setWatchUnread] = useState(0);
   // 并入「为你关注」的助理消息/任务通知条数（有则不显示空状态引导）
@@ -174,7 +182,15 @@ export function DesktopHome({
       </header>
       {onS1Ask && onS1Delegate && onOpenBgTask && (
         <>
-          <S1AskBar bgJob={s1BgJob} onAsk={onS1Ask} onDelegate={onS1Delegate} onOpenBgTask={onOpenBgTask} />
+          <S1AskBar
+            bgJob={s1BgJob}
+            onAsk={onS1Ask}
+            onDelegate={onS1Delegate}
+            onOpenBgTask={onOpenBgTask}
+            assistantName={assistantName}
+            focusTick={focusAskTick}
+            onFocused={onAskFocused}
+          />
           {s1Reply && (
             <p className="s1-reply" data-testid="s1-reply" role="status">
               {s1Reply}
@@ -211,6 +227,7 @@ export function DesktopHome({
               badge={watchUnread}
               focusTick={focusWatchTick}
               onFocused={onWatchFocused}
+              focusHeading={false}
               hasExtra={watchExtra > 0}
             >
               <AssistantReadPanel

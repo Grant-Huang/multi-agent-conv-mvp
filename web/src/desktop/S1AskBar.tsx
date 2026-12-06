@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export type S1BgJob = {
   /** 分流后的真实任务 id；受理中可为占位 pending */
@@ -16,11 +16,25 @@ type Props = {
   onAsk: (text: string) => void;
   onDelegate: (text: string) => void;
   onOpenBgTask: (job: S1BgJob) => void;
+  /** #802：助理名；有值时输入框占位文字点名助理，让用户看得出这里就是和助理的对话 */
+  assistantName?: string;
+  /** #802：每次递增一次，把焦点移到输入框（点左栏助理名触发）；不滚动页面 */
+  focusTick?: number;
+  /** 已把焦点移到输入框后回调（App 据此清零，避免之后再次进入首页时重复抢焦点） */
+  onFocused?: () => void;
 };
 
 /** S1 桌面问答：不强制进工作区；委派走真实 B1 受理（首页真实委派切片）。 */
-export function S1AskBar({ bgJob, onAsk, onDelegate, onOpenBgTask }: Props) {
+export function S1AskBar({ bgJob, onAsk, onDelegate, onOpenBgTask, assistantName, focusTick = 0, onFocused }: Props) {
   const [text, setText] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (focusTick > 0) {
+      inputRef.current?.focus({ preventScroll: true });
+      onFocused?.();
+    }
+  }, [focusTick, onFocused]);
 
   const submitAsk = () => {
     const t = text.trim();
@@ -51,11 +65,12 @@ export function S1AskBar({ bgJob, onAsk, onDelegate, onOpenBgTask }: Props) {
       <div className="s1-ask-row">
         <input
           id="s1-ask-input"
+          ref={inputRef}
           data-testid="s1-ask-input"
           aria-label="S1 输入"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="先问答，或交代复杂任务…"
+          placeholder={assistantName ? `问「${assistantName}」，或交代复杂任务…` : "先问答，或交代复杂任务…"}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
               e.preventDefault();

@@ -205,6 +205,23 @@ test('E2E-UX02-I4: 我的助理直达「为你关注」，回到任务后草稿�
   await expect(page.getByTestId('assistant-panel')).toHaveCount(0);
   await expect(page.getByTestId('desktop-home')).toBeVisible();
   await expect(page.getByRole('region', { name: '为你关注' })).toBeInViewport();
+  // #802：点助理名必须“看得出”进入了和助理的对话——焦点在首页输入框，输入框点名助理；
+  // 直接输入就能得到回答（基于真实界面，不只是路由）
+  const ask = page.getByTestId('s1-ask-input');
+  await expect(ask).toBeFocused();
+  // 点名的是“当前”助理（助理名可被用户改，前序用例会改名并持久化），不写死“我的助理”
+  const name = (await page.getByTestId('home-assistant-name').innerText()).replace(/^助理：/, '').trim();
+  expect(name.length).toBeGreaterThan(0);
+  await expect(ask).toHaveAttribute('placeholder', new RegExp(`问「${name}」`));
+  await ask.fill('你好，SMT-03 概况如何'); p.step();
+  await page.getByTestId('s1-ask-send').click(); p.step();
+  await expect(page.getByTestId('s1-reply')).toBeVisible();
+  await expect(page.getByTestId('s1-reply')).not.toContainText('问答（模拟');
+  // 已经在首页时再点一次：焦点同样回到输入框（不是“什么都不变”）
+  await page.getByRole('heading', { name: '我的工作' }).click(); p.step();
+  await expect(ask).not.toBeFocused();
+  await page.getByTestId('assistant-chip').click(); p.step();
+  await expect(ask).toBeFocused();
   // 不暴露内部术语
   await expect(page.getByTestId('desktop-home')).not.toContainText('Soul');
   await expect(page.getByTestId('desktop-home')).not.toContainText('Taste');
