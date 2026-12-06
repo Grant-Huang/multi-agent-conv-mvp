@@ -1510,7 +1510,7 @@ MOM 用独立的库，不与主库混用：主程序在本机监听时用主库�
 | 路径前缀 | 特性 | 权威设计 |
 |---|---|---|
 | `/api/capabilities` | MCP 能力目录 | [mcp/DESIGN.md](mcp/DESIGN.md) |
-| `/api/feedback` | 派发纠错反馈 | [PLAN.md](PLAN.md) M1 |
+| `/api/feedback` | 派发纠错反馈；必填 `message_id`（须指向已存在的消息，不存在返回 404 且不写库，#823）、`original_action`、`correct_action` | [PLAN.md](PLAN.md) M1 |
 | `/api/admission/*` | Agent 准入 | 本文末尾附节、第 10.4 节错误码 |
 | `/api/introspection/*` | 业务内省 | [memory/INTROSPECTION_PLAN.md](memory/INTROSPECTION_PLAN.md) |
 | `/api/desktop/*` | AI 桌面 | [ai-desktop/DESIGN.md](ai-desktop/DESIGN.md) |
