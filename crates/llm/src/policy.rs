@@ -20,6 +20,8 @@ pub struct Timeouts {
     pub total: Duration,
     /// 整个调用（含重试）的期限：超过后不再发起新的重试，首 token 等待也不会超过剩余时间；None = 不限
     pub deadline: Option<Duration>,
+    /// 前台生成总时长上限（从第一个 token 起算）；None = 不限（#735）
+    pub generation: Option<Duration>,
 }
 
 impl Timeouts {
@@ -31,6 +33,7 @@ impl Timeouts {
             idle: Duration::from_secs(45),
             total: Duration::from_secs(total_secs.max(1)),
             deadline: (priority == Priority::Interactive).then(|| Duration::from_secs(60)),
+            generation: (priority == Priority::Interactive).then(|| Duration::from_secs(150)),
         }
     }
 }

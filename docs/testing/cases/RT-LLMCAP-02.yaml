@@ -1,0 +1,10 @@
+{
+  "id": "RT-LLMCAP-02",
+  "feature": "front-thinking",
+  "kind": "integration",
+  "group": "LLM 调用封顶（RT-LLMCAP，#735；决策类输出 token 上限）",
+  "map": "runtime",
+  "given": "决策类结构化调用（turn_decision）的正常输出只有几十～几百 token",
+  "when": "发起 turn_decision 调用（默认配置；以及配置 decision_max_tokens = 256）",
+  "then": "请求体 max_tokens 分别为 768（默认）与 256（配置覆盖），防止写满 4096 空转"
+}

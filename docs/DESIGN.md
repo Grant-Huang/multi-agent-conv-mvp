@@ -1541,6 +1541,8 @@ MOM 用独立的库，不与主库混用：主程序在本机监听时用主库�
 | `[llm]` | `base_url`、`model` | 必填 | 例如 `http://127.0.0.1:8098/v1` |
 | | `structured_mode` | `json_schema` | 见第 9 节 |
 | | `max_retries` / `timeout_secs` / `temperature` | 2 / 180 / 0.2 | |
+| | `decision_max_tokens` | 768 | 决策类结构化调用（turn_decision / route_decision / view_choice）的输出 token 上限（#735）：正常输出只有几十～几百 token（schema 字段有界），写满说明在空转。soak 证据：turn_decision 曾写满 4096 token 空转 204–301 秒 |
+| | `generation_timeout_secs` | 不写 | 前台生成总时长上限（秒，从第一个 token 起算；#735）：不写默认前台 150 秒、后台不限；慢速吐 token 不停的调用被掐断并走既有 E_LLM_TIMEOUT。`[backends.<名>]` 不单独配置 |
 | `[models]` | `conversation` / `reply` / `router` / `general` / `reviewer` | 空 | 按角色指定模型；`reply` 不填时与 `conversation` 相同 |
 | `[conversation]` | `review_requests` | `reviewer` | 用户审查请求的处理方式：`reviewer` / `direct` / `auto`，见 7.7 节 |
 | | `stream_replies` | true | 直接回答时边生成边显示 |

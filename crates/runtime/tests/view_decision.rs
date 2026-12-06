@@ -86,6 +86,8 @@ fn llm(base: &str) -> an_llm::LlmClient {
         timeout_secs: 5,
         structured_mode: Default::default(),
         max_retries: 0,
+        decision_max_tokens: None,
+        generation_timeout_secs: None,
     })
     .unwrap()
 }
