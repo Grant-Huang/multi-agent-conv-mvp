@@ -1,0 +1,10 @@
+{
+  "id": "RT-INT-30",
+  "feature": "introspection",
+  "kind": "integration",
+  "group": "业务内省调度（重启后的定时首跑闸，#736，来自 #727 ③）",
+  "map": "runtime",
+  "given": "内省开启（schedule_hours = 1）且库里有上次完成记录的进程",
+  "when": "同一数据目录重启进程触发 start_background 的定时首 tick（距上次完成 1 小时内；另一例回拨 2 小时）",
+  "then": "不足 schedule_hours 时不产生新的 introspection.job_start（任务行数不变）；超过则照常触发新任务；手动触发 /api/introspection/run 不受影响"
+}
