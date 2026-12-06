@@ -956,6 +956,10 @@ async fn feedback_api_saves_and_rejects() {
         )
         .unwrap(),
     );
+    // #823：反馈接口校验 message_id 存在——夹具里让 m1 真实存在（断言不变）
+    rt.store
+        .add_message_with_id("m1", "c1", "assistant", "回答", None)
+        .unwrap();
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
     let rt_keep = rt.clone();

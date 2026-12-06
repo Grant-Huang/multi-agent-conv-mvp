@@ -1,0 +1,10 @@
+{
+  "id": "RT-FB-01",
+  "feature": "feedback",
+  "kind": "integration",
+  "group": "派发纠错反馈（RT-FB，审计 B-06；#823）",
+  "map": "runtime",
+  "given": "POST /api/feedback 的 message_id 指向存在 / 不存在的消息",
+  "when": "分别提交两条反馈",
+  "then": "存在的照常 200 并写库；不存在的返回 404（现有错误格式）且不写库"
+}

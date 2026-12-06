@@ -622,7 +622,29 @@ fn blank_to_none(value: Option<String>) -> Option<String> {
 }
 
 /// 记下一次派发纠错。成功和失败都用 `{status, data, message}`。
+/// `message_id` 必须指向已存在的消息（审计 B-06，#823）：不存在返回 404 且不写库。
 async fn post_feedback(State(rt): State<AppState>, Json(body): Json<FeedbackBody>) -> Response {
+    match rt.store.message_exists(&body.message_id) {
+        Ok(true) => {}
+        Ok(false) => {
+            return (
+                StatusCode::NOT_FOUND,
+                Json(json!({
+                    "status": "error",
+                    "data": null,
+                    "message": "message_id 对应的消息不存在"
+                })),
+            )
+                .into_response()
+        }
+        Err(e) => {
+            return (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(json!({ "status": "error", "data": null, "message": e.to_string() })),
+            )
+                .into_response()
+        }
+    }
     let saved = an_runtime::store::RoutingFeedback {
         id: an_core::new_id("fb"),
         message_id: body.message_id,

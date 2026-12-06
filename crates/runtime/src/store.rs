@@ -1288,6 +1288,19 @@ impl Store {
         Ok(json.flatten().and_then(|j| serde_json::from_str(&j).ok()))
     }
 
+    /// 消息是否存在（只读存在性查询；#823 反馈接口写库前校验用）
+    pub fn message_exists(&self, message_id: &str) -> Result<bool> {
+        let conn = self.read();
+        let exists: Option<i64> = conn
+            .query_row(
+                "SELECT 1 FROM messages WHERE id = ?1",
+                params![message_id],
+                |r| r.get(0),
+            )
+            .optional()?;
+        Ok(exists.is_some())
+    }
+
     /// 消息 + 卡片（消息列表接口用）。卡片读不出来时当作没有卡片，不影响消息本身
     pub fn list_message_views(
         &self,
