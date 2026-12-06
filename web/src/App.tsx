@@ -368,6 +368,8 @@ export default function App() {
   // #596 U-09 / D2：助理名按钮的未读角标（服务端 unread_count 权威，轻量轮询）与「直达为你关注」序号
   const [assistantUnread, setAssistantUnread] = useState(0);
   const [focusWatchTick, setFocusWatchTick] = useState(0);
+  // #802：点助理名同时把焦点移到首页输入框，让用户看得出已进入和助理的对话
+  const [focusAskTick, setFocusAskTick] = useState(0);
   useEffect(() => {
     const load = () =>
       api
@@ -655,6 +657,7 @@ export default function App() {
             setDesktopSide(null);
             setMainView("home");
             setFocusWatchTick((v) => v + 1);
+            setFocusAskTick((v) => v + 1);
           }}
         >
           {assistantProfile.avatar && assistantProfile.avatar !== LEGACY_AVATAR_MARK ? assistantProfile.avatar : <IconAssistant size={14} />} {assistantProfile.name}
@@ -774,6 +777,8 @@ export default function App() {
             onOpenNotice={(taskId) => openWorkspace(taskId)}
             focusWatchTick={focusWatchTick}
             onWatchFocused={() => setFocusWatchTick(0)}
+            focusAskTick={focusAskTick}
+            onAskFocused={() => setFocusAskTick(0)}
             onS1Ask={(text) => {
               void (async () => {
                 setS1Reply("正在思考…");
