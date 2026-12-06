@@ -11,7 +11,7 @@
 
 ## How to get to it (user POV)
 
-右栏底部点“开发者模式：关” → 出现“诊断”“路由日志”页签。任务卡展开后看“派错了”。
+右栏底部点“开发者模式：关” → 出现“诊断”“路由日志”页签。“派错了”在右栏“任务与状态”面板的任务卡里：展开可匹配用户消息的任务后出现。
 
 ## Driving it with Playwright / HTTP
 
@@ -22,7 +22,7 @@ await expect(page.getByRole('heading', { name: '后端', exact: true })).toBeVis
 await page.getByRole('tab', { name: '路由日志', exact: true }).click();
 ```
 
-HTTP：`GET /api/diagnostics`、`GET /api/route-logs?limit=`、`POST /api/feedback`。
+HTTP：`GET /api/diagnostics`、`GET /api/route-logs?limit=`、`POST /api/feedback`（必填 `message_id`、`original_action`、`correct_action`；可选 `original_role`、`correct_role`、`note`）。
 日志：`jq -c 'select(.task_id == "task-xxxx") | [.timestamp, .event, .status, .code]' logs/agentnexus.jsonl.*`
 
 ## Verify（判据）

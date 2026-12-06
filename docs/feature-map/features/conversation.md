@@ -10,7 +10,7 @@
 - 流式回答；`<think>…</think>` 内容不显示给用户
 - 空会话“试试这些”四条示例
 - 长时间等待提示（≥20 秒）“模型可能正在处理其他请求，请稍候。”
-- 窄屏：左栏变抽屉，“☰ 会话”打开，选择/新建后自动关闭
+- 窄屏：左栏变抽屉，顶部“会话”按钮（菜单图标）打开，选择/新建后自动关闭
 - 简短回复完整显示用户意图，不截断（E2E-ACK）
 
 ## How to get to it (user POV)
@@ -30,7 +30,7 @@ await expect(page.locator('.msg.assistant').last()).toContainText('你好，验�
 ```
 
 切换会话：`page.getByRole('complementary', { name: '会话列表' }).getByRole('button', { name: '<会话标题>', exact: true }).click()`。
-窄屏：`page.setViewportSize({ width: 390, height: 800 })` 后点 `getByRole('button', { name: '☰ 会话' })`。
+窄屏：`page.setViewportSize({ width: 390, height: 800 })` 后点 `getByRole('button', { name: '会话', exact: true })`。
 HTTP：`POST /api/conversations`，`POST /api/conversations/{id}/messages` body `{"text": "..."}`，`GET .../messages`。
 
 ## Verify（判据）
