@@ -191,16 +191,19 @@ async fn main() -> Result<()> {
             app = app.merge(an_server::mom_world_descriptors::router());
             // S1-a（#684）：MOM-MCP Mock MES 模拟世界（des_dynamic）；配置 `[mom] mcpmes_mcp` 才挂
             let mcpmes_cmd = config.mom.mcpmes_mcp.trim().to_string();
+            // D-163（#792）：世界目录聚合各后端绑定登记；切片一接 mcpmes
+            let mut world_directory = an_server::mom_world_directory::WorldDirectory::default();
             if !mcpmes_cmd.is_empty() {
-                app = app.merge(an_server::mom_world_mcpmes::router(
-                    an_server::mom_world_mcpmes::WorldMcpMesState::with_config(
-                        mcpmes_cmd,
-                        config.mom.mcpmes_db.trim().to_string(),
-                    )
-                    // P3：受信 Execute 写回 MOM 动作账本需要引擎句柄
-                    .with_engine(state.engine.clone()),
-                ));
+                let mcpmes_state = an_server::mom_world_mcpmes::WorldMcpMesState::with_config(
+                    mcpmes_cmd,
+                    config.mom.mcpmes_db.trim().to_string(),
+                )
+                // P3：受信 Execute 写回 MOM 动作账本需要引擎句柄
+                .with_engine(state.engine.clone());
+                world_directory.set_mcpmes(mcpmes_state.clone());
+                app = app.merge(an_server::mom_world_mcpmes::router(mcpmes_state));
             }
+            app = app.merge(an_server::mom_world_directory::router(world_directory));
         }
         app = app
             .route(

@@ -1,0 +1,22 @@
+{
+  "id": "RT-WAMCPMES-16",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "D-163 世界列表与看板事项（#792 切片一；#799 字段冻结）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WAMCPMES-16",
+    "world-adapter",
+    "mcpmes 世界已绑定 run（受信端返回指纹）；`GET /api/world/list` 已挂载",
+    "读世界列表",
+    "返回绑定世界：`world_id`、`label`（后端显示名常量，D-124 别名表就绪后替换）、`backend=mcpmes`、`provenance=simulated`、`access_mode=writable`（服务端声明）、`factory_model`（含 `scenario_fingerprint`，取自绑定登记）、`run={run_id}` 且 `status=null`、`committed_minute=null`（首期口径，#749 落地后填充）；无绑定时返回空数组不报错；响应不含来源地址、凭证、内部实例代号"
+  ],
+  "raw": "| RT-WAMCPMES-16 | world-adapter | mcpmes 世界已绑定 run（受信端返回指纹）；`GET /api/world/list` 已挂载 | 读世界列表 | 返回绑定世界：`world_id`、`label`（后端显示名常量，D-124 别名表就绪后替换）、`backend=mcpmes`、`provenance=simulated`、`access_mode=writable`（服务端声明）、`factory_model`（含 `scenario_fingerprint`，取自绑定登记）、`run={run_id}` 且 `status=null`、`committed_minute=null`（首期口径，#749 落地后填充）；无绑定时返回空数组不报错；响应不含来源地址、凭证、内部实例代号 |"
+}

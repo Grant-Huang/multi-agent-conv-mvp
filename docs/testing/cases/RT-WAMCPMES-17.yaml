@@ -1,0 +1,22 @@
+{
+  "id": "RT-WAMCPMES-17",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "D-163 世界列表与看板事项（#792 切片一；#799 字段冻结）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WAMCPMES-17",
+    "world-adapter",
+    "某 MOM 案例已经本 mcpmes 世界受信 Execute（执行登记可回查 case_id）；MOM 引擎有该案例",
+    "读 `GET /api/world/mcpmes/cases?world_id=…`",
+    "返回该世界的事项卡摘要：`case_id`、`world_id`、`title`、`stage`、`owner`、`expires_in_minutes`（无时限为 null）、`impact=null`、`next_step=null`、`resource_gaps=[]`（#799 冻结置空口径）；`mock`/`des`/`prod` 后端的同路径返回空列表；未绑定 world_id 返回空列表（不报错、不推断存在性）"
+  ],
+  "raw": "| RT-WAMCPMES-17 | world-adapter | 某 MOM 案例已经本 mcpmes 世界受信 Execute（执行登记可回查 case_id）；MOM 引擎有该案例 | 读 `GET /api/world/mcpmes/cases?world_id=…` | 返回该世界的事项卡摘要：`case_id`、`world_id`、`title`、`stage`、`owner`、`expires_in_minutes`（无时限为 null）、`impact=null`、`next_step=null`、`resource_gaps=[]`（#799 冻结置空口径）；`mock`/`des`/`prod` 后端的同路径返回空列表；未绑定 world_id 返回空列表（不报错、不推断存在性） |"
+}
