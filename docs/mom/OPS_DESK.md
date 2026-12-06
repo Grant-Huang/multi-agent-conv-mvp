@@ -1,5 +1,7 @@
 # 制造运营桌面与运营频道（设计草案）
 
+> **2026-12-06 起**：本文第 1～3.2 节的定位与版面（“运营桌面是主 Web 里的一个页面”、单独页签）已被 [MOM_DESK.md](MOM_DESK.md)（制造运营 AI 桌面，D-171）取代——MOM 模式下 AI 桌面本身就是制造运营桌面。第 3.3 节起（演示时钟条、运营频道、事件分级、数据与接口、验收草案）继续有效。
+
 状态：D0～D2 已实现；D3 与完整三入口工作台改由 World Adapter M0 承接（决定 61、62；DES-31/32）。依据：`docs/DECISIONS.md` 第 56–58、60–62 条，`docs/mom/UI_UX_PRINCIPLES.md`（下称“原则”），`docs/INTEGRATION_PLAN.md` 的 WP1，[WORLD_ADAPTER_PLAN.md](WORLD_ADAPTER_PLAN.md)，[DES_EXPERIMENT_OPS_SPLIT.md](DES_EXPERIMENT_OPS_SPLIT.md)。  
 产品壳：运营入口挂入 [AI Desktop V1.7](../ai-desktop/DESIGN.md)；缺口见 [ai-desktop/GAPS.md](../ai-desktop/GAPS.md)。执行卡见 [OPS_DESK_TASKS.md](OPS_DESK_TASKS.md)、[WA_M0_TASKS.md](WA_M0_TASKS.md)。
 

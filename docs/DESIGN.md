@@ -161,6 +161,7 @@ flowchart TB
 | DES 仿真工厂与实验入口 | 世界 | 3 | [mom/DES_CLOSED_LOOP.md](mom/DES_CLOSED_LOOP.md)、[mom/DES_EXPERIMENT_OPS_SPLIT.md](mom/DES_EXPERIMENT_OPS_SPLIT.md) | 同上 | `crates/des`、`crates/des-mcp`、`server/src/mom_des_connector.rs`、`mom_sim.rs` | DES-n、62 | 已实现；实验入口随 World Adapter M0 交付 |
 | 生产世界接入 | 世界 | 3 | [mom/WORLD_ADAPTER.md](mom/WORLD_ADAPTER.md) | World Adapter M3、M4（[WA_M3_TASKS.md](mom/WA_M3_TASKS.md)、[WA_M4_TASKS.md](mom/WA_M4_TASKS.md)） | `server/src/mom_world_prod.rs`（`/api/world/prod`，服务层桩数据） | 61（World Adapter） | 部分实现：只读接口以桩数据跑通（M3）；未接真实站点；写入未开工 |
 | MOM-MCP 接入（Mock MES、DES 演进、外部连接器） | 世界 | 7（本仓宿主侧 3） | [mom/MOM_MCP_ALIGNMENT.md](mom/MOM_MCP_ALIGNMENT.md)（服务宪章第 3 节第 2 条、CH-P6、CH-P8、CH-G4） | 同左第 5、6 节 | MOM-MCP 仓库；本仓 `server/src/mom_world_*.rs` | [2026-12-04-mom-mcp-alignment](decisions/2026-12-04-mom-mcp-alignment.md) | 设计已定（2026-12-04 登记）：S0 文档对齐已完成（#682、#683 已关闭）；S1 Mock MES 世界接入在做（骨架 #701 已合入，主单 #684）；S2 轨迹对比待做（#685）；首个真实站点（Odoo）待用户批准 |
+| 制造运营 AI 桌面（MOM 模式的桌面：首页、案例在 S1～S3 中打开、快速响应、运营分析、精益分析、缺口报告、实施者视图） | 外壳 + 工业业务 | 0（设计）；实现 1（界面）、3（MOM 与世界）、4（回答分档）、5（能力目录）、7（模拟车间）、8（来源字段覆盖） | [mom/MOM_DESK.md](mom/MOM_DESK.md)（服务宪章 v1.12 第 1 节、第 3 节第 1、2 条） | 同左第 11 节分期 P1～P5 | `web/src/desktop/`、`server/src/mom_ops.rs`、`runtime/src/mom/` | [2026-12-06-mom-desk-intent-and-gaps](decisions/2026-12-06-mom-desk-intent-and-gaps.md)、[2026-12-06-mom-desk-design](decisions/2026-12-06-mom-desk-design.md) | 设计已确认（2026-12-06），P1 待派单 |
 | 工厂库与 Agent 辅助新建工厂（模拟世界总体框架） | 世界 | 7（本仓宿主侧 3，界面 1） | [mom/SIM_WORLD_FRAMEWORK.md](mom/SIM_WORLD_FRAMEWORK.md)、四个车间规格 [mom/SIM_SCENARIOS.md](mom/SIM_SCENARIOS.md)；界面细节 [mom/FACTORY_LIBRARY_UI.md](mom/FACTORY_LIBRARY_UI.md)；决定 [2026-12-05-factory-model-and-semantics](decisions/2026-12-05-factory-model-and-semantics.md) D-112～D-143（服务宪章第 3 节第 2 条、CH-P1、CH-P8、CH-U7） | 同左第 8、9 节（分期 F0～F4、工作包 SW-01～SW-14） | MOM-MCP 场景与设置流程；本仓 `server/src/mom_world_*.rs`、`web/src/desktop/` | 同左 | 设计中（2026-12-05 登记）：工厂模型唯一来源、预热快照与重置、Agent 辅助建厂已定；现有 5 个场景均未达演示要求（D-139），可演示标准 DQ-01～DQ-11 已定；四个车间 W-A～W-D，先通用内核与 W-A（D-144～D-151，取代 D-142）；设备损坏模型按累积损伤加正态寿命（D-152～D-161） |
 
 桌面模式（含开发流水线模式）是产品的顶层结构，不作为特性登记在本表，设计见 [0.7 节](#07-桌面模式)。
@@ -257,7 +258,7 @@ D-64·1 定了模式包包含五样东西，D-95 加了第六样“业务对象�
 |---|---|---|---|
 | 卡片模板（含批准卡） | 运营频道的案例卡（业务写的批准卡，[mom/OPS_DESK.md](mom/OPS_DESK.md)）；桌面审批网关卡（任务级动作，`/api/desktop/v1/approvals/*`）；图表卡 | 设计议题卡（议题、讨论摘要、引用的权威文件）；**决定草稿批准卡**（批准一份决定草稿）；派工单卡（只读，链接到 GitHub Issue） | [identity-and-approval](contracts/identity-and-approval.md)；[view-spec](contracts/view-spec.md) |
 | 界面组件目录 | ViewSpec 白名单与 A2UI 组件目录（[view-spec.md](contracts/view-spec.md)） | 首期沿用通用目录，不新增图表类型 | view-spec |
-| 布局 | 首页三栏（[layout-spec.md](contracts/layout-spec.md) 第 2 节现状） | 一份独立布局：设计议题、待批准的决定草稿、各线派工单 | layout-spec |
+| 布局 | MOM 模式预设布局：为你关注、厂况、事项、分析快照（[mom/MOM_DESK.md](mom/MOM_DESK.md) 第 5.2 节，D-171）；现状仍是通用三栏（[layout-spec.md](contracts/layout-spec.md) 第 2 节） | 一份独立布局：设计议题、待批准的决定草稿、各线派工单 | layout-spec |
 | 默认专业 Agent 与连接器 | World Adapter（本仓 DES、MOM-MCP 的 Mock MES）；RelOS | 设计 agent（只读仓库，D-62 P1 准入条件）；GitHub 只读连接器 | [connector](contracts/connector.md) |
 | 术语 | [GLOSSARY.md](GLOSSARY.md) 的 MOM、World Adapter、案例卡等 | 研发线、派工单、决定、风险等级 | — |
 | 业务对象与状态机（D-95） | MOM：案例、方案版本、审批、动作账本（`crates/runtime/src/mom/`）；World Adapter 的世界绑定与执行记录 | 议题；决定草稿及其版本与失效判断（批准卡登记见契约第 7 节）；派工单只读，不在本地保存状态 | identity-and-approval 第 7 节；events-and-trace |
