@@ -1,0 +1,10 @@
+{
+  "id": "RT-LLMCAP-01",
+  "feature": "front-thinking",
+  "kind": "integration",
+  "group": "LLM 调用封顶（RT-LLMCAP，#735；慢速吐 token 防空转）",
+  "map": "runtime",
+  "given": "假后端持续慢速吐 token、永不结束（每 100ms 一小段）",
+  "when": "前台（Interactive）调用生成",
+  "then": "在生成总时长上限内返回 E_LLM_TIMEOUT（TimeoutTotal，既有错误码，不新增）；上限默认前台 150 秒、可配置"
+}

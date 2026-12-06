@@ -86,6 +86,12 @@ pub struct LlmConfig {
     /// 结构化输出失败后最多重试几次
     #[serde(default = "default_retries")]
     pub max_retries: u32,
+    /// 决策类结构化输出（turn_decision / route_decision / view_choice）的输出 token 上限（#735）
+    #[serde(default = "default_decision_max_tokens")]
+    pub decision_max_tokens: Option<u32>,
+    /// 前台生成总时长上限（秒）；None = 用默认策略（前台 150s、后台不限）
+    #[serde(default)]
+    pub generation_timeout_secs: Option<u64>,
 }
 
 impl Default for LlmConfig {
@@ -100,8 +106,14 @@ impl Default for LlmConfig {
             timeout_secs: default_timeout(),
             structured_mode: StructuredMode::default(),
             max_retries: default_retries(),
+            decision_max_tokens: default_decision_max_tokens(),
+            generation_timeout_secs: None,
         }
     }
+}
+
+fn default_decision_max_tokens() -> Option<u32> {
+    Some(768)
 }
 
 fn default_temperature() -> f32 {
@@ -370,6 +382,8 @@ impl LlmClient {
         t.first_token = b.first_token_secs.map_or(t.first_token, secs);
         t.idle = b.idle_secs.map_or(t.idle, secs);
         t.total = b.total_secs.map_or(t.total, secs);
+        // #735：前台生成总时长上限——配置覆盖优先，否则用按优先级的默认（前台 150s、后台不限）
+        t.generation = self.cfg.generation_timeout_secs.map(secs).or(t.generation);
         if let Some(d) = b.deadline_secs {
             t.deadline = (d > 0).then(|| secs(d));
         }
@@ -513,7 +527,9 @@ impl LlmClient {
     }
 
     /// 发一次流式请求并累积结果。看到第一个 token 之前，等待受 `first_token` 与 `total` 里更早的那个限制。
-    /// 已经开始输出后不再用 `total` 截断，只限制两个数据块之间的 `idle` 间隔。
+    /// 已经开始输出后不再用 `total` 截断，只限制两个数据块之间的 `idle` 间隔；
+    /// 前台另有 `generation` 生成总时长上限（从第一个 token 起算）——慢速吐 token 不停也会被掐断（#735），
+    /// 超时走既有 E_LLM_TIMEOUT（TimeoutTotal）。
     async fn stream_once<F: FnMut(&str)>(
         &self,
         req: &CallReq<'_>,
@@ -527,9 +543,17 @@ impl LlmClient {
         let first_budget = remaining.map_or(t.first_token, |r| t.first_token.min(r));
         let first_deadline = start + first_budget;
         let total_deadline = start + t.total;
-        let limit_for = |first_pending: bool| -> (TokioInstant, ErrorKind) {
+        let limit_for = |first_pending: bool,
+                         gen_deadline: Option<TokioInstant>|
+         -> (TokioInstant, ErrorKind) {
             if !first_pending {
-                return (TokioInstant::now() + t.idle, ErrorKind::TimeoutIdle);
+                let idle_limit = TokioInstant::now() + t.idle;
+                if let Some(gd) = gen_deadline {
+                    if gd <= idle_limit {
+                        return (gd, ErrorKind::TimeoutTotal);
+                    }
+                }
+                return (idle_limit, ErrorKind::TimeoutIdle);
             }
             if total_deadline <= first_deadline {
                 (total_deadline, ErrorKind::TimeoutTotal)
@@ -537,7 +561,7 @@ impl LlmClient {
                 (first_deadline, ErrorKind::TimeoutFirstToken)
             }
         };
-        let timeout_error = |kind: ErrorKind| {
+        let timeout_error = |kind: ErrorKind, gen_capped: bool| {
             let msg = match kind {
                 ErrorKind::TimeoutFirstToken => format!(
                     "等待 {} 秒仍未收到第一个 token（排队或提示词预填充过久）",
@@ -546,6 +570,10 @@ impl LlmClient {
                 ErrorKind::TimeoutIdle => {
                     format!("生成过程中 {} 秒没有新的 token", t.idle.as_secs())
                 }
+                _ if gen_capped => format!(
+                    "生成超过总时长上限 {} 秒（慢速吐字不停，已掐断）",
+                    t.generation.map_or(0, |g| g.as_secs())
+                ),
                 _ => format!("单次请求超过总时长上限 {} 秒", t.total.as_secs()),
             };
             LlmError::new(kind, msg)
@@ -558,9 +586,9 @@ impl LlmClient {
         if !self.cfg.api_key.is_empty() {
             http_req = http_req.bearer_auth(&self.cfg.api_key);
         }
-        let (limit, kind) = limit_for(true);
+        let (limit, kind) = limit_for(true, None);
         let resp = match timeout_at(limit, http_req.send()).await {
-            Err(_) => return Err(timeout_error(kind)),
+            Err(_) => return Err(timeout_error(kind, false)),
             Ok(Err(e)) => {
                 return Err(LlmError::new(
                     ErrorKind::Unreachable,
@@ -588,12 +616,15 @@ impl LlmClient {
         let mut stream = resp.bytes_stream();
         let (mut full, mut sent, mut buf) = (String::new(), String::new(), Vec::<u8>::new());
         let (mut first_seen, mut done) = (false, false);
+        let mut first_token_at: Option<TokioInstant> = None;
         let mut a = Attempt::default();
         'outer: loop {
-            let (limit, kind) = limit_for(!first_seen);
+            let gen_deadline = first_token_at.zip(t.generation).map(|(at, g)| at + g);
+            let (limit, kind) = limit_for(!first_seen, gen_deadline);
+            let gen_capped = kind == ErrorKind::TimeoutTotal && gen_deadline.is_some();
             let Some(chunk) = timeout_at(limit, stream.next())
                 .await
-                .map_err(|_| timeout_error(kind))?
+                .map_err(|_| timeout_error(kind, gen_capped))?
             else {
                 break;
             };
@@ -627,6 +658,7 @@ impl LlmClient {
                     .unwrap_or("");
                 if !(first_seen || piece.is_empty() && thinking.is_empty()) {
                     first_seen = true;
+                    first_token_at = Some(TokioInstant::now());
                     a.ttft_ms = Some(start.elapsed().as_millis() as u64);
                 }
                 if !piece.is_empty() {
@@ -1059,13 +1091,24 @@ impl LlmClient {
         let max_attempts = self.cfg.max_retries + 1;
         let deadline = Deadline::new(self.timeouts.deadline);
         let req_id = next_req_id();
+        // #735：决策类结构化输出的正常长度只有几十～几百 token（schema 字段有界），
+        // 单独封一个小上限——写满说明在空转（soak：turn_decision 曾写满 4096 token 空转 204–301 秒）。
+        // 集中在 chat_json 生效，调用点不会漏。
+        let decision_cap = matches!(
+            schema_name,
+            "turn_decision" | "route_decision" | "view_choice"
+        )
+        .then_some(self.cfg.decision_max_tokens)
+        .flatten();
         // 格式重试会把上一轮输出追加回提示词，所以多预留一份输出空间；之后追加的反馈不再重新裁剪
         let mut msgs = self.fit_for(
             &msgs,
             req_id,
-            self.cfg.max_tokens.unwrap_or(DEFAULT_OUTPUT_TOKENS),
+            decision_cap
+                .or(self.cfg.max_tokens)
+                .unwrap_or(DEFAULT_OUTPUT_TOKENS),
         );
-        let mut max_tokens = self.cfg.max_tokens;
+        let mut max_tokens = decision_cap.or(self.cfg.max_tokens);
         let mut escalated = false;
         let mut attempt = 0;
         let fail = |e: &LlmError, raw_outputs: Vec<String>, attempts: u32| {

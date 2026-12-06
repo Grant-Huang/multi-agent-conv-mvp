@@ -43,6 +43,8 @@ async fn hung_server_chat_json_bounded_by_timeout_semantics() {
         model: "probe".into(),
         max_retries: 0,
         timeout_secs: 120,
+        decision_max_tokens: None,
+        generation_timeout_secs: None,
         ..Default::default()
     };
     let client = an_llm::LlmClient::new(cfg).unwrap();

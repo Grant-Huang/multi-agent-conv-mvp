@@ -49,6 +49,8 @@ async fn requests_land_on_the_slots_the_scheduler_assigned() {
         model: "x".into(),
         max_tokens: Some(300),
         timeout_secs: 120,
+        decision_max_tokens: None,
+        generation_timeout_secs: None,
         ..Default::default()
     };
     let make = |role: &str, p: Priority| {

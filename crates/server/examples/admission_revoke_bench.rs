@@ -153,6 +153,8 @@ async fn main() -> Result<()> {
             base_url: "http://127.0.0.1:1/v1".into(),
             model: "none".into(),
             max_retries: 0,
+            decision_max_tokens: None,
+            generation_timeout_secs: None,
             ..Default::default()
         })?;
         let orch = Arc::new(Orchestrator::new(

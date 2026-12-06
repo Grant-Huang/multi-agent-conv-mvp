@@ -170,6 +170,8 @@ fn cfg(url: &str, retries: u32) -> LlmConfig {
         model: "m".into(),
         max_retries: retries,
         max_tokens: Some(100),
+        decision_max_tokens: None,
+        generation_timeout_secs: None,
         ..Default::default()
     }
 }
@@ -181,6 +183,7 @@ fn timeouts(first_ms: u64, idle_ms: u64, total_ms: u64) -> Timeouts {
         idle: ms(idle_ms),
         total: ms(total_ms),
         deadline: None,
+        generation: None,
     }
 }
 

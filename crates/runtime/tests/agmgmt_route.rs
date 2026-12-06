@@ -20,6 +20,8 @@ fn router() -> Router {
         timeout_secs: 1,
         structured_mode: Default::default(),
         max_retries: 0,
+        decision_max_tokens: None,
+        generation_timeout_secs: None,
     })
     .unwrap();
     Router::new(
