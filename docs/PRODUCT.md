@@ -3,22 +3,22 @@
 | 项目 | 内容 |
 |---|---|
 | 层级 | D0（文档体系最上层，见 [DEV_STANDARD.md](../DEV_STANDARD.md) 第 2、3 节） |
-| 版本 | v1.11，2026-12-05（一套部署选定一种模式、换模式改部署配置；MOM 模式的目标形态是模拟数据驱动的制造运营桌面：改第 1 节；见 [2026-12-05-design-followups-d94-d99](decisions/2026-12-05-design-followups-d94-d99.md) D-94、D-100、D-105）；v1.10，2026-12-05（模式包含本模式的业务对象；MOM、World Adapter 属 MOM 模式：改第 1 节、第 3 节第 2 条；见 [2026-12-05-top-level-design-review](decisions/2026-12-05-top-level-design-review.md) D-95）；v1.9，2026-12-04（多模式定位：改第 1 节、第 2 节加开发与实施人员、第 3 节第 1、2 条；见 [2026-12-04-line0-bridge-split](decisions/2026-12-04-line0-bridge-split.md) D-64·3、D-64·6）；v1.8，2026-12-04（产品改名 AgentDeck，属 AgentNexus 系列；只改产品名，条款不变；见 [2026-12-04-agentdeck-name-and-desk-modes](decisions/2026-12-04-agentdeck-name-and-desk-modes.md) D-63）；v1.7，2026-12-04（产品改名 AgentOne，只做单人应用：改第 1、2 节，3.2 注明运营频道是本人的固定会话，4.1 增“人与人的协作”，改 CH-N1、CH-N5、CH-P2、CH-G1、CH-G2）；v1.6，2026-11-26（修订 CH-G1：自动沉淀先提议后生效、每次回答可说明用了哪些记忆；新增 CH-G5 记忆与检索内容只是资料）；v1.5，2026-11-25（新增体验原则 CH-U7 布局稳定、对话框不跑）；v1.4，2026-11-25（定位改为通用组织桌面、制造业为差异化；新增体验反目标、体验原则、成长与演进原则；全部条款编号；v1.3 论文约束解除；v1.2 层级编号改为 D0；v1.1 补充设计意图引用） |
+| 版本 | v1.12，2026-12-06（一套部署可支持多用户登录、本期不做、各用户互不打通；MOM 模式以接入真实工厂为目标，模拟数据是演示与验证方式，强项是精益生产分析与建议、运营分析、快速响应；日常、分屏、专注无缝切换：改第 1、2、3 节、第 4.1 节与 CH-N1；见 [2026-12-06-mom-desk-intent-and-gaps](decisions/2026-12-06-mom-desk-intent-and-gaps.md) D-167）；v1.11，2026-12-05（一套部署选定一种模式、换模式改部署配置；MOM 模式的目标形态是模拟数据驱动的制造运营桌面：改第 1 节；见 [2026-12-05-design-followups-d94-d99](decisions/2026-12-05-design-followups-d94-d99.md) D-94、D-100、D-105）；v1.10，2026-12-05（模式包含本模式的业务对象；MOM、World Adapter 属 MOM 模式：改第 1 节、第 3 节第 2 条；见 [2026-12-05-top-level-design-review](decisions/2026-12-05-top-level-design-review.md) D-95）；v1.9，2026-12-04（多模式定位：改第 1 节、第 2 节加开发与实施人员、第 3 节第 1、2 条；见 [2026-12-04-line0-bridge-split](decisions/2026-12-04-line0-bridge-split.md) D-64·3、D-64·6）；v1.8，2026-12-04（产品改名 AgentDeck，属 AgentNexus 系列；只改产品名，条款不变；见 [2026-12-04-agentdeck-name-and-desk-modes](decisions/2026-12-04-agentdeck-name-and-desk-modes.md) D-63）；v1.7，2026-12-04（产品改名 AgentOne，只做单人应用：改第 1、2 节，3.2 注明运营频道是本人的固定会话，4.1 增“人与人的协作”，改 CH-N1、CH-N5、CH-P2、CH-G1、CH-G2）；v1.6，2026-11-26（修订 CH-G1：自动沉淀先提议后生效、每次回答可说明用了哪些记忆；新增 CH-G5 记忆与检索内容只是资料）；v1.5，2026-11-25（新增体验原则 CH-U7 布局稳定、对话框不跑）；v1.4，2026-11-25（定位改为通用组织桌面、制造业为差异化；新增体验反目标、体验原则、成长与演进原则；全部条款编号；v1.3 论文约束解除；v1.2 层级编号改为 D0；v1.1 补充设计意图引用） |
 | 改动规则 | 每次修改都要用户确认，并在 [decisions/](decisions/README.md) 记一条决策 |
 
 本文只写难以回头的事：做什么产品、给谁用、主轴是什么、不做什么、哪些原则不能破。本文只写**意图**，不写当前的实现方案（例如 S1/S2/S3、浮层、看板），方案写在设计文档里，可以替换而不违反本文。怎么实现见 [DESIGN.md 第 0 节](DESIGN.md#0-系统全景) 和各特性的设计。每条都注明来源；来源标“助手建议”的，用户还没有明确表态，不能当成已确认。
 
 ## 1. 做什么
 
-**单人的 AI 工作桌面。** 一套部署只给一个人用：这个人从同一个桌面入口提问、委派、取证和审批；后台 agent 按确定的规则执行；系统随使用不断了解这个人和其所在企业的业务。人与人的协作暂不做（见第 4.1 节）。
+**以人为单位的 AI 工作桌面。** 一套部署可以支持多个用户登录（本期不做，先按一个用户实现）；每个用户的会话、记忆、任务和偏好在 AgentDeck 层互不打通。用户从同一个桌面入口提问、委派、取证和审批；后台 agent 按确定的规则执行；系统随使用不断了解这个人和其所在企业的业务。人与人的协作暂不做（见第 4.1 节）。（v1.12 起；v1.7～v1.11 写作“一套部署只给一个人用”。）
 
-**按桌面模式服务不同职业，制造业运营是第一个模式。** 每种模式有自己的卡片模板（含批准卡）、桌面布局和业务对象（业务数据及其规则由本模式自己负责）。一套部署在部署配置里选定一种模式，换模式要改部署配置，不在界面上切换（v1.11 起；v1.9～v1.10 写作“用户在设置里切换”）。MOM 模式下，业务动作经统一的世界访问契约作用到仿真工厂或真实工厂，走“观察 → 提方案 → 人批准 → 执行 → 核验”的受控闭环；它的目标形态是**模拟数据驱动的制造运营桌面**：由离散事件仿真（DES）驱动模拟的 MES（Mock MES 或隔离的开源 MES 实例）持续产生制造数据，桌面经 MCP 接入，数据始终标“模拟”；真实工厂接入排在其后（v1.11 起）。下一个模式是开发流水线（开发与实施类用户）。（v1.9 起，见[决定 2026-12-04-line0-bridge-split](decisions/2026-12-04-line0-bridge-split.md) D-64·6；v1.8 以前写作“差异化方向是制造业运营”。）
+**按桌面模式服务不同职业，制造业运营是第一个模式。** 每种模式有自己的卡片模板（含批准卡）、桌面布局和业务对象（业务数据及其规则由本模式自己负责）。一套部署在部署配置里选定一种模式，换模式要改部署配置，不在界面上切换（v1.11 起；v1.9～v1.10 写作“用户在设置里切换”）。MOM 模式下，业务动作经统一的世界访问契约作用到仿真工厂或真实工厂，走“观察 → 提方案 → 人批准 → 执行 → 核验”的受控闭环；它的目标是**接入真实工厂的制造运营桌面**：在传统制造运营管理之外，以精益生产分析与建议、运营分析、快速响应为强项；桌面还能反过来查出接入的系统缺哪些接口和数据，帮助补齐。**模拟数据驱动是它的演示与验证方式**：由离散事件仿真（DES）驱动模拟的 MES（Mock MES 或隔离的开源 MES 实例）持续产生制造数据，桌面经 MCP 接入，数据始终标“模拟”（v1.12 起；v1.11 写作“目标形态是模拟数据驱动的制造运营桌面”）。下一个模式是开发流水线（开发与实施类用户）。（v1.9 起，见[决定 2026-12-04-line0-bridge-split](decisions/2026-12-04-line0-bridge-split.md) D-64·6；v1.8 以前写作“差异化方向是制造业运营”。）
 
-来源：用户确认 2026-12-05（[2026-12-05-design-followups-d94-d99](decisions/2026-12-05-design-followups-d94-d99.md)，一部署一模式与 MOM 模式目标形态）；用户确认 2026-12-04（[2026-12-04-agentone-single-user](decisions/2026-12-04-agentone-single-user.md)，单人应用与改名）；用户确认 2026-11-25（[2026-11-25-charter-v1-4-experience-growth](decisions/2026-11-25-charter-v1-4-experience-growth.md)）；决定 61（AI 桌面）、61（World Adapter）；2026-11-04 第一版设计的长期目标“组织级智能工作平台”（提交 `dd90a18` 的 `docs/DESIGN.md` 第 1.1 节）；[ai-desktop 设计决策清单](ai-desktop/agentnexus_ai_desktop_design_checklist-2.md) 第 1 节。v1.3 及以前写作“面向制造业组织的 AI 工作桌面”。
+来源：用户确认 2026-12-06（[2026-12-06-mom-desk-intent-and-gaps](decisions/2026-12-06-mom-desk-intent-and-gaps.md)，多用户隔离与 MOM 目标）；用户确认 2026-12-05（[2026-12-05-design-followups-d94-d99](decisions/2026-12-05-design-followups-d94-d99.md)，一部署一模式与 MOM 模式目标形态）；用户确认 2026-12-04（[2026-12-04-agentone-single-user](decisions/2026-12-04-agentone-single-user.md)，单人应用与改名）；用户确认 2026-11-25（[2026-11-25-charter-v1-4-experience-growth](decisions/2026-11-25-charter-v1-4-experience-growth.md)）；决定 61（AI 桌面）、61（World Adapter）；2026-11-04 第一版设计的长期目标“组织级智能工作平台”（提交 `dd90a18` 的 `docs/DESIGN.md` 第 1.1 节）；[ai-desktop 设计决策清单](ai-desktop/agentnexus_ai_desktop_design_checklist-2.md) 第 1 节。v1.3 及以前写作“面向制造业组织的 AI 工作桌面”。
 
 ## 2. 给谁用
 
-一套部署只有一个用户；下表是这个人在桌面里的几类工作，不是不同的人（用户确认 2026-12-04，[2026-12-04-agentone-single-user](decisions/2026-12-04-agentone-single-user.md)）。
+下表是一个用户在桌面里的几类工作，不是不同的人；将来多用户登录时，各用户互相看不到对方的信息（第 1 节）。来源：用户确认 2026-12-04（[2026-12-04-agentone-single-user](decisions/2026-12-04-agentone-single-user.md)）；2026-12-06 修订（[2026-12-06-mom-desk-intent-and-gaps](decisions/2026-12-06-mom-desk-intent-and-gaps.md)）。
 
 | 用户 | 在桌面里做什么 | 来源 |
 |---|---|---|
@@ -29,7 +29,7 @@
 
 ## 3. 唯一主轴
 
-1. **产品主轴只有 AI 桌面**，不做双轨，不再维护第二套一级导航。来源：决定 61（AI 桌面）。设计意图、依据和入口对照见 [decisions/2026-11-20-desktop-single-axis.md](decisions/2026-11-20-desktop-single-axis.md)。桌面模式是同一桌面的内容层，不是第二个产品（v1.9）。
+1. **产品主轴只有 AI 桌面**，不做双轨，不再维护第二套一级导航。日常、分屏、专注三种工作深度在同一桌面里无缝切换，切换不丢上下文（v1.12 起明确；当前设计称 S1、S2、S3，见 CH-U2）。来源：决定 61（AI 桌面）。设计意图、依据和入口对照见 [decisions/2026-11-20-desktop-single-axis.md](decisions/2026-11-20-desktop-single-axis.md)。桌面模式是同一桌面的内容层，不是第二个产品（v1.9）。
 2. **MOM、运营桌面、World Adapter 是 MOM 模式的业务能力**，不是另一个产品（v1.10 起明确属于 MOM 模式，D-95）：MOM 是案例、方案、审批和动作记录的唯一权威，但没有自己的产品界面；人从桌面的运营频道（本人的固定会话，不是多人频道）、运营模块和普通会话接触它，批准只在本模式的批准卡上做（MOM 模式即运营频道的案例卡；v1.9 泛化，D-64·3）；读写仿真或真实工厂只经 World Adapter。来源：2026-11-21 用户确认；决定 56～58、60、61（World Adapter）、62。设计意图、依据和结构见 [decisions/2026-11-21-industrial-capabilities-in-desktop.md](decisions/2026-11-21-industrial-capabilities-in-desktop.md)。
 3. **2026-11-04 起实现的对话调度部件是执行引擎层的构件。** 来源：同上。
 4. **必要的产品特性**：多 agent 执行与接入、业务内省、个人记忆、外发脱敏，以及 [DESIGN.md 第 0.3 节](DESIGN.md#03-产品特性设计索引) 登记的其他特性。来源：同上。
@@ -46,7 +46,7 @@
 | 全厂排产求解器、完整通用 BPM 引擎 | 同上 |
 | 无限递归的 agent、自动证明根因 | 同上 |
 | 多 agent 自由群聊式协作 | [DESIGN.md](DESIGN.md) 第 2 节（不借鉴 AutoGen） |
-| 人与人的协作：频道协作、共享范围、邀请、指派他人、多人权限与多人签批（本期不做；agent 之间的分工不在此列） | 用户确认 2026-12-04（[2026-12-04-agentone-single-user](decisions/2026-12-04-agentone-single-user.md)） |
+| 人与人的协作：频道协作、共享范围、邀请、指派他人、多人权限与多人签批（本期不做；agent 之间的分工不在此列；多用户各自登录、互不打通不属于协作，见第 1 节） | 用户确认 2026-12-04（[2026-12-04-agentone-single-user](decisions/2026-12-04-agentone-single-user.md)） |
 | 桌面与旧界面双轨并行 | 决定 61（AI 桌面） |
 
 人的批准不能绕过法定或工厂强制的安全约束（[mom/DESIGN.md](mom/DESIGN.md) 第 1 节）。
@@ -57,7 +57,7 @@
 
 | # | 我们要成为 | 不要变成 | 来源 |
 |---|---|---|---|
-| CH-N1 | 单人的 AI 工作桌面：能委派、取证、受控执行 | “带聊天框的看板”，或只会问答的聊天机器人 | [ai-desktop 设计决策清单](ai-desktop/agentnexus_ai_desktop_design_checklist-2.md) 第 1 节；用户确认 2026-11-25（[2026-11-25-charter-v1-4-experience-growth](decisions/2026-11-25-charter-v1-4-experience-growth.md)）；2026-12-04 改为单人（[2026-12-04-agentone-single-user](decisions/2026-12-04-agentone-single-user.md)） |
+| CH-N1 | 以人为单位的 AI 工作桌面：能委派、取证、受控执行 | “带聊天框的看板”，或只会问答的聊天机器人 | [ai-desktop 设计决策清单](ai-desktop/agentnexus_ai_desktop_design_checklist-2.md) 第 1 节；用户确认 2026-11-25（[2026-11-25-charter-v1-4-experience-growth](decisions/2026-11-25-charter-v1-4-experience-growth.md)）；2026-12-04 改为单人（[2026-12-04-agentone-single-user](decisions/2026-12-04-agentone-single-user.md)） |
 | CH-N2 | 任务与上下文连续的工作区 | 每个功能一个独立页面的传统菜单集合 | 用户确认 2026-11-25（[2026-11-25-charter-v1-4-experience-growth](decisions/2026-11-25-charter-v1-4-experience-growth.md)） |
 | CH-N3 | 克制地呈现重要信息 | 不停弹通知的消息中心 | 同上；清单第 17 节 |
 | CH-N4 | 开箱即用、可以定制 | 要大量配置才能用的平台 | 同上；清单第 18 节 |

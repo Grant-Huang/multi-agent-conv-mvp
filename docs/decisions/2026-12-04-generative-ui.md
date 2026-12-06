@@ -4,7 +4,7 @@
 |---|---|
 | 日期 | 2026-12-04 |
 | 来源 | 用户采纳（2026-12-04，助手提出 D-17～D-24 及分期，用户回复“全部按建议”） |
-| 状态 | 部分生效（D-17“不引入 A2UI”被[决定 2026-12-04-a2ui-render-layer](2026-12-04-a2ui-render-layer.md) 取代；其余有效） |
+| 状态 | 部分生效（D-17“不引入 A2UI”被[决定 2026-12-04-a2ui-render-layer](2026-12-04-a2ui-render-layer.md) 取代；D-24 部分取代，见[决定 2026-12-06-mom-desk-intent-and-gaps](2026-12-06-mom-desk-intent-and-gaps.md) D-168；其余有效） |
 | 影响范围 | AI 桌面外壳（首页、对话卡片）；对话前台的展示决策；共享契约（新增 ViewSpec、LayoutSpec） |
 | 相关设计 | [features/generative-ui](../features/generative-ui/README.md)（权威设计）；[原始方案 V0.1](../briefs/2026-12-03-generative-ui-v0.1.md)；`docs/PRODUCT.md` CH-U1、CH-U6、CH-U7、CH-P8；[决定 2026-12-04-agentone-single-user](2026-12-04-agentone-single-user.md) |
 
@@ -51,7 +51,7 @@
 5. **D-21**：助理不主动改桌面结构，只能经内省在私聊里提建议；每次修改都要经过“预览→应用”。
 6. **D-22**：固定到桌面的图表首期只做快照，自动刷新放到下一期。
 7. **D-23**：不另立 C01～C15 原则。与宪章重复的条款改为引用；新增约束（如 D-19）写进特性设计。
-8. **D-24**：VSM、精益分析 Skill 系列、DES 推演、PDCA、事件与分析类组件、组织模板、AVA，本期都不做。
+8. **D-24**：VSM、精益分析 Skill 系列、DES 推演、PDCA、事件与分析类组件、组织模板、AVA，本期都不做。（2026-12-06 部分取代：精益生产分析与建议、运营分析、快速响应改为本期范围，具体组件由制造运营桌面设计挑选，见[决定 2026-12-06-mom-desk-intent-and-gaps](2026-12-06-mom-desk-intent-and-gaps.md) D-168。）
 9. **分期**：
 
    | 期 | 内容 | 负责线 |
@@ -98,3 +98,4 @@
 
 - 2026-12-04：新建。
 - 2026-12-04：D-17 中“本期不引入 A2UI”被[决定 2026-12-04-a2ui-render-layer](2026-12-04-a2ui-render-layer.md)（D-45）取代：A2UI 作渲染层，模型仍只输出 ViewSpec；“用自有的视图描述”仍有效。
+- 2026-12-06：D-24 部分取代（精益生产分析与建议、运营分析、快速响应改为本期范围），见[决定 2026-12-06-mom-desk-intent-and-gaps](2026-12-06-mom-desk-intent-and-gaps.md) D-168。

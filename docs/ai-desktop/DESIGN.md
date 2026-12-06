@@ -6,7 +6,7 @@
 
 ## 1. 目标与交付顺序
 
-AgentDeck（AgentNexus 系列产品，旧名 AgentOne；改名见[决定 2026-12-04-agentdeck-name-and-desk-modes](../decisions/2026-12-04-agentdeck-name-and-desk-modes.md)）是单人使用的 AI 工作桌面：一套部署只给一个人用，不做人与人的协作（频道协作、共享范围、邀请、指派他人），见[决定 2026-12-04-agentone-single-user](../decisions/2026-12-04-agentone-single-user.md)。用户可以提问、委派、取证和授权执行。展开工作区或离开任务时，按各自的归属保存草稿、阅读位置、任务上下文和后台执行。S1、S2、S3 分别是日常桌面、分屏工作区、专注工作区，三者共用任务与会话数据。
+AgentDeck（AgentNexus 系列产品，旧名 AgentOne；改名见[决定 2026-12-04-agentdeck-name-and-desk-modes](../decisions/2026-12-04-agentdeck-name-and-desk-modes.md)）是以人为单位的 AI 工作桌面：一套部署可以支持多用户登录（本期不做，先按一个用户实现），各用户信息互不打通（宪章 v1.12 第 1 节）；不做人与人的协作（频道协作、共享范围、邀请、指派他人），见[决定 2026-12-04-agentone-single-user](../decisions/2026-12-04-agentone-single-user.md)。用户可以提问、委派、取证和授权执行。展开工作区或离开任务时，按各自的归属保存草稿、阅读位置、任务上下文和后台执行。S1、S2、S3 分别是日常桌面、分屏工作区、专注工作区，三者共用任务与会话数据。
 
 | 交付 | 内容 | 完成条件 |
 |---|---|---|
