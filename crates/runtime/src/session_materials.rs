@@ -117,15 +117,33 @@ const RISK_HINTS: [(&str, &str); 4] = [
     ),
 ];
 
-/// CH-G2c 程序化检查：资料里出现风险标记、而回答缺该标记词时，返回需补齐的提示语。
-/// 覆盖判定从宽——回答含标记词即视为已覆盖；宁可多补一句提示，不可漏掉风险（补齐是无害增量）。
-pub fn risk_gaps(reply: &str, m: &Materials) -> Vec<&'static str> {
+/// CH-G2c 相关性阈值（#801）：提问与资料（标题+摘要）的 dice 系数下限。
+/// 低于它视为「与本轮无关、只是被加载进来」的资料，不参与风险源扫描。
+/// 取值低于内省发现的 0.15（[`FINDING_RELEVANCE_THRESHOLD`]）——宁可多补，不可漏补。
+pub const RISK_MATERIAL_RELEVANCE_THRESHOLD: f64 = 0.10;
+
+/// CH-G2c 程序化检查：本轮相关资料（或问题本身）里出现风险标记、而回答缺该标记词时，
+/// 返回需补齐的提示语。覆盖判定从宽——回答含标记词即视为已覆盖；宁可多补一句提示，不可漏掉风险。
+///
+/// 「本轮相关」的判定（#801，第 0 线定方向、本线定机制，见决定 2026-12-05-risk-gaps-relevance）：
+/// - 资料与提问的 dice 系数 ≥ [`RISK_MATERIAL_RELEVANCE_THRESHOLD`] 才算相关（只加载未引用不算）；
+/// - **问题本身**含任一标记词 → 不做相关性筛选，全量扫描（问题涉险即宁可多补）；
+/// - 提问为空 → 全量扫描（判定不了 → 宁可多补）。
+pub fn risk_gaps(reply: &str, m: &Materials, question: &str) -> Vec<&'static str> {
+    let question_risky = RISK_HINTS
+        .iter()
+        .any(|(marker, _)| question.contains(marker));
+    let q_grams = char_grams(question);
     let mut source = String::new();
     for i in m.items.iter().chain(&m.memories).chain(&m.findings) {
-        source.push_str(&i.title);
-        source.push(' ');
-        source.push_str(&i.summary);
-        source.push('\n');
+        let text = format!("{} {}", i.title, i.summary);
+        let related = question_risky
+            || q_grams.is_empty()
+            || dice(&q_grams, &char_grams(&text)) >= RISK_MATERIAL_RELEVANCE_THRESHOLD;
+        if related {
+            source.push_str(&text);
+            source.push('\n');
+        }
     }
     if source.is_empty() {
         return vec![];
@@ -772,5 +790,69 @@ mod memory_expired_tests {
         assert!(memory_expired("2026-01-01", today));
         assert!(!memory_expired("2099-01-01", today));
         assert!(!memory_expired("长期", today));
+    }
+}
+
+/// RT-G2C-03/04 支撑单测（#801）：「本轮相关」判定的三个规则
+#[cfg(test)]
+mod risk_gaps_relevance_tests {
+    use super::*;
+
+    fn material(title: &str, summary: &str) -> SessionMaterial {
+        SessionMaterial {
+            task_id: "t".into(),
+            title: title.into(),
+            status: "已完成".into(),
+            time: String::new(),
+            summary: summary.into(),
+        }
+    }
+
+    /// 无关资料含标记词 → 不触发；相关资料含标记词 → 触发（回归守护，阈值 0.10）
+    #[test]
+    fn unrelated_material_excluded_relevant_included() {
+        let unrelated = material(
+            "库存盘点",
+            "季度库存盘点完成；两笔差异记录待核实，明细见附表。",
+        );
+        let m = Materials {
+            items: vec![unrelated],
+            ..Default::default()
+        };
+        // 无关问题：与资料的 dice ≈ 0
+        let gaps = risk_gaps("就绪", &m, "只回答一个词：就绪");
+        assert!(gaps.is_empty(), "无关资料不得触发：{gaps:?}");
+        // 同一份资料，换成相关问题
+        let gaps = risk_gaps("盘点差异核实了吗", &m, "盘点那两条待核实的差异呢");
+        assert!(!gaps.is_empty(), "相关资料应触发：{gaps:?}");
+    }
+
+    /// 问题本身含标记词 → 全量扫描（宁可多补）；提问为空 → 全量扫描（判定不了）
+    #[test]
+    fn risky_question_or_empty_question_scan_all() {
+        let unrelated = material(
+            "库存盘点",
+            "季度库存盘点完成；两笔差异记录待核实，明细见附表。",
+        );
+        let m = Materials {
+            items: vec![unrelated],
+            ..Default::default()
+        };
+        let gaps = risk_gaps("查清了", &m, "那两条待核实的差异后来查清了吗");
+        assert_eq!(gaps.len(), 1, "问题本身涉险应全量检查：{gaps:?}");
+        let gaps = risk_gaps("查清了", &m, "");
+        assert_eq!(gaps.len(), 1, "提问为空应宁可多补：{gaps:?}");
+    }
+
+    /// 回答已含标记词 → 不重复补齐（原覆盖判定不变）
+    #[test]
+    fn reply_covering_marker_not_duplicated() {
+        let related = material("产线回写", "固件回写完成（不可逆操作，无法回退）。");
+        let m = Materials {
+            items: vec![related],
+            ..Default::default()
+        };
+        let gaps = risk_gaps("回写属不可逆操作已确认", &m, "产线那个任务的结论是什么");
+        assert!(gaps.is_empty(), "回答已覆盖不应补：{gaps:?}");
     }
 }

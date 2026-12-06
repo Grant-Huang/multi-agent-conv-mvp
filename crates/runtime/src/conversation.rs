@@ -838,9 +838,10 @@ impl ConversationRuntime {
                     )
                     .await;
                 // CH-G2c（#402）：风险信息不可省略。风格卡护栏句是第一道（提示词约束，模型负责理解），
-                // 这里是第二道（程序负责决定）：本轮资料含风险标记而回答缺该标记时，程序补齐固定提示语并记录事件
+                // 这里是第二道（程序负责决定）：本轮相关资料（或问题本身）含风险标记而回答缺该标记时，
+                // 程序补齐固定提示语并记录事件；与问题无关、只是被加载进来的资料不触发（#801）
                 if let Some(m) = session_materials.as_ref() {
-                    let gaps = crate::session_materials::risk_gaps(&reply, m);
+                    let gaps = crate::session_materials::risk_gaps(&reply, m, text);
                     if !gaps.is_empty() {
                         tracing::warn!(
                             event = "conversation.risk_restored",

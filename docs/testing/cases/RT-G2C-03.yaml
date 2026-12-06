@@ -1,0 +1,10 @@
+{
+  "id": "RT-G2C-03",
+  "feature": "conversation-memory",
+  "kind": "integration",
+  "group": "风险提示补齐（RT-G2C，CH-G2c；#402 落地、#801 收窄）",
+  "map": "runtime",
+  "given": "资料里含「待核实」风险标记，但与本轮问题无关（问「只回答一个词：就绪」）",
+  "when": "handle_message（respond 轮）",
+  "then": "回答不追加风险提示（误报收窄，#801）；回答正文不变"
+}
