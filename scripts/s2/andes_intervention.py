@@ -8,7 +8,8 @@ simulation_create(script, seed, start 497, horizon 240) → 推进到干预点�
 输出归一化 JSON（与 dump_trajectory.rs 同形状）到 stdout；含干预前前缀与干预后全轨迹，
 供与前缀断言（①已发生不变 ②未来随干预改变）对比。
 
-用法：andes_intervention.py <andes_mcp_bin> [intervene_minute]
+用法：andes_intervention.py <andes_mcp_bin> [intervene_minute] [seed] [pattern] [horizon_minutes]
+（默认 seed=1 script horizon=240；动态对比示例：7 unconstrained 240）
 """
 import json
 import subprocess
@@ -30,11 +31,11 @@ def drain(proc, mid_box, sim_id, after):
     while True:
         mid_box[0] += 1
         r = rpc(proc, mid_box[0], "tools/call", {"name": "events_poll",
-                                                 "arguments": {"simulation_id": sim_id, "after": after}})
+                                                 "arguments": {"simulation_id": sim_id, "cursor": after, "limit": 100}})
         page = r["result"]["structuredContent"]
         batch = page.get("events", [])
         events.extend(batch)
-        nxt = page.get("next")
+        nxt = page.get("next_cursor")
         if not batch or nxt is None or nxt <= after:
             return events, (nxt if nxt is not None else after)
         after = nxt
@@ -46,6 +47,9 @@ def main():
         sys.exit(2)
     bin_path = sys.argv[1]
     iv_minute = int(sys.argv[2]) if len(sys.argv) > 2 else 512
+    seed = int(sys.argv[3]) if len(sys.argv) > 3 else 1
+    pattern = sys.argv[4] if len(sys.argv) > 4 else "script"
+    horizon = int(sys.argv[5]) if len(sys.argv) > 5 else 240
     proc = subprocess.Popen([bin_path], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
     mid_box = [0]
     try:
@@ -60,8 +64,8 @@ def main():
         r = rpc(proc, mid_box[0], "tools/call", {"name": "simulation_create", "arguments": {
             "name": "s2-p0",
             "factory": None,
-            "scenario": {"seed": 1, "pattern": {"kind": "script"},
-                         "start_minute": 497, "horizon_minutes": 240, "mechanisms": None}}})
+            "scenario": {"seed": seed, "pattern": {"kind": pattern},
+                         "start_minute": 497, "horizon_minutes": horizon, "mechanisms": None}}})
         sim = r["result"]["structuredContent"]
         sim_id = sim["simulation_id"]
 
@@ -96,7 +100,7 @@ def main():
         json.dump({
             "engine": "an-des",
             "mode": "intervened",
-            "seed": 1, "pattern": "script", "start_minute": 497, "horizon_minutes": 240,
+            "seed": seed, "pattern": pattern, "start_minute": 497, "horizon_minutes": horizon,
             "intervention": {"kind": "maintenance", "machine": "CNC-XX",
                              "start_minute": iv_minute, "receipt": receipt},
             "prefix_events": norm(prefix),
