@@ -77,7 +77,7 @@ impl Engine {
         let mut db = db;
         db.busy_timeout(std::time::Duration::from_secs(5))?;
         let version: i64 = db.query_row("PRAGMA user_version", [], |r| r.get(0))?;
-        ensure!(version <= 2, "unsupported MOM schema version");
+        ensure!(version <= 3, "unsupported MOM schema version");
         db.execute_batch("BEGIN IMMEDIATE;
           CREATE TABLE IF NOT EXISTS mom_events(seq INTEGER PRIMARY KEY, case_id TEXT NOT NULL, body TEXT NOT NULL, published INTEGER NOT NULL DEFAULT 0);
           CREATE TABLE IF NOT EXISTS mom_cursors(consumer TEXT NOT NULL, case_id TEXT NOT NULL, seq INTEGER NOT NULL, PRIMARY KEY(consumer,case_id));
@@ -85,6 +85,30 @@ impl Engine {
           CREATE TABLE IF NOT EXISTS mom_global(id INTEGER PRIMARY KEY CHECK(id=1), body TEXT NOT NULL);
           CREATE TABLE IF NOT EXISTS mom_meta(key TEXT PRIMARY KEY, value TEXT NOT NULL);
           COMMIT;")?;
+        // v2→v3 迁移（S1-d P1，#749，A1）：世界事件账本与运行三水位——进 MOM 引擎现有库
+        // （新表无存量数据，直接落 v3 schema；P2 演示投递复用同表，delivered 位与投递
+        // 位置现在就建好，免 P2 迁移）。
+        db.execute_batch(
+            "BEGIN IMMEDIATE;
+          CREATE TABLE IF NOT EXISTS mom_world_runs(
+            run_id TEXT PRIMARY KEY,
+            committed_minute INTEGER NOT NULL DEFAULT 0,
+            event_cursor INTEGER NOT NULL DEFAULT 0,
+            business_cursor INTEGER NOT NULL DEFAULT 0,
+            world_id TEXT);
+          CREATE TABLE IF NOT EXISTS mom_world_events(
+            run_id TEXT NOT NULL,
+            src_seq INTEGER NOT NULL,
+            event_id TEXT NOT NULL,
+            minute INTEGER NOT NULL,
+            kind TEXT NOT NULL,
+            body TEXT NOT NULL,
+            delivered INTEGER NOT NULL DEFAULT 0,
+            PRIMARY KEY(run_id, src_seq));
+          CREATE UNIQUE INDEX IF NOT EXISTS mom_world_events_dedupe
+            ON mom_world_events(run_id, event_id);
+          COMMIT;",
+        )?;
         // v1→v2 迁移：整体快照拆为「全局小 blob + 每案例一行」。mom_snapshot 原行
         // 保留不删（回滚到旧代码仍可读迁移时刻的状态；此后状态演进只写 v2 表，
         // 旧代码读到的是迁移时刻快照——仿真沙盘数据可由场景重放重建，单向迁移）。
@@ -117,6 +141,11 @@ impl Engine {
                 tx.commit()?;
             }
             db.execute_batch("PRAGMA user_version=2;")?;
+        }
+        if version < 3 {
+            // v2→v3（#749，A1）：世界账本表已建，无需数据迁移；v1 库经由上方 v1→v2
+            // 后同样落 v3。版本提升放在 v1 迁移之后，避免被写回 2。
+            db.execute_batch("PRAGMA user_version=3;")?;
         }
         let global_body: Option<String> = db
             .query_row("SELECT body FROM mom_global WHERE id=1", [], |r| {
@@ -1510,4 +1539,123 @@ fn submit_child(
         events,
     );
     Ok(())
+}
+
+/// 世界事件账本条目（S1-d P1，#749，A1：与引擎同库同事务）。
+/// `src_seq` 是事件在来源事件流中的位置（续读游标语义）；`event_id` 去重。
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct WorldEventInput {
+    pub src_seq: u64,
+    pub event_id: String,
+    pub minute: u64,
+    pub kind: String,
+    pub body: serde_json::Value,
+}
+
+/// 世界运行三水位（§4.6.5 每分钟提交单元；#803 答复口径：同事务落账）。
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct WorldRunWatermarks {
+    pub committed_minute: u64,
+    pub event_cursor: u64,
+    pub business_cursor: u64,
+}
+
+impl Engine {
+    /// 每分钟提交单元的持久事务（WORLD_ADAPTER §4.6.5 第 3 步；A1 结论：账本与引擎
+    /// 同库，记录事件 + 写三水位在**同一个事务**完成，不存在「记了没移」中间态）。
+    /// 事件按 `(run_id, event_id)` 唯一去重；`delivered` 位与投递位置列（P2，A2）
+    /// 现在就建，P1 实验运行不投递。
+    /// P1 简化：本方法仅落账本与水位；MOM 投递（A2 `des_ingest_remote` 泛化）随 P2。
+    pub fn world_commit_minute(
+        &mut self,
+        run_id: &str,
+        world_id: &str,
+        watermarks: &WorldRunWatermarks,
+        events: &[WorldEventInput],
+    ) -> Result<()> {
+        let tx = self
+            .db
+            .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+        tx.execute(
+            "INSERT INTO mom_world_runs(run_id,committed_minute,event_cursor,business_cursor,world_id)
+             VALUES(?1,?2,?3,?4,?5)
+             ON CONFLICT(run_id) DO UPDATE SET
+               committed_minute=?2, event_cursor=?3, business_cursor=?4, world_id=?5",
+            rusqlite::params![
+                run_id,
+                watermarks.committed_minute,
+                watermarks.event_cursor,
+                watermarks.business_cursor,
+                world_id
+            ],
+        )?;
+        for e in events {
+            tx.execute(
+                "INSERT OR IGNORE INTO mom_world_events(run_id,src_seq,event_id,minute,kind,body,delivered)
+                 VALUES(?1,?2,?3,?4,?5,?6,0)",
+                rusqlite::params![
+                    run_id,
+                    e.src_seq,
+                    e.event_id,
+                    e.minute,
+                    e.kind,
+                    serde_json::to_string(&e.body)?
+                ],
+            )?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// 读运行三水位（`GET /run` 状态与 `expected_minute` 校验用）。
+    pub fn world_watermarks(&self, run_id: &str) -> Result<Option<WorldRunWatermarks>> {
+        let row = self
+            .db
+            .query_row(
+                "SELECT committed_minute,event_cursor,business_cursor FROM mom_world_runs WHERE run_id=?1",
+                rusqlite::params![run_id],
+                |r| {
+                    Ok(WorldRunWatermarks {
+                        committed_minute: r.get(0)?,
+                        event_cursor: r.get(1)?,
+                        business_cursor: r.get(2)?,
+                    })
+                },
+            )
+            .optional()?;
+        Ok(row)
+    }
+
+    /// 读已记录的世界事件（续读接口用；`after_seq` 为已收到的最大 src_seq）。
+    pub fn world_events_after(
+        &self,
+        run_id: &str,
+        after_seq: u64,
+        limit: u64,
+    ) -> Result<Vec<WorldEventInput>> {
+        let mut st = self.db.prepare(
+            "SELECT src_seq,event_id,minute,kind,body FROM mom_world_events
+             WHERE run_id=?1 AND src_seq>?2 ORDER BY src_seq LIMIT ?3",
+        )?;
+        let rows = st.query_map(rusqlite::params![run_id, after_seq, limit], |r| {
+            Ok(WorldEventInput {
+                src_seq: r.get(0)?,
+                event_id: r.get(1)?,
+                minute: r.get(2)?,
+                kind: r.get(3)?,
+                body: serde_json::from_str(&r.get::<_, String>(4)?).map_err(|e| {
+                    rusqlite::Error::InvalidColumnType(
+                        4,
+                        format!("event body: {e}"),
+                        rusqlite::types::Type::Text,
+                    )
+                })?,
+            })
+        })?;
+        let mut out = Vec::new();
+        for row in rows {
+            out.push(row?);
+        }
+        Ok(out)
+    }
 }
