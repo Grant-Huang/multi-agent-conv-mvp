@@ -4646,6 +4646,22 @@ impl Store {
             .optional()?)
     }
 
+    /// 最近一次成功（done）任务的完成时刻（RFC3339）；没有则 None。
+    /// 供调度循环判断距上次完成是否已满 schedule_hours（#736），纯只读。
+    pub fn introspection_last_finished_at(&self) -> Result<Option<String>> {
+        let _timer = ReadTimer::new("introspection_last_finished_at");
+        let conn = self.read();
+        Ok(conn
+            .query_row(
+                "SELECT finished_at FROM introspection_jobs WHERE state = 'done'
+                 AND finished_at IS NOT NULL
+                 ORDER BY started_at DESC, rowid DESC LIMIT 1",
+                [],
+                |r| r.get(0),
+            )
+            .optional()?)
+    }
+
     /// 把租约已过期仍为 running 的任务（上次崩溃遗留）标为 failed，返回条数。
     pub fn introspection_fail_stale_jobs(&self) -> Result<usize> {
         let at = now();

@@ -604,6 +604,18 @@ impl Runtime {
                 let mut ticker = tokio::time::interval(interval);
                 loop {
                     ticker.tick().await;
+                    // #736：tokio interval 首 tick 立即触发，进程每次重启都会跑一轮。
+                    // 距上次完成不足 schedule_hours 就跳过，等下一个周期；
+                    // 手动触发 /api/introspection/run 不走本循环，不受影响。
+                    let last_finished = store.introspection_last_finished_at().ok().flatten();
+                    if !introspect::should_run_schedule(
+                        last_finished.as_deref(),
+                        &an_core::now(),
+                        cfg.schedule_hours,
+                    ) {
+                        tracing::debug!("距上次完成不足 schedule_hours，本轮定时内省跳过");
+                        continue;
+                    }
                     let src = introspect::MemorySource {
                         source_id: "mom".into(),
                         cases: vec![],
