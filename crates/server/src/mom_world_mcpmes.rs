@@ -237,6 +237,8 @@ impl McpMesLink {
 #[derive(Debug, Clone)]
 struct BindRecord {
     run_id: Option<String>,
+    /// §3.2 工厂模型指纹记录（SW-08 切片一；D-163 世界列表消费）。
+    factory_model: Option<Value>,
 }
 
 /// 世界层幂等登记：同 `(world_id, idempotency_key)` 的 Execute 重放返回原执行记录。
@@ -246,6 +248,8 @@ struct ExecRecord {
     authorization_ref: String,
     tool: String,
     status: String,
+    /// 发起受信执行的 MOM 案例（D-163 事项摘要回查）。
+    case_id: String,
 }
 
 /// mcpmes 世界路由状态：配置、链接缓存与绑定登记。
@@ -377,6 +381,86 @@ impl WorldMcpMesState {
                 *guard = None;
             }
         }
+    }
+
+    /// D-163 世界列表条目（切片一：mcpmes 绑定世界；#799 冻结口径）。
+    pub fn directory_entries(&self) -> Vec<Value> {
+        let binds = match self.binds.lock() {
+            Ok(binds) => binds,
+            Err(_) => return Vec::new(),
+        };
+        binds
+            .iter()
+            .map(|(world_id, record)| {
+                json!({
+                    "world_id": world_id,
+                    "label": "Mock MES 模拟世界",
+                    "backend": BACKEND,
+                    "provenance": "simulated",
+                    "access_mode": "writable",
+                    "factory_model": record.factory_model.clone().unwrap_or(Value::Null),
+                    "run": match &record.run_id {
+                        Some(run_id) => json!({
+                            "run_id": run_id,
+                            "status": Value::Null,
+                            "committed_minute": Value::Null,
+                        }),
+                        None => Value::Null,
+                    },
+                })
+            })
+            .collect()
+    }
+
+    /// D-163 世界事项卡摘要（切片一：mcpmes——经本世界受信 Execute 过的案例，
+    /// 摘要取 MOM 引擎既有读模型 `desk_view`；#799 冻结口径）。
+    pub fn world_cases(&self, world_id: &str) -> Vec<Value> {
+        let Ok(binds) = self.binds.lock() else {
+            return Vec::new();
+        };
+        if !binds.contains_key(world_id) {
+            // 未绑定的 world_id：空列表，不报错、不推断存在性。
+            return Vec::new();
+        }
+        drop(binds);
+        let case_ids: Vec<String> = match self.exec_keys.lock() {
+            Ok(exec_keys) => exec_keys
+                .iter()
+                .filter(|((world, _), _)| world == world_id)
+                .map(|((_, _), record)| record.case_id.clone())
+                .collect::<std::collections::BTreeSet<_>>()
+                .into_iter()
+                .collect(),
+            Err(_) => Vec::new(),
+        };
+        let Some(engine) = self.engine.as_ref().and_then(|e| e.lock().ok()) else {
+            return Vec::new();
+        };
+        let Ok(view) = an_runtime::mom::ops_view::desk_view(&engine) else {
+            return Vec::new();
+        };
+        drop(engine);
+        case_ids
+            .iter()
+            .filter_map(|case_id| {
+                view.rows
+                    .iter()
+                    .find(|row| &row.case_id == case_id)
+                    .map(|row| {
+                        json!({
+                            "case_id": row.case_id,
+                            "world_id": world_id,
+                            "title": row.title,
+                            "stage": row.stage,
+                            "owner": row.owner,
+                            "expires_in_minutes": row.deadline_minutes_left,
+                            "impact": Value::Null,
+                            "next_step": Value::Null,
+                            "resource_gaps": [],
+                        })
+                    })
+            })
+            .collect()
     }
 }
 
@@ -590,6 +674,7 @@ async fn bind_world(
             world_id.clone(),
             BindRecord {
                 run_id: run_id.clone(),
+                factory_model: factory_model.clone(),
             },
         )
     });
@@ -1094,6 +1179,7 @@ fn register_exec(
             authorization_ref: auth_ref.to_string(),
             tool: body.tool.clone(),
             status: status.to_string(),
+            case_id: body.case_id.clone(),
         },
     );
     Ok(())

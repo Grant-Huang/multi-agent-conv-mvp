@@ -1154,3 +1154,163 @@ async fn rt_wamcpmes_15_bind_degrades_when_source_has_no_fingerprint() {
     assert_eq!(model["scenario_fingerprint"], Value::Null);
     assert_eq!(model["fingerprint_missing"], true);
 }
+
+// ---------------------------------------------------------------------------
+// D-163 世界列表与看板事项（#792 切片一）：RT-WAMCPMES-16 / 17
+// ---------------------------------------------------------------------------
+use an_server::mom_world_directory::{router as directory_router, WorldDirectory};
+
+fn directory_with(mcpmes: Option<WorldMcpMesState>) -> axum::Router {
+    let mut directory = WorldDirectory::default();
+    if let Some(state) = mcpmes {
+        directory.set_mcpmes(state);
+    }
+    directory_router(directory)
+}
+
+/// RT-WAMCPMES-16：世界列表——绑定世界按冻结口径返回；空目录返回空数组。
+#[tokio::test]
+async fn rt_wamcpmes_16_world_list_carries_bound_entries_and_empty_default() {
+    let client = reqwest::Client::new();
+    // 空目录：空数组不报错。
+    let (url, _task) = spawn_router(directory_with(None)).await;
+    let body: Value = client
+        .get(format!("{url}/api/world/list"))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(body["worlds"], json!([]), "空目录返回空数组：{body}");
+
+    // 绑定后：条目按冻结口径返回。
+    let engine = engine_with_case(true);
+    let (read, world, mode) = FakeMomMcp::start(FakeMode::Normal).await;
+    let state = WorldMcpMesState::with_link(read)
+        .with_exec_link(
+            FakeMomMcp::spawn_shared_fp(world, mode, FakeRole::Execute, Some(TEST_FINGERPRINT))
+                .await
+                .0,
+        )
+        .with_engine(engine.clone());
+    let mcpmes_url = spawn_router(an_server::mom_world_mcpmes::router(state.clone()))
+        .await
+        .0;
+    let (url, _task) = spawn_router(directory_with(Some(state))).await;
+    let (_, bound) = post_json(&client, &mcpmes_url, "/bind", json!({"run_id": "run-1"})).await;
+    let world_id = bound["world_id"].as_str().unwrap().to_string();
+    let body: Value = client
+        .get(format!("{url}/api/world/list"))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    let worlds = body["worlds"].as_array().unwrap();
+    assert_eq!(worlds.len(), 1, "{body}");
+    let entry = &worlds[0];
+    assert_eq!(entry["world_id"], world_id);
+    assert_eq!(entry["backend"], "mcpmes");
+    assert_eq!(entry["provenance"], "simulated");
+    assert_eq!(entry["access_mode"], "writable");
+    assert!(entry["label"].is_string());
+    assert_eq!(
+        entry["factory_model"]["scenario_fingerprint"], TEST_FINGERPRINT,
+        "factory_model 取自绑定登记"
+    );
+    assert_eq!(entry["run"]["run_id"], "run-1");
+    assert_eq!(
+        entry["run"]["status"],
+        Value::Null,
+        "首期口径：status 置 null"
+    );
+    assert_eq!(entry["run"]["committed_minute"], Value::Null);
+    let body = body.to_string();
+    assert!(!body.contains("sqlite"), "响应不得暴露内部实例代号");
+    assert!(!body.contains("be0d0b1"), "响应不得暴露来源地址或锚点细节");
+}
+
+/// RT-WAMCPMES-17：事项卡摘要——本世界受信 Execute 过的案例按冻结字段返回；
+/// 其余后端与未绑定 world_id 返回空列表。
+#[tokio::test]
+async fn rt_wamcpmes_17_world_cases_summary_and_empty_guards() {
+    let client = reqwest::Client::new();
+    let engine = engine_with_case(true);
+    let case_id = engine.lock().unwrap().case_ids()[0].clone();
+    let (read, world, mode) = FakeMomMcp::start(FakeMode::Normal).await;
+    let state = WorldMcpMesState::with_link(read)
+        .with_exec_link(
+            FakeMomMcp::spawn_shared_fp(world, mode, FakeRole::Execute, Some(TEST_FINGERPRINT))
+                .await
+                .0,
+        )
+        .with_engine(engine.clone());
+    let mcpmes_url = spawn_router(an_server::mom_world_mcpmes::router(state.clone()))
+        .await
+        .0;
+    let (url, _task) = spawn_router(directory_with(Some(state))).await;
+    let world_id = bind_run(&client, &mcpmes_url).await;
+    let (status, ok) = post_json(
+        &client,
+        &mcpmes_url,
+        "/execute",
+        exec_body(&world_id, &case_id, "create_work_order", "k-17"),
+    )
+    .await;
+    assert_eq!(status, 200, "{ok}");
+    let body: Value = client
+        .get(format!("{url}/api/world/mcpmes/cases"))
+        .query(&[("world_id", world_id.as_str())])
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    let cases = body["cases"].as_array().unwrap();
+    assert_eq!(cases.len(), 1, "{body}");
+    let summary = &cases[0];
+    assert_eq!(summary["case_id"], case_id);
+    assert_eq!(summary["world_id"], world_id);
+    assert!(!summary["title"].as_str().unwrap().is_empty());
+    assert_eq!(summary["stage"], "VERIFYING");
+    assert!(summary["owner"].is_string());
+    assert_eq!(summary["impact"], Value::Null, "#799 冻结置空");
+    assert_eq!(summary["next_step"], Value::Null);
+    assert_eq!(summary["resource_gaps"], json!([]));
+
+    // 未绑定 world_id：空列表不报错。
+    let body: Value = client
+        .get(format!("{url}/api/world/mcpmes/cases"))
+        .query(&[("world_id", "mcpmes-none")])
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(body["cases"], json!([]));
+    // 其余后端：空列表。
+    let body: Value = client
+        .get(format!("{url}/api/world/mock/cases"))
+        .query(&[("world_id", "mock-x")])
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(body["cases"], json!([]));
+}
