@@ -438,29 +438,44 @@ export const api = {
    * 接口未上线时 GET 返回 404，界面按“没有演示运行”处理（不显示时钟条）。
    */
   worldRun: {
-    get: (backend: string, worldId: string) =>
+    /** experimenter=true：实验入口用实验人员身份头；默认运营身份（演示时钟条）。 */
+    get: (backend: string, worldId: string, experimenter = false) =>
       request<import("./desktop/demoClock").RunState>(
         `/api/world/${backend}/run?world_id=${encodeURIComponent(worldId)}`,
-        { headers: WA_OPERATOR },
+        { headers: experimenter ? WA_ROLE : WA_OPERATOR },
       ),
     play: (
       backend: string,
-      body: { world_id: string; expected_minute: number; request_id: string; ratio: number },
+      body: {
+        world_id: string;
+        expected_minute: number;
+        request_id: string;
+        ratio: number | "max";
+        until_minute?: number | null;
+      },
+      experimenter = false,
     ) =>
       request<import("./desktop/demoClock").RunState>(`/api/world/${backend}/run/play`, {
         method: "POST",
-        headers: WA_OPERATOR,
+        headers: experimenter ? WA_ROLE : WA_OPERATOR,
         body: JSON.stringify(body),
       }),
     pause: (
       backend: string,
       body: { world_id: string; expected_minute: number; request_id: string },
+      experimenter = false,
     ) =>
       request<import("./desktop/demoClock").RunState>(`/api/world/${backend}/run/pause`, {
         method: "POST",
-        headers: WA_OPERATOR,
+        headers: experimenter ? WA_ROLE : WA_OPERATOR,
         body: JSON.stringify(body),
       }),
+    /** 回放/趋势：只读时间线（WORLD_ADAPTER 4.6.6）。 */
+    timeline: (backend: string, runId: string) =>
+      request<{ run_id: string; trend?: { series?: unknown } }>(
+        `/api/world/${backend}/runs/${encodeURIComponent(runId)}/timeline`,
+        { headers: WA_ROLE },
+      ),
   },
   /** World Adapter M1 远程 DES 读；未开 world_mock / DES 门控时 404 */
   worldDes: {

@@ -1,0 +1,22 @@
+{
+  "id": "E2E-EXPRUN-UNTIL",
+  "feature": "world-adapter",
+  "kind": "browser-e2e",
+  "group": "实验运行视图（#755 S1-f ②；DES_EXPERIMENT_OPS_SPLIT 2.1）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-EXPRUN-UNTIL",
+    "world-adapter",
+    "实验运行已提交到第 30 分钟",
+    "停止分钟填 abc、10、9999；再填 60 开始；运行转为到点暂停",
+    "非法值给中文提示且不发请求；合法值无提示；到点暂停显示“已到设定时间”和“第 1 天 01:00”。Red→Green：Red=没有标签页"
+  ],
+  "raw": "| E2E-EXPRUN-UNTIL | world-adapter | 实验运行已提交到第 30 分钟 | 停止分钟填 abc、10、9999；再填 60 开始；运行转为到点暂停 | 非法值给中文提示且不发请求；合法值无提示；到点暂停显示“已到设定时间”和“第 1 天 01:00”。Red→Green：Red=没有标签页 |"
+}

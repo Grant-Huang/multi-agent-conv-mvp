@@ -1,0 +1,22 @@
+{
+  "id": "E2E-EXPRUN-TREND",
+  "feature": "world-adapter",
+  "kind": "browser-e2e",
+  "group": "实验运行视图（#755 S1-f ②；DES_EXPERIMENT_OPS_SPLIT 2.1）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-EXPRUN-TREND",
+    "world-adapter",
+    "实验运行进行中，时间线接口返回设备状态、在制、产出、延误序列",
+    "开始后看趋势图；再把运行改成演示运行",
+    "画出四条趋势并带中文名；页面写明“不向运营频道投递”；非实验运行显示提示且“开始运行”不可点。Red→Green：Red=没有标签页"
+  ],
+  "raw": "| E2E-EXPRUN-TREND | world-adapter | 实验运行进行中，时间线接口返回设备状态、在制、产出、延误序列 | 开始后看趋势图；再把运行改成演示运行 | 画出四条趋势并带中文名；页面写明“不向运营频道投递”；非实验运行显示提示且“开始运行”不可点。Red→Green：Red=没有标签页 |"
+}
