@@ -54,3 +54,4 @@
 ## 变更记录
 
 - 2026-12-04：新建。部分取代 [决定 2026-11-25-dispatch-to-workstreams](2026-11-25-dispatch-to-workstreams.md) 2026-11-26 变更记录中的“开工按严重度”。
+- 2026-12-06：第 3 条补充——被依赖阻塞的单标 `blocked`（不是 `queued`），仍须 8 小时内认领并写明在等什么，见[决定 2026-12-06-blocked-vs-queued](2026-12-06-blocked-vs-queued.md)。
