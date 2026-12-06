@@ -22,18 +22,6 @@
 
 见上方“一句话结论”：暂按 `trend.series[]` 读取，形状不对时安静降级，字段口径只在 `experimentRun.ts` 一处。
 
-## 背景
-
-#755 ② 要在实验运行视图画趋势图，数据来自 #749（第 3 线）将提供的时间线接口，目前未合并。
-
-## 问题
-
-接口文档没有给出趋势数据的字段形状，前端需要先有一个可开发、可测试的口径。
-
-## 定了什么
-
-见上方“一句话结论”：暂按 `trend.series[]` 读取，形状不对时安静降级，字段口径只在 `experimentRun.ts` 一处。
-
 ## 决策依据
 
 | 依据 | 来源 |
@@ -51,11 +39,6 @@
 
 - 接口形状不同时只改 `normalizeTrend` 与 `api.worldRun.timeline` 的返回类型。
 - 回滚：revert 对应 PR；无数据迁移。
-
-## 出问题先看
-
-- 趋势图不出现：先看接口返回的 `trend` 形状是否与 `normalizeTrend` 一致（`web/src/desktop/experimentRun.ts`、`experimentRun.test.ts`）。
-- 控制按钮无反应：看 `api.worldRun.play/pause` 的请求与 #749 实际路径是否一致。
 
 ## 出问题先看
 
