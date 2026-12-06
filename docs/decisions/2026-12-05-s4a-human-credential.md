@@ -10,7 +10,30 @@
 
 **一句话结论**：批准类接口只认人的浏览器会话——配对码（12 字符、4-4-4 分组，服务端只存 argon2id 哈希、明码只在控制台显示一次）换 HttpOnly + SameSite=Strict 会话 cookie（24 小时滑动过期、重启全失效、内存会话），Origin 同源校验 + 登录指数退避限速；上闸清单单一权威 + 源码扫描守卫测试防漏；不改 acp.rs/util.rs、不设运行时关闭开关，回滚=revert。
 
-## 落了什么
+## 背景
+
+- 宪章 CH-P4/CH-P7 与契约 B1/B5 要求批准只由本人作出；此前无凭证的本机请求按本机默认身份处理且权限全开（`crates/server/src/identity.rs`），第 4 线在 #717 会签已写明「本机子进程（含 agent）在网络层可以打到 approve 端点」。
+- D-93（决定 2026-12-05-top-level-design-review）把 S4a 最小版排为桌面模式 M0 之前的核心能力；方案经用户 2026-12-05 在 #742 选项卡批准（配对码、24 小时会话两项选择同批拍板）。
+
+## 问题
+
+1. 批准类接口逐个列全并防止以后新加接口漏挂闸；
+2. 人怎么拿凭证（发放、重置、有效期）；
+3. agent 为什么拿不到（对照 acp.rs / util.rs 的子进程环境注入）；
+4. 防与不防的边界；测试如何保持兼容（契约 B4）；改哪些文件、怎么回滚。
+
+## 决策依据
+
+1. #742 方案稿与用户批准（选项卡，2026-12-05）：配对码 + 24 小时会话两项选择即方案稿「需要你决定」项。
+2. soak 日志（docs/testing/evidence/local-soak-2026-12-04.md）与本线复算：1054 次 llm.call 的慢调用全为流式空转——同类「凭证不在 agent 可达面」思路在此前 #717 会签已声明（出处：#717 2026-12-05 会签第二节）。
+3. 代码事实：`acp.rs:322` 用 `.envs(&self.cfg.env)` 在继承父进程环境之上叠加注入 → 凭证不得以环境变量存在于服务端；`update_message_card`/`identity.rs` 夹具开关（B4）为既有可复用机制。
+4. D-97（决定 2026-12-05-design-followups-d94-d99）：引擎任务批准（`POST /api/tasks/{id}/approve`）纳入覆盖面。
+
+## 简单设计
+
+见 #742 方案（本单 2026-12-05 方案稿留言）与实现 `crates/server/src/human_session.rs` 模块注释：门（哈希文件 + 内存会话 + 限速）、单一中间件按 `GATED_ROUTES` 路径清单上闸、源码扫描守卫（RT-IDAPPR-12）防漏；要点=快照与留痕由服务端持有，模型/agent 可达面零凭证。
+
+## 定了什么
 
 1. **上闸清单**（`GATED_ROUTES`，19+1 条，任务批准 / 人工验收 / Desktop 审批网关 6 端点 / MOM 案例批准 / World Adapter 执行与确认（含 D-97 的 `POST /api/tasks/{id}/approve` 与 mcpmes `{BACKEND}` 通配）/ AG.4 提案 apply / 准入 approve / 个人记忆确认）。守卫扫描还发现了方案清单之外的真实批准端点 `world/des/ops/approve-execute` 与 `memories/{id}/confirm`（B1"配置确认"），已并入清单——守卫机制首战即见效。
 2. **门**（`HumanGate`）：哈希文件 `<db 同目录>/access_code.hash`（`gen=<代数>` + PHC，0600）；会话 token→(代数,过期) 只在内存；每次上闸请求比对文件代数号，`reset-access-code` 子进程换码后运行中服务的旧会话立即失效；连续 5 次登录失败指数退避（30s 起倍增、封顶 1h）。
