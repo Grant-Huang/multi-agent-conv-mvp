@@ -86,7 +86,11 @@
     "web/e2e/demo-clock.spec.ts",
     "web/src/desktop/demoClock.ts",
     "web/src/desktop/demoClock.test.ts",
-    "web/src/desktop/DemoClockBar.tsx"
+    "web/src/desktop/DemoClockBar.tsx",
+    "web/e2e/exp-run.spec.ts",
+    "web/src/desktop/experimentRun.ts",
+    "web/src/desktop/experimentRun.test.ts",
+    "web/src/desktop/ExperimentRunView.tsx"
   ],
   "coverage": "browser"
 }

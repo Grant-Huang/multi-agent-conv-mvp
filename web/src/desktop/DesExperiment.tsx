@@ -2,8 +2,9 @@
 import { useEffect, useState } from "react";
 import { IconArrowLeft } from "../components/icons";
 import { api, type WorldMockRun } from "../api";
+import { ExperimentRunView } from "./ExperimentRunView";
 
-type Tab = "config" | "trial" | "official" | "results";
+type Tab = "config" | "trial" | "official" | "results" | "exprun";
 
 type Props = {
   onOpenOpsChannel: () => void;
@@ -15,6 +16,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "trial", label: "试跑" },
   { id: "official", label: "正式运行" },
   { id: "results", label: "结果" },
+  { id: "exprun", label: "实验运行" },
 ];
 
 const DES_STATE_KEY = "an.des.experiment";
@@ -413,6 +415,8 @@ export function DesExperiment({ onOpenOpsChannel, onBack }: Props) {
           )}
         </section>
       )}
+
+      {tab === "exprun" && <ExperimentRunView factory={factory} scenario={scenario} seed={seed} />}
 
       {tab === "results" && (
         <section className="des-panel" aria-label="结果">

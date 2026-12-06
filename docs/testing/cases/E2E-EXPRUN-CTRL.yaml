@@ -1,0 +1,22 @@
+{
+  "id": "E2E-EXPRUN-CTRL",
+  "feature": "world-adapter",
+  "kind": "browser-e2e",
+  "group": "实验运行视图（#755 S1-f ②；DES_EXPERIMENT_OPS_SPLIT 2.1）",
+  "map": "browser",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "E2E-EXPRUN-CTRL",
+    "world-adapter",
+    "打开“设置与管理 → DES 仿真实验 → 实验运行”，接口用 page.route 模拟",
+    "选“最快”、填运行到第 120 分钟、开始；再调到 1:60；再暂停",
+    "速度比六档含“最快”；play 请求带 ratio=max、until_minute=120、world_id、request_id；调速只多发一次 play；暂停发 pause。Red→Green：Red=没有“实验运行”标签页"
+  ],
+  "raw": "| E2E-EXPRUN-CTRL | world-adapter | 打开“设置与管理 → DES 仿真实验 → 实验运行”，接口用 page.route 模拟 | 选“最快”、填运行到第 120 分钟、开始；再调到 1:60；再暂停 | 速度比六档含“最快”；play 请求带 ratio=max、until_minute=120、world_id、request_id；调速只多发一次 play；暂停发 pause。Red→Green：Red=没有“实验运行”标签页 |"
+}

@@ -1,0 +1,22 @@
+{
+  "id": "UT-EXPRUN",
+  "feature": "world-adapter",
+  "kind": "unit",
+  "group": "实验运行视图（#755 S1-f ②；DES_EXPERIMENT_OPS_SPLIT 2.1）",
+  "map": "none",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "UT-EXPRUN",
+    "world-adapter",
+    "实验运行的纯逻辑（experimentRun.ts）",
+    "校验停止分钟；整理时间线趋势；换算速度比与状态文案",
+    "非法停止分钟返回中文提示；趋势缺字段时不崩；“最快”映射 max。Red→Green：Red=模块不存在"
+  ],
+  "raw": "| UT-EXPRUN | world-adapter | 实验运行的纯逻辑（experimentRun.ts） | 校验停止分钟；整理时间线趋势；换算速度比与状态文案 | 非法停止分钟返回中文提示；趋势缺字段时不崩；“最快”映射 max。Red→Green：Red=模块不存在 |"
+}

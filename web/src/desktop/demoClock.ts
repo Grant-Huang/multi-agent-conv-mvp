@@ -19,6 +19,8 @@ export interface RunState {
   ratio: number;
   committed_minute: number;
   horizon_minute: number;
+  /** 实验运行：到点自动暂停的绝对分钟（可空） */
+  until_minute?: number | null;
   stop_reason: string | null;
   last_error: string | null;
   expiring_approvals: ApprovalExpiry[];
