@@ -200,11 +200,7 @@ impl McpMesLink {
 
     /// 受信推进到绝对分钟（#750：`advance_to(run_id, target_minute)`，仅宿主独占的
     /// `--world-execute` 端；幂等键 `(run_id, target_minute)`，重放返回原回执）。
-    pub async fn advance_to(
-        &self,
-        run_id: &str,
-        target_minute: u64,
-    ) -> Result<Value, McpMesError> {
+    pub async fn advance_to(&self, run_id: &str, target_minute: u64) -> Result<Value, McpMesError> {
         self.call_gateway(
             "advance_to",
             json!({ "run_id": run_id, "target_minute": target_minute }),
@@ -270,6 +266,9 @@ struct BindRecord {
     factory_model: Option<Value>,
 }
 
+/// play/pause 幂等登记表类型（`(world_id, request_id)` → (已提交分钟, 原响应)）。
+type PlayReplayMap = Arc<Mutex<BTreeMap<(String, String), (u64, Value)>>>;
+
 /// 世界层幂等登记：同 `(world_id, idempotency_key)` 的 Execute 重放返回原执行记录。
 #[derive(Debug, Clone)]
 struct ExecRecord {
@@ -298,7 +297,7 @@ pub struct WorldMcpMesState {
     /// 运行控制状态（P1：同步有界推进；world_id → 控制）。wall-clock 节拍随 P2。
     runs: Arc<Mutex<BTreeMap<String, RunControl>>>,
     /// play/pause 幂等重放登记：(world_id, request_id) → (载荷指纹, 原响应)。
-    play_replay: Arc<Mutex<BTreeMap<(String, String), (u64, Value)>>>,
+    play_replay: PlayReplayMap,
 }
 
 /// 运行控制状态（§4.6.4 状态机的 P1 子集：idle/playing/paused/error）。
@@ -1307,9 +1306,7 @@ fn replay_or_conflict(
 ) -> Option<Result<Json<Value>, ApiError>> {
     let replay = state.play_replay.lock().ok()?;
     match replay.get(&(world_id.to_string(), request_id.to_string())) {
-        Some((seen, result)) if *seen == fingerprint => {
-            Some(Ok(Json(result.clone())))
-        }
+        Some((seen, result)) if *seen == fingerprint => Some(Ok(Json(result.clone()))),
         Some(_) => Some(Err(err(
             axum::http::StatusCode::CONFLICT,
             "IDEMPOTENCY_CONFLICT",
@@ -1320,7 +1317,13 @@ fn replay_or_conflict(
     }
 }
 
-fn record_replay(state: &WorldMcpMesState, world_id: &str, request_id: &str, fingerprint: u64, response: &Value) {
+fn record_replay(
+    state: &WorldMcpMesState,
+    world_id: &str,
+    request_id: &str,
+    fingerprint: u64,
+    response: &Value,
+) {
     if let Ok(mut replay) = state.play_replay.lock() {
         replay.insert(
             (world_id.to_string(), request_id.to_string()),
@@ -1343,13 +1346,13 @@ async fn commit_one_minute(
         .ensure_exec_link()
         .await
         .map_err(|e| map_source_error(e, request_id))?;
-    let receipt = link
-        .advance_to(run_id, target)
-        .await
-        .map_err(|e| {
-            state.drop_link_on_transport_failure(&e);
-            map_source_error(e, request_id)
-        })?;
+    let receipt = match link.advance_to(run_id, target).await {
+        Ok(receipt) => receipt,
+        Err(e) => {
+            state.drop_link_on_transport_failure(&e).await;
+            return Err(map_source_error(e, request_id));
+        }
+    };
     if receipt["ok"] != json!(true) {
         return Err(err(
             axum::http::StatusCode::BAD_REQUEST,
@@ -1364,13 +1367,13 @@ async fn commit_one_minute(
     let mut cursor = prev_event_cursor;
     let mut inputs = Vec::new();
     loop {
-        let page = link
-            .read_events_page(run_id, cursor, 100)
-            .await
-            .map_err(|e| {
-                state.drop_link_on_transport_failure(&e);
-                map_source_error(e, request_id)
-            })?;
+        let page = match link.read_events_page(run_id, cursor, 100).await {
+            Ok(page) => page,
+            Err(e) => {
+                state.drop_link_on_transport_failure(&e).await;
+                return Err(map_source_error(e, request_id));
+            }
+        };
         let page_events = page["events"].as_array().cloned().unwrap_or_default();
         if page_events.is_empty() {
             break;
@@ -1398,9 +1401,7 @@ async fn commit_one_minute(
     let new_cursor = cursor.max(prev_event_cursor);
     match &state.engine {
         Some(engine) => {
-            let mut e = engine
-                .lock()
-                .map_err(|_| lock_poisoned(request_id))?;
+            let mut e = engine.lock().map_err(|_| lock_poisoned(request_id))?;
             e.world_commit_minute(
                 run_id,
                 world_id,
@@ -1444,19 +1445,19 @@ async fn play_run(
         return replay;
     }
     let run_id = {
-        let binds = state.binds.lock().map_err(|_| lock_poisoned(Some(request_id)))?;
+        let binds = state
+            .binds
+            .lock()
+            .map_err(|_| lock_poisoned(Some(request_id)))?;
         match binds.get(&body.world_id) {
-            Some(record) => record
-                .run_id
-                .clone()
-                .ok_or_else(|| {
-                    err(
-                        axum::http::StatusCode::BAD_REQUEST,
-                        "INVALID_ARGUMENT",
-                        "该世界未绑定 run，无运行可推进",
-                        Some(request_id),
-                    )
-                })?,
+            Some(record) => record.run_id.clone().ok_or_else(|| {
+                err(
+                    axum::http::StatusCode::BAD_REQUEST,
+                    "INVALID_ARGUMENT",
+                    "该世界未绑定 run，无运行可推进",
+                    Some(request_id),
+                )
+            })?,
             None => {
                 return Err(err(
                     axum::http::StatusCode::BAD_REQUEST,
@@ -1475,64 +1476,67 @@ async fn play_run(
             Some(request_id),
         )
     })?;
-    let mut runs = state.runs.lock().map_err(|_| lock_poisoned(Some(request_id)))?;
-    let control = runs.entry(body.world_id.clone()).or_insert(RunControl {
-        status: "idle",
-        committed_minute: 0,
-        ratio: 60,
-        until_minute: None,
-        stop_reason: None,
-    });
-    if control.status == "playing" {
-        return Err(err(
-            axum::http::StatusCode::CONFLICT,
-            "INVALID_ARGUMENT",
-            "运行已在推进中；先 pause 再调整（P1 简化）",
-            Some(request_id),
-        ));
-    }
-    if body.expected_minute != control.committed_minute {
-        return Err(err(
-            axum::http::StatusCode::CONFLICT,
-            "PRECONDITION_FAILED",
-            format!(
-                "expected_minute 与已提交分钟不一致（{} ≠ {}）",
-                body.expected_minute, control.committed_minute
-            ),
-            Some(request_id),
-        ));
-    }
-    let ratio = body.ratio.unwrap_or(control.ratio);
-    if ![1u32, 5, 15, 30, 60].contains(&ratio) {
-        return Err(err(
-            axum::http::StatusCode::BAD_REQUEST,
-            "INVALID_ARGUMENT",
-            format!("ratio 仅允许 1/5/15/30/60：{ratio}"),
-            Some(request_id),
-        ));
-    }
-    control.status = "playing";
-    control.ratio = ratio;
-    control.until_minute = Some(until);
-    let start_minute = control.committed_minute;
-    drop(runs);
+    // 校验与状态变更收敛在同一作用域（guard 不跨 await）。
+    let start_minute = {
+        let mut runs = state
+            .runs
+            .lock()
+            .map_err(|_| lock_poisoned(Some(request_id)))?;
+        let control = runs.entry(body.world_id.clone()).or_insert(RunControl {
+            status: "idle",
+            committed_minute: 0,
+            ratio: 60,
+            until_minute: None,
+            stop_reason: None,
+        });
+        if control.status == "playing" {
+            return Err(err(
+                axum::http::StatusCode::CONFLICT,
+                "INVALID_ARGUMENT",
+                "运行已在推进中；先 pause 再调整（P1 简化）",
+                Some(request_id),
+            ));
+        }
+        if body.expected_minute != control.committed_minute {
+            return Err(err(
+                axum::http::StatusCode::CONFLICT,
+                "PRECONDITION_FAILED",
+                format!(
+                    "expected_minute 与已提交分钟不一致（{} ≠ {}）",
+                    body.expected_minute, control.committed_minute
+                ),
+                Some(request_id),
+            ));
+        }
+        let ratio = body.ratio.unwrap_or(control.ratio);
+        if ![1u32, 5, 15, 30, 60].contains(&ratio) {
+            return Err(err(
+                axum::http::StatusCode::BAD_REQUEST,
+                "INVALID_ARGUMENT",
+                format!("ratio 仅允许 1/5/15/30/60：{ratio}"),
+                Some(request_id),
+            ));
+        }
+        control.status = "playing";
+        control.ratio = ratio;
+        control.until_minute = Some(until);
+        control.committed_minute
+    };
     // 推进循环（同步有界）：idle/paused → playing →（到 until_minute）paused。
     let upper = until.min(start_minute + MAX_ADVANCE_MINUTES);
     let mut committed = start_minute;
     let mut cursor = 0u64;
-    if let Ok(marks) = state.engine.as_ref().map(|e| e.lock()).transpose() {
-        if let Some(Some(w)) = marks
-            .as_ref()
-            .map(|engine| engine.world_watermarks(&run_id).ok())
-            .map(|v| v.flatten())
-        {
+    // 引擎锁只在同步读取水位时持有（guard 在本块结束即释放，不跨 await）。
+    if let Some(engine) = state.engine.as_ref().and_then(|e| e.lock().ok()) {
+        if let Ok(Some(w)) = engine.world_watermarks(&run_id) {
             committed = w.committed_minute;
             cursor = w.event_cursor;
         }
     }
     let mut recorded = 0u64;
     for t in (committed + 1)..=upper {
-        match commit_one_minute(&state, &body.world_id, &run_id, t, cursor, Some(request_id)).await {
+        match commit_one_minute(&state, &body.world_id, &run_id, t, cursor, Some(request_id)).await
+        {
             Ok((c, cur)) => {
                 committed = c;
                 cursor = cur;
@@ -1580,7 +1584,10 @@ async fn pause_run(
         return replay;
     }
     let run_id = {
-        let binds = state.binds.lock().map_err(|_| lock_poisoned(Some(request_id)))?;
+        let binds = state
+            .binds
+            .lock()
+            .map_err(|_| lock_poisoned(Some(request_id)))?;
         let record = binds.get(&body.world_id).ok_or_else(|| {
             err(
                 axum::http::StatusCode::BAD_REQUEST,
@@ -1598,7 +1605,10 @@ async fn pause_run(
             )
         })?
     };
-    let mut runs = state.runs.lock().map_err(|_| lock_poisoned(Some(request_id)))?;
+    let mut runs = state
+        .runs
+        .lock()
+        .map_err(|_| lock_poisoned(Some(request_id)))?;
     let control = runs.entry(body.world_id.clone()).or_insert(RunControl {
         status: "idle",
         committed_minute: 0,

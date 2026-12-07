@@ -304,7 +304,9 @@ impl ServerHandler for FakeMomMcp {
                 let start = (cursor as usize).min(world.events.len());
                 let end = ((cursor as usize) + limit as usize).min(world.events.len());
                 let page: Vec<Value> = world.events[start..end].to_vec();
+                // 真实 MOM-MCP read_events 的 page 信封带 ok（空页同样带）。
                 json!({
+                    "ok": true,
                     "events": page,
                     "next_cursor": if end < world.events.len() { json!(end) } else { Value::Null },
                 })
