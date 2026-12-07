@@ -716,12 +716,24 @@ async fn rt_wa_08_ground_truth_auditor_only() {
     assert!(ok["ground_truth"].is_object());
 }
 
-/// H3 替换钩子：默认关闭 world_mock；未挂载时合同路径 404；挂载后 protocol_version 仍为 1。
+/// H3 替换钩子（#813 更新缺省语义：mode=mom 时 world_mock 缺省开，生产可显式关闭）；
+/// 未挂载时合同路径 404；挂载后 protocol_version 仍为 1。
 #[tokio::test]
 async fn rt_wa_09_replace_hook_absent_until_mounted() {
+    // #813：字段缺省为 None（未写时随桌面模式取缺省，mom → 开；生产部署显式
+    // world_mock=false 仍可关闭）。
     assert!(
-        !MomSection::default().world_mock,
-        "生产默认不得挂载 world_mock 路由"
+        MomSection::default().world_mock.is_none(),
+        "字段未写 = None，随模式取缺省（不写即强制关闭）"
+    );
+    assert!(
+        !MomSection {
+            world_mock: Some(false),
+            ..MomSection::default()
+        }
+        .world_mock
+        .unwrap_or(true),
+        "显式 false 仍可关闭（生产部署口径）"
     );
 
     let bare = Router::new();

@@ -32,6 +32,8 @@ async fn main() -> Result<()> {
     }
     let config_path = PathBuf::from(first_arg.unwrap_or_else(|| "config.toml".into()));
     let config = AppConfig::load(&config_path)?;
+    // 桌面模式校验（#813；CH-P3）：非 mom 即启动失败并列出合法取值，不静默回退。
+    config.desktop.validate().map_err(|e| anyhow::anyhow!(e))?;
 
     // 日志：控制台 + JSON 文件（埋点，给自动排查用）+ 最近问题缓冲（/api/diagnostics）
     let log_dir = (!config.logging.dir.is_empty()).then(|| PathBuf::from(&config.logging.dir));
@@ -144,7 +146,7 @@ async fn main() -> Result<()> {
         };
         mom_clock = Some(an_server::mom::spawn_clock(state.clone()));
         // 运营频道（[mom] chat_bridge，默认关闭）：发布器消费 MOM 发件箱，案例卡进固定会话 ops-channel
-        if config.mom.chat_bridge {
+        if config.mom.chat_bridge_effective(&config.desktop.mode) {
             let ops_db = std::path::Path::new(&config.server.db_path).with_extension("ops.db");
             let publisher = Arc::new(std::sync::Mutex::new(
                 an_runtime::mom::ops_desk::OpsPublisher::open(
@@ -166,7 +168,7 @@ async fn main() -> Result<()> {
             }));
         }
         // World Adapter M0 Mock（协议五操作 + 实验控制 + 运营频道投影）；故障注入关闭
-        if config.mom.world_mock {
+        if config.mom.world_mock_effective(&config.desktop.mode) {
             app = app.merge(an_server::mom_world_mock::router(
                 an_server::mom_world_mock::WorldMockState::with_app_store(false, rt.store.clone()),
             ));

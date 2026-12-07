@@ -152,16 +152,21 @@ fn rt_opsdesk_03_channel_messages_are_data_not_conversation() {
 
 #[test]
 fn rt_opsdesk_04_switch_defaults_off() {
+    // #813：缺省随桌面模式（mode=mom → 开）；显式设置仍生效。测试变更说明见
+    // 对应 PR（行为变更由派单验收规定，非削弱断言）。
     let (cfg, unknown) =
         AppConfig::parse("[llm]\nbase_url=\"http://127.0.0.1:1/v1\"\nmodel=\"m\"\n").unwrap();
     assert!(unknown.is_empty());
-    assert!(!cfg.mom.chat_bridge, "未配置 [mom] 时开关关闭");
+    assert!(
+        cfg.mom.chat_bridge_effective(&cfg.desktop.mode),
+        "未配置 [mom] 时随桌面模式（mom → 开）"
+    );
     let (cfg, unknown) = AppConfig::parse(
         "[llm]\nbase_url=\"http://127.0.0.1:1/v1\"\nmodel=\"m\"\n[mom]\nchat_bridge=true\n",
     )
     .unwrap();
     assert!(unknown.is_empty());
-    assert!(cfg.mom.chat_bridge);
+    assert!(cfg.mom.chat_bridge_effective(&cfg.desktop.mode));
     assert_eq!(cfg.mom.ops_merge_secs, 60, "合并窗口默认 60 秒");
     assert_eq!(cfg.mom.ops_hourly_cap, 10, "每小时上限默认 10 张");
     let (cfg, _) = AppConfig::parse("[llm]\nbase_url=\"http://127.0.0.1:1/v1\"\nmodel=\"m\"\n[mom]\nchat_bridge=true\nops_merge_secs=1\nops_hourly_cap=3\n").unwrap();
@@ -598,4 +603,53 @@ fn rt_opsdesk_14_case_advanced_before_first_tick_still_gets_card() {
             .any(|s| s.case_id == b && s.reason == "p1_no_card"),
         "不允许 p1_no_card 吞掉：{log:?}"
     );
+}
+
+/// RT-DESKMODE-01/02/03（#813；D-169，第 0 线冻结配置接口）：缺省随模式、显式设置
+/// 优先、mode 校验失败列出合法取值。
+#[test]
+fn rt_deskmode_01_02_default_follows_mode_and_explicit_overrides() {
+    // 01：缺省（无 [desktop]/[mom]）→ mode=mom，两开关随模式为开。
+    let (cfg, unknown) =
+        AppConfig::parse("[llm]\nbase_url=\"http://127.0.0.1:1/v1\"\nmodel=\"m\"\n").unwrap();
+    assert!(unknown.is_empty());
+    assert_eq!(cfg.desktop.mode, "mom");
+    assert!(cfg.mom.chat_bridge_effective(&cfg.desktop.mode));
+    assert!(cfg.mom.world_mock_effective(&cfg.desktop.mode));
+    // 02：显式 false 关闭（生产部署口径，回归现有行为）。
+    let (cfg, _) = AppConfig::parse(
+        "[llm]\nbase_url=\"http://127.0.0.1:1/v1\"\nmodel=\"m\"\n[mom]\nchat_bridge=false\nworld_mock=false\n",
+    )
+    .unwrap();
+    assert!(!cfg.mom.chat_bridge_effective(&cfg.desktop.mode));
+    assert!(!cfg.mom.world_mock_effective(&cfg.desktop.mode));
+    // 显式 true 在 mom 模式同样为开。
+    let (cfg, _) = AppConfig::parse(
+        "[llm]\nbase_url=\"http://127.0.0.1:1/v1\"\nmodel=\"m\"\n[mom]\nchat_bridge=true\nworld_mock=true\n",
+    )
+    .unwrap();
+    assert!(cfg.mom.chat_bridge_effective(&cfg.desktop.mode));
+    assert!(cfg.mom.world_mock_effective(&cfg.desktop.mode));
+}
+
+#[test]
+fn rt_deskmode_03_mode_validation_lists_valid_values() {
+    // 合法：mom。
+    assert!(an_runtime::config::DesktopSection::default()
+        .validate()
+        .is_ok());
+    // dev_pipeline 本期未实现：启动校验失败。
+    let dev = an_runtime::config::DesktopSection {
+        mode: "dev_pipeline".into(),
+        ..Default::default()
+    };
+    let err = dev.validate().unwrap_err();
+    assert!(err.contains("dev_pipeline"), "{err}");
+    assert!(err.contains("mom"), "错误信息列出合法取值：{err}");
+    // 未知值同样失败。
+    let bogus = an_runtime::config::DesktopSection {
+        mode: "kiosk".into(),
+        ..Default::default()
+    };
+    assert!(bogus.validate().is_err());
 }

@@ -1,0 +1,22 @@
+{
+  "id": "RT-DESKMODE-02",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "制造运营桌面第一期 P1（#813；D-169/D-171，第 0 线冻结配置接口）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DESKMODE-02",
+    "ai-desktop",
+    "显式 `chat_bridge=false`（生产部署）",
+    "读配置",
+    "`chat_bridge_effective=false`（显式关闭优先于模式缺省，回归现有行为）；`world_mock=false` 同理"
+  ],
+  "raw": "| RT-DESKMODE-02 | ai-desktop | 显式 `chat_bridge=false`（生产部署） | 读配置 | `chat_bridge_effective=false`（显式关闭优先于模式缺省，回归现有行为）；`world_mock=false` 同理 |"
+}
