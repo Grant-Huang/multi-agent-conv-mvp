@@ -21,6 +21,10 @@ timeout_secs = 300                  # 首 token 之前的整次上限。开始�
 #   prompt_only  —— 不做语法约束，只靠提示词（任何服务都能用，小模型格式错误会多）
 structured_mode = "json_schema"
 max_retries = 2                    # 输出不合格时把错误反馈给模型重试的次数
+# decision_max_tokens = 768        # 决策类结构化调用（前台判断/路由/图表选择）的输出 token 上限（#735）。
+#                                  # 正常输出几十～几百 token，写满说明在空转；一般不用改
+# generation_timeout_secs = 150    # 前台生成总时长上限（秒，从第一个 token 起算；后台不限）。
+#                                  # 慢速吐 token 不停的调用会被掐断并走既有 E_LLM_TIMEOUT；不写即默认 150
 
 # ───── 按角色指定不同模型（可选）─────
 # 只有一个 llama.cpp 实例时不用管。多个模型（例如用 llama-swap 按模型名切换）时，
