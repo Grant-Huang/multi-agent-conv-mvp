@@ -6,7 +6,16 @@ mod service_readiness;
 
 use serde_json::Value;
 
-async fn boot(extra_mom: &str) -> String {
+/// 子服务进程守卫：测试结束（含断言失败）即杀，不泄漏占端口的进程。
+struct KillGuard(std::process::Child);
+impl Drop for KillGuard {
+    fn drop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
+
+async fn boot(extra_mom: &str) -> (String, KillGuard) {
     let _startup = service_readiness::startup_guard().await;
     let reserve = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let port = reserve.local_addr().unwrap().port();
@@ -18,26 +27,27 @@ async fn boot(extra_mom: &str) -> String {
     std::fs::write(dir.join("config.toml"), config).unwrap();
     let mut cmd = std::process::Command::new(env!("CARGO_BIN_EXE_agentnexus"));
     cmd.current_dir(&dir).arg("config.toml");
-    let mut child = cmd.spawn().unwrap();
+    let child = KillGuard(cmd.spawn().unwrap());
     // 等待监听就绪（轮询 /api/world/list，最长 20 秒）。
     let base = format!("http://127.0.0.1:{port}");
     let client = reqwest::Client::new();
+
     for _ in 0..100 {
         if let Ok(resp) = client.get(format!("{base}/api/world/list")).send().await {
             if resp.status().is_success() {
-                return base;
+                return (base, child);
             }
         }
         tokio::time::sleep(std::time::Duration::from_millis(200)).await;
     }
-    let _ = child.kill();
+    drop(child);
     panic!("服务未在 20 秒内就绪（日志见临时目录 {:?}）", dir);
 }
 
 /// RT-DESKMODE-04：默认配置（无 [desktop]/[mom] 段）启动——运营频道与模拟世界默认可用。
 #[tokio::test]
 async fn rt_deskmode_04_default_boot_serves_desk_and_simulated_world() {
-    let base = boot("").await;
+    let (base, _child) = boot("").await;
     let client = reqwest::Client::new();
     // 运营频道默认可用（chat_bridge 随 mom 模式缺省开）。
     let unread: Value = client
@@ -84,7 +94,7 @@ async fn rt_deskmode_04_default_boot_serves_desk_and_simulated_world() {
 /// RT-DESKMODE-05：生产显式关闭（`world_mock=false`）后不回退模拟（CH-P8）。
 #[tokio::test]
 async fn rt_deskmode_05_production_off_does_not_fall_back_to_simulation() {
-    let base = boot("[mom]\nchat_bridge=false\nworld_mock=false\n").await;
+    let (base, _child) = boot("[mom]\nchat_bridge=false\nworld_mock=false\n").await;
     let client = reqwest::Client::new();
     let worlds: Value = client
         .get(format!("{base}/api/world/list"))
