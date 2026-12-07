@@ -198,6 +198,35 @@ impl McpMesLink {
             .await
     }
 
+    /// 受信推进到绝对分钟（#750：`advance_to(run_id, target_minute)`，仅宿主独占的
+    /// `--world-execute` 端；幂等键 `(run_id, target_minute)`，重放返回原回执）。
+    pub async fn advance_to(
+        &self,
+        run_id: &str,
+        target_minute: u64,
+    ) -> Result<Value, McpMesError> {
+        self.call_gateway(
+            "advance_to",
+            json!({ "run_id": run_id, "target_minute": target_minute }),
+        )
+        .await
+    }
+
+    /// 从游标续读事件分页（MOM-MCP `read_events`：实参 cursor/limit，返回
+    /// `events` + `next_cursor`；读完空页即当前已提交点）。
+    pub async fn read_events_page(
+        &self,
+        run_id: &str,
+        cursor: u64,
+        limit: u64,
+    ) -> Result<Value, McpMesError> {
+        self.call_gateway(
+            "read_events",
+            json!({ "run_id": run_id, "cursor": cursor, "limit": limit }),
+        )
+        .await
+    }
+
     /// 调用只读业务工具（MOM-MCP `call_tool`；读端只放行 read effect 工具，
     /// 写调用由 MOM-MCP S1-b 守卫拒绝——宿主侧工具面收敛在 P4）。
     pub async fn call_business(
@@ -266,6 +295,20 @@ pub struct WorldMcpMesState {
     exec_keys: Arc<Mutex<BTreeMap<(String, String), ExecRecord>>>,
     /// MOM 引擎句柄（动作账本权威，CH-P6）；主应用装配时注入。
     engine: Option<Arc<Mutex<an_runtime::mom::Engine>>>,
+    /// 运行控制状态（P1：同步有界推进；world_id → 控制）。wall-clock 节拍随 P2。
+    runs: Arc<Mutex<BTreeMap<String, RunControl>>>,
+    /// play/pause 幂等重放登记：(world_id, request_id) → (载荷指纹, 原响应)。
+    play_replay: Arc<Mutex<BTreeMap<(String, String), (u64, Value)>>>,
+}
+
+/// 运行控制状态（§4.6.4 状态机的 P1 子集：idle/playing/paused/error）。
+#[derive(Debug, Clone)]
+struct RunControl {
+    status: &'static str,
+    committed_minute: u64,
+    ratio: u32,
+    until_minute: Option<u64>,
+    stop_reason: Option<&'static str>,
 }
 
 impl WorldMcpMesState {
@@ -279,6 +322,8 @@ impl WorldMcpMesState {
             binds: Arc::new(Mutex::new(BTreeMap::new())),
             exec_keys: Arc::new(Mutex::new(BTreeMap::new())),
             engine: None,
+            runs: Arc::new(Mutex::new(BTreeMap::new())),
+            play_replay: Arc::new(Mutex::new(BTreeMap::new())),
         }
     }
 
@@ -298,6 +343,8 @@ impl WorldMcpMesState {
             binds: Arc::new(Mutex::new(BTreeMap::new())),
             exec_keys: Arc::new(Mutex::new(BTreeMap::new())),
             engine: None,
+            runs: Arc::new(Mutex::new(BTreeMap::new())),
+            play_replay: Arc::new(Mutex::new(BTreeMap::new())),
         }
     }
 
@@ -1206,11 +1253,435 @@ async fn health(State(state): State<WorldMcpMesState>) -> Json<Value> {
     }))
 }
 
+// ---------------------------------------------------------------------------
+// 运行控制（S1-d P1，#749；§4.6.3/4.6.4/4.6.5）：play/pause/status 与每分钟提交单元
+// ---------------------------------------------------------------------------
+
+/// P1 有界推进上限：单次 play 无 until_minute 时最多推进的分钟数（防长循环）。
+/// §4.6.5 的节拍（wall-clock 节奏、不补跑不累积）随 P2。
+const MAX_ADVANCE_MINUTES: u64 = 60;
+
+#[derive(Debug, Deserialize, serde::Serialize)]
+#[serde(deny_unknown_fields)]
+struct RunControlBody {
+    world_id: String,
+    /// 发起时看到的已提交虚拟分钟；不一致返回 PRECONDITION_FAILED（防双窗口覆盖）。
+    expected_minute: u64,
+    /// 幂等键；同键同载荷返回原响应，同键异载荷返回 IDEMPOTENCY_CONFLICT。
+    request_id: String,
+    #[serde(default)]
+    ratio: Option<u32>,
+    /// 有界推进终点（P1 必填；无界持续运行随 P2 节拍）。
+    #[serde(default)]
+    until_minute: Option<u64>,
+}
+
+#[derive(Debug, Deserialize, serde::Serialize)]
+#[serde(deny_unknown_fields)]
+struct PauseBody {
+    world_id: String,
+    expected_minute: u64,
+    request_id: String,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RunStatusQuery {
+    world_id: String,
+}
+
+fn payload_fingerprint(v: &Value) -> u64 {
+    // 稳定指纹：排序键序列化后按字节折叠（仅用于幂等比较，不作安全用途）。
+    let s = serde_json::to_string(v).unwrap_or_default();
+    s.bytes().fold(0xcbf29ce484222325u64, |acc, b| {
+        (acc ^ u64::from(b)).wrapping_mul(0x100000001b3)
+    })
+}
+
+/// play/pause 共用的幂等重放：同 (world, request_id) 同载荷返回原响应；异载荷冲突。
+fn replay_or_conflict(
+    state: &WorldMcpMesState,
+    world_id: &str,
+    request_id: &str,
+    fingerprint: u64,
+) -> Option<Result<Json<Value>, ApiError>> {
+    let replay = state.play_replay.lock().ok()?;
+    match replay.get(&(world_id.to_string(), request_id.to_string())) {
+        Some((seen, result)) if *seen == fingerprint => {
+            Some(Ok(Json(result.clone())))
+        }
+        Some(_) => Some(Err(err(
+            axum::http::StatusCode::CONFLICT,
+            "IDEMPOTENCY_CONFLICT",
+            format!("同 request_id 已用于不同载荷：{request_id}"),
+            Some(request_id),
+        ))),
+        None => None,
+    }
+}
+
+fn record_replay(state: &WorldMcpMesState, world_id: &str, request_id: &str, fingerprint: u64, response: &Value) {
+    if let Ok(mut replay) = state.play_replay.lock() {
+        replay.insert(
+            (world_id.to_string(), request_id.to_string()),
+            (fingerprint, response.clone()),
+        );
+    }
+}
+
+/// 每分钟提交单元（§4.6.5 第 1～3 步）：advance_to(t) → 事件续读到空页 → 引擎一个
+/// 持久事务记录事件（event_id 去重）并写三水位；响应按 §4.6.3 公共字段。
+async fn commit_one_minute(
+    state: &WorldMcpMesState,
+    world_id: &str,
+    run_id: &str,
+    target: u64,
+    prev_event_cursor: u64,
+    request_id: Option<&str>,
+) -> Result<(u64, u64), ApiError> {
+    let link = state
+        .ensure_exec_link()
+        .await
+        .map_err(|e| map_source_error(e, request_id))?;
+    let receipt = link
+        .advance_to(run_id, target)
+        .await
+        .map_err(|e| {
+            state.drop_link_on_transport_failure(&e);
+            map_source_error(e, request_id)
+        })?;
+    if receipt["ok"] != json!(true) {
+        return Err(err(
+            axum::http::StatusCode::BAD_REQUEST,
+            "INVALID_ARGUMENT",
+            format!("advance_to({target}) 被来源拒绝：{receipt}"),
+            request_id,
+        ));
+    }
+    let committed = receipt["committed_minute"].as_u64().unwrap_or(target);
+    let business_cursor = receipt["business_cursor"].as_u64().unwrap_or(0);
+    // 事件续读到空页；src_seq 用流中绝对位置（1 基，跨页稳定），event_id 由其派生。
+    let mut cursor = prev_event_cursor;
+    let mut inputs = Vec::new();
+    loop {
+        let page = link
+            .read_events_page(run_id, cursor, 100)
+            .await
+            .map_err(|e| {
+                state.drop_link_on_transport_failure(&e);
+                map_source_error(e, request_id)
+            })?;
+        let page_events = page["events"].as_array().cloned().unwrap_or_default();
+        if page_events.is_empty() {
+            break;
+        }
+        for e in &page_events {
+            let pos = cursor + 1 + inputs.len() as u64;
+            inputs.push(an_runtime::mom::WorldEventInput {
+                src_seq: pos,
+                event_id: format!("evt-{pos}"),
+                minute: e["minute"].as_u64().unwrap_or(target),
+                kind: e["kind"]
+                    .as_str()
+                    .or(e["event"].as_str())
+                    .unwrap_or("unknown")
+                    .to_string(),
+                body: e.clone(),
+            });
+        }
+        cursor += page_events.len() as u64;
+        let next = page.get("next_cursor");
+        if next.is_none() || next == Some(&Value::Null) {
+            break;
+        }
+    }
+    let new_cursor = cursor.max(prev_event_cursor);
+    match &state.engine {
+        Some(engine) => {
+            let mut e = engine
+                .lock()
+                .map_err(|_| lock_poisoned(request_id))?;
+            e.world_commit_minute(
+                run_id,
+                world_id,
+                &an_runtime::mom::WorldRunWatermarks {
+                    committed_minute: committed,
+                    event_cursor: new_cursor,
+                    business_cursor,
+                },
+                &inputs,
+            )
+            .map_err(|e| {
+                err(
+                    axum::http::StatusCode::INTERNAL_SERVER_ERROR,
+                    "WORLD_LEDGER_WRITE_FAILED",
+                    format!("世界账本落库失败：{e}"),
+                    request_id,
+                )
+            })?;
+        }
+        None => {
+            return Err(err(
+                axum::http::StatusCode::INTERNAL_SERVER_ERROR,
+                "WORLD_ENGINE_MISSING",
+                "MOM 引擎未挂载，无法落世界事件账本",
+                request_id,
+            ));
+        }
+    }
+    Ok((committed, new_cursor))
+}
+
+async fn play_run(
+    State(state): State<WorldMcpMesState>,
+    Json(body): Json<RunControlBody>,
+) -> Result<Json<Value>, ApiError> {
+    let request_id = body.request_id.as_str();
+    let mut canonical = serde_json::to_value(&body).unwrap_or(Value::Null);
+    canonical["request_id"] = Value::Null;
+    let fingerprint = payload_fingerprint(&canonical);
+    if let Some(replay) = replay_or_conflict(&state, &body.world_id, request_id, fingerprint) {
+        return replay;
+    }
+    let run_id = {
+        let binds = state.binds.lock().map_err(|_| lock_poisoned(Some(request_id)))?;
+        match binds.get(&body.world_id) {
+            Some(record) => record
+                .run_id
+                .clone()
+                .ok_or_else(|| {
+                    err(
+                        axum::http::StatusCode::BAD_REQUEST,
+                        "INVALID_ARGUMENT",
+                        "该世界未绑定 run，无运行可推进",
+                        Some(request_id),
+                    )
+                })?,
+            None => {
+                return Err(err(
+                    axum::http::StatusCode::BAD_REQUEST,
+                    "INVALID_ARGUMENT",
+                    format!("未知世界：{}", body.world_id),
+                    Some(request_id),
+                ));
+            }
+        }
+    };
+    let until = body.until_minute.ok_or_else(|| {
+        err(
+            axum::http::StatusCode::BAD_REQUEST,
+            "INVALID_ARGUMENT",
+            "P1 运行控制只支持有界推进：until_minute 必填（无界持续运行随 P2 节拍）",
+            Some(request_id),
+        )
+    })?;
+    let mut runs = state.runs.lock().map_err(|_| lock_poisoned(Some(request_id)))?;
+    let control = runs.entry(body.world_id.clone()).or_insert(RunControl {
+        status: "idle",
+        committed_minute: 0,
+        ratio: 60,
+        until_minute: None,
+        stop_reason: None,
+    });
+    if control.status == "playing" {
+        return Err(err(
+            axum::http::StatusCode::CONFLICT,
+            "INVALID_ARGUMENT",
+            "运行已在推进中；先 pause 再调整（P1 简化）",
+            Some(request_id),
+        ));
+    }
+    if body.expected_minute != control.committed_minute {
+        return Err(err(
+            axum::http::StatusCode::CONFLICT,
+            "PRECONDITION_FAILED",
+            format!(
+                "expected_minute 与已提交分钟不一致（{} ≠ {}）",
+                body.expected_minute, control.committed_minute
+            ),
+            Some(request_id),
+        ));
+    }
+    let ratio = body.ratio.unwrap_or(control.ratio);
+    if ![1u32, 5, 15, 30, 60].contains(&ratio) {
+        return Err(err(
+            axum::http::StatusCode::BAD_REQUEST,
+            "INVALID_ARGUMENT",
+            format!("ratio 仅允许 1/5/15/30/60：{ratio}"),
+            Some(request_id),
+        ));
+    }
+    control.status = "playing";
+    control.ratio = ratio;
+    control.until_minute = Some(until);
+    let start_minute = control.committed_minute;
+    drop(runs);
+    // 推进循环（同步有界）：idle/paused → playing →（到 until_minute）paused。
+    let upper = until.min(start_minute + MAX_ADVANCE_MINUTES);
+    let mut committed = start_minute;
+    let mut cursor = 0u64;
+    if let Ok(marks) = state.engine.as_ref().map(|e| e.lock()).transpose() {
+        if let Some(Some(w)) = marks
+            .as_ref()
+            .map(|engine| engine.world_watermarks(&run_id).ok())
+            .map(|v| v.flatten())
+        {
+            committed = w.committed_minute;
+            cursor = w.event_cursor;
+        }
+    }
+    let mut recorded = 0u64;
+    for t in (committed + 1)..=upper {
+        match commit_one_minute(&state, &body.world_id, &run_id, t, cursor, Some(request_id)).await {
+            Ok((c, cur)) => {
+                committed = c;
+                cursor = cur;
+                recorded += 1;
+            }
+            Err(api) => {
+                if let Ok(mut runs) = state.runs.lock() {
+                    if let Some(control) = runs.get_mut(&body.world_id) {
+                        control.status = "error";
+                        control.stop_reason = Some("source_error");
+                    }
+                }
+                return Err(api);
+            }
+        }
+    }
+    let response = json!({
+        "world_id": body.world_id,
+        "run_id": run_id,
+        "status": "paused",
+        "committed_minute": committed,
+        "events_recorded": recorded,
+        "stop_reason": "until_reached",
+        "request_id": request_id,
+    });
+    if let Ok(mut runs) = state.runs.lock() {
+        if let Some(control) = runs.get_mut(&body.world_id) {
+            control.status = "paused";
+            control.committed_minute = committed;
+            control.stop_reason = Some("until_reached");
+        }
+    }
+    record_replay(&state, &body.world_id, request_id, fingerprint, &response);
+    Ok(Json(response))
+}
+
+async fn pause_run(
+    State(state): State<WorldMcpMesState>,
+    Json(body): Json<PauseBody>,
+) -> Result<Json<Value>, ApiError> {
+    let request_id = body.request_id.as_str();
+    let canonical = serde_json::to_value(&body).unwrap_or(Value::Null);
+    let fingerprint = payload_fingerprint(&canonical);
+    if let Some(replay) = replay_or_conflict(&state, &body.world_id, request_id, fingerprint) {
+        return replay;
+    }
+    let run_id = {
+        let binds = state.binds.lock().map_err(|_| lock_poisoned(Some(request_id)))?;
+        let record = binds.get(&body.world_id).ok_or_else(|| {
+            err(
+                axum::http::StatusCode::BAD_REQUEST,
+                "INVALID_ARGUMENT",
+                format!("未知世界：{}", body.world_id),
+                Some(request_id),
+            )
+        })?;
+        record.run_id.clone().ok_or_else(|| {
+            err(
+                axum::http::StatusCode::BAD_REQUEST,
+                "INVALID_ARGUMENT",
+                "该世界未绑定 run",
+                Some(request_id),
+            )
+        })?
+    };
+    let mut runs = state.runs.lock().map_err(|_| lock_poisoned(Some(request_id)))?;
+    let control = runs.entry(body.world_id.clone()).or_insert(RunControl {
+        status: "idle",
+        committed_minute: 0,
+        ratio: 60,
+        until_minute: None,
+        stop_reason: None,
+    });
+    if body.expected_minute != control.committed_minute {
+        return Err(err(
+            axum::http::StatusCode::CONFLICT,
+            "PRECONDITION_FAILED",
+            format!(
+                "expected_minute 与已提交分钟不一致（{} ≠ {}）",
+                body.expected_minute, control.committed_minute
+            ),
+            Some(request_id),
+        ));
+    }
+    control.status = "paused";
+    control.stop_reason = Some("user_paused");
+    let response = json!({
+        "world_id": body.world_id,
+        "run_id": run_id,
+        "status": "paused",
+        "committed_minute": control.committed_minute,
+        "stop_reason": "user_paused",
+        "request_id": request_id,
+    });
+    drop(runs);
+    record_replay(&state, &body.world_id, request_id, fingerprint, &response);
+    Ok(Json(response))
+}
+
+async fn run_status(
+    State(state): State<WorldMcpMesState>,
+    axum::extract::Query(query): axum::extract::Query<RunStatusQuery>,
+) -> Result<Json<Value>, ApiError> {
+    let binds = state.binds.lock().map_err(|_| lock_poisoned(None))?;
+    let record = binds.get(&query.world_id).ok_or_else(|| {
+        err(
+            axum::http::StatusCode::BAD_REQUEST,
+            "INVALID_ARGUMENT",
+            format!("未知世界：{}", query.world_id),
+            None,
+        )
+    })?;
+    let run_id = record.run_id.clone().unwrap_or_default();
+    drop(binds);
+    let control = state
+        .runs
+        .lock()
+        .ok()
+        .and_then(|runs| runs.get(&query.world_id).cloned());
+    let (status, committed_minute, ratio, until_minute, stop_reason) = match control {
+        Some(c) => (
+            c.status,
+            c.committed_minute,
+            c.ratio,
+            c.until_minute,
+            c.stop_reason,
+        ),
+        None => ("idle", 0, 60, None, None),
+    };
+    Ok(Json(json!({
+        "world_id": query.world_id,
+        "run_id": run_id,
+        "phase": "live",
+        "status": status,
+        "committed_minute": committed_minute,
+        "ratio": ratio,
+        "until_minute": until_minute,
+        "stop_reason": stop_reason,
+    })))
+}
+
 pub fn router(state: WorldMcpMesState) -> Router {
     Router::new()
         .route(&format!("/api/world/{BACKEND}/bind"), post(bind_world))
         .route(&format!("/api/world/{BACKEND}/observe"), post(observe))
         .route(&format!("/api/world/{BACKEND}/execute"), post(execute))
+        .route(&format!("/api/world/{BACKEND}/run/play"), post(play_run))
+        .route(&format!("/api/world/{BACKEND}/run/pause"), post(pause_run))
+        .route(&format!("/api/world/{BACKEND}/run"), get(run_status))
         .route(&format!("/api/world/{BACKEND}/health"), get(health))
         .with_state(state)
 }
