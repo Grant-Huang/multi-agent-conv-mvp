@@ -195,6 +195,19 @@ async fn main() -> Result<()> {
             let mcpmes_cmd = config.mom.mcpmes_mcp.trim().to_string();
             // D-163（#792）：世界目录聚合各后端绑定登记；切片一接 mcpmes
             let mut world_directory = an_server::mom_world_directory::WorldDirectory::default();
+            // #813/D-169：mock 后端挂载即登记一个模拟世界（默认模式的世界列表口径；
+            // 世界标注 simulated，CH-P8）。
+            if config.mom.world_mock_effective(&config.desktop.mode) {
+                world_directory.add_static_entry(serde_json::json!({
+                    "world_id": "mock",
+                    "label": "Mock 模拟车间",
+                    "backend": "mock",
+                    "provenance": "simulated",
+                    "access_mode": "writable",
+                    "factory_model": serde_json::Value::Null,
+                    "run": serde_json::Value::Null,
+                }));
+            }
             if !mcpmes_cmd.is_empty() {
                 let mcpmes_state = an_server::mom_world_mcpmes::WorldMcpMesState::with_config(
                     mcpmes_cmd,

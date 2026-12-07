@@ -36,7 +36,7 @@ impl Server {
         if mom {
             cmd.args(["--bind", &format!("127.0.0.1:{port}"), "--db", "mom.db"]);
         } else {
-            std::fs::write(dir.join("config.toml"), format!("[server]\nbind='127.0.0.1:{port}'\ndb_path='app.db'\n[llm]\nbase_url='http://127.0.0.1:1/v1'\nmodel='test'\ntimeout_secs=1\nmax_retries=0\n[nodes]\ndiscovery=false\n[acp]\nauto_detect=false\n[logging]\ndir='logs'\n")).unwrap();
+            std::fs::write(dir.join("config.toml"), format!("[server]\nbind='127.0.0.1:{port}'\ndb_path='app.db'\n[llm]\nbase_url='http://127.0.0.1:1/v1'\nmodel='test'\ntimeout_secs=1\nmax_retries=0\n[nodes]\ndiscovery=false\n[acp]\nauto_detect=false\n[logging]\ndir='logs'\n[mom]\nchat_bridge=false\nworld_mock=false\n")).unwrap();
             cmd.arg("config.toml");
         }
         let output = std::fs::File::create(dir.join("console.txt")).unwrap();
