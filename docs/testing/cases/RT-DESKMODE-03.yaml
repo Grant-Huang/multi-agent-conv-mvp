@@ -1,0 +1,22 @@
+{
+  "id": "RT-DESKMODE-03",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "制造运营桌面第一期 P1（#813；D-169/D-171，第 0 线冻结配置接口）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DESKMODE-03",
+    "ai-desktop",
+    "`mode=\"dev_pipeline\"` 或未知值",
+    "启动校验",
+    "启动失败，错误信息列出合法取值（mom 缺省；dev_pipeline 本期未实现），不静默回退（CH-P3）"
+  ],
+  "raw": "| RT-DESKMODE-03 | ai-desktop | `mode=\"dev_pipeline\"` 或未知值 | 启动校验 | 启动失败，错误信息列出合法取值（mom 缺省；dev_pipeline 本期未实现），不静默回退（CH-P3） |"
+}

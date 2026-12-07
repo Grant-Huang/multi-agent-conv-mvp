@@ -60,9 +60,13 @@ pub struct AppConfig {
 
 /// `[desktop]`：桌面壳相关开关。`test_fixtures` 控制 Resume 测试夹具接口（`/resume/fixture/*`）是否挂载；
 /// 默认 false（生产缺省不挂载），测试/演示环境显式打开（H4：夹具接口不得在生产可达）。
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct DesktopSection {
+    /// 桌面模式（D-169/#813）：`mom`（缺省，制造运营桌面）或 `dev_pipeline`（本期未实现）。
+    /// 其他取值在启动时失败并列出合法取值（CH-P3，DESIGN 0.7.5）。
+    #[serde(default = "default_desktop_mode")]
+    pub mode: String,
     pub test_fixtures: bool,
     /// S4a（#742）：人凭证门额外允许的 Origin（host[:port]，开发模式 vite 代理等）；
     /// 空 = 仅同源（Origin host 与请求 Host 一致）
@@ -73,13 +77,16 @@ pub struct DesktopSection {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct MomSection {
-    pub chat_bridge: bool,
+    /// 运营频道开关（#813）：字段名/对外类型不变；不写时随桌面模式取缺省
+    /// （mode=mom → 开），显式 false 仍可关闭（生产部署）。内部 Option 承载"未写"。
+    pub chat_bridge: Option<bool>,
     /// 同一案例的卡片更新合并窗口（秒）
     pub ops_merge_secs: u64,
     /// 运营频道每小时最多新发几张卡，超出的并入汇总卡
     pub ops_hourly_cap: u32,
-    /// World Adapter M0 协议/实验 Mock（`/api/world/mock`）。默认关闭；测试与前端先行里程碑打开。
-    pub world_mock: bool,
+    /// World Adapter M0 协议/实验 Mock（`/api/world/mock`）。不写时随桌面模式取缺省
+    /// （mode=mom → 开，制造运营桌面默认带模拟世界）；显式 false 关闭（生产部署）。
+    pub world_mock: Option<bool>,
     /// 模拟工厂命令（`an-des-mcp`）。空 = 不挂 `DesConnector`；非空则主应用 MOM `with_des`（亦可读环境变量 `AN_MOM_DES_MCP`）。
     pub des_mcp: String,
     /// MOM-MCP Mock MES 接入（S1-a，#684）：`mom-mcp` stdio 命令路径。空 = 不挂 mcpmes 世界；
@@ -89,13 +96,57 @@ pub struct MomSection {
     /// 打开；空 = 世界可绑定但 Observe 报告世界不可用（不拉起来源进程）。
     pub mcpmes_db: String,
 }
+pub fn default_desktop_mode() -> String {
+    "mom".to_string()
+}
+
+/// 桌面模式合法取值（启动校验失败时列出的口径，#813）。
+pub const DESKTOP_MODES: &str = "mom（缺省，制造运营桌面）、dev_pipeline（本期未实现）";
+
+impl Default for DesktopSection {
+    fn default() -> Self {
+        Self {
+            mode: default_desktop_mode(),
+            test_fixtures: false,
+            human_credential_allowed_origins: Vec::new(),
+        }
+    }
+}
+
+impl DesktopSection {
+    /// 启动校验（#813；CH-P3）：仅支持 `mom`；其余取值（含 dev_pipeline，本期未实现）
+    /// 返回错误并列出合法取值，不静默回退。
+    pub fn validate(&self) -> Result<(), String> {
+        if self.mode == "mom" {
+            Ok(())
+        } else {
+            Err(format!(
+                "[desktop] mode = \"{}\" 不支持；合法取值：{}",
+                self.mode, DESKTOP_MODES
+            ))
+        }
+    }
+}
+
+impl MomSection {
+    /// 运营频道生效值：显式设置优先，未写随桌面模式（mode=mom → 开，其余关）。
+    pub fn chat_bridge_effective(&self, mode: &str) -> bool {
+        self.chat_bridge.unwrap_or(mode == "mom")
+    }
+
+    /// 模拟世界生效值：显式设置优先，未写随桌面模式。
+    pub fn world_mock_effective(&self, mode: &str) -> bool {
+        self.world_mock.unwrap_or(mode == "mom")
+    }
+}
+
 impl Default for MomSection {
     fn default() -> Self {
         Self {
-            chat_bridge: false,
+            chat_bridge: None,
             ops_merge_secs: 60,
             ops_hourly_cap: 10,
-            world_mock: false,
+            world_mock: None,
             des_mcp: String::new(),
             mcpmes_mcp: String::new(),
             mcpmes_db: String::new(),

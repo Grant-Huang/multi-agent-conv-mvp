@@ -19,11 +19,18 @@ use serde_json::{json, Value};
 #[derive(Clone, Default)]
 pub struct WorldDirectory {
     mcpmes: Option<WorldMcpMesState>,
+    /// 静态世界条目（如 mock 后端：挂载即有一个模拟世界，D-163/#813 默认口径）。
+    static_entries: Vec<Value>,
 }
 
 impl WorldDirectory {
     pub fn set_mcpmes(&mut self, state: WorldMcpMesState) {
         self.mcpmes = Some(state);
+    }
+
+    /// 注册一个静态世界条目（挂载即存在的世界；实例级登记随后续切片）。
+    pub fn add_static_entry(&mut self, entry: Value) {
+        self.static_entries.push(entry);
     }
 }
 
@@ -34,11 +41,10 @@ struct CasesQuery {
 }
 
 async fn list_worlds(State(directory): State<WorldDirectory>) -> Json<Value> {
-    let worlds = directory
-        .mcpmes
-        .as_ref()
-        .map(|state| state.directory_entries())
-        .unwrap_or_default();
+    let mut worlds = directory.static_entries.clone();
+    if let Some(state) = directory.mcpmes.as_ref() {
+        worlds.extend(state.directory_entries());
+    }
     Json(json!({ "worlds": worlds }))
 }
 

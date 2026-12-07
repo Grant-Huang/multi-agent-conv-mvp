@@ -1,0 +1,22 @@
+{
+  "id": "RT-DESKMODE-01",
+  "feature": "ai-desktop",
+  "kind": "integration",
+  "group": "制造运营桌面第一期 P1（#813；D-169/D-171，第 0 线冻结配置接口）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-DESKMODE-01",
+    "ai-desktop",
+    "默认 `[desktop] mode=mom` 且不写 `[mom]` 段",
+    "读配置",
+    "`chat_bridge_effective`/`world_mock_effective` 均为开（D-169 默认模式口径）；`[desktop] mode` 缺省 \"mom\""
+  ],
+  "raw": "| RT-DESKMODE-01 | ai-desktop | 默认 `[desktop] mode=mom` 且不写 `[mom]` 段 | 读配置 | `chat_bridge_effective`/`world_mock_effective` 均为开（D-169 默认模式口径）；`[desktop] mode` 缺省 \"mom\" |"
+}
