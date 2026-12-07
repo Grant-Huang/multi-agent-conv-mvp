@@ -44,3 +44,10 @@
 
 - 趋势图不出现：先看接口返回的 `trend` 形状是否与 `normalizeTrend` 一致（`web/src/desktop/experimentRun.ts`、`experimentRun.test.ts`）。
 - 控制按钮无反应：看 `api.worldRun.play/pause` 的请求与 #749 实际路径是否一致。
+
+## 变更记录
+
+| 日期 | 变化 | 关联 |
+|---|---|---|
+| 2026-12-05 | 新建（暂定形状） | #755 |
+| 2026-12-07 | 形状由第 0 线冻结：在本文件暂定形状上加 `unit` 与 `trend.state_codes`，定了首批 `key`；本文件的“暂定”部分由新决定取代，前端 `normalizeTrend` 需按新增字段核对 | [决定 2026-12-07-trend-series-fields](2026-12-07-trend-series-fields.md) |
