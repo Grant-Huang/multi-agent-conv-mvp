@@ -1197,3 +1197,70 @@ fn rt_idappr_07_approval_invalidations_block_execution_and_external_write() {
         "外部世界写校验同样拒绝"
     );
 }
+
+/// RT-WAMCPMES-18（#749 S1-d P1；§4.6.5 第 3 步 / A1）：每分钟提交单元——事件按
+/// event_id 去重、三水位与账本同一事务落库、重复提交不重复记录。
+#[test]
+fn rt_wamcpmes_18_world_commit_minute_dedupes_and_commits_watermarks_atomically() {
+    let mut e = s1();
+    let _id = ready(&mut e);
+    // src_seq 从 1 起（与游标计数一致：world_events_after(after=N) 返回 seq>N，
+    // cursor=0 读全部、cursor=2 读不到遗漏——1 基避免 seq 0 被排除）。
+    let events = |src_base: u64| {
+        vec![
+            an_runtime::mom::WorldEventInput {
+                src_seq: src_base,
+                event_id: "evt-1".into(),
+                minute: 3,
+                kind: "cnc_vibration".into(),
+                body: json!({"asset": "CNC-1", "severity": "warning"}),
+            },
+            an_runtime::mom::WorldEventInput {
+                src_seq: src_base + 1,
+                event_id: "evt-2".into(),
+                minute: 3,
+                kind: "cnc_quality_check".into(),
+                body: json!({"asset": "CNC-1", "cpk": 2.778}),
+            },
+        ]
+    };
+    let marks = |minute: u64, cursor: u64| an_runtime::mom::WorldRunWatermarks {
+        committed_minute: minute,
+        event_cursor: cursor,
+        business_cursor: cursor,
+    };
+    // 第 1 分钟提交：两事件 + 三水位。
+    e.world_commit_minute("run-1", "mcpmes-w", &marks(1, 2), &events(1))
+        .unwrap();
+    // 同 (run_id, event_id) 重复提交（advance_to 幂等 + 续读重试）：不重复记录。
+    e.world_commit_minute("run-1", "mcpmes-w", &marks(1, 2), &events(1))
+        .unwrap();
+    let after = e.world_events_after("run-1", 0, 100).unwrap();
+    assert_eq!(after.len(), 2, "重复提交去重后仍 2 条：got {}", after.len());
+    // 第 2 分钟提交：水位前移（业务游标与事件游标分列）。
+    e.world_commit_minute(
+        "run-1",
+        "mcpmes-w",
+        &an_runtime::mom::WorldRunWatermarks {
+            committed_minute: 2,
+            event_cursor: 2,
+            business_cursor: 5,
+        },
+        &[],
+    )
+    .unwrap();
+    let marks_now = e.world_watermarks("run-1").unwrap().unwrap();
+    assert_eq!(marks_now.committed_minute, 2);
+    assert_eq!(marks_now.event_cursor, 2);
+    assert_eq!(marks_now.business_cursor, 5, "业务游标与事件游标分列");
+    // 读侧：事件按 src_seq 主序返回（续读不重不漏；src_seq 1 基）。
+    assert_eq!(
+        after.iter().map(|x| x.src_seq).collect::<Vec<_>>(),
+        vec![1, 2]
+    );
+    // 换 run 不串账。
+    e.world_commit_minute("run-2", "mcpmes-w", &marks(1, 0), &[])
+        .unwrap();
+    assert_eq!(e.world_events_after("run-1", 0, 100).unwrap().len(), 2);
+    assert_eq!(e.world_events_after("run-2", 0, 100).unwrap().len(), 0);
+}

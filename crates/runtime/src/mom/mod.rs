@@ -9,7 +9,7 @@ pub mod ops_desk;
 pub mod ops_view;
 mod simulation;
 pub mod tools;
-pub use engine::Engine;
+pub use engine::{Engine, WorldEventInput, WorldRunWatermarks};
 pub use master::{LlmMaster, Master, ScriptedMaster};
 pub use model::*;
 pub use simulation::{

@@ -113,6 +113,10 @@ struct FakeWorld {
     writes: Vec<Value>,
     /// run 级幂等登记：幂等键 → 首次批准关联（换关联重放返回 IDEMPOTENCY_CONFLICT）。
     idem: BTreeMap<String, String>,
+    /// 事件流（advance_to 生成；read_events 按 cursor 分页续读）。
+    events: Vec<Value>,
+    /// advance_to 幂等回执：(run_id, target_minute) → 首次回执（重放原样返回）。
+    advance_receipts: BTreeMap<(String, u64), Value>,
 }
 
 /// 假端通道角色：读端写调用一律 ACCESS_DENIED（S1-b 守卫）；执行端放行写分支。
@@ -261,6 +265,52 @@ impl ServerHandler for FakeMomMcp {
         }
         let value = match name.as_str() {
             "get_run" => self.run.clone(),
+            // #750：受信推进（仅执行端；幂等键 (run_id, target_minute)，重放原回执）。
+            "advance_to" => {
+                if self.role != FakeRole::Execute {
+                    json!({"ok":false,"code":"ACCESS_DENIED","field":"name"})
+                } else {
+                    let run_id = args["run_id"].as_str().unwrap_or("").to_string();
+                    let target = args["target_minute"].as_u64().unwrap_or(0);
+                    let key = (run_id.clone(), target);
+                    let mut world = self.world.lock().unwrap();
+                    if let Some(first) = world.advance_receipts.get(&key) {
+                        first.clone()
+                    } else {
+                        // 每分钟生成一条事件（kind 随分钟变化，供落账断言）。
+                        let seq = world.events.len() + 1; // src_seq 1 基
+                        world.events.push(json!({
+                            "minute": target,
+                            "kind": format!("cnc_tick_{target}"),
+                            "asset": "CNC-1",
+                        }));
+                        let receipt = json!({
+                            "ok": true,
+                            "run_id": run_id,
+                            "committed_minute": target,
+                            "event_cursor": seq,
+                            "business_cursor": target,
+                        });
+                        world.advance_receipts.insert(key, receipt.clone());
+                        receipt
+                    }
+                }
+            }
+            // 事件续读分页（实参 cursor/limit，返回 events + next_cursor）。
+            "read_events" => {
+                let cursor = args["cursor"].as_u64().unwrap_or(0);
+                let limit = args["limit"].as_u64().unwrap_or(100);
+                let world = self.world.lock().unwrap();
+                let start = (cursor as usize).min(world.events.len());
+                let end = ((cursor as usize) + limit as usize).min(world.events.len());
+                let page: Vec<Value> = world.events[start..end].to_vec();
+                // 真实 MOM-MCP read_events 的 page 信封带 ok（空页同样带）。
+                json!({
+                    "ok": true,
+                    "events": page,
+                    "next_cursor": if end < world.events.len() { json!(end) } else { Value::Null },
+                })
+            }
             "call_tool" => {
                 let business = args["name"].as_str().unwrap_or("");
                 let mode = *self.mode.lock().unwrap();
@@ -1313,4 +1363,110 @@ async fn rt_wamcpmes_17_world_cases_summary_and_empty_guards() {
         .await
         .unwrap();
     assert_eq!(body["cases"], json!([]));
+}
+
+// ---------------------------------------------------------------------------
+// S1-d P1（#749）：运行控制——每分钟提交单元与 play/pause/status（RT-WAMCPMES-19）
+// ---------------------------------------------------------------------------
+
+async fn play_json(client: &reqwest::Client, url: &str, body: Value) -> (u16, Value) {
+    post_json(client, url, "/run/play", body).await
+}
+
+/// RT-WAMCPMES-19：play 有界推进（每分钟提交单元落账）→ until 到点 paused；
+/// expected_minute 不一致 PRECONDITION_FAILED；同 request_id 重放原响应、
+/// 异载荷 IDEMPOTENCY_CONFLICT；pause 与 GET /run 状态机。
+#[tokio::test]
+async fn rt_wamcpmes_19_run_control_play_pause_and_idempotency() {
+    let engine = engine_with_case(true);
+    let (read, world, mode) = FakeMomMcp::start(FakeMode::Normal).await;
+    let state = WorldMcpMesState::with_link(read)
+        .with_exec_link(
+            FakeMomMcp::spawn_shared_fp(world, mode, FakeRole::Execute, Some(TEST_FINGERPRINT))
+                .await
+                .0,
+        )
+        .with_engine(engine.clone());
+    let url = spawn_router(an_server::mom_world_mcpmes::router(state.clone()))
+        .await
+        .0;
+    let client = reqwest::Client::new();
+    let world_id = bind_run(&client, &url).await;
+
+    // expected_minute 不一致 → PRECONDITION_FAILED（当前 0，给 1）。
+    let (status, err_body) = play_json(
+        &client,
+        &url,
+        json!({"world_id": world_id, "expected_minute": 1, "request_id": "rt19-a", "until_minute": 2}),
+    )
+    .await;
+    assert_eq!(status, 409, "{err_body}");
+    assert_eq!(err_body["code"], "PRECONDITION_FAILED");
+
+    // 正常有界推进：until 2 → 每分钟提交单元 ×2，事件落账，状态 paused/until_reached。
+    let (status, played) = play_json(
+        &client,
+        &url,
+        json!({"world_id": world_id, "expected_minute": 0, "request_id": "rt19-b", "until_minute": 2}),
+    )
+    .await;
+    assert_eq!(status, 200, "{played}");
+    assert_eq!(played["status"], "paused");
+    assert_eq!(played["committed_minute"], 2);
+    assert_eq!(played["events_recorded"], 2);
+    assert_eq!(played["stop_reason"], "until_reached");
+    // 事件已持久（引擎账本读侧；src_seq 1 基）。
+    {
+        let e = engine.lock().unwrap();
+        let events = e.world_events_after("run-1", 0, 100).unwrap();
+        assert_eq!(events.len(), 2, "账本应记录 2 条事件");
+        assert_eq!(events[0].src_seq, 1);
+        let marks = e.world_watermarks("run-1").unwrap().unwrap();
+        assert_eq!(marks.committed_minute, 2);
+        assert_eq!(marks.event_cursor, 2);
+    }
+
+    // 同 request_id 同载荷重放 → 原响应；异载荷 → IDEMPOTENCY_CONFLICT。
+    let (status, replay) = play_json(
+        &client,
+        &url,
+        json!({"world_id": world_id, "expected_minute": 0, "request_id": "rt19-b", "until_minute": 2}),
+    )
+    .await;
+    assert_eq!(status, 200, "{replay}");
+    assert_eq!(replay, played, "同键同载荷返回原响应");
+    let (status, conflict) = play_json(
+        &client,
+        &url,
+        json!({"world_id": world_id, "expected_minute": 0, "request_id": "rt19-b", "until_minute": 3}),
+    )
+    .await;
+    assert_eq!(status, 409, "{conflict}");
+    assert_eq!(conflict["code"], "IDEMPOTENCY_CONFLICT");
+
+    // GET /run：paused、committed 2。
+    let body: Value = client
+        .get(format!("{url}{API}/run"))
+        .query(&[("world_id", world_id.as_str())])
+        .send()
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(body["status"], "paused");
+    assert_eq!(body["committed_minute"], 2);
+    assert_eq!(body["stop_reason"], "until_reached");
+
+    // pause：user_paused。
+    let (status, paused) = post_json(
+        &client,
+        &url,
+        "/run/pause",
+        json!({"world_id": world_id, "expected_minute": 2, "request_id": "rt19-p"}),
+    )
+    .await;
+    assert_eq!(status, 200, "{paused}");
+    assert_eq!(paused["status"], "paused");
+    assert_eq!(paused["stop_reason"], "user_paused");
 }

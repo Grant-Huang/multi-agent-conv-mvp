@@ -1,0 +1,22 @@
+{
+  "id": "RT-WAMCPMES-19",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "S1-d 运行控制 P1：受信推进与事件账本（#749；WORLD_ADAPTER §4.6.3/4.6.4、A3 答复）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WAMCPMES-19",
+    "world-adapter",
+    "mcpmes 世界已绑定 run（实验口径）",
+    "`POST /api/world/mcpmes/run/play`（ratio/until_minute）与 `POST .../run/pause`，公共字段 world_id/expected_minute/request_id",
+    "状态机 idle→playing⇄paused（§4.6.4）；`expected_minute` 不一致返回 `PRECONDITION_FAILED`（防双窗口覆盖）；同 `request_id` 重放返回原结果、异载荷返回 `IDEMPOTENCY_CONFLICT`；`until_minute` 到点转 paused；每分钟提交单元经受信 `advance_to`（宿主独占执行端），Agent 工具面无推进能力；宿主重启语义（warming/playing→paused+host_restart）随运行状态持久化切片落地并在本用例补断言；P1 不投递 MOM（实验运行投递计数为零）"
+  ],
+  "raw": "| RT-WAMCPMES-19 | world-adapter | mcpmes 世界已绑定 run（实验口径） | `POST /api/world/mcpmes/run/play`（ratio/until_minute）与 `POST .../run/pause`，公共字段 world_id/expected_minute/request_id | 状态机 idle→playing⇄paused（§4.6.4）；`expected_minute` 不一致返回 `PRECONDITION_FAILED`（防双窗口覆盖）；同 `request_id` 重放返回原结果、异载荷返回 `IDEMPOTENCY_CONFLICT`；`until_minute` 到点转 paused；每分钟提交单元经受信 `advance_to`（宿主独占执行端），Agent 工具面无推进能力；宿主重启语义（warming/playing→paused+host_restart）随运行状态持久化切片落地并在本用例补断言；P1 不投递 MOM（实验运行投递计数为零） |"
+}

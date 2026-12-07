@@ -1,0 +1,22 @@
+{
+  "id": "RT-WAMCPMES-18",
+  "feature": "world-adapter",
+  "kind": "integration",
+  "group": "S1-d 运行控制 P1：受信推进与事件账本（#749；WORLD_ADAPTER §4.6.5、A1/A3 答复）",
+  "map": "runtime",
+  "header": [
+    "Case",
+    "Feature",
+    "Given",
+    "When",
+    "Then"
+  ],
+  "cells": [
+    "RT-WAMCPMES-18",
+    "world-adapter",
+    "mcpmes 世界已绑定 run；MOM 引擎库含世界事件账本表（同库同事务，A1）",
+    "play 后每分钟提交单元执行：`advance_to(t)` → 事件续读到空页 → 引擎一个持久事务记录事件（按 event_id 去重）并写 `committed_minute` 与事件游标（业务游标分列）",
+    "事件先持久、游标后前移（验收 2）；同 `(run_id, target_minute)` 重复推进不重复记录（advance_to 幂等 + event_id 去重）；续读失败重试后事件不重不漏（§4.6.8 用例 6）；账本落库与游标前移同事务（A1：不允许'记了没移'中间态）；响应按 §4.6.3 公共字段（world_id/expected_minute/request_id）"
+  ],
+  "raw": "| RT-WAMCPMES-18 | world-adapter | mcpmes 世界已绑定 run；MOM 引擎库含世界事件账本表（同库同事务，A1） | play 后每分钟提交单元执行：`advance_to(t)` → 事件续读到空页 → 引擎一个持久事务记录事件（按 event_id 去重）并写 `committed_minute` 与事件游标（业务游标分列） | 事件先持久、游标后前移（验收 2）；同 `(run_id, target_minute)` 重复推进不重复记录（advance_to 幂等 + event_id 去重）；续读失败重试后事件不重不漏（§4.6.8 用例 6）；账本落库与游标前移同事务（A1：不允许\"记了没移\"中间态）；响应按 §4.6.3 公共字段（world_id/expected_minute/request_id） |"
+}
