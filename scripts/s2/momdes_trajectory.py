@@ -68,15 +68,26 @@ def main():
                 sys.exit(f"advance_to({t}) 失败: {step}")
             business_cursor = step.get("business_cursor", business_cursor)
             if hold and not hold_done and t == hold["minute"]:
+                # readiness → release 两步链（v2 快照口径）
                 mid += 1
                 r = rpc(proc, mid, "tools/call", {"name": "call_tool", "arguments": {
-                    "run_id": run_id, "name": "start_operation",
+                    "run_id": run_id, "name": "get_release_readiness",
+                    "arguments": {"work_order": hold["work_order"]}}})
+                ready = r["result"]["structuredContent"]
+                args = {"work_order": hold["work_order"],
+                        "idempotency_key": f"s2-release-{hold['minute']}"}
+                if isinstance(ready.get("definition_selection"), (dict, str)):
+                    args["definition_selection"] = ready["definition_selection"]
+                for k in ("snapshot_fingerprint", "fingerprint"):
+                    if isinstance(ready.get(k), str):
+                        args["snapshot_fingerprint"] = ready[k]
+                mid += 1
+                r = rpc(proc, mid, "tools/call", {"name": "call_tool", "arguments": {
+                    "run_id": run_id, "name": "release_order",
                     "authorization_ref": "s2-compare-decision-1",
-                    "arguments": {"work_order": hold["work_order"],
-                                   "reason": hold["reason"],
-                                   "expected_cursor": business_cursor,
-                                   "idempotency_key": f"s2-hold-{hold['minute']}"}}})
-                hold_receipt = r["result"]["structuredContent"]
+                    "arguments": args}})
+                hold_receipt = {"readiness_keys": sorted(ready.keys()),
+                                 "release": r["result"]["structuredContent"]}
                 hold_done = True
             after = step["event_cursor"]
             while len(events) < after:
