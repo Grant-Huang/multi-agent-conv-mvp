@@ -42,6 +42,7 @@ python3 scripts/s2/andes_intervention.py target/debug/an-des-mcp 514 5 decoy 240
 
 ```bash
 python3 scripts/s2/momdes_trajectory.py <mom-mcp>/target/release/mom-mcp 1 240
+python3 scripts/s2/momdes_trajectory.py <mom-mcp>/target/release/mom-mcp 1 240 5 WO-1 "决策说明"   # 干预差分（待补 readiness 链）
 ```
 
 实跑结果（2026-12-05，同会话）：
@@ -62,7 +63,7 @@ python3 scripts/s2/momdes_trajectory.py <mom-mcp>/target/release/mom-mcp 1 240
 
 ## 待补项与复现
 
-1. **mom-des 干预差分**（差异 #4 的半边）：经受信执行端对 WO-1 做 hold→resume，对比事件差分；命令模板：
+1. **mom-des 干预差分**（差异 #4 的半边）：经受信执行端做业务决策后对比"业务结果"维度（工单状态转移，get_work_order 终态）。**已定位接口链路**：cnc v2 已冻结 `hold_work_order`（TOOL_UNAVAILABLE 实测）；`release_order` 需要 `get_release_readiness` 返回的 `definition_selection` + `snapshot_fingerprint`（64 位十六进制）——多步链路：readiness → release → get_work_order 终态对比。驱动已扩展决策注入与终态捕获（`scripts/s2/momdes_trajectory.py` 可选参数），命令模板：
    ```bash
    python3 scripts/s2/momdes_trajectory.py <mom-mcp> 1 240   # 现有开环基线
    # 干预变体：待补一个小节脚本（hold_work_order + resume + read_events 差分）
