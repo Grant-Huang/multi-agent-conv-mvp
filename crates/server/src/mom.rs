@@ -107,6 +107,13 @@ pub fn page() -> Html<&'static str> {
 pub fn router(state: AppState) -> Router {
     Router::new()
         .route("/", get(|| async { page() }))
+        .merge(api_router(state))
+}
+
+/// 制造运营桌面 / MOM 运营接口（根路径挂载；#813：主服务 /mom/ 页面下线后，
+/// 接口原样提供；`an-mom` 测试二进制仍用完整 `router`，不改）。
+pub fn api_router(state: AppState) -> Router {
+    Router::new()
         .route("/api/mom/cases", get(list))
         .route(
             "/api/mom/simulations",

@@ -273,10 +273,14 @@ approval_risk = "high"             # 风险达到该等级需人工审批：low 
 # 默认 false（生产不要开）；本地演示或 Playwright 夹具环境可改为 true（H4：夹具不得在生产可达）。
 # [desktop]
 # test_fixtures = false
+# mode：桌面模式（#813，D-169）。`mom`（缺省，制造运营桌面）或 `dev_pipeline`（本期未实现）；
+# 其他取值启动失败并列出合法取值，不静默回退。
 
-# ───── MOM 运营沙盘 / 运营频道（可选，默认全关）─────
-# chat_bridge：主服务挂载同源 /mom/ 与运营频道桥接；关闭时行为与早期版本相同。
-# world_mock：打开 /api/world/mock（World Adapter 协议/实验 Mock）。
+# ───── MOM 运营沙盘 / 运营频道（#813：缺省随桌面模式）─────
+# chat_bridge：运营频道桥接。不写时随 [desktop] mode 取缺省（mode=mom → 开）；显式 false 关闭（生产部署）。
+#   旧版主服务同源 /mom/ 页面已下线（宪章 v1.12：MOM 没有自己的产品界面）；/api/mom/* 接口照旧。
+# world_mock：/api/world/mock（World Adapter 协议/实验 Mock）。不写时随 [desktop] mode 取缺省（mode=mom → 开）；
+#   显式 false 关闭后不得静默回退到模拟（CH-P8）。
 # des_mcp：模拟工厂命令（如 an-des-mcp）；空 = 不挂 DesConnector；也可用环境变量 AN_MOM_DES_MCP。
 # [mom]
 # chat_bridge = false

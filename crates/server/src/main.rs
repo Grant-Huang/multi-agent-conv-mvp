@@ -207,12 +207,28 @@ async fn main() -> Result<()> {
             }
             app = app.merge(an_server::mom_world_directory::router(world_directory));
         }
+        // #813（宪章 v1.12 第 3 节第 2 条）：MOM 没有自己的产品界面——/mom/ 页面与
+        // /mom 旧路由下线，/api/mom/* 接口原样根挂载；an-mom 测试二进制不受影响。
         app = app
+            .merge(an_server::mom::api_router(state))
             .route(
                 "/mom/",
-                axum::routing::get(|| async { an_server::mom::page() }),
+                axum::routing::get(|| async {
+                    (
+                        axum::http::StatusCode::NOT_FOUND,
+                        "MOM 页面已下线：桌面入口见根路径；/api/mom/* 接口照旧。",
+                    )
+                }),
             )
-            .nest("/mom", an_server::mom::router(state));
+            .route(
+                "/mom/{*rest}",
+                axum::routing::get(|| async {
+                    (
+                        axum::http::StatusCode::NOT_FOUND,
+                        "MOM 页面已下线：桌面入口见根路径；/api/mom/* 接口照旧。",
+                    )
+                }),
+            );
     } else {
         // Explain the unavailable entry instead of falling back to the chat SPA.
         app = app.route(
