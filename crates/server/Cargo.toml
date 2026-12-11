@@ -41,7 +41,7 @@ rmcp = { version = "=3.12.0", default-features = false, features = ["client", "t
 # S1-a（#684）：MOM-MCP Mock MES 来源错误分类
 thiserror.workspace = true
 # S4a（#742）：人凭证配对码的 argon2id 哈希（服务端只存哈希）；会话令牌用 uuid v4 熵
-argon2 = "0.5"
+argon2 = "0.6"
 uuid.workspace = true
 
 [dev-dependencies]
